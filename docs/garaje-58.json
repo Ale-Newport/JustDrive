@@ -1,0 +1,563 @@
+{
+  "loadouts": [
+    "Sin carga adicional",
+    "Maletero · 75 kg",
+    "Plazas traseras · 150 kg",
+    "Maletero · 150 kg",
+    "Plazas traseras y maletero · 225 kg"
+  ],
+  "rows": [
+    {
+      "index": 0,
+      "model": "Compacto escuela",
+      "loads": [
+        {
+          "id": 0,
+          "massKg": 1340,
+          "frontKg": 801.32,
+          "rearKg": 538.68,
+          "heaveMm": 0,
+          "pitchRad": 0
+        },
+        {
+          "id": 1,
+          "massKg": 1415,
+          "frontKg": 793.55684,
+          "rearKg": 621.44316,
+          "heaveMm": -9.10063,
+          "pitchRad": 0.00791
+        },
+        {
+          "id": 2,
+          "massKg": 1490,
+          "frontKg": 837.89895,
+          "rearKg": 652.10105,
+          "heaveMm": -16.55806,
+          "pitchRad": 0.00775
+        },
+        {
+          "id": 3,
+          "massKg": 1490,
+          "frontKg": 785.79368,
+          "rearKg": 704.20632,
+          "heaveMm": -18.20126,
+          "pitchRad": 0.01582
+        },
+        {
+          "id": 4,
+          "massKg": 1565,
+          "frontKg": 830.13579,
+          "rearKg": 734.86421,
+          "heaveMm": -25.65869,
+          "pitchRad": 0.01566
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "model": "Compacto escuela",
+      "loads": [
+        {
+          "id": 0,
+          "massKg": 1290,
+          "frontKg": 771.42,
+          "rearKg": 518.58,
+          "heaveMm": 0,
+          "pitchRad": 0
+        },
+        {
+          "id": 1,
+          "massKg": 1365,
+          "frontKg": 763.65684,
+          "rearKg": 601.34316,
+          "heaveMm": -9.477,
+          "pitchRad": 0.0083
+        },
+        {
+          "id": 2,
+          "massKg": 1440,
+          "frontKg": 807.99895,
+          "rearKg": 632.00105,
+          "heaveMm": -17.23912,
+          "pitchRad": 0.00813
+        },
+        {
+          "id": 3,
+          "massKg": 1440,
+          "frontKg": 755.89368,
+          "rearKg": 684.10632,
+          "heaveMm": -18.954,
+          "pitchRad": 0.0166
+        },
+        {
+          "id": 4,
+          "massKg": 1515,
+          "frontKg": 800.23579,
+          "rearKg": 714.76421,
+          "heaveMm": -26.71612,
+          "pitchRad": 0.01643
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "model": "Urbano",
+      "loads": [
+        {
+          "id": 0,
+          "massKg": 982,
+          "frontKg": 587.236,
+          "rearKg": 394.764,
+          "heaveMm": 0,
+          "pitchRad": 0
+        },
+        {
+          "id": 1,
+          "massKg": 1057,
+          "frontKg": 579.47284,
+          "rearKg": 477.52716,
+          "heaveMm": -12.71759,
+          "pitchRad": 0.01215
+        },
+        {
+          "id": 2,
+          "massKg": 1132,
+          "frontKg": 623.81495,
+          "rearKg": 508.18505,
+          "heaveMm": -23.09091,
+          "pitchRad": 0.01193
+        },
+        {
+          "id": 3,
+          "massKg": 1132,
+          "frontKg": 571.70968,
+          "rearKg": 560.29032,
+          "heaveMm": -25.43518,
+          "pitchRad": 0.0243
+        },
+        {
+          "id": 4,
+          "massKg": 1207,
+          "frontKg": 616.05179,
+          "rearKg": 590.94821,
+          "heaveMm": -35.80849,
+          "pitchRad": 0.02408
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "model": "Urbano",
+      "loads": [
+        {
+          "id": 0,
+          "massKg": 1050,
+          "frontKg": 627.9,
+          "rearKg": 422.1,
+          "heaveMm": 0,
+          "pitchRad": 0
+        },
+        {
+          "id": 1,
+          "massKg": 1125,
+          "frontKg": 620.13684,
+          "rearKg": 504.86316,
+          "heaveMm": -11.82473,
+          "pitchRad": 0.01102
+        },
+        {
+          "id": 2,
+          "massKg": 1200,
+          "frontKg": 664.47895,
+          "rearKg": 535.52105,
+          "heaveMm": -21.48077,
+          "pitchRad": 0.01082
+        },
+        {
+          "id": 3,
+          "massKg": 1200,
+          "frontKg": 612.37368,
+          "rearKg": 587.62632,
+          "heaveMm": -23.64946,
+          "pitchRad": 0.02205
+        },
+        {
+          "id": 4,
+          "massKg": 1275,
+          "frontKg": 656.71579,
+          "rearKg": 618.28421,
+          "heaveMm": -33.3055,
+          "pitchRad": 0.02184
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "model": "Berlina",
+      "loads": [
+        {
+          "id": 0,
+          "massKg": 1540,
+          "frontKg": 754.6,
+          "rearKg": 785.4,
+          "heaveMm": 0,
+          "pitchRad": 0
+        },
+        {
+          "id": 1,
+          "massKg": 1615,
+          "frontKg": 746.83684,
+          "rearKg": 868.16316,
+          "heaveMm": -5.85811,
+          "pitchRad": 0.00511
+        },
+        {
+          "id": 2,
+          "massKg": 1690,
+          "frontKg": 791.17895,
+          "rearKg": 898.82105,
+          "heaveMm": -12.37867,
+          "pitchRad": 0.00396
+        },
+        {
+          "id": 3,
+          "massKg": 1690,
+          "frontKg": 739.07368,
+          "rearKg": 950.92632,
+          "heaveMm": -11.71623,
+          "pitchRad": 0.01023
+        },
+        {
+          "id": 4,
+          "massKg": 1765,
+          "frontKg": 783.41579,
+          "rearKg": 981.58421,
+          "heaveMm": -18.23678,
+          "pitchRad": 0.00907
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "model": "SUV compacto",
+      "loads": [
+        {
+          "id": 0,
+          "massKg": 1460,
+          "frontKg": 873.08,
+          "rearKg": 586.92,
+          "heaveMm": 0,
+          "pitchRad": 0
+        },
+        {
+          "id": 1,
+          "massKg": 1535,
+          "frontKg": 865.31684,
+          "rearKg": 669.68316,
+          "heaveMm": -8.30874,
+          "pitchRad": 0.00712
+        },
+        {
+          "id": 2,
+          "massKg": 1610,
+          "frontKg": 909.65895,
+          "rearKg": 700.34105,
+          "heaveMm": -15.12416,
+          "pitchRad": 0.00697
+        },
+        {
+          "id": 3,
+          "massKg": 1610,
+          "frontKg": 857.55368,
+          "rearKg": 752.44632,
+          "heaveMm": -16.61748,
+          "pitchRad": 0.01424
+        },
+        {
+          "id": 4,
+          "massKg": 1685,
+          "frontKg": 901.89579,
+          "rearKg": 783.10421,
+          "heaveMm": -23.4329,
+          "pitchRad": 0.01408
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "model": "SUV grande",
+      "loads": [
+        {
+          "id": 0,
+          "massKg": 2110,
+          "frontKg": 1126.74,
+          "rearKg": 983.26,
+          "heaveMm": 0,
+          "pitchRad": 0
+        },
+        {
+          "id": 1,
+          "massKg": 2185,
+          "frontKg": 1118.97684,
+          "rearKg": 1066.02316,
+          "heaveMm": -4.73461,
+          "pitchRad": 0.00386
+        },
+        {
+          "id": 2,
+          "massKg": 2260,
+          "frontKg": 1163.31895,
+          "rearKg": 1096.68105,
+          "heaveMm": -9.36,
+          "pitchRad": 0.00334
+        },
+        {
+          "id": 3,
+          "massKg": 2260,
+          "frontKg": 1111.21368,
+          "rearKg": 1148.78632,
+          "heaveMm": -9.46922,
+          "pitchRad": 0.00773
+        },
+        {
+          "id": 4,
+          "massKg": 2335,
+          "frontKg": 1155.55579,
+          "rearKg": 1179.44421,
+          "heaveMm": -14.09461,
+          "pitchRad": 0.0072
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "model": "Deportivo",
+      "loads": [
+        {
+          "id": 0,
+          "massKg": 1410,
+          "frontKg": 690.9,
+          "rearKg": 719.1,
+          "heaveMm": 0,
+          "pitchRad": 0
+        },
+        {
+          "id": 1,
+          "massKg": 1485,
+          "frontKg": 683.13684,
+          "rearKg": 801.86316,
+          "heaveMm": -6.42291,
+          "pitchRad": 0.00637
+        },
+        {
+          "id": 2,
+          "massKg": 1560,
+          "frontKg": 727.47895,
+          "rearKg": 832.52105,
+          "heaveMm": -13.57337,
+          "pitchRad": 0.00493
+        },
+        {
+          "id": 3,
+          "massKg": 1560,
+          "frontKg": 675.37368,
+          "rearKg": 884.62632,
+          "heaveMm": -12.84582,
+          "pitchRad": 0.01274
+        },
+        {
+          "id": 4,
+          "massKg": 1635,
+          "frontKg": 719.71579,
+          "rearKg": 915.28421,
+          "heaveMm": -19.99628,
+          "pitchRad": 0.01129
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "model": "Eléctrico urbano",
+      "loads": [
+        {
+          "id": 0,
+          "massKg": 1310,
+          "frontKg": 783.38,
+          "rearKg": 526.62,
+          "heaveMm": 0,
+          "pitchRad": 0
+        },
+        {
+          "id": 1,
+          "massKg": 1385,
+          "frontKg": 775.61684,
+          "rearKg": 609.38316,
+          "heaveMm": -9.32277,
+          "pitchRad": 0.00842
+        },
+        {
+          "id": 2,
+          "massKg": 1460,
+          "frontKg": 819.95895,
+          "rearKg": 640.04105,
+          "heaveMm": -16.96008,
+          "pitchRad": 0.00825
+        },
+        {
+          "id": 3,
+          "massKg": 1460,
+          "frontKg": 767.85368,
+          "rearKg": 692.14632,
+          "heaveMm": -18.64555,
+          "pitchRad": 0.01685
+        },
+        {
+          "id": 4,
+          "massKg": 1535,
+          "frontKg": 812.19579,
+          "rearKg": 722.80421,
+          "heaveMm": -26.28285,
+          "pitchRad": 0.01667
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "model": "Gran turismo EV",
+      "loads": [
+        {
+          "id": 0,
+          "massKg": 2030,
+          "frontKg": 1084.02,
+          "rearKg": 945.98,
+          "heaveMm": 0,
+          "pitchRad": 0
+        },
+        {
+          "id": 1,
+          "massKg": 2105,
+          "frontKg": 1076.25684,
+          "rearKg": 1028.74316,
+          "heaveMm": -4.92771,
+          "pitchRad": 0.00398
+        },
+        {
+          "id": 2,
+          "massKg": 2180,
+          "frontKg": 1120.59895,
+          "rearKg": 1059.40105,
+          "heaveMm": -9.74124,
+          "pitchRad": 0.00344
+        },
+        {
+          "id": 3,
+          "massKg": 2180,
+          "frontKg": 1068.49368,
+          "rearKg": 1111.50632,
+          "heaveMm": -9.85542,
+          "pitchRad": 0.00796
+        },
+        {
+          "id": 4,
+          "massKg": 2255,
+          "frontKg": 1112.83579,
+          "rearKg": 1142.16421,
+          "heaveMm": -14.66895,
+          "pitchRad": 0.00742
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "model": "Furgoneta ligera",
+      "loads": [
+        {
+          "id": 0,
+          "massKg": 1730,
+          "frontKg": 1034.54,
+          "rearKg": 695.46,
+          "heaveMm": 0,
+          "pitchRad": 0
+        },
+        {
+          "id": 1,
+          "massKg": 1805,
+          "frontKg": 1026.77684,
+          "rearKg": 778.22316,
+          "heaveMm": -6.9485,
+          "pitchRad": 0.00537
+        },
+        {
+          "id": 2,
+          "massKg": 1880,
+          "frontKg": 1071.11895,
+          "rearKg": 808.88105,
+          "heaveMm": -12.65807,
+          "pitchRad": 0.00525
+        },
+        {
+          "id": 3,
+          "massKg": 1880,
+          "frontKg": 1019.01368,
+          "rearKg": 860.98632,
+          "heaveMm": -13.897,
+          "pitchRad": 0.01075
+        },
+        {
+          "id": 4,
+          "massKg": 1955,
+          "frontKg": 1063.35579,
+          "rearKg": 891.64421,
+          "heaveMm": -19.60657,
+          "pitchRad": 0.01063
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "model": "Familiar",
+      "loads": [
+        {
+          "id": 0,
+          "massKg": 1615,
+          "frontKg": 862.41,
+          "rearKg": 752.59,
+          "heaveMm": 0,
+          "pitchRad": 0
+        },
+        {
+          "id": 1,
+          "massKg": 1690,
+          "frontKg": 854.64684,
+          "rearKg": 835.35316,
+          "heaveMm": -6.25014,
+          "pitchRad": 0.00539
+        },
+        {
+          "id": 2,
+          "massKg": 1765,
+          "frontKg": 898.98895,
+          "rearKg": 866.01105,
+          "heaveMm": -12.35102,
+          "pitchRad": 0.00467
+        },
+        {
+          "id": 3,
+          "massKg": 1765,
+          "frontKg": 846.88368,
+          "rearKg": 918.11632,
+          "heaveMm": -12.50028,
+          "pitchRad": 0.01078
+        },
+        {
+          "id": 4,
+          "massKg": 1840,
+          "frontKg": 891.22579,
+          "rearKg": 948.77421,
+          "heaveMm": -18.60116,
+          "pitchRad": 0.01006
+        }
+      ]
+    }
+  ]
+}

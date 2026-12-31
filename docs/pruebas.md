@@ -1,5 +1,77 @@
 # Validación de JustDrive
 
+## Alta con los vehículos estacionados y la suspensión revisada
+
+Ocho salidas en serie en un Apple M2 Max, el 31 de diciembre de 2026. La [compilación de producción](alta-58.json) `index-Cae8tytu` usa el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, tráfico alto y lluvia inicial de 3 mm. En la GC-23 se repite el perfil de cada sentido. Los cuatro recorridos urbanos empiezan con perfil nuevo. El coche se probó sin carga adicional. La última columna compara los [resultados previos](alta-57.json).
+
+| Salida | Media FPS | Peor segundo FPS | p99 | Máximo | Intervalos > 16,77 ms | Excesos previos |
+|---|---:|---:|---:|---:|---:|---:|
+| Escaleritas · primer inicio | 120,01 | 119,75 | 10,4 ms | 10,4 ms | 0 | 0 |
+| Escaleritas · repetición | 119,99 | 119,76 | 10,3 ms | 10,4 ms | 0 | 0 |
+| Doctor Juan Díaz Rodríguez · primer inicio | 120,04 | 119,75 | 10,3 ms | 10,4 ms | 0 | 13 |
+| Doctor Juan Díaz Rodríguez · repetición | 119,99 | 119,76 | 10,3 ms | 10,4 ms | 0 | 1 |
+| Hoya del Enamorado · noche | 120 | 119,75 | 10,3 ms | 10,4 ms | 0 | 2 |
+| Pintor Felo Monzón · noche | 120,03 | 119,63 | 10,4 ms | 15 ms | 0 | 0 |
+| Hoya del Enamorado · atardecer | 120 | 119,75 | 10,3 ms | 10,4 ms | 0 | 0 |
+| Pintor Felo Monzón · atardecer | 120 | 119,75 | 10,4 ms | 10,4 ms | 0 | 0 |
+
+En 342,264 s se registraron **120,01 FPS de media y 119,63 en el peor segundo**. Ninguno de los 41.074 intervalos superó 16,77 ms. El máximo fue de 15 ms en Felo de noche. Se mantuvieron los 1920 × 1080 y no se registraron enlaces de programas WebGL después de iniciar la marcha.
+
+La primera serie pasó de 16 intervalos por encima de 16,77 ms a cero. [Al cambiar el orden de las salidas](alta-58b.json) la media fue 119,98 FPS y el peor segundo 115,77 FPS en 41.093 intervalos. Se mantuvo la resolución y tampoco hubo nuevos enlaces de programas WebGL. Se empezó en Hoya al atardecer y se continuó por Felo de noche, Felo al atardecer, Hoya de noche, Doctor Juan Díaz hacia el norte y Escaleritas hacia el sur.
+
+Esta segunda serie empeoró respecto a la [anterior en el mismo orden](alta-57b.json), de cero intervalos por encima de 16,77 ms a tres. En Hoya de noche se encadenaron dos de 23,5 y 26,5 ms desde el segundo 53,852. En Felo al atardecer hubo uno de 22,9 ms en el segundo 34,209. En el conjunto de las dos series fueron **3 de 82.167**, frente a 16 de 81.813 en la versión anterior. El intervalo más largo aumentó de 18,6 a 26,5 ms. Los ocho arranques de la GC-23 quedaron dentro del presupuesto. Siguen pendientes la regularidad de las dos calles y las sesiones largas en otros equipos.
+
+En las [repeticiones instrumentadas de los tramos con picos](pausas-58.json), las dos pausas de Hoya y la de Felo no volvieron a aparecer en los mismos instantes. En Hoya se registraron 120 intervalos entre los segundos 53,5 y 54,5. El máximo de imagen fue 10,4 ms y la ocupación máxima por recolección fue 0,694 ms. Hubo un intervalo posterior de 41,6 ms en el segundo 56,992, tras terminar el muestreo. En Felo, las 30 muestras de GPU de la vista principal en el segundo 34 tuvieron un p95 de 8,173 ms y un máximo de 8,274 ms. El máximo de esa pasada en todo el recorrido fue 18,815 ms. Estas trazas separadas no permiten asignar una causa a los tres intervalos de la segunda serie.
+
+### Asignaciones de memoria al arrancar en Doctor Juan Díaz
+
+Se hicieron [dos mediciones por versión y por sonda](gc23-58.json) en Alta, con lluvia y tráfico alto. Son los primeros 66–67 m hacia el norte. En el recorrido corto el vehículo permaneció en `290_73`. Las columnas de memoria proceden de una sesión y el p95 de GPU de otra. Cada pareja muestra el primer inicio y la repetición con el mismo perfil.
+
+| Versión | Asignación estimada en MB/s | Recolecciones menores | Pausa menor máxima en ms | p95 GPU de la vista principal en ms |
+|---|---:|---:|---:|---:|
+| Anterior, `3aff136` | 210,2 / 216,1 | 52 / 53 | 0,787 / 0,908 | 12,362 / 7,983 |
+| Consulta local, contactos y perfil, `d76e840` | 168,8 / 167,5 | 41 / 42 | 1,189 / 0,912 | 9,350 / 11,302 |
+| Con suspensión y acera, `2f09514` | 168,5 / 172,9 | 43 / 43 | 0,892 / 0,899 | 8,233 / 11,007 |
+
+La sonda de V8 muestreó cada 128 KiB durante unos 7,3 s a partir del segundo 7,5. El volumen estimado de asignaciones por segundo bajó en torno al 20 % en ambos inicios. La medición incluye objetos que se liberan enseguida y no indica una reducción equivalente de RAM. No hubo recolecciones mayores. La pausa menor máxima del primer inicio fue más larga que antes. La pasada principal de GPU mejoró en el primer inicio y empeoró 3,024 ms en el p95 de la repetición. Con dos inicios por versión aún hay incertidumbre sobre estas diferencias.
+
+En las seis trazas de memoria hubo intervalos de 41,2 a 50,2 ms alrededor del segundo 15,4, después de terminar la ventana de muestreo. El máximo de la repetición subió de 41,5 a 50,1 ms. Las seis pruebas separadas con temporizadores de GPU tuvieron un intervalo máximo de 10,4 ms. Las pruebas instrumentadas quedan fuera de las series de conducción ordinaria.
+
+### Travesía de la GC-23 con ambos pasos inferiores
+
+En una [compilación temporal con el controlador de carril](travesia-58.json) se mantuvieron lluvia, tráfico alto y Alta a 1920 × 1080. En las dos travesías con temporizadores de GPU, el coche cruzó ambos pasos, terminó detenido y no tuvo contactos. En dirección norte recorrió 649 m y en dirección sur 628 m. Los máximos de error lateral respecto a la trayectoria del controlador fueron 10,6 y 9,2 cm respectivamente. Se trata de la geometría del simulador.
+
+| Sentido | Intervalos | Media FPS | Peor segundo FPS | Intervalo máximo | p95 GPU principal | Máximo GPU principal |
+|---|---:|---:|---:|---:|---:|---:|
+| Norte | 6.455 | 120 | 119,75 | 10,5 ms | 8,627 ms | 15,721 ms |
+| Sur | 6.462 | 120 | 119,75 | 10,4 ms | 8,418 ms | 17,390 ms |
+
+La pasada de GPU se ejecuta de forma asíncrona. Al sur una muestra de esa pasada rebasó los 16,77 ms aunque ningún intervalo del navegador lo hizo. Ambas cifras importan para estudiar el margen de rendimiento.
+
+En otra travesía al norte, la [sonda de memoria por imagen](ingenieria.md#recorrer-ambos-pasos-inferiores-sin-reiniciar) cubrió 6.159 intervalos completos. Hubo 287 recolecciones menores y ninguna mayor. Entre los segundos 8,3 y 12,7 se midieron 527 intervalos, con un máximo de 10,4 ms. El coche entró en `290_72` sobre el segundo 8,53 y en `290_69` sobre el 43,79. Los máximos de tiempo dentro de llamadas de JavaScript fueron 8,578 y 9,651 ms por intervalo en esos dos sectores. La recolección ocupó como máximo 0,865 y 0,823 ms por intervalo respectivamente.
+
+Dentro de la ventana no hubo intervalos por encima de 16,77 ms. **Al contar toda la ejecución instrumentada sí hubo uno de 68,7 ms** al segundo 55,533, después del final del muestreo en el segundo 51,666. El registro no permite atribuir ese salto a una recolección. Queda por separar el coste de cerrar y recuperar el perfil del de otros trabajos al detenerse. Ninguna de estas tres travesías se cuenta entre las dieciséis salidas ordinarias.
+
+### Carga y conducción desde el garaje
+
+Se recorrieron los doce modelos en vacío y en [48 configuraciones con carga](garaje-58.json). En la berlina de 1.540 kg, con 150 kg en la segunda fila corresponden 898,82 kg al eje trasero. Al trasladar esos 150 kg al maletero se pasa a 950,93 kg sobre el mismo eje. La masa total se mantiene en 1.690 kg. Con dos pasajeros y otros 75 kg en el maletero, el centro de la carrocería baja 18,24 mm y el morro sube 0,00907 rad respecto al plano de apoyo.
+
+En Chrome se probó el [selector de carga](uso.md#conducir-con-pasajeros-o-equipaje) en 1360 × 808 y 390 × 780. Se cambió de coche y se recargó la página. Después de salir con lluvia en Hoya, el informe de cinturón, el JSON descargado, la reproducción exterior, el reintento y la repetición conservaron el perfil de 1.765 kg. También se ensayó la restauración de muestras antiguas y de una suspensión en movimiento. Los datos de las [84 frenadas con giro](carga-57.json) coincidieron con los anteriores. El ensayo comprueba la continuidad de la simulación. Aún faltan mediciones de vehículos reales.
+
+### Corrección del coste de los escaparates de Felo
+
+La [comparación de las baldas y los zócalos](#coste-de-las-baldas-y-los-zócalos-de-felo) incluía el coste de cambiar el orden de dibujo. Al clonar el material, Three le asignaba un identificador nuevo y dibujaba la referencia después de otros objetos opacos. Con **el mismo código de sombreado y cero píxeles distintos**, la prueba anterior producía diferencias de −0,3310 ms en el acceso sur, +0,0553 ms en la fachada y +0,1693 ms en la panorámica. Se repitió el control con la referencia en la misma posición de la lista de dibujo.
+
+| Vista | Código idéntico con orden corregido | Serie 1 | Serie 2 | Serie 3 |
+|---|---:|---:|---:|---:|
+| Acceso sur | +0,0004 ms | +0,0046 ms | −0,0025 ms | +0,0120 ms |
+| Fachada en perspectiva | +0,0277 ms | +0,0066 ms | −0,0189 ms | +0,0150 ms |
+| Vista general | −0,0142 ms | −0,0243 ms | −0,0197 ms | +0,0540 ms |
+
+Las [nueve series corregidas](galerias-58.json) comparan el material publicado en `3aff136` con `9c20a89` en la misma escena. Se usaron 96 parejas por serie en Chrome, vista HDR a 1080p con lluvia nocturna y sombras ya calculadas. Las medianas de las diferencias cambian de signo en los tres encuadres. Se retira la atribución del ahorro del acceso sur y la regresión de la panorámica al material. El p95 de la vista general todavía varió entre −2,64 y +0,50 ms respecto a la referencia.
+
+Se descartaron dos lecturas del control idéntico y ocho de la comparación histórica por variación de uno o dos píxeles entre imágenes del mismo material. Siete de estas últimas eran del acceso sur. El fichero conserva coordenadas y valores HDR de las lecturas rechazadas en la comparación histórica. Las tres propuestas de optimización ensayadas con el orden anterior se descartaron. El sombreado publicado se mantiene.
+
 ## Alta con el nuevo reparto de reflejos en marcha lenta
 
 Ocho salidas en serie en un Apple M2 Max, el 31 de diciembre de 2026. La [compilación de producción](alta-57.json) `index-CkpylxZ2` usa el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, tráfico alto y lluvia inicial de 3 mm. En la GC-23 se repite el perfil de cada sentido. Los cuatro recorridos urbanos empiezan con perfil nuevo. La última columna compara los [resultados previos](alta-56.json).
@@ -60,6 +132,8 @@ Hubo menos coincidencias con los espejos. Las coincidencias entre sonda y firme 
 La [prueba de cámaras](../tests/fitting.test.ts) comprueba el cambio de sentido, la entrada y salida de túnel y la recuperación del desfase entre reflejos al cambiar la pendiente. A 120 Hz constantes, en cuatro segundos con velocidad de 1,3 o −1,6 m/s no coincidieron dos vistas auxiliares. A 4 m/s coincidieron en 60 imágenes. Con pausas o una frecuencia de 60 Hz se siguen solapando tareas.
 
 ### Coste de las baldas y los zócalos de Felo
+
+**Corrección posterior.** La copia del material cambiaba de lugar en la lista de opacos. Para evaluar el coste, usar la [comparación con el orden corregido](#corrección-del-coste-de-los-escaparates-de-felo). Se conservan aquí las mediciones originales para que sea posible reproducir el sesgo.
 
 La [comparación de materiales](galerias-57.json) muestra una reducción de unos 0,33 ms en el acceso sur y dos regresiones en vistas más abiertas. En cada fila se hicieron tres series de 96 parejas en Chrome, en Alta a 1920 × 1080, de noche y con lluvia. Los números son las medianas de la resta del tiempo de GPU con el material de `9c20a89` al tiempo con el de `f46f4c6`. La composición de [la calle y las copas](palmas.md#copas-de-los-árboles-de-felo-y-pavimento-de-hoya) fue la misma para cada pareja.
 

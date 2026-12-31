@@ -1116,6 +1116,12 @@ Se ha prolongado la acera interior junto a los tramos 188703 y 188704. Sus cuatr
 
 Los [ensayos de paso y apoyo](pruebas.md#peatón-y-rebajes-en-los-pasillos-de-guillermo) comprueban la marcha en los dos sentidos y la altura del pavimento. El desnivel de 1,68 m entre las dos posiciones de espera proviene del terreno del simulador. La ortofoto no permite confirmar la pendiente ni la presencia de escalones.
 
+### Acera interior de la curva de Guillermo
+
+En Hoya del Enamorado, la acera entre la curva de Guillermo Santana Rivero y las plazas de aparcamiento tenía una cuadrícula recta que cortaba el bordillo en diagonal. Las juntas de la primera hilada siguen ahora los 62,69 m del borde interior y giran con él. Las transversales parten perpendiculares al borde. La última dirección continúa alrededor de los dos extremos, sin comprimir las losas contra la última sección.
+
+[Vista hacia las plazas de día](media/guillermo-interior-58.jpg) y [sentido opuesto con lluvia de noche](media/guillermo-retorno-58.jpg). Se comprobaron también el paseo, el talud, la acera y la planta general en las dos condiciones. Se conserva el polígono original con sus rebajes, huellas y colisiones. Las piezas de 40 cm y el despiece en abanico son una interpretación visual pendiente de cotejar a pie de calle.
+
 ### Copas de los árboles de Felo y pavimento de Hoya
 
 En Felo Monzón se veían dos salientes rectos sobre el revestimiento de madera junto a la galería. Al ocultar solo el follaje desaparecieron. Los rayos desde la cámara atravesaban grupos de hojas vistos casi de canto. El material ahora reduce su opacidad según el ángulo local de las hojas antes de calcular la iluminación de la copa. También llega más luz al interior de las ramas. Las sombras del sol se mantienen independientes de la orientación de la cámara. En Media y Alta se aplica esta corrección a los grupos de hojas, incluidas las filas de Hoya.

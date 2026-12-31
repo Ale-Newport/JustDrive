@@ -1,0 +1,826 @@
+{
+  "current": "3aff136",
+  "reference": "9c20a89",
+  "view": "HDR",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "night": true,
+  "rainMm": 3,
+  "warmup": 24,
+  "time": "ms",
+  "views": [
+    "southDoors",
+    "facade",
+    "mall"
+  ],
+  "excludedBeforeQueries": [
+    {
+      "file": "shot58final-southDoors-1.log",
+      "changed": 4964,
+      "unstable": 2,
+      "differences": [
+        {
+          "x": 1436,
+          "y": 643,
+          "before": [
+            11314,
+            10662,
+            9898
+          ],
+          "after": [
+            11440,
+            10832,
+            10097
+          ]
+        },
+        {
+          "x": 1437,
+          "y": 643,
+          "before": [
+            11109,
+            10491,
+            9697
+          ],
+          "after": [
+            11401,
+            10780,
+            10036
+          ]
+        }
+      ]
+    },
+    {
+      "file": "shot58final-southDoors-2.log",
+      "changed": 4962,
+      "unstable": 2,
+      "differences": [
+        {
+          "x": 14,
+          "y": 885,
+          "before": [
+            11430,
+            10823,
+            10097
+          ],
+          "after": [
+            11421,
+            10810,
+            10081
+          ]
+        },
+        {
+          "x": 15,
+          "y": 885,
+          "before": [
+            11368,
+            10739,
+            9997
+          ],
+          "after": [
+            11336,
+            10696,
+            9947
+          ]
+        }
+      ]
+    },
+    {
+      "file": "shot58final-southDoors-3.log",
+      "changed": 4964,
+      "unstable": 2,
+      "differences": [
+        {
+          "x": 1436,
+          "y": 643,
+          "before": [
+            11314,
+            10662,
+            9898
+          ],
+          "after": [
+            11440,
+            10832,
+            10097
+          ]
+        },
+        {
+          "x": 1437,
+          "y": 643,
+          "before": [
+            11109,
+            10491,
+            9697
+          ],
+          "after": [
+            11401,
+            10780,
+            10036
+          ]
+        }
+      ]
+    },
+    {
+      "file": "shot58final-southDoors-4.log",
+      "changed": 4962,
+      "unstable": 2,
+      "differences": [
+        {
+          "x": 482,
+          "y": 805,
+          "before": [
+            11737,
+            11237,
+            10411
+          ],
+          "after": [
+            11736,
+            11235,
+            10410
+          ]
+        },
+        {
+          "x": 1466,
+          "y": 639,
+          "before": [
+            11473,
+            10876,
+            10150
+          ],
+          "after": [
+            11108,
+            10491,
+            9697
+          ]
+        }
+      ]
+    },
+    {
+      "file": "shot58final-southDoors-7.log",
+      "changed": 4962,
+      "unstable": 1,
+      "differences": [
+        {
+          "x": 772,
+          "y": 755,
+          "before": [
+            11299,
+            10645,
+            9885
+          ],
+          "after": [
+            11016,
+            10431,
+            9633
+          ]
+        }
+      ]
+    },
+    {
+      "file": "shot58final-southDoors-8.log",
+      "changed": 4962,
+      "unstable": 2,
+      "differences": [
+        {
+          "x": 1234,
+          "y": 675,
+          "before": [
+            11531,
+            10955,
+            10243
+          ],
+          "after": [
+            11395,
+            10773,
+            10032
+          ]
+        },
+        {
+          "x": 1235,
+          "y": 675,
+          "before": [
+            11456,
+            10855,
+            10129
+          ],
+          "after": [
+            10919,
+            10364,
+            9551
+          ]
+        }
+      ]
+    },
+    {
+      "file": "shot58final-southDoors-9.log",
+      "changed": 4966,
+      "unstable": 3,
+      "differences": [
+        {
+          "x": 206,
+          "y": 853,
+          "before": [
+            10834,
+            10309,
+            9489
+          ],
+          "after": [
+            11331,
+            10689,
+            9938
+          ]
+        },
+        {
+          "x": 207,
+          "y": 852,
+          "before": [
+            11306,
+            10656,
+            9899
+          ],
+          "after": [
+            11360,
+            10729,
+            9985
+          ]
+        },
+        {
+          "x": 772,
+          "y": 755,
+          "before": [
+            11016,
+            10431,
+            9633
+          ],
+          "after": [
+            11299,
+            10645,
+            9885
+          ]
+        }
+      ]
+    },
+    {
+      "file": "shot58final-mall-2.log",
+      "changed": 325,
+      "unstable": 1,
+      "differences": [
+        {
+          "x": 829,
+          "y": 522,
+          "before": [
+            8917,
+            9020,
+            9117
+          ],
+          "after": [
+            8921,
+            9023,
+            9121
+          ]
+        }
+      ]
+    }
+  ],
+  "runs": [
+    [
+      {
+        "view": "southDoors",
+        "identity": false,
+        "changed": 4965,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 5.085,
+          "p95": 9.9367
+        },
+        "control": {
+          "count": 96,
+          "median": 5.0826,
+          "p95": 10.0514
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": 0.0046,
+          "p95": 2.2811
+        }
+      },
+      {
+        "view": "facade",
+        "identity": false,
+        "changed": 268,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 6.1346,
+          "p95": 12.5959
+        },
+        "control": {
+          "count": 96,
+          "median": 6.1078,
+          "p95": 12.5771
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": 0.0066,
+          "p95": 2.2441
+        }
+      },
+      {
+        "view": "mall",
+        "identity": false,
+        "changed": 325,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 6.3596,
+          "p95": 12.866
+        },
+        "control": {
+          "count": 96,
+          "median": 6.3811,
+          "p95": 13.2659
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.0243,
+          "p95": 3.4116
+        }
+      }
+    ],
+    [
+      {
+        "view": "southDoors",
+        "identity": false,
+        "changed": 4962,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 5.1162,
+          "p95": 10.2553
+        },
+        "control": {
+          "count": 96,
+          "median": 5.1143,
+          "p95": 10.4772
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.0025,
+          "p95": 1.3734
+        }
+      },
+      {
+        "view": "facade",
+        "identity": false,
+        "changed": 268,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 6.1494,
+          "p95": 12.7214
+        },
+        "control": {
+          "count": 96,
+          "median": 6.1674,
+          "p95": 12.5908
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.0189,
+          "p95": 4.2076
+        }
+      },
+      {
+        "view": "mall",
+        "identity": false,
+        "changed": 325,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 6.3556,
+          "p95": 12.598
+        },
+        "control": {
+          "count": 96,
+          "median": 6.3063,
+          "p95": 15.2387
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.0197,
+          "p95": 2.3902
+        }
+      }
+    ],
+    [
+      {
+        "view": "southDoors",
+        "identity": false,
+        "changed": 4962,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 5.0987,
+          "p95": 11.0907
+        },
+        "control": {
+          "count": 96,
+          "median": 5.0922,
+          "p95": 9.5387
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": 0.012,
+          "p95": 2.0971
+        }
+      },
+      {
+        "view": "facade",
+        "identity": false,
+        "changed": 268,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 6.094,
+          "p95": 12.4627
+        },
+        "control": {
+          "count": 96,
+          "median": 6.0826,
+          "p95": 11.4659
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": 0.015,
+          "p95": 2.3937
+        }
+      },
+      {
+        "view": "mall",
+        "identity": false,
+        "changed": 325,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 6.3817,
+          "p95": 13.618
+        },
+        "control": {
+          "count": 96,
+          "median": 6.3644,
+          "p95": 13.1145
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": 0.054,
+          "p95": 4.0638
+        }
+      }
+    ]
+  ],
+  "drawOrder": "fixed",
+  "identity": {
+    "excluded": [
+      {
+        "file": "shot58id-mall-1.log",
+        "changed": 0,
+        "unstable": 1
+      },
+      {
+        "file": "shot58id-mall-2.log",
+        "changed": 0,
+        "unstable": 1
+      }
+    ],
+    "runs": [
+      {
+        "view": "facade",
+        "identity": true,
+        "originalOrder": {
+          "changed": 0,
+          "current": {
+            "count": 96,
+            "median": 6.0661,
+            "p95": 13.2548
+          },
+          "control": {
+            "count": 96,
+            "median": 6.0006,
+            "p95": 13.1035
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": 0.0553,
+            "p95": 3.1467
+          }
+        },
+        "changed": 0,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 6.0793,
+          "p95": 13.1572
+        },
+        "control": {
+          "count": 96,
+          "median": 6.0782,
+          "p95": 12.3778
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": 0.0277,
+          "p95": 4.451
+        }
+      },
+      {
+        "view": "mall",
+        "identity": true,
+        "originalOrder": {
+          "changed": 0,
+          "current": {
+            "count": 96,
+            "median": 6.3391,
+            "p95": 12.629
+          },
+          "control": {
+            "count": 96,
+            "median": 6.1828,
+            "p95": 13.5839
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": 0.1693,
+            "p95": 1.5028
+          }
+        },
+        "changed": 0,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 6.3496,
+          "p95": 12.8815
+        },
+        "control": {
+          "count": 96,
+          "median": 6.3665,
+          "p95": 13.9544
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.0142,
+          "p95": 2.2956
+        }
+      },
+      {
+        "view": "southDoors",
+        "identity": true,
+        "originalOrder": {
+          "changed": 0,
+          "current": {
+            "count": 96,
+            "median": 5.0483,
+            "p95": 9.9569
+          },
+          "control": {
+            "count": 96,
+            "median": 5.4045,
+            "p95": 11.8415
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.331,
+            "p95": 0.4669
+          }
+        },
+        "changed": 0,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 5.0735,
+          "p95": 10.4839
+        },
+        "control": {
+          "count": 96,
+          "median": 5.0784,
+          "p95": 9.2664
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": 0.0004,
+          "p95": 3.2235
+        }
+      }
+    ]
+  },
+  "rejectedBenchmarks": {
+    "a": {
+      "excluded": [],
+      "runs": [
+        {
+          "view": "facade",
+          "changed": 1062,
+          "unstable": 0,
+          "current": {
+            "count": 96,
+            "median": 6.3541,
+            "p95": 13.2317
+          },
+          "control": {
+            "count": 96,
+            "median": 6.3125,
+            "p95": 12.8019
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": 0.0685,
+            "p95": 1.1282
+          }
+        },
+        {
+          "view": "mall",
+          "changed": 1135,
+          "unstable": 0,
+          "current": {
+            "count": 96,
+            "median": 6.9559,
+            "p95": 7.465
+          },
+          "control": {
+            "count": 96,
+            "median": 6.7164,
+            "p95": 7.3167
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": 0.2219,
+            "p95": 0.5427
+          }
+        },
+        {
+          "view": "southDoors",
+          "changed": 5022,
+          "unstable": 0,
+          "current": {
+            "count": 96,
+            "median": 5.6298,
+            "p95": 12.3607
+          },
+          "control": {
+            "count": 96,
+            "median": 6.0462,
+            "p95": 12.9722
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.3729,
+            "p95": 0.8106
+          }
+        }
+      ]
+    },
+    "b": {
+      "excluded": [
+        {
+          "file": "shot58b-facade-1.log",
+          "changed": 1179,
+          "unstable": 1
+        },
+        {
+          "file": "shot58b-mall-1.log",
+          "changed": 1315,
+          "unstable": 1
+        }
+      ],
+      "runs": [
+        {
+          "view": "facade",
+          "changed": 1179,
+          "unstable": 0,
+          "current": {
+            "count": 96,
+            "median": 6.1329,
+            "p95": 10.8906
+          },
+          "control": {
+            "count": 96,
+            "median": 6.0859,
+            "p95": 11.919
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": 0.0291,
+            "p95": 0.4202
+          }
+        },
+        {
+          "view": "mall",
+          "changed": 1315,
+          "unstable": 0,
+          "current": {
+            "count": 96,
+            "median": 6.3917,
+            "p95": 12.6675
+          },
+          "control": {
+            "count": 96,
+            "median": 6.1774,
+            "p95": 12.5963
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": 0.1456,
+            "p95": 1.8345
+          }
+        },
+        {
+          "view": "southDoors",
+          "changed": 13538,
+          "unstable": 0,
+          "current": {
+            "count": 96,
+            "median": 6.5205,
+            "p95": 9.0555
+          },
+          "control": {
+            "count": 96,
+            "median": 6.8732,
+            "p95": 10.297
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.3609,
+            "p95": 0.5425
+          }
+        }
+      ]
+    },
+    "c": {
+      "excluded": [],
+      "runs": [
+        {
+          "view": "facade",
+          "changed": 200,
+          "unstable": 0,
+          "current": {
+            "count": 96,
+            "median": 6.0934,
+            "p95": 13.105
+          },
+          "control": {
+            "count": 96,
+            "median": 6.0048,
+            "p95": 12.7892
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": 0.0866,
+            "p95": 3.725
+          }
+        },
+        {
+          "view": "mall",
+          "changed": 391,
+          "unstable": 0,
+          "current": {
+            "count": 96,
+            "median": 6.2982,
+            "p95": 13.7138
+          },
+          "control": {
+            "count": 96,
+            "median": 6.1511,
+            "p95": 12.974
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": 0.1744,
+            "p95": 5.2293
+          }
+        },
+        {
+          "view": "southDoors",
+          "changed": 3882,
+          "unstable": 0,
+          "current": {
+            "count": 96,
+            "median": 5.0944,
+            "p95": 9.4281
+          },
+          "control": {
+            "count": 96,
+            "median": 5.4195,
+            "p95": 11.56
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.3415,
+            "p95": 0.8965
+          }
+        }
+      ]
+    },
+    "reason": "Prototipos sin publicar frente a 3aff136. La referencia se dibujaba en otra posición de la cola de opacos."
+  }
+}

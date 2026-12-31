@@ -12,6 +12,14 @@ La primera vez, el recuadro **¿Quién conduce?** pide un nombre y tu nivel: emp
 
 Después, el mismo sitio muestra los kilómetros recorridos, las zonas dominadas, el resultado del último examen, la falta que más se repite y tu siguiente paso. Para cambiar de persona, pulsa tu nombre en lo alto del menú. En el móvil el menú pasa arriba y tu siguiente paso queda en una línea.
 
+### Conducir con pasajeros o equipaje
+
+En **Mis vehículos → Carga adicional**, elige el peso y dónde lo llevas. Puedes añadir 75 o 150 kg al maletero, sentar a dos pasajeros de 75 kg atrás o llevarlos con 75 kg de equipaje. El garaje muestra la masa total de cada coche y el reparto entre los dos ejes del modelo seleccionado. [Garaje en escritorio](media/garaje-carga-58.png) y [en móvil](media/garaje-movil-58.png).
+
+Para notar la diferencia, repite la misma curva de Hoya del Enamorado con 150 kg en las plazas traseras y después con el mismo peso en el maletero. Mantén la velocidad de entrada y el punto de frenada. Al alejar la carga del centro del coche aumenta el peso sobre el eje trasero. El modelo también calcula cuánto se comprimen los muelles y los neumáticos.
+
+La selección se guarda aunque cambies de coche. Se aplica en conducción libre, ruta personalizada y modo instructor. Los ejercicios con coche de referencia y el examen conservan su carga de origen. Cuando repites un incidente se recupera el reparto con el que conducías. Para vaciar el coche, elige **Sin carga adicional**. Los pesos sirven para practicar en el simulador y no indican la carga autorizada de un vehículo real.
+
 ### Conducir junto al parque y los escaparates
 
 En Hoya del Enamorado, elige la calle junto al parque y usa **C** para alternar entre cabina y exterior. En calidad alta se aprecian las barandillas, las jardineras y las seis entradas de los edificios. En Pintor Felo Monzón, fíjate en la inclinación del paseo junto a los escaparates. Puedes comparar las [vistas diurnas y nocturnas](palmas.md#acera-comercial-y-portales-de-hoya).

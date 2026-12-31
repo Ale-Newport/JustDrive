@@ -1629,6 +1629,15 @@ node tools/benchmark-desktop.mjs --gc23-south --through --night --trace-programs
 node tools/benchmark-desktop.mjs --gc23 --through --night --trace-programs
 ```
 
+Para asociar las pausas de memoria a cada intervalo de pantalla en la travesía completa, usar el mismo controlador con una sola sonda por ejecución. Se puede sustituir `--gc23` por `--gc23-south` en ambos comandos.
+
+```sh
+node tools/benchmark-desktop.mjs --gc23 --through --night --trace-memory --trace-programs
+node tools/benchmark-desktop.mjs --gc23 --through --night --trace-gpu --trace-clock --trace-programs
+```
+
+[El perfilador](../tools/route-memory.mjs) empieza a los 250 ms de iniciar el recorrido largo y pide detener la captura al finalizar el controlador. Mantiene las ventanas de las mediciones cortas. El registro `memoryFrames` contiene una fila por intervalo completo dentro de la ventana. Incluye inicio relativo, duración y sector al inicio, seguido del tiempo solapado con llamadas de JavaScript y con cada clase de recolección en el hilo principal, todo en milisegundos. Solo hay sector cuando se activa el controlador de la travesía. Las llamadas anidadas cuentan una vez y las pausas que cruzan el límite se reparten entre imágenes. Las tres columnas pueden solaparse y no deben sumarse. La cadencia observada es la de las llamadas del navegador. La instrumentación y el cierre de la captura pueden alterarla.
+
 El [controlador](../tools/corridor.mjs) se inserta en una compilación temporal, sigue los puntos del carril derecho y aplica volante, acelerador y freno en el paso de física. Se comprueba que alcanza los dos segmentos cubiertos y se detiene. El registro incluye los cambios de sector, la desviación respecto al carril, el conjunto de programas gráficos y los intervalos del navegador. Las medidas internas de CPU dejan fuera la espera asíncrona de la GPU. Las [ocho pruebas ordinarias](#repetir-las-ocho-mediciones-en-alta) se hacen aparte con la compilación distribuida.
 
 En las salidas de la GC-23 en alta, [DepartureWindow](../apps/web/sector-queue.ts) recorre ambos márgenes de la calzada elegida a intervalos máximos de cuatro metros. Une las ventanas de 5 × 5 sectores necesarias. Se prepara el primer dibujo antes de presentar la cabina y durante la marcha se muestran los sectores del entorno activo. Se liberan las filas sobrepasadas. Desde 8 GiB declarados, o si falta el dato, se prepara la unión completa. Si el navegador comunica menos de 4 GiB de memoria se mantiene la preparación corta de una fila adicional. La cifra del navegador es una aproximación y puede no representar la memoria disponible para la GPU.
@@ -1742,6 +1751,23 @@ El [observador](../tools/display-uploads.mjs) se activa solo en la prueba de dia
 
 El coste del controlador y de la GPU puede continuar después de que la función de WebGL retorne. La [comparación de Felo](pruebas.md#cuadro-de-instrumentos-y-navegador-en-felo) mide las llamadas y los intervalos de animación por separado. El comprobador de las ocho salidas rechaza los registros con este diagnóstico.
 
+## Coches estacionados y carga por eje
+
+La vista, el contacto y el sensor de marcha atrás comparten una [selección local](../core/parked-neighborhood.ts) de los coches aparcados. Los índices fijos conservan el orden del catálogo. La selección se rehace al cambiar de catálogo o al desplazarse más de 16 m en cualquiera de los dos ejes. Incluye 140 m a cada lado para poder aplicar el corte de visibilidad de 124 m desde la posición actual. Para las filas que llegan con los sectores, la reserva es de 25 m, con un filtro estricto de 9 m por eje en cada paso. Cada cambio de filas invalida esa parte, incluso si se cancela una carga con el jugador parado.
+
+Para repetir los perfiles con el paquete de producción, ejecutar en serie y guardar por separado las dos salidas de cada comando.
+
+```sh
+node tools/benchmark-desktop.mjs --gc23 --night --trace-frames --trace-programs --trace-memory
+node tools/benchmark-desktop.mjs --gc23 --night --trace-programs --trace-gpu --trace-clock
+```
+
+El [modelo de carga](../core/payload.ts) guarda el índice en los ajustes y en las muestras del incidente. Cada ficha base conserva la masa, el centro de gravedad y la inercia originales. La fila trasera representa dos plazas simétricas a 37 cm del plano medio y 79 cm del suelo. El maletero lleva la carga centrada a 51 cm del suelo. Las distancias longitudinales de 73 cm y 1,72 m se escalan respecto a una batalla de 2,85 m. Son posiciones aproximadas comunes a las doce carrocerías.
+
+El [equilibrio vertical](../core/spring.ts) resuelve por rueda la compresión adicional del muelle y del neumático con la rigidez en vacío. A los 84 mm entra el tope progresivo por tramos. La postura parte del equilibrio con carga y la dinámica usa la nueva masa. Al trasladar el centro de gravedad se mantiene la posición física inicial del habitáculo y los paragolpes en planta. Las muestras antiguas usan el coche base. Quedan por validar la carga asimétrica y las rigideces con datos de cada vehículo.
+
+Con Vite en el puerto 5173, `node --import tsx tools/load-practice.mjs` comprueba en Chrome la selección de carga, los cambios de modelo, la recarga de página, la exportación y la repetición de una incidencia en Hoya. Admite también la URL y el nombre del módulo de producción sin la extensión como argumentos.
+
 ## Reflejos al maniobrar y cadencia a 120 Hz
 
 Las seis caras de la sonda de entorno comparten una posición y la escena muestra el último cubo terminado. En Alta se cambia a marcha lenta por debajo de 1,7 m/s y se vuelve a la cadencia rápida a partir de 2 m/s. A 120 Hz regulares, una cara cada cuatro pasos completa cinco cubos por segundo en vez de diez. A 2 m/s el coche recorrería 40 cm en ese tiempo. El intervalo de la sonda en parado sigue en 85 ms. En el túnel se mantiene la cadencia rápida en movimiento. Entrar o salir, retroceder en el tiempo o saltar más de 50 m descarta la captura incompleta antes de decidir si corresponde dibujar.
@@ -1772,7 +1798,18 @@ done
 node tools/windscreen.mjs .cache/vidrio-control --gpu
 ```
 
-[El ensayo de la galería](../tools/shop-cost.mjs) fija la cámara, la iluminación, los objetos y las texturas auxiliares a 1920 × 1080. Sustituye el fragmento `shopWindow` del material comercial y conserva los demás programas. Antes de medir, exige que cambie algún píxel del destino HDR respecto a la referencia y que dos lecturas del material actual coincidan. Cronometra solo el dibujo de la vista principal, con las sombras ya calculadas. El [muestreo por parejas](../tools/paired-gpu.mjs) se comparte con el ensayo del parabrisas. Tras 24 dibujos de preparación alterna 96 parejas en ambos órdenes y recoge las consultas pendientes en imágenes posteriores. Una diferencia positiva significa que tardó más el material actual.
+Con la misma cámara puede separarse el coste del orden de dibujo. En este control, el propio fragmento actual sustituye al material de referencia.
+
+```sh
+for view in southDoors facade mall
+do
+  node tools/park-front.mjs --mall --shop-gpu=identity --night --rain "$view"
+done
+```
+
+El control compara primero el material y su copia con la ordenación original de Three (`originalOrder`). Después asigna a ambos la [misma posición en la lista de opacos](../tools/paired-gpu.mjs). Esta segunda lectura exige cero diferencias al comparar el RGB del destino HDR, también al repetir el dibujo original. Para las comparaciones de versiones distintas se usa siempre el orden corregido y se exige algún píxel diferente entre versiones. La prueba unitaria contrasta el criterio de ordenación con el de la versión instalada de Three tanto en profundidad normal como invertida. [Mediciones y descartes](pruebas.md#corrección-del-coste-de-los-escaparates-de-felo).
+
+[El ensayo de la galería](../tools/shop-cost.mjs) fija la cámara, la iluminación, los objetos y las texturas auxiliares a 1920 × 1080. Sustituye el fragmento `shopWindow` del material comercial y conserva los demás programas. En las comparaciones de versiones registra las coordenadas de hasta cuatro píxeles inestables por descarte. Cronometra solo el dibujo de la vista principal, con las sombras ya calculadas. El [muestreo por parejas](../tools/paired-gpu.mjs) se comparte con el ensayo del parabrisas. Tras 24 dibujos de preparación alterna 96 parejas en ambos órdenes y recoge las consultas pendientes en imágenes posteriores. Una diferencia positiva significa que tardó más el material actual.
 
 Los tres encuadres se miden por separado y se conservan los rechazos anteriores a las consultas de GPU. Si aparece `unstable`, se registra la lectura rechazada. Para comparar la revisión anterior con su propia referencia se puede usar `55dde78` y las cámaras `sliding`, `southDoors` y `galeria` desde el código de `9c20a89`. Con el cambio más reciente en las baldas, la cámara `sliding` muestra cero píxeles diferentes respecto a `9c20a89` y el control la rechaza.
 

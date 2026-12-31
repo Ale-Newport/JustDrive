@@ -1,0 +1,2403 @@
+{
+  "versions": {
+    "before": [
+      "3aff136",
+      "index-CkpylxZ2"
+    ],
+    "a": [
+      "d76e840",
+      "index-DZFHPN3K"
+    ],
+    "final": [
+      "2f09514",
+      "index-Cae8tytu"
+    ]
+  },
+  "hardware": "Apple M2 Max",
+  "route": "GC-23 · Doctor Juan Díaz Rodríguez",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "night": true,
+  "rainMm": 3,
+  "traffic": "alto",
+  "runs": {
+    "before": {
+      "new": {
+        "memoryTrace": {
+          "startMs": 7565.799999976158,
+          "endMs": 14871.4,
+          "allocations": {
+            "intervalBytes": 131072,
+            "total": 1535354584,
+            "distant": 50979228,
+            "largestSelf": [
+              [
+                "n1",
+                235547172
+              ],
+              [
+                "j",
+                155721300
+              ],
+              [
+                "rM",
+                106874236
+              ],
+              [
+                "bH",
+                97522032
+              ],
+              [
+                "e1",
+                87823464
+              ],
+              [
+                "height",
+                62263668
+              ],
+              [
+                "setValue",
+                58722936
+              ],
+              [
+                "roadHeight",
+                57023292
+              ],
+              [
+                "(anonymous)",
+                52043236
+              ],
+              [
+                "getParameters",
+                51179832
+              ],
+              [
+                "next",
+                50072776
+              ],
+              [
+                "write",
+                43780056
+              ],
+              [
+                "pedestrians",
+                32771724
+              ],
+              [
+                "hypot",
+                30934404
+              ],
+              [
+                "DW",
+                25822368
+              ],
+              [
+                "update",
+                19797184
+              ],
+              [
+                "K",
+                17173168
+              ],
+              [
+                "project",
+                16253664
+              ],
+              [
+                "tick",
+                15075272
+              ],
+              [
+                "pose",
+                14550176
+              ]
+            ]
+          },
+          "events": {
+            "MinorGC": {
+              "count": 52,
+              "longest": [
+                {
+                  "ms": 7694.461,
+                  "durationMs": 0.787,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 12437.305,
+                  "durationMs": 0.753,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 9390.979,
+                  "durationMs": 0.724,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 12930.741,
+                  "durationMs": 0.709,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 14222.466,
+                  "durationMs": 0.706,
+                  "type": "MinorGC"
+                }
+              ]
+            },
+            "MajorGC": {
+              "count": 0,
+              "longest": []
+            },
+            "FunctionCall": {
+              "count": 2506,
+              "longest": [
+                {
+                  "ms": 11050.006,
+                  "durationMs": 10.645,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 13050.022,
+                  "durationMs": 8.861,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 12383.329,
+                  "durationMs": 8.021,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 7616.67,
+                  "durationMs": 7.723,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 9216.855,
+                  "durationMs": 7.652,
+                  "type": "FunctionCall"
+                }
+              ]
+            }
+          }
+        },
+        "memoryIntervals": {
+          "worst": {
+            "startMs": 14439.9,
+            "endMs": 15441.6,
+            "frames": 115
+          },
+          "peaks": [
+            {
+              "startMs": 15391.4,
+              "ms": 50.2
+            },
+            {
+              "startMs": 12289.9,
+              "ms": 10.4
+            },
+            {
+              "startMs": 12664.9,
+              "ms": 10.4
+            },
+            {
+              "startMs": 13889.9,
+              "ms": 10.4
+            },
+            {
+              "startMs": 6481.6,
+              "ms": 10.4
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 1850,
+          "seconds": 15.458,
+          "rate": 119.68,
+          "minRate": 114.8,
+          "p95": 9.7,
+          "p99": 10.3,
+          "longest": 50.2,
+          "overBudget": 1,
+          "over33": 1,
+          "over50": 1
+        },
+        "passesIntervals": {
+          "worst": {
+            "startMs": 3073.3,
+            "endMs": 4075.3,
+            "frames": 120
+          },
+          "peaks": [
+            {
+              "startMs": 3015,
+              "ms": 10.4
+            },
+            {
+              "startMs": 10398.3,
+              "ms": 10.4
+            },
+            {
+              "startMs": 12298.3,
+              "ms": 10.4
+            },
+            {
+              "startMs": 1589.9,
+              "ms": 10.4
+            },
+            {
+              "startMs": 2198.3,
+              "ms": 10.4
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 1668,
+          "seconds": 13.9,
+          "rate": 120,
+          "minRate": 119.76,
+          "p95": 10.1,
+          "p99": 10.4,
+          "longest": 10.4,
+          "overBudget": 0,
+          "over33": 0,
+          "over50": 0
+        },
+        "render": {
+          "frames": 1670,
+          "cpu": {
+            "total": {
+              "samples": 1670,
+              "median": 4.4,
+              "p95": 6,
+              "p99": 6.7,
+              "peak": 9.8
+            },
+            "main": {
+              "samples": 1670,
+              "median": 1.9,
+              "p95": 2.7,
+              "p99": 3,
+              "peak": 3.4
+            },
+            "wet": {
+              "samples": 418,
+              "median": 1.6,
+              "p95": 2.1,
+              "p99": 2.4,
+              "peak": 3.3
+            },
+            "probe": {
+              "samples": 763,
+              "median": 1.1,
+              "p95": 1.8,
+              "p99": 1.9,
+              "peak": 2.1
+            },
+            "rear": {
+              "samples": 210,
+              "median": 1.5,
+              "p95": 1.9,
+              "p99": 2,
+              "peak": 2.1
+            },
+            "side": {
+              "samples": 420,
+              "median": 1.3,
+              "p95": 1.8,
+              "p99": 2,
+              "peak": 2.1
+            },
+            "other": {
+              "samples": 1670,
+              "median": 0,
+              "p95": 0.1,
+              "p99": 0.2,
+              "peak": 0.2
+            }
+          },
+          "wetAndProbe": 4,
+          "threeOrMore": 0,
+          "byCell": [
+            {
+              "cell": "290_73",
+              "frames": 1670,
+              "wetAndProbe": 4,
+              "threeOrMore": 0,
+              "cpu": {
+                "total": {
+                  "samples": 1670,
+                  "median": 4.4,
+                  "p95": 6,
+                  "p99": 6.7,
+                  "peak": 9.8
+                },
+                "main": {
+                  "samples": 1670,
+                  "median": 1.9,
+                  "p95": 2.7,
+                  "p99": 3,
+                  "peak": 3.4
+                },
+                "wet": {
+                  "samples": 418,
+                  "median": 1.6,
+                  "p95": 2.1,
+                  "p99": 2.4,
+                  "peak": 3.3
+                },
+                "probe": {
+                  "samples": 763,
+                  "median": 1.1,
+                  "p95": 1.8,
+                  "p99": 1.9,
+                  "peak": 2.1
+                },
+                "rear": {
+                  "samples": 210,
+                  "median": 1.5,
+                  "p95": 1.9,
+                  "p99": 2,
+                  "peak": 2.1
+                },
+                "side": {
+                  "samples": 420,
+                  "median": 1.3,
+                  "p95": 1.8,
+                  "p99": 2,
+                  "peak": 2.1
+                },
+                "other": {
+                  "samples": 1670,
+                  "median": 0,
+                  "p95": 0.1,
+                  "p99": 0.2,
+                  "peak": 0.2
+                }
+              }
+            }
+          ],
+          "gpu": {
+            "main": {
+              "samples": 417,
+              "median": 6.605,
+              "p95": 12.362,
+              "p99": 15.903,
+              "peak": 23.325
+            },
+            "wet": {
+              "samples": 104,
+              "median": 2.327,
+              "p95": 3.933,
+              "p99": 4.192,
+              "peak": 5.586
+            },
+            "side": {
+              "samples": 105,
+              "median": 2.056,
+              "p95": 4.211,
+              "p99": 4.776,
+              "peak": 7.395
+            },
+            "rear": {
+              "samples": 52,
+              "median": 2.022,
+              "p95": 6.811,
+              "p99": 8.272,
+              "peak": 8.272
+            },
+            "probe": {
+              "samples": 190,
+              "median": 2.449,
+              "p95": 4.894,
+              "p99": 6.748,
+              "peak": 6.765
+            }
+          }
+        }
+      },
+      "reuse": {
+        "memoryTrace": {
+          "startMs": 7573.799999952316,
+          "endMs": 14875.299999952316,
+          "allocations": {
+            "intervalBytes": 131072,
+            "total": 1577873864,
+            "distant": 57941100,
+            "largestSelf": [
+              [
+                "n1",
+                232008072
+              ],
+              [
+                "j",
+                155065840
+              ],
+              [
+                "rM",
+                106349716
+              ],
+              [
+                "bH",
+                101978688
+              ],
+              [
+                "e1",
+                83758836
+              ],
+              [
+                "height",
+                63705288
+              ],
+              [
+                "setValue",
+                59509416
+              ],
+              [
+                "next",
+                58330896
+              ],
+              [
+                "roadHeight",
+                56498788
+              ],
+              [
+                "getParameters",
+                52228612
+              ],
+              [
+                "(anonymous)",
+                50323376
+              ],
+              [
+                "write",
+                46008384
+              ],
+              [
+                "hypot",
+                31589784
+              ],
+              [
+                "pedestrians",
+                30805720
+              ],
+              [
+                "DW",
+                30541176
+              ],
+              [
+                "update",
+                23071684
+              ],
+              [
+                "K",
+                16518060
+              ],
+              [
+                "pose",
+                16516244
+              ],
+              [
+                "C_",
+                16253688
+              ],
+              [
+                "tick",
+                16134000
+              ]
+            ]
+          },
+          "events": {
+            "MinorGC": {
+              "count": 53,
+              "longest": [
+                {
+                  "ms": 7656.599,
+                  "durationMs": 0.908,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 14405.134,
+                  "durationMs": 0.848,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 7797.738,
+                  "durationMs": 0.843,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 14272.729,
+                  "durationMs": 0.838,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 11273.962,
+                  "durationMs": 0.834,
+                  "type": "MinorGC"
+                }
+              ]
+            },
+            "MajorGC": {
+              "count": 0,
+              "longest": []
+            },
+            "FunctionCall": {
+              "count": 2505,
+              "longest": [
+                {
+                  "ms": 11076.264,
+                  "durationMs": 11.125,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 12476.273,
+                  "durationMs": 8.785,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 7642.937,
+                  "durationMs": 8.594,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 12268.05,
+                  "durationMs": 8.254,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 13076.276,
+                  "durationMs": 8.248,
+                  "type": "FunctionCall"
+                }
+              ]
+            }
+          }
+        },
+        "memoryIntervals": {
+          "worst": {
+            "startMs": 14442.3,
+            "endMs": 15442.5,
+            "frames": 116
+          },
+          "peaks": [
+            {
+              "startMs": 15401,
+              "ms": 41.5
+            },
+            {
+              "startMs": 282.8,
+              "ms": 10.4
+            },
+            {
+              "startMs": 1182.8,
+              "ms": 10.4
+            },
+            {
+              "startMs": 2432.8,
+              "ms": 10.4
+            },
+            {
+              "startMs": 6966.1,
+              "ms": 10.4
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 1851,
+          "seconds": 15.458,
+          "rate": 119.74,
+          "minRate": 115.98,
+          "p95": 9.8,
+          "p99": 10.3,
+          "longest": 41.5,
+          "overBudget": 1,
+          "over33": 1,
+          "over50": 0
+        },
+        "passesIntervals": {
+          "worst": {
+            "startMs": 575,
+            "endMs": 1577.3,
+            "frames": 120
+          },
+          "peaks": [
+            {
+              "startMs": 5233.9,
+              "ms": 10.4
+            },
+            {
+              "startMs": 6225.6,
+              "ms": 10.4
+            },
+            {
+              "startMs": 6833.9,
+              "ms": 10.4
+            },
+            {
+              "startMs": 7192.2,
+              "ms": 10.4
+            },
+            {
+              "startMs": 7800.6,
+              "ms": 10.4
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 1668,
+          "seconds": 13.901,
+          "rate": 119.99,
+          "minRate": 119.72,
+          "p95": 9.9,
+          "p99": 10.3,
+          "longest": 10.4,
+          "overBudget": 0,
+          "over33": 0,
+          "over50": 0
+        },
+        "render": {
+          "frames": 1669,
+          "cpu": {
+            "total": {
+              "samples": 1669,
+              "median": 4.2,
+              "p95": 5.8,
+              "p99": 6.7,
+              "peak": 9.1
+            },
+            "main": {
+              "samples": 1669,
+              "median": 1.9,
+              "p95": 2.5,
+              "p99": 2.9,
+              "peak": 3.4
+            },
+            "wet": {
+              "samples": 418,
+              "median": 1.4,
+              "p95": 1.9,
+              "p99": 2.1,
+              "peak": 2.5
+            },
+            "probe": {
+              "samples": 763,
+              "median": 1.1,
+              "p95": 1.7,
+              "p99": 2,
+              "peak": 2.3
+            },
+            "rear": {
+              "samples": 210,
+              "median": 1.4,
+              "p95": 1.8,
+              "p99": 1.9,
+              "peak": 2.1
+            },
+            "side": {
+              "samples": 419,
+              "median": 1.3,
+              "p95": 1.7,
+              "p99": 1.8,
+              "peak": 2.1
+            },
+            "other": {
+              "samples": 1669,
+              "median": 0,
+              "p95": 0.1,
+              "p99": 0.2,
+              "peak": 0.2
+            }
+          },
+          "wetAndProbe": 4,
+          "threeOrMore": 0,
+          "byCell": [
+            {
+              "cell": "290_73",
+              "frames": 1669,
+              "wetAndProbe": 4,
+              "threeOrMore": 0,
+              "cpu": {
+                "total": {
+                  "samples": 1669,
+                  "median": 4.2,
+                  "p95": 5.8,
+                  "p99": 6.7,
+                  "peak": 9.1
+                },
+                "main": {
+                  "samples": 1669,
+                  "median": 1.9,
+                  "p95": 2.5,
+                  "p99": 2.9,
+                  "peak": 3.4
+                },
+                "wet": {
+                  "samples": 418,
+                  "median": 1.4,
+                  "p95": 1.9,
+                  "p99": 2.1,
+                  "peak": 2.5
+                },
+                "probe": {
+                  "samples": 763,
+                  "median": 1.1,
+                  "p95": 1.7,
+                  "p99": 2,
+                  "peak": 2.3
+                },
+                "rear": {
+                  "samples": 210,
+                  "median": 1.4,
+                  "p95": 1.8,
+                  "p99": 1.9,
+                  "peak": 2.1
+                },
+                "side": {
+                  "samples": 419,
+                  "median": 1.3,
+                  "p95": 1.7,
+                  "p99": 1.8,
+                  "peak": 2.1
+                },
+                "other": {
+                  "samples": 1669,
+                  "median": 0,
+                  "p95": 0.1,
+                  "p99": 0.2,
+                  "peak": 0.2
+                }
+              }
+            }
+          ],
+          "gpu": {
+            "main": {
+              "samples": 417,
+              "median": 6.168,
+              "p95": 7.983,
+              "p99": 11.02,
+              "peak": 12.434
+            },
+            "wet": {
+              "samples": 104,
+              "median": 2.847,
+              "p95": 4.573,
+              "p99": 5.107,
+              "peak": 5.496
+            },
+            "side": {
+              "samples": 104,
+              "median": 2.03,
+              "p95": 3.16,
+              "p99": 3.754,
+              "peak": 4.145
+            },
+            "rear": {
+              "samples": 52,
+              "median": 2.247,
+              "p95": 4.29,
+              "p99": 4.897,
+              "peak": 4.897
+            },
+            "probe": {
+              "samples": 190,
+              "median": 1.965,
+              "p95": 4.03,
+              "p99": 4.946,
+              "peak": 6.4
+            }
+          }
+        }
+      }
+    },
+    "a": {
+      "new": {
+        "memoryTrace": {
+          "startMs": 7582.200000023842,
+          "endMs": 14884.6,
+          "allocations": {
+            "intervalBytes": 131072,
+            "total": 1232974052,
+            "distant": 54795624,
+            "largestSelf": [
+              [
+                "n1",
+                240134916
+              ],
+              [
+                "bH",
+                100798980
+              ],
+              [
+                "e1",
+                90968268
+              ],
+              [
+                "setValue",
+                61868808
+              ],
+              [
+                "height",
+                61608072
+              ],
+              [
+                "roadHeight",
+                60300492
+              ],
+              [
+                "getParameters",
+                55156744
+              ],
+              [
+                "write",
+                47319156
+              ],
+              [
+                "pedestrians",
+                30805584
+              ],
+              [
+                "(anonymous)",
+                28447940
+              ],
+              [
+                "OW",
+                28312848
+              ],
+              [
+                "hypot",
+                21234612
+              ],
+              [
+                "update",
+                19663368
+              ],
+              [
+                "project",
+                19268480
+              ],
+              [
+                "tick",
+                16124120
+              ],
+              [
+                "pose",
+                15860768
+              ],
+              [
+                "K",
+                15600480
+              ],
+              [
+                "C_",
+                15598284
+              ],
+              [
+                "animate",
+                13632436
+              ],
+              [
+                "positionOn",
+                13239408
+              ]
+            ]
+          },
+          "events": {
+            "MinorGC": {
+              "count": 41,
+              "longest": [
+                {
+                  "ms": 12532.89,
+                  "durationMs": 1.189,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 12247.776,
+                  "durationMs": 0.947,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 7681.705,
+                  "durationMs": 0.921,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 9446.575,
+                  "durationMs": 0.894,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 12392.002,
+                  "durationMs": 0.875,
+                  "type": "MinorGC"
+                }
+              ]
+            },
+            "MajorGC": {
+              "count": 0,
+              "longest": []
+            },
+            "FunctionCall": {
+              "count": 2507,
+              "longest": [
+                {
+                  "ms": 11059.855,
+                  "durationMs": 12.263,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 13059.86,
+                  "durationMs": 8.793,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 7627.064,
+                  "durationMs": 8.562,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 12160.309,
+                  "durationMs": 8.513,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 12467.895,
+                  "durationMs": 7.689,
+                  "type": "FunctionCall"
+                }
+              ]
+            }
+          }
+        },
+        "memoryIntervals": {
+          "worst": {
+            "startMs": 14459.9,
+            "endMs": 15466.8,
+            "frames": 116
+          },
+          "peaks": [
+            {
+              "startMs": 15410.2,
+              "ms": 41.4
+            },
+            {
+              "startMs": 15451.6,
+              "ms": 15.2
+            },
+            {
+              "startMs": 7424.9,
+              "ms": 10.4
+            },
+            {
+              "startMs": 7524.9,
+              "ms": 10.4
+            },
+            {
+              "startMs": 8508.2,
+              "ms": 10.4
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 1851,
+          "seconds": 15.467,
+          "rate": 119.68,
+          "minRate": 115.21,
+          "p95": 10.1,
+          "p99": 10.3,
+          "longest": 41.4,
+          "overBudget": 1,
+          "over33": 1,
+          "over50": 0
+        },
+        "passesIntervals": {
+          "worst": {
+            "startMs": 11689.9,
+            "endMs": 12692,
+            "frames": 120
+          },
+          "peaks": [
+            {
+              "startMs": 8914.9,
+              "ms": 10.4
+            },
+            {
+              "startMs": 11606.6,
+              "ms": 10.4
+            },
+            {
+              "startMs": 11689.9,
+              "ms": 10.4
+            },
+            {
+              "startMs": 12681.6,
+              "ms": 10.4
+            },
+            {
+              "startMs": 1073.3,
+              "ms": 10.4
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 1668,
+          "seconds": 13.898,
+          "rate": 120.01,
+          "minRate": 119.75,
+          "p95": 10.2,
+          "p99": 10.4,
+          "longest": 10.4,
+          "overBudget": 0,
+          "over33": 0,
+          "over50": 0
+        },
+        "render": {
+          "frames": 1669,
+          "cpu": {
+            "total": {
+              "samples": 1669,
+              "median": 4.6,
+              "p95": 5.8,
+              "p99": 6.7,
+              "peak": 11.9
+            },
+            "main": {
+              "samples": 1669,
+              "median": 2,
+              "p95": 2.8,
+              "p99": 3.2,
+              "peak": 3.8
+            },
+            "wet": {
+              "samples": 418,
+              "median": 1.6,
+              "p95": 2.2,
+              "p99": 2.5,
+              "peak": 3.2
+            },
+            "probe": {
+              "samples": 763,
+              "median": 1.2,
+              "p95": 1.8,
+              "p99": 2.1,
+              "peak": 2.6
+            },
+            "rear": {
+              "samples": 210,
+              "median": 1.5,
+              "p95": 2,
+              "p99": 2.3,
+              "peak": 2.4
+            },
+            "side": {
+              "samples": 420,
+              "median": 1.4,
+              "p95": 2,
+              "p99": 2.2,
+              "peak": 2.5
+            },
+            "other": {
+              "samples": 1669,
+              "median": 0,
+              "p95": 0.1,
+              "p99": 0.2,
+              "peak": 0.3
+            }
+          },
+          "wetAndProbe": 5,
+          "threeOrMore": 0,
+          "byCell": [
+            {
+              "cell": "290_73",
+              "frames": 1669,
+              "wetAndProbe": 5,
+              "threeOrMore": 0,
+              "cpu": {
+                "total": {
+                  "samples": 1669,
+                  "median": 4.6,
+                  "p95": 5.8,
+                  "p99": 6.7,
+                  "peak": 11.9
+                },
+                "main": {
+                  "samples": 1669,
+                  "median": 2,
+                  "p95": 2.8,
+                  "p99": 3.2,
+                  "peak": 3.8
+                },
+                "wet": {
+                  "samples": 418,
+                  "median": 1.6,
+                  "p95": 2.2,
+                  "p99": 2.5,
+                  "peak": 3.2
+                },
+                "probe": {
+                  "samples": 763,
+                  "median": 1.2,
+                  "p95": 1.8,
+                  "p99": 2.1,
+                  "peak": 2.6
+                },
+                "rear": {
+                  "samples": 210,
+                  "median": 1.5,
+                  "p95": 2,
+                  "p99": 2.3,
+                  "peak": 2.4
+                },
+                "side": {
+                  "samples": 420,
+                  "median": 1.4,
+                  "p95": 2,
+                  "p99": 2.2,
+                  "peak": 2.5
+                },
+                "other": {
+                  "samples": 1669,
+                  "median": 0,
+                  "p95": 0.1,
+                  "p99": 0.2,
+                  "peak": 0.3
+                }
+              }
+            }
+          ],
+          "gpu": {
+            "main": {
+              "samples": 417,
+              "median": 6.227,
+              "p95": 9.35,
+              "p99": 12.392,
+              "peak": 16.775
+            },
+            "side": {
+              "samples": 105,
+              "median": 1.687,
+              "p95": 4.175,
+              "p99": 5.541,
+              "peak": 5.933
+            },
+            "wet": {
+              "samples": 104,
+              "median": 2.093,
+              "p95": 4.46,
+              "p99": 4.961,
+              "peak": 5.069
+            },
+            "rear": {
+              "samples": 52,
+              "median": 2.212,
+              "p95": 5.195,
+              "p99": 5.86,
+              "peak": 5.86
+            },
+            "probe": {
+              "samples": 190,
+              "median": 1.845,
+              "p95": 5.026,
+              "p99": 5.686,
+              "peak": 9.27
+            }
+          }
+        }
+      },
+      "reuse": {
+        "memoryTrace": {
+          "startMs": 7572.199999976157,
+          "endMs": 14875.599999952316,
+          "allocations": {
+            "intervalBytes": 131072,
+            "total": 1223282232,
+            "distant": 49289708,
+            "largestSelf": [
+              [
+                "n1",
+                242363244
+              ],
+              [
+                "bH",
+                94638312
+              ],
+              [
+                "e1",
+                83758848
+              ],
+              [
+                "height",
+                61870260
+              ],
+              [
+                "roadHeight",
+                58203012
+              ],
+              [
+                "setValue",
+                57543252
+              ],
+              [
+                "write",
+                51120432
+              ],
+              [
+                "getParameters",
+                50241948
+              ],
+              [
+                "(anonymous)",
+                29496312
+              ],
+              [
+                "pedestrians",
+                29494872
+              ],
+              [
+                "OW",
+                29361468
+              ],
+              [
+                "hypot",
+                21627876
+              ],
+              [
+                "update",
+                19401184
+              ],
+              [
+                "tick",
+                18886776
+              ],
+              [
+                "C_",
+                18613068
+              ],
+              [
+                "K",
+                18352588
+              ],
+              [
+                "project",
+                16777992
+              ],
+              [
+                "animate",
+                15074380
+              ],
+              [
+                "pose",
+                14418848
+              ],
+              [
+                "positionOn",
+                12715124
+              ]
+            ]
+          },
+          "events": {
+            "MinorGC": {
+              "count": 42,
+              "longest": [
+                {
+                  "ms": 8307.542,
+                  "durationMs": 0.912,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 11091.155,
+                  "durationMs": 0.902,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 9415.136,
+                  "durationMs": 0.884,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 14080.978,
+                  "durationMs": 0.857,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 12214.628,
+                  "durationMs": 0.85,
+                  "type": "MinorGC"
+                }
+              ]
+            },
+            "MajorGC": {
+              "count": 0,
+              "longest": []
+            },
+            "FunctionCall": {
+              "count": 2510,
+              "longest": [
+                {
+                  "ms": 7618.065,
+                  "durationMs": 9.969,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 11051.343,
+                  "durationMs": 9.717,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 12218.06,
+                  "durationMs": 9.597,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 8218.263,
+                  "durationMs": 9.148,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 8883.128,
+                  "durationMs": 9.12,
+                  "type": "FunctionCall"
+                }
+              ]
+            }
+          }
+        },
+        "memoryIntervals": {
+          "worst": {
+            "startMs": 14442.9,
+            "endMs": 15443,
+            "frames": 115
+          },
+          "peaks": [
+            {
+              "startMs": 15384.4,
+              "ms": 41.8
+            },
+            {
+              "startMs": 15426.2,
+              "ms": 16.8
+            },
+            {
+              "startMs": 3124.6,
+              "ms": 10.4
+            },
+            {
+              "startMs": 9032.9,
+              "ms": 10.4
+            },
+            {
+              "startMs": 12907.9,
+              "ms": 10.4
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 1848,
+          "seconds": 15.443,
+          "rate": 119.67,
+          "minRate": 114.99,
+          "p95": 9.7,
+          "p99": 10.3,
+          "longest": 41.8,
+          "overBudget": 2,
+          "over33": 1,
+          "over50": 0
+        },
+        "passesIntervals": {
+          "worst": {
+            "startMs": 3557.3,
+            "endMs": 4559.4,
+            "frames": 120
+          },
+          "peaks": [
+            {
+              "startMs": 1849,
+              "ms": 10.4
+            },
+            {
+              "startMs": 2599,
+              "ms": 10.4
+            },
+            {
+              "startMs": 3574,
+              "ms": 10.4
+            },
+            {
+              "startMs": 4149,
+              "ms": 10.4
+            },
+            {
+              "startMs": 4549,
+              "ms": 10.4
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 1659,
+          "seconds": 13.825,
+          "rate": 120,
+          "minRate": 119.75,
+          "p95": 10.1,
+          "p99": 10.3,
+          "longest": 10.4,
+          "overBudget": 0,
+          "over33": 0,
+          "over50": 0
+        },
+        "render": {
+          "frames": 1661,
+          "cpu": {
+            "total": {
+              "samples": 1661,
+              "median": 4.4,
+              "p95": 5.7,
+              "p99": 6.4,
+              "peak": 10.4
+            },
+            "main": {
+              "samples": 1661,
+              "median": 1.9,
+              "p95": 2.6,
+              "p99": 2.9,
+              "peak": 4
+            },
+            "wet": {
+              "samples": 417,
+              "median": 1.6,
+              "p95": 2.2,
+              "p99": 2.5,
+              "peak": 2.8
+            },
+            "probe": {
+              "samples": 758,
+              "median": 1.1,
+              "p95": 1.8,
+              "p99": 2.1,
+              "peak": 2.4
+            },
+            "rear": {
+              "samples": 208,
+              "median": 1.4,
+              "p95": 1.9,
+              "p99": 2.1,
+              "peak": 2.1
+            },
+            "side": {
+              "samples": 418,
+              "median": 1.3,
+              "p95": 1.8,
+              "p99": 2,
+              "peak": 2.2
+            },
+            "other": {
+              "samples": 1661,
+              "median": 0,
+              "p95": 0.1,
+              "p99": 0.2,
+              "peak": 0.2
+            }
+          },
+          "wetAndProbe": 5,
+          "threeOrMore": 0,
+          "byCell": [
+            {
+              "cell": "290_73",
+              "frames": 1661,
+              "wetAndProbe": 5,
+              "threeOrMore": 0,
+              "cpu": {
+                "total": {
+                  "samples": 1661,
+                  "median": 4.4,
+                  "p95": 5.7,
+                  "p99": 6.4,
+                  "peak": 10.4
+                },
+                "main": {
+                  "samples": 1661,
+                  "median": 1.9,
+                  "p95": 2.6,
+                  "p99": 2.9,
+                  "peak": 4
+                },
+                "wet": {
+                  "samples": 417,
+                  "median": 1.6,
+                  "p95": 2.2,
+                  "p99": 2.5,
+                  "peak": 2.8
+                },
+                "probe": {
+                  "samples": 758,
+                  "median": 1.1,
+                  "p95": 1.8,
+                  "p99": 2.1,
+                  "peak": 2.4
+                },
+                "rear": {
+                  "samples": 208,
+                  "median": 1.4,
+                  "p95": 1.9,
+                  "p99": 2.1,
+                  "peak": 2.1
+                },
+                "side": {
+                  "samples": 418,
+                  "median": 1.3,
+                  "p95": 1.8,
+                  "p99": 2,
+                  "peak": 2.2
+                },
+                "other": {
+                  "samples": 1661,
+                  "median": 0,
+                  "p95": 0.1,
+                  "p99": 0.2,
+                  "peak": 0.2
+                }
+              }
+            }
+          ],
+          "gpu": {
+            "main": {
+              "samples": 415,
+              "median": 6.288,
+              "p95": 11.302,
+              "p99": 12.961,
+              "peak": 14.446
+            },
+            "wet": {
+              "samples": 104,
+              "median": 2.095,
+              "p95": 3.776,
+              "p99": 4.325,
+              "peak": 4.762
+            },
+            "side": {
+              "samples": 104,
+              "median": 1.7,
+              "p95": 3.614,
+              "p99": 4.634,
+              "peak": 4.653
+            },
+            "rear": {
+              "samples": 52,
+              "median": 2.553,
+              "p95": 4.737,
+              "p99": 5.459,
+              "peak": 5.459
+            },
+            "probe": {
+              "samples": 189,
+              "median": 2.095,
+              "p95": 5.121,
+              "p99": 5.588,
+              "peak": 7.601
+            }
+          }
+        }
+      }
+    },
+    "final": {
+      "new": {
+        "memoryTrace": {
+          "startMs": 7581.200000095367,
+          "endMs": 14888.900000023841,
+          "allocations": {
+            "intervalBytes": 131072,
+            "total": 1231125440,
+            "distant": 52436044,
+            "largestSelf": [
+              [
+                "n1",
+                240134916
+              ],
+              [
+                "height",
+                98703064
+              ],
+              [
+                "wH",
+                98701740
+              ],
+              [
+                "e1",
+                83758836
+              ],
+              [
+                "setValue",
+                57543252
+              ],
+              [
+                "roadHeight",
+                57285300
+              ],
+              [
+                "getParameters",
+                53159768
+              ],
+              [
+                "write",
+                44435448
+              ],
+              [
+                "pedestrians",
+                30674916
+              ],
+              [
+                "(anonymous)",
+                27923644
+              ],
+              [
+                "GW",
+                26870988
+              ],
+              [
+                "K",
+                20319636
+              ],
+              [
+                "hypot",
+                19792764
+              ],
+              [
+                "update",
+                19401148
+              ],
+              [
+                "animate",
+                16778348
+              ],
+              [
+                "project",
+                15729372
+              ],
+              [
+                "pose",
+                15205352
+              ],
+              [
+                "C_",
+                14549676
+              ],
+              [
+                "positionOn",
+                13763868
+              ],
+              [
+                "tick",
+                13371244
+              ]
+            ]
+          },
+          "events": {
+            "MinorGC": {
+              "count": 43,
+              "longest": [
+                {
+                  "ms": 11104.914,
+                  "durationMs": 0.892,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 14398.01,
+                  "durationMs": 0.863,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 9320.731,
+                  "durationMs": 0.831,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 14213.956,
+                  "durationMs": 0.798,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 7924.061,
+                  "durationMs": 0.753,
+                  "type": "MinorGC"
+                }
+              ]
+            },
+            "MajorGC": {
+              "count": 0,
+              "longest": []
+            },
+            "FunctionCall": {
+              "count": 2504,
+              "longest": [
+                {
+                  "ms": 11059.554,
+                  "durationMs": 11.188,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 12158.663,
+                  "durationMs": 10.332,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 7626.222,
+                  "durationMs": 8.817,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 12391.265,
+                  "durationMs": 8.332,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 9226.308,
+                  "durationMs": 8.201,
+                  "type": "FunctionCall"
+                }
+              ]
+            }
+          }
+        },
+        "memoryIntervals": {
+          "worst": {
+            "startMs": 14441.2,
+            "endMs": 15451.1,
+            "frames": 117
+          },
+          "peaks": [
+            {
+              "startMs": 15409.9,
+              "ms": 41.2
+            },
+            {
+              "startMs": 8107.9,
+              "ms": 10.4
+            },
+            {
+              "startMs": 41.2,
+              "ms": 10.4
+            },
+            {
+              "startMs": 1432.8,
+              "ms": 10.4
+            },
+            {
+              "startMs": 1482.9,
+              "ms": 10.4
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 1851,
+          "seconds": 15.458,
+          "rate": 119.74,
+          "minRate": 115.85,
+          "p95": 10.1,
+          "p99": 10.4,
+          "longest": 41.2,
+          "overBudget": 1,
+          "over33": 1,
+          "over50": 0
+        },
+        "passesIntervals": {
+          "worst": {
+            "startMs": 8524.8,
+            "endMs": 9526.8,
+            "frames": 120
+          },
+          "peaks": [
+            {
+              "startMs": 9916.4,
+              "ms": 10.4
+            },
+            {
+              "startMs": 33.1,
+              "ms": 10.4
+            },
+            {
+              "startMs": 408.1,
+              "ms": 10.4
+            },
+            {
+              "startMs": 549.8,
+              "ms": 10.4
+            },
+            {
+              "startMs": 1608.1,
+              "ms": 10.4
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 1664,
+          "seconds": 13.868,
+          "rate": 119.99,
+          "minRate": 119.76,
+          "p95": 9.9,
+          "p99": 10.3,
+          "longest": 10.4,
+          "overBudget": 0,
+          "over33": 0,
+          "over50": 0
+        },
+        "render": {
+          "frames": 1666,
+          "cpu": {
+            "total": {
+              "samples": 1666,
+              "median": 4.5,
+              "p95": 5.8,
+              "p99": 6.7,
+              "peak": 9.3
+            },
+            "main": {
+              "samples": 1666,
+              "median": 2,
+              "p95": 2.7,
+              "p99": 3,
+              "peak": 3.4
+            },
+            "wet": {
+              "samples": 417,
+              "median": 1.6,
+              "p95": 2.1,
+              "p99": 2.5,
+              "peak": 3.4
+            },
+            "probe": {
+              "samples": 761,
+              "median": 1.1,
+              "p95": 1.8,
+              "p99": 2,
+              "peak": 2.3
+            },
+            "rear": {
+              "samples": 209,
+              "median": 1.4,
+              "p95": 1.8,
+              "p99": 1.9,
+              "peak": 2
+            },
+            "side": {
+              "samples": 420,
+              "median": 1.3,
+              "p95": 2,
+              "p99": 2.1,
+              "peak": 2.2
+            },
+            "other": {
+              "samples": 1666,
+              "median": 0,
+              "p95": 0.1,
+              "p99": 0.2,
+              "peak": 0.2
+            }
+          },
+          "wetAndProbe": 4,
+          "threeOrMore": 0,
+          "byCell": [
+            {
+              "cell": "290_73",
+              "frames": 1666,
+              "wetAndProbe": 4,
+              "threeOrMore": 0,
+              "cpu": {
+                "total": {
+                  "samples": 1666,
+                  "median": 4.5,
+                  "p95": 5.8,
+                  "p99": 6.7,
+                  "peak": 9.3
+                },
+                "main": {
+                  "samples": 1666,
+                  "median": 2,
+                  "p95": 2.7,
+                  "p99": 3,
+                  "peak": 3.4
+                },
+                "wet": {
+                  "samples": 417,
+                  "median": 1.6,
+                  "p95": 2.1,
+                  "p99": 2.5,
+                  "peak": 3.4
+                },
+                "probe": {
+                  "samples": 761,
+                  "median": 1.1,
+                  "p95": 1.8,
+                  "p99": 2,
+                  "peak": 2.3
+                },
+                "rear": {
+                  "samples": 209,
+                  "median": 1.4,
+                  "p95": 1.8,
+                  "p99": 1.9,
+                  "peak": 2
+                },
+                "side": {
+                  "samples": 420,
+                  "median": 1.3,
+                  "p95": 2,
+                  "p99": 2.1,
+                  "peak": 2.2
+                },
+                "other": {
+                  "samples": 1666,
+                  "median": 0,
+                  "p95": 0.1,
+                  "p99": 0.2,
+                  "peak": 0.2
+                }
+              }
+            }
+          ],
+          "gpu": {
+            "main": {
+              "samples": 416,
+              "median": 6.144,
+              "p95": 8.233,
+              "p99": 11.625,
+              "peak": 13.979
+            },
+            "side": {
+              "samples": 105,
+              "median": 1.868,
+              "p95": 4.27,
+              "p99": 5.666,
+              "peak": 5.771
+            },
+            "wet": {
+              "samples": 104,
+              "median": 2.047,
+              "p95": 3.216,
+              "p99": 4.539,
+              "peak": 4.693
+            },
+            "rear": {
+              "samples": 52,
+              "median": 2.183,
+              "p95": 4.004,
+              "p99": 4.279,
+              "peak": 4.279
+            },
+            "probe": {
+              "samples": 190,
+              "median": 2.345,
+              "p95": 4.567,
+              "p99": 5.899,
+              "peak": 5.9
+            }
+          }
+        }
+      },
+      "reuse": {
+        "memoryTrace": {
+          "startMs": 7578.100000023842,
+          "endMs": 14881.400000095367,
+          "allocations": {
+            "intervalBytes": 131072,
+            "total": 1262586292,
+            "distant": 55851248,
+            "largestSelf": [
+              [
+                "n1",
+                230041896
+              ],
+              [
+                "wH",
+                104600244
+              ],
+              [
+                "height",
+                96605792
+              ],
+              [
+                "e1",
+                90312756
+              ],
+              [
+                "roadHeight",
+                61218148
+              ],
+              [
+                "setValue",
+                57018948
+              ],
+              [
+                "getParameters",
+                51166924
+              ],
+              [
+                "write",
+                48629940
+              ],
+              [
+                "pedestrians",
+                32378592
+              ],
+              [
+                "GW",
+                28181772
+              ],
+              [
+                "(anonymous)",
+                26875144
+              ],
+              [
+                "update",
+                22678260
+              ],
+              [
+                "hypot",
+                18226824
+              ],
+              [
+                "tick",
+                17959036
+              ],
+              [
+                "K",
+                17174060
+              ],
+              [
+                "project",
+                15729348
+              ],
+              [
+                "animate",
+                15074340
+              ],
+              [
+                "pose",
+                14812160
+              ],
+              [
+                "positionOn",
+                14422236
+              ],
+              [
+                "C_",
+                14418588
+              ]
+            ]
+          },
+          "events": {
+            "MinorGC": {
+              "count": 43,
+              "longest": [
+                {
+                  "ms": 7971.778,
+                  "durationMs": 0.899,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 11171.289,
+                  "durationMs": 0.898,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 12254.466,
+                  "durationMs": 0.891,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 12396.217,
+                  "durationMs": 0.89,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 13096.97,
+                  "durationMs": 0.791,
+                  "type": "MinorGC"
+                }
+              ]
+            },
+            "MajorGC": {
+              "count": 0,
+              "longest": []
+            },
+            "FunctionCall": {
+              "count": 2507,
+              "longest": [
+                {
+                  "ms": 11066.851,
+                  "durationMs": 10.263,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 14131.93,
+                  "durationMs": 8.7,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 13066.3,
+                  "durationMs": 8.07,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 12132.007,
+                  "durationMs": 8.031,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 7633.509,
+                  "durationMs": 7.804,
+                  "type": "FunctionCall"
+                }
+              ]
+            }
+          }
+        },
+        "memoryIntervals": {
+          "worst": {
+            "startMs": 14440.8,
+            "endMs": 15458.8,
+            "frames": 117
+          },
+          "peaks": [
+            {
+              "startMs": 15408.7,
+              "ms": 50.1
+            },
+            {
+              "startMs": 7340.1,
+              "ms": 10.4
+            },
+            {
+              "startMs": 9515.1,
+              "ms": 10.4
+            },
+            {
+              "startMs": 10340.1,
+              "ms": 10.4
+            },
+            {
+              "startMs": 13740.1,
+              "ms": 10.4
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 1851,
+          "seconds": 15.467,
+          "rate": 119.68,
+          "minRate": 114.93,
+          "p95": 10.1,
+          "p99": 10.3,
+          "longest": 50.1,
+          "overBudget": 1,
+          "over33": 1,
+          "over50": 1
+        },
+        "passesIntervals": {
+          "worst": {
+            "startMs": 6598.8,
+            "endMs": 7600.9,
+            "frames": 120
+          },
+          "peaks": [
+            {
+              "startMs": 3840.5,
+              "ms": 10.4
+            },
+            {
+              "startMs": 4815.5,
+              "ms": 10.4
+            },
+            {
+              "startMs": 4990.5,
+              "ms": 10.4
+            },
+            {
+              "startMs": 6115.5,
+              "ms": 10.4
+            },
+            {
+              "startMs": 7590.5,
+              "ms": 10.4
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 1666,
+          "seconds": 13.883,
+          "rate": 120.01,
+          "minRate": 119.75,
+          "p95": 10.1,
+          "p99": 10.3,
+          "longest": 10.4,
+          "overBudget": 0,
+          "over33": 0,
+          "over50": 0
+        },
+        "render": {
+          "frames": 1668,
+          "cpu": {
+            "total": {
+              "samples": 1668,
+              "median": 4.5,
+              "p95": 5.8,
+              "p99": 6.5,
+              "peak": 9.9
+            },
+            "main": {
+              "samples": 1668,
+              "median": 2,
+              "p95": 2.7,
+              "p99": 3.1,
+              "peak": 4.1
+            },
+            "wet": {
+              "samples": 418,
+              "median": 1.6,
+              "p95": 2.3,
+              "p99": 2.6,
+              "peak": 3.5
+            },
+            "probe": {
+              "samples": 762,
+              "median": 1.1,
+              "p95": 1.8,
+              "p99": 2.2,
+              "peak": 3.5
+            },
+            "rear": {
+              "samples": 209,
+              "median": 1.5,
+              "p95": 1.9,
+              "p99": 2,
+              "peak": 2.1
+            },
+            "side": {
+              "samples": 420,
+              "median": 1.3,
+              "p95": 1.9,
+              "p99": 2.2,
+              "peak": 2.8
+            },
+            "other": {
+              "samples": 1668,
+              "median": 0,
+              "p95": 0.1,
+              "p99": 0.2,
+              "peak": 0.2
+            }
+          },
+          "wetAndProbe": 5,
+          "threeOrMore": 0,
+          "byCell": [
+            {
+              "cell": "290_73",
+              "frames": 1668,
+              "wetAndProbe": 5,
+              "threeOrMore": 0,
+              "cpu": {
+                "total": {
+                  "samples": 1668,
+                  "median": 4.5,
+                  "p95": 5.8,
+                  "p99": 6.5,
+                  "peak": 9.9
+                },
+                "main": {
+                  "samples": 1668,
+                  "median": 2,
+                  "p95": 2.7,
+                  "p99": 3.1,
+                  "peak": 4.1
+                },
+                "wet": {
+                  "samples": 418,
+                  "median": 1.6,
+                  "p95": 2.3,
+                  "p99": 2.6,
+                  "peak": 3.5
+                },
+                "probe": {
+                  "samples": 762,
+                  "median": 1.1,
+                  "p95": 1.8,
+                  "p99": 2.2,
+                  "peak": 3.5
+                },
+                "rear": {
+                  "samples": 209,
+                  "median": 1.5,
+                  "p95": 1.9,
+                  "p99": 2,
+                  "peak": 2.1
+                },
+                "side": {
+                  "samples": 420,
+                  "median": 1.3,
+                  "p95": 1.9,
+                  "p99": 2.2,
+                  "peak": 2.8
+                },
+                "other": {
+                  "samples": 1668,
+                  "median": 0,
+                  "p95": 0.1,
+                  "p99": 0.2,
+                  "peak": 0.2
+                }
+              }
+            }
+          ],
+          "gpu": {
+            "main": {
+              "samples": 416,
+              "median": 6.294,
+              "p95": 11.007,
+              "p99": 12.643,
+              "peak": 13.938
+            },
+            "wet": {
+              "samples": 104,
+              "median": 2.108,
+              "p95": 3.974,
+              "p99": 4.186,
+              "peak": 5.425
+            },
+            "side": {
+              "samples": 105,
+              "median": 1.729,
+              "p95": 4.675,
+              "p99": 5.585,
+              "peak": 6.007
+            },
+            "rear": {
+              "samples": 52,
+              "median": 2.315,
+              "p95": 5.228,
+              "p99": 5.75,
+              "peak": 5.75
+            },
+            "probe": {
+              "samples": 190,
+              "median": 2.062,
+              "p95": 4.684,
+              "p99": 5.323,
+              "peak": 5.565
+            }
+          }
+        }
+      }
+    }
+  }
+}
