@@ -162,16 +162,23 @@ export async function studyBuild(profile = "scene", traceFlow = false) {
       ],
     ];
   if (traceFlow) {
+    markers["world.ts"].push([
+      "this.crowd.begin();",
+      "window.flowTrace?.people(near);",
+    ]);
     (markers["drive.ts"] ??= []).push(
-      ["  vehicleContact,", "  hullContact,"],
+      ["  vehicleContact,", "  hullContact, hullDistance,"],
       [
         "const fleet = !review",
         `window.flowTrace=(${observeFlow})(traffic,
         (a,b) => overlapsLevel(net,a,a.edge ?? 0,b,b.edge ?? 0), hullContact,
-        (p,i) => p.bus !== undefined ? busBody : cars[trafficModel(p.slot ?? i)]);`,
+        (p,i) => p.bus !== undefined ? busBody : cars[trafficModel(p.slot ?? i)], hullDistance);`,
       ],
       ["stillActors = actors;", "window.flowTrace.frame(actors,view.distant);"],
-      ["for (const h of traffic.horns.splice(0))", "window.flowTrace.step();"],
+      [
+        "for (const h of traffic.horns.splice(0))",
+        "window.flowTrace.step({...bodyCenter(c,spec),edge},spec,c.v);",
+      ],
       [
         "const speed = resolveContact(c, hit, a, a.v);",
         "window.flowTrace.player(a);",

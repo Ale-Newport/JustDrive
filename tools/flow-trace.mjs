@@ -1,6 +1,6 @@
 // Installed only in a temporary Electron build. Test the actual pair of
 // snapshots passed to the renderer, after all fixed steps for this frame.
-export function observeFlow(traffic, sameLevel, contact, body) {
+export function observeFlow(traffic, sameLevel, contact, body, clearance) {
   const near = new Set(),
     seen = new Set(),
     far = new Set();
@@ -13,6 +13,18 @@ export function observeFlow(traffic, sameLevel, contact, body) {
     checks = 0,
     maxNear = 0,
     pedestrians = 0;
+  // One sample per displayed traffic step. Several fixed steps can run
+  // between two frames. Don't count walkers repeatedly on a fast screen.
+  let sampled = 0,
+    samples = 0,
+    walkers = 0,
+    maxWalkers = 0,
+    maxClose = 0;
+  let closestWalker,
+    closestFollower,
+    followed = 0;
+  const foot = { length: 0.39, width: 0.46 };
+  const overlaps = new Set();
   const collisions = new Set(),
     playerContacts = new Set();
   const id = (p) => (p.bus === undefined ? p.slot : "bus-" + p.bus);
@@ -57,11 +69,35 @@ export function observeFlow(traffic, sameLevel, contact, body) {
       }
     },
     // Check road users at each traffic step, including actors off camera.
-    step() {
+    step(player, spec, speed) {
       checks++;
       const all = traffic.participants;
+      let following = false;
       for (let i = 0; i < all.length; i++) {
         const a = all[i];
+        if (player && Math.cos(a.yaw - player.yaw) > 0.94) {
+          const x = player.x - a.x,
+            z = player.z - a.z;
+          const along = x * Math.cos(a.yaw) + z * Math.sin(a.yaw),
+            right = z * Math.cos(a.yaw) - x * Math.sin(a.yaw);
+          if (
+            along > 0 &&
+            along < 32 &&
+            Math.abs(right) < 1.7 &&
+            sameLevel(a, player)
+          ) {
+            following = true;
+            const gap = clearance(a, body(a, i), player, spec);
+            if (!closestFollower || gap < closestFollower.gap)
+              closestFollower = {
+                id: id(a),
+                gap,
+                step: checks,
+                playerMps: speed,
+                followerMps: a.v,
+              };
+          }
+        }
         for (let j = i + 1; j < all.length; j++) {
           const b = all[j];
           if (Math.abs(a.x - b.x) > 16 || Math.abs(a.z - b.z) > 16) continue;
@@ -69,6 +105,43 @@ export function observeFlow(traffic, sameLevel, contact, body) {
             collisions.add([id(a), id(b)].sort().join("/"));
         }
       }
+      if (following) followed++;
+    },
+    people(near) {
+      if (sampled === checks) return;
+      sampled = checks;
+      samples++;
+      let count = 0,
+        close = 0;
+      const all = traffic.participants;
+      for (const { pos, d } of near) {
+        if (d > 170) continue;
+        count++;
+        if (d <= 42) close++;
+        for (let i = 0; i < all.length; i++) {
+          const a = all[i];
+          if (
+            Math.abs(a.x - pos.x) > 10 ||
+            Math.abs(a.z - pos.z) > 10 ||
+            !sameLevel(a, pos)
+          )
+            continue;
+          const gap = clearance(a, body(a, i), pos, foot);
+          if (!closestWalker || gap < closestWalker.gap)
+            closestWalker = {
+              id: id(a),
+              gap,
+              step: checks,
+              x: pos.x,
+              z: pos.z,
+            };
+          if (gap === 0 && contact(a, body(a, i), pos, foot))
+            overlaps.add(id(a));
+        }
+      }
+      walkers += count;
+      maxWalkers = Math.max(maxWalkers, count);
+      maxClose = Math.max(maxClose, close);
     },
     player(p) {
       playerContacts.add(id(p));
@@ -89,6 +162,15 @@ export function observeFlow(traffic, sameLevel, contact, body) {
         pairs: [...collisions],
         playerContacts: [...playerContacts],
         pedestrianContactSteps: pedestrians,
+        following: { steps: followed, closest: closestFollower ?? null },
+        pedestrians: {
+          samples,
+          mean: samples ? +(walkers / samples).toFixed(2) : null,
+          maxWalkers,
+          maxClose,
+          closest: closestWalker ?? null,
+          overlaps: [...overlaps],
+        },
       };
     },
   };
