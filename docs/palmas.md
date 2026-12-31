@@ -1116,6 +1116,20 @@ Se ha prolongado la acera interior junto a los tramos 188703 y 188704. Sus cuatr
 
 Los [ensayos de paso y apoyo](pruebas.md#peatón-y-rebajes-en-los-pasillos-de-guillermo) comprueban la marcha en los dos sentidos y la altura del pavimento. El desnivel de 1,68 m entre las dos posiciones de espera proviene del terreno del simulador. La ortofoto no permite confirmar la pendiente ni la presencia de escalones.
 
+### Copas de los árboles de Felo y pavimento de Hoya
+
+En Felo Monzón se veían dos salientes rectos sobre el revestimiento de madera junto a la galería. Al ocultar solo el follaje desaparecieron. Los rayos desde la cámara atravesaban grupos de hojas vistos casi de canto. El material ahora reduce su opacidad según el ángulo local de las hojas antes de calcular la iluminación de la copa. También llega más luz al interior de las ramas. Las sombras del sol se mantienen independientes de la orientación de la cámara. En Media y Alta se aplica esta corrección a los grupos de hojas, incluidas las filas de Hoya.
+
+![Galería de Felo desde la calzada, con la esquina curva al fondo](media/felo-acera-57.jpg)
+
+Al mirar por los cristales se aprecian líneas de impresión en los lomos de los libros. Las etiquetas de las baldas pierden contraste al alejarse hasta que dejan de ocupar un píxel. El zócalo de cada expositor se calcula solo en el lado del pasillo que puede alcanzar el rayo. En sus 18 cm de profundidad, el límite de inclinación de los rayos permite desplazarse como máximo 90 cm a cada lado del plano medio. El hueco libre hasta la primera balda es de 96 cm por lado. El mobiliario y la distribución de los productos son recreaciones.
+
+En las aceras de los accesos y del paseo de Guillermo se calcula la porción de cada píxel cubierta por una junta en las dos direcciones de las losas de 40 cm. Así las hileras en perspectiva convergen hacia el color medio del suelo y conservan la junta en la dirección que aún se distingue. En los tramos con coordenadas propias junto al bordillo se evita superponer otra cuadrícula. La diferencia de tono entre losas se atenúa a distancia. Las juntas de 9,6 mm son una estimación gráfica.
+
+![Cruce de Hoya del Enamorado y alineaciones de copas](media/hoya-copas-57.jpg)
+
+![Paseo, talud y aparcamiento en la curva de Guillermo](media/guillermo-juntas-57.jpg)
+
 ### Paseo exterior de Guillermo y escaparates de Felo Monzón
 
 ![Pavimento y juntas de los bordillos en la curva de Guillermo, visto desde el lado del talud](media/guillermo-acera-56.jpg)

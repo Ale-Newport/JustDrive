@@ -1742,20 +1742,43 @@ El [observador](../tools/display-uploads.mjs) se activa solo en la prueba de dia
 
 El coste del controlador y de la GPU puede continuar después de que la función de WebGL retorne. La [comparación de Felo](pruebas.md#cuadro-de-instrumentos-y-navegador-en-felo) mide las llamadas y los intervalos de animación por separado. El comprobador de las ocho salidas rechaza los registros con este diagnóstico.
 
+## Reflejos al maniobrar y cadencia a 120 Hz
+
+Las seis caras de la sonda de entorno comparten una posición y la escena muestra el último cubo terminado. En Alta se cambia a marcha lenta por debajo de 1,7 m/s y se vuelve a la cadencia rápida a partir de 2 m/s. A 120 Hz regulares, una cara cada cuatro pasos completa cinco cubos por segundo en vez de diez. A 2 m/s el coche recorrería 40 cm en ese tiempo. El intervalo de la sonda en parado sigue en 85 ms. En el túnel se mantiene la cadencia rápida en movimiento. Entrar o salir, retroceder en el tiempo o saltar más de 50 m descarta la captura incompleta antes de decidir si corresponde dibujar.
+
+El [programador](../apps/web/reflections.ts) adelanta el reflejo del firme hasta dos pasos para situarlo entre las caras a baja velocidad. Una variación de pendiente, balanceo o cámara mantiene prioridad sobre ese reparto. Los espejos visibles conservan su plazo. En la [prueba de cámaras](../tests/fitting.test.ts) se alternan sentidos de marcha, velocidades, frecuencias de presentación, pasos repetidos y pausas.
+
+El [reloj de física](../apps/web/physics-clock.ts) conserva hasta 2,25 ms adicionales de saldo cuando un intervalo cercano a un paso de 120 Hz acaba de completar el segundo paso. Permite absorber el par de 10,4 y 6,3 ms. El saldo total en ese caso queda por debajo de 10,584 ms. Con tres o más pasos disponibles se conserva el umbral anterior de 0,5 ms. Para reproducir las trazas de la revisión con 0,5 ms, usar `tools/study-clock.mjs --from-half-ms`. El analizador incluye en el cálculo de la fase inicial el margen de esa versión y vuelve a comprobar todos los incrementos de la referencia.
+
+```sh
+node --import tsx --test tests/fitting.test.ts tests/physics-clock.test.ts
+node tools/benchmark-desktop.mjs --mall --sunset --trace-gpu --trace-clock --trace-programs > .cache/felo-tarde.log
+node tools/benchmark-desktop.mjs --moving --night --crawl --trace-gpu --trace-clock --trace-programs > .cache/hoya-noche.log
+node --import tsx tools/study-clock.mjs .cache/felo-tarde.log .cache/hoya-noche.log
+node --import tsx --test tests/payload.test.ts tests/guillermo-parking.test.ts
+```
+
 ## Comparar el coste de los escaparates de Felo Monzón
 
 Con Vite en el puerto 5173 y el historial de Git disponible, preparar la referencia local en una carpeta nueva. Ejecutar en serie con el equipo libre.
 
 ```sh
 ref=$(mktemp -d .cache/galeria-XXXXXX)
-git archive 55dde78 -- core apps/web package.json | tar -xf - -C "$ref"
-node tools/park-front.mjs --mall --shop-gpu="$ref" --night --rain sliding southDoors galeria
+git archive 9c20a89 -- core apps/web package.json | tar -xf - -C "$ref"
+for view in southDoors facade mall
+do
+  node tools/park-front.mjs --mall --shop-gpu="$ref" --night --rain "$view"
+done
 node tools/windscreen.mjs .cache/vidrio-control --gpu
 ```
 
 [El ensayo de la galería](../tools/shop-cost.mjs) fija la cámara, la iluminación, los objetos y las texturas auxiliares a 1920 × 1080. Sustituye el fragmento `shopWindow` del material comercial y conserva los demás programas. Antes de medir, exige que cambie algún píxel del destino HDR respecto a la referencia y que dos lecturas del material actual coincidan. Cronometra solo el dibujo de la vista principal, con las sombras ya calculadas. El [muestreo por parejas](../tools/paired-gpu.mjs) se comparte con el ensayo del parabrisas. Tras 24 dibujos de preparación alterna 96 parejas en ambos órdenes y recoge las consultas pendientes en imágenes posteriores. Una diferencia positiva significa que tardó más el material actual.
 
+Los tres encuadres se miden por separado y se conservan los rechazos anteriores a las consultas de GPU. Si aparece `unstable`, se registra la lectura rechazada. Para comparar la revisión anterior con su propia referencia se puede usar `55dde78` y las cámaras `sliding`, `southDoors` y `galeria` desde el código de `9c20a89`. Con el cambio más reciente en las baldas, la cámara `sliding` muestra cero píxeles diferentes respecto a `9c20a89` y el control la rechaza.
+
 ## Cadencia de la física frente a la del navegador
+
+La descripción siguiente corresponde al margen de 0,5 ms de la revisión `9c20a89`. El [ajuste de 2,25 ms](#reflejos-al-maniobrar-y-cadencia-a-120-hz) solo cambia el caso de dos pasos disponibles.
 
 El integrador usa pasos de 1/120 s. A 120 Hz, una secuencia de intervalos de 8,3, 8,4 y 8,3 ms puede alternar entre repetir una postura y avanzar dos pasos en la imagen siguiente. El efecto se aprecia también con FPS altos. `PhysicsClock` acumula los segundos que recibe del bucle de conducción, con el mismo límite de 180 ms por imagen. Si cabe un paso más de lo que indica el intervalo redondeado al múltiplo más cercano y acaba de vencer hace menos de 0,5 ms, se deja pendiente. Se conserva el saldo completo, incluida la pequeña corrección de redondeo de coma flotante. En marcha, el desfase queda por debajo de un paso más 0,5 ms. La cámara libre y la reproducción de incidentes usan sus propios tiempos.
 
@@ -1916,6 +1939,12 @@ El [comprobador](../tools/high-routes.mjs) escribe el informe aunque incumpla el
 También admite seis rutas de archivos de registro, en orden de Escaleritas, Doctor Juan Díaz Rodríguez, Hoya y Felo de noche, y Hoya y Felo al atardecer. Los registros deben proceder de la misma compilación. Se verifica la cabecera de equipo, la calle, el ajuste de calidad, el movimiento, las distancias, las muestras y el cierre. Los archivos antiguos no contienen la huella de compilación. Al lanzar Electron directamente se comprueba que la entrada de `dist` no cambie entre salidas. Se excluyen del informe las trazas internas de renderizado y las fuentes de programas modificadas.
 
 En cada salida, `memoryPeaks` conserva el valor y el número de la muestra del máximo observado del proceso principal, la pestaña y el proceso de GPU en KiB. Se suman solo procesos del mismo tipo en la misma muestra. El montón de JavaScript se expresa en bytes cuando el navegador lo comunica. Se excluyen el menú y el cierre. Los registros antiguos sin muestras de memoria siguen siendo válidos. Los máximos pueden corresponder a instantes distintos. El proceso de GPU puede compartir memoria con otros procesos y su tamaño residente no determina el consumo de VRAM.
+
+Con `--windows`, el [informe](pruebas.md#cambio-de-orden-y-memoria-de-la-gc-23) conserva además cada ventana de muestreo. Se puede recalcular con seis registros ya recogidos sin volver a abrir Electron. La opción añade `memoryWindows` a cada salida y deja intacto el resumen continuo. Para cada muestra anota velocidad, número de intervalos, p99 y máximo en ms, ocupación por tipo de proceso en KiB y tamaño del montón JavaScript en bytes si está disponible. Las muestras empiezan en cero. Durante el hueco entre dos ventanas el contador continuo sigue activo.
+
+```sh
+node tools/high-routes.mjs --windows .cache/run57-{1..6}.log > .cache/windows57.json
+```
 
 ### Sectores ocultos y cambio de origen
 

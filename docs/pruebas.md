@@ -1,5 +1,96 @@
 # Validación de JustDrive
 
+## Alta con el nuevo reparto de reflejos en marcha lenta
+
+Ocho salidas en serie en un Apple M2 Max, el 31 de diciembre de 2026. La [compilación de producción](alta-57.json) `index-CkpylxZ2` usa el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, tráfico alto y lluvia inicial de 3 mm. En la GC-23 se repite el perfil de cada sentido. Los cuatro recorridos urbanos empiezan con perfil nuevo. La última columna compara los [resultados previos](alta-56.json).
+
+| Salida | Media FPS | Peor segundo FPS | p99 | Máximo | Intervalos > 16,77 ms | Excesos previos |
+|---|---:|---:|---:|---:|---:|---:|
+| Escaleritas · primer inicio | 120 | 119,75 | 10,3 ms | 10,4 ms | 0 | 0 |
+| Escaleritas · repetición | 120 | 119,75 | 10,3 ms | 10,5 ms | 0 | 0 |
+| Doctor Juan Díaz Rodríguez · primer inicio | 116,69 | 106,22 | 16,7 ms | 18,6 ms | 13 | 0 |
+| Doctor Juan Díaz Rodríguez · repetición | 119,7 | 116,77 | 10,3 ms | 16,9 ms | 1 | 0 |
+| Hoya del Enamorado · noche | 119,9 | 113,82 | 10,3 ms | 17,2 ms | 2 | 1 |
+| Pintor Felo Monzón · noche | 119,99 | 119,28 | 10,4 ms | 10,9 ms | 0 | 0 |
+| Hoya del Enamorado · atardecer | 120 | 119,74 | 10,3 ms | 10,4 ms | 0 | 0 |
+| Pintor Felo Monzón · atardecer | 120,01 | 119,27 | 10,4 ms | 11 ms | 0 | 0 |
+
+En 341,365 s se registraron **119,83 FPS de media y 106,22 en el peor segundo**. De 40.907 intervalos, 16 (0,039 %) superaron 16,77 ms y ninguno superó 33,43 ms. El intervalo máximo fue de 18,6 ms. Se mantuvieron los 1920 × 1080 y no se registraron enlaces de programas WebGL después de iniciar la marcha.
+
+### Cambio de orden y memoria de la GC-23
+
+La primera serie empeoró respecto a la anterior, de un exceso a 16. Hubo 13 en la primera salida de Doctor Juan Díaz Rodríguez, uno al repetirla y dos en Hoya de noche. El peor segundo de Doctor Juan Díaz comenzó a los 8,316 s y el mayor intervalo apareció a los 11,548 s. En Hoya se registraron 17,0 y 17,2 ms a los 5,469 y 6,085 s.
+
+Al [cambiar el orden](alta-57b.json) se inició primero Hoya al atardecer, seguida de Felo de noche, Felo al atardecer, Hoya de noche, Doctor Juan Díaz y Escaleritas. Se mantuvieron el mismo ejecutable, la resolución y las condiciones de tráfico y lluvia. En los 40.906 intervalos de esta segunda serie hubo **120 FPS de media, 118,76 en el peor segundo y ningún intervalo superior a 16,77 ms**. El mayor fue de 14,7 ms en Hoya de noche a los 62,025 s. La [serie anterior en ese orden](alta-56b.json) había dado 407 excesos de 39.945.
+
+En las dieciséis salidas se observaron **16 excesos de 81.813 intervalos** (0,020 %). En la revisión anterior se registraron 408 de 81.159 (0,503 %). Se superaron los 60 FPS en todos los segundos medidos. Sigue sin cumplirse el objetivo de mantener cada intervalo dentro del presupuesto en ambas series. Las diferencias de orden y el carácter variable de las pausas impiden atribuir al cambio de reflejos toda la variación.
+
+Se analizaron [64 ventanas de Doctor Juan Díaz Rodríguez](gc23-memoria-57.json) a partir de las dos últimas revisiones y los dos órdenes. En el primer inicio de la serie con 13 excesos, las ventanas 4 a 7 registraron máximos de 17,5, 18,2, 18,6 y 17,5 ms. En la repetición al final de las salidas urbanas las mismas ventanas del perfil nuevo tuvieron un máximo de 10,4 ms. En la ventana 6 la memoria residente de la pestaña fue de 2.450 y 2.447 MiB respectivamente, y la del proceso de GPU fue de 1.029 y 1.033 MiB. La diferencia de cadencia aparece con niveles de memoria similares. Estas lecturas de fin de ventana no identifican una causa ni miden la memoria de vídeo.
+
+### Intervalos de pantalla y pasos de física
+
+Se observó una regresión durante el primer ensayo de la sonda lenta en Felo al atardecer. Con el margen de 0,5 ms de la versión publicada, de 7.738 intervalos hubo 810 sin avance de física y otros 810 con dos pasos. La cadencia media ocultaba el salto. En 77 de las 91 imágenes en las que coincidieron el reflejo del firme y la sonda se ejecutaron dos pasos.
+
+Al [reproducir diez trazas](reflejos-57.json) con las mismas marcas del navegador y el [nuevo margen](ingenieria.md#reflejos-al-maniobrar-y-cadencia-a-120-hz), se conservaron los 57.573 pasos de integración en 57.539 intervalos.
+
+| Medida | Margen de 0,5 ms | Margen de 2,25 ms para el segundo paso |
+|---|---:|---:|
+| Sin paso | 811 | 0 |
+| Con un paso | 55.883 | 57.505 |
+| Con dos pasos | 845 | 34 |
+| Pasos distintos de uno entre 40.040 intervalos a 120 Hz ±0,5 ms | 14 | 0 |
+
+Las diez trazas incluyen seis salidas de la revisión anterior, dos recorridos con consultas de GPU y dos del primer ensayo. En la repetición calculada, los 7.738 intervalos de Felo avanzaron un paso cada uno. El saldo máximo de esa traza fue de 9,817 ms y el del conjunto de 10,583 ms. Se conserva el tiempo acumulado y el integrador sigue a 120 Hz. El coste posible es hasta 1,75 ms adicionales de retraso para presentar el siguiente paso. No se midió la latencia física de la pantalla.
+
+En los dos recorridos finales de Electron con registro del reloj, en Felo se midieron 7.804 avances simples y uno doble. En Hoya los 8.772 avances fueron simples. Ninguno repitió postura por falta de un paso de integración.
+
+### Reflejos al maniobrar con tráfico y lluvia
+
+Se midieron por separado las vistas auxiliares y la GPU, con una consulta por cada cuatro dibujos de cada tipo. Se compara la revisión `9c20a89` con `f46f4c6` en los [perfiles de ejecución](reflejos-57.json). Los dos recorridos incluyen también los cambios en el material de los edificios, las aceras y las copas. Los p95 están en ms. El de CPU recoge el tiempo transcurrido en el renderizado y el de GPU incluye posibles esperas en la cola de trabajo.
+
+| Recorrido | Imágenes | Con dos o más vistas auxiliares | Sonda y firme juntos | Caras de la sonda | p95 CPU total | p95 GPU principal | p95 GPU firme |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Felo al atardecer, anterior | 7.765 | 1.770 | 15 | 3.613 | 7,8 | 10,289 | 5,128 |
+| Felo al atardecer, actual | 7.806 | 54 | 16 | 1.895 | 7,4 | 13,068 | 5,308 |
+| Hoya de noche, anterior | 8.798 | 1.286 | 22 | 4.045 | 7,2 | 13,600 | 7,079 |
+| Hoya de noche, actual | 8.773 | 668 | 20 | 2.113 | 6,7 | 15,019 | 6,550 |
+
+Hubo menos coincidencias con los espejos. Las coincidencias entre sonda y firme pasaron de 37 a 36. La mejora del p95 de CPU vino acompañada de una **subida del p95 de GPU de la vista principal en ambos recorridos**. En Felo, entre 35 y 56 s, el mayor p95 por segundo pasó de 13,335 a 21,946 ms. En Hoya, entre 13 y 26 s, de 16,666 a 19,729 ms. Un ensayo intermedio con `02ab0bd` registró un máximo de GPU de 78,108 ms en la vista principal de Felo. En el ensayo final bajó a 22,897 ms. Estas consultas no miden el intervalo entre imágenes que usa la tabla de las dieciséis salidas.
+
+La [prueba de cámaras](../tests/fitting.test.ts) comprueba el cambio de sentido, la entrada y salida de túnel y la recuperación del desfase entre reflejos al cambiar la pendiente. A 120 Hz constantes, en cuatro segundos con velocidad de 1,3 o −1,6 m/s no coincidieron dos vistas auxiliares. A 4 m/s coincidieron en 60 imágenes. Con pausas o una frecuencia de 60 Hz se siguen solapando tareas.
+
+### Coste de las baldas y los zócalos de Felo
+
+La [comparación de materiales](galerias-57.json) muestra una reducción de unos 0,33 ms en el acceso sur y dos regresiones en vistas más abiertas. En cada fila se hicieron tres series de 96 parejas en Chrome, en Alta a 1920 × 1080, de noche y con lluvia. Los números son las medianas de la resta del tiempo de GPU con el material de `9c20a89` al tiempo con el de `f46f4c6`. La composición de [la calle y las copas](palmas.md#copas-de-los-árboles-de-felo-y-pavimento-de-hoya) fue la misma para cada pareja.
+
+| Cámara fija | Píxeles HDR distintos | Serie 1 | Serie 2 | Serie 3 |
+|---|---:|---:|---:|---:|
+| Acceso sur | 4.962 | −0,3317 ms | −0,3222 ms | −0,3300 ms |
+| Fachada en perspectiva | 268 | +0,0896 ms | +0,0879 ms | +0,1020 ms |
+| Conjunto del centro comercial | 325–328 | +0,1943 ms | +0,1809 ms | +0,1984 ms |
+
+El p95 del acceso sur bajó en las tres series, entre 0,24 y 1,10 ms. En la vista general subió hasta 1,38 ms en la primera serie. Los tiempos incluyen la vista HDR principal con sombras fijas. Falta aislar la divergencia entre píxeles de baldas contiguas y el coste de los rótulos en planos lejanos.
+
+El [control de repetibilidad](ingenieria.md#comparar-el-coste-de-los-escaparates-de-felo-monzón) rechazó antes de cronometrar una lectura por cámara, con dos, uno y un píxel inestables, respectivamente. Se conservó el registro de los tres descartes. En las nueve series admitidas, las dos lecturas del material actual coincidieron píxel a píxel. En la exploración previa se descartó la vista de puertas correderas por quedar sin cambios visibles y se detectaron pequeñas variaciones al repetir los dibujos del suelo incluso con la versión anterior del pavimento. La causa de esas diferencias sigue pendiente.
+
+### Pasajeros y maletero en la frenada de Guillermo
+
+En Hoya del Enamorado se ensayaron [84 entradas al paso interior](carga-57.json) con la berlina de 1.540 kg. Se mantuvieron el desplazamiento inicial de ±30 cm, el giro, el pedal al 57 %, el firme seco o con 3 mm de agua y la detección en la marca de −8,60 m del [ensayo anterior](#velocidad-y-carga-al-frenar-en-guillermo). Al cambiar la carga se desplazó el centro de masa del vehículo. Se corrigieron tanto la posición inicial como la referencia de detección para mantener el mismo punto de la carrocería sobre ambas marcas.
+
+| Carga adicional | Peso en el eje delantero | Desplazamiento del centro de masa hacia delante | 1,60 m/s | 1,85 m/s | 2,15 m/s |
+|---|---:|---:|---:|---:|---:|
+| Ninguna | 49,00 % | 0 mm | 0,933–0,950 | 0,750–0,758 | 0,583–0,600 |
+| 75 kg centrados | 49,00 % | 0 mm | 0,933–0,950 | 0,742–0,750 | 0,575–0,583 |
+| 225 kg centrados | 49,00 % | 0 mm | 0,917–0,942 | 0,733–0,742 | 0,558–0,567 |
+| 150 kg delante | 50,77 % | +50 mm | 0,925–0,942 | 0,733–0,750 | 0,567–0,575 |
+| 150 kg detrás | 46,82 % | −62 mm | 0,917–0,942 | 0,733–0,750 | 0,567–0,575 |
+| 150 kg en maletero | 43,73 % | −150 mm | 0,917–0,942 | 0,733–0,750 | 0,567–0,575 |
+| 150 kg detrás y 75 kg en maletero | 44,39 % | −131 mm | 0,917–0,933 | 0,733–0,742 | 0,558–0,567 |
+
+Las tres últimas columnas expresan en segundos cuánto tiempo transcurrió sin frenar hasta la primera invasión de la línea a cada velocidad inicial. Se acotó el cambio de signo del margen delantero a un paso de 1/120 s. A 1,85 m/s, mover los 150 kg de las plazas delanteras al maletero redujo el porcentaje de carga delantera en 7,04 puntos, con el mismo intervalo de tiempos de invasión en la resolución del ensayo. El primer exceso cambió en uno de los 36 casos centrados respecto a la revisión anterior. Con 75 kg, a 2,15 m/s, en mojado y a −30 cm se pasó del paso 70 al 71.
+
+El [modelo de carga](../core/payload.ts) suma las masas y sus momentos, corrige el reparto entre ejes y aplica el teorema de ejes paralelos a la inercia de guiñada. Conserva las ruedas, la masa no suspendida, la referencia de carga de los neumáticos y la capacidad térmica de los frenos. Se comprobó el apoyo estático de las 12 carrocerías. Las posiciones de los ocupantes y el equipaje son aproximaciones simétricas. Se usa en el banco de pruebas. Quedan pendientes el selector en la práctica, el descentrado lateral y la validación con mediciones reales.
+
 ## Alta con el nuevo reloj de física y las galerías de Felo
 
 Ocho salidas en serie en un Apple M2 Max, el 31 de diciembre de 2026. La [compilación de producción](alta-56.json) `index-DDo9QqqI` usa el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, tráfico alto y lluvia inicial de 3 mm. En la GC-23 se repite el perfil de cada sentido. Los cuatro recorridos urbanos empiezan con perfil nuevo. La última columna compara los [resultados previos](alta-55.json).

@@ -1,0 +1,223 @@
+{
+  "current": "f46f4c6",
+  "reference": "9c20a89",
+  "view": "HDR",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "night": true,
+  "rainMm": 3,
+  "warmup": 24,
+  "time": "ms",
+  "views": [
+    "southDoors",
+    "facade",
+    "mall"
+  ],
+  "excludedBeforeQueries": [
+    {
+      "file": "shot57-southDoors-1.log",
+      "changed": 4962,
+      "unstable": 2
+    },
+    {
+      "file": "shot57-facade-2.log",
+      "changed": 268,
+      "unstable": 1
+    },
+    {
+      "file": "shot57-mall-2.log",
+      "changed": 325,
+      "unstable": 1
+    }
+  ],
+  "runs": [
+    [
+      {
+        "view": "southDoors",
+        "changed": 4962,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 5.0807,
+          "p95": 10.1565
+        },
+        "control": {
+          "count": 96,
+          "median": 5.3998,
+          "p95": 10.6747
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.3317,
+          "p95": 1.8395
+        }
+      },
+      {
+        "view": "facade",
+        "changed": 268,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 6.169,
+          "p95": 12.7632
+        },
+        "control": {
+          "count": 96,
+          "median": 6.1098,
+          "p95": 11.0274
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": 0.0896,
+          "p95": 3.8276
+        }
+      },
+      {
+        "view": "mall",
+        "changed": 328,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 6.2671,
+          "p95": 13.8364
+        },
+        "control": {
+          "count": 96,
+          "median": 6.0735,
+          "p95": 12.4594
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": 0.1943,
+          "p95": 3.7085
+        }
+      }
+    ],
+    [
+      {
+        "view": "southDoors",
+        "changed": 4962,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 5.0786,
+          "p95": 10.6421
+        },
+        "control": {
+          "count": 96,
+          "median": 5.4055,
+          "p95": 10.8804
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.3222,
+          "p95": 2.0353
+        }
+      },
+      {
+        "view": "facade",
+        "changed": 268,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 6.1133,
+          "p95": 12.4187
+        },
+        "control": {
+          "count": 96,
+          "median": 6.0387,
+          "p95": 13.6026
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": 0.0879,
+          "p95": 0.9936
+        }
+      },
+      {
+        "view": "mall",
+        "changed": 325,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 6.3213,
+          "p95": 12.9339
+        },
+        "control": {
+          "count": 96,
+          "median": 6.1429,
+          "p95": 12.1819
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": 0.1809,
+          "p95": 5.4606
+        }
+      }
+    ],
+    [
+      {
+        "view": "southDoors",
+        "changed": 4962,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 5.1046,
+          "p95": 10.24
+        },
+        "control": {
+          "count": 96,
+          "median": 5.4169,
+          "p95": 11.3404
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.33,
+          "p95": 2.7107
+        }
+      },
+      {
+        "view": "facade",
+        "changed": 268,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 6.1894,
+          "p95": 13.0916
+        },
+        "control": {
+          "count": 96,
+          "median": 6.109,
+          "p95": 12.9027
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": 0.102,
+          "p95": 2.7858
+        }
+      },
+      {
+        "view": "mall",
+        "changed": 325,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 6.339,
+          "p95": 12.947
+        },
+        "control": {
+          "count": 96,
+          "median": 6.1472,
+          "p95": 13.3592
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": 0.1984,
+          "p95": 4.5346
+        }
+      }
+    ]
+  ]
+}

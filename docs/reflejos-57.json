@@ -1,0 +1,1405 @@
+{
+  "hardware": "Apple M2 Max",
+  "os": "darwin arm64",
+  "method": "--trace-gpu --trace-clock --trace-programs",
+  "versions": {
+    "56": "9c20a89",
+    "57": "Ensayo con sonda lenta y margen de 0,5 ms",
+    "57b": "02ab0bd",
+    "57c": "f46f4c6"
+  },
+  "passes": [
+    {
+      "name": "pass56sunset-mall.log",
+      "frames": 7765,
+      "auxiliary0": 1002,
+      "auxiliary2plus": 1770,
+      "auxiliary3plus": 0,
+      "wetAndProbe": 15,
+      "masks": {
+        "2": 1076,
+        "4": 104,
+        "0": 1002,
+        "8": 1119,
+        "1": 2694,
+        "3": 15,
+        "9": 866,
+        "5": 38,
+        "6": 851
+      },
+      "calls": {
+        "probe": 3613,
+        "wet": 1942,
+        "rear": 993,
+        "side": 1985
+      },
+      "cpu": {
+        "total": {
+          "samples": 7765,
+          "median": 5.7,
+          "p95": 7.8,
+          "p99": 8.6,
+          "peak": 10.8
+        },
+        "main": {
+          "samples": 7765,
+          "median": 2.9,
+          "p95": 3.7,
+          "p99": 4.2,
+          "peak": 5.1
+        },
+        "wet": {
+          "samples": 1942,
+          "median": 2.4,
+          "p95": 3,
+          "p99": 3.3,
+          "peak": 3.8
+        },
+        "probe": {
+          "samples": 3613,
+          "median": 1,
+          "p95": 2.8,
+          "p99": 3.3,
+          "peak": 3.9
+        },
+        "rear": {
+          "samples": 993,
+          "median": 1.1,
+          "p95": 1.9,
+          "p99": 2.3,
+          "peak": 2.6
+        },
+        "side": {
+          "samples": 1985,
+          "median": 1.4,
+          "p95": 2.1,
+          "p99": 2.4,
+          "peak": 2.8
+        },
+        "other": {
+          "samples": 7765,
+          "median": 0,
+          "p95": 0.1,
+          "p99": 0.2,
+          "peak": 0.2
+        }
+      },
+      "gpu": {
+        "main": {
+          "samples": 1941,
+          "median": 6.051,
+          "p95": 10.289,
+          "p99": 14.545,
+          "peak": 22.169
+        },
+        "side": {
+          "samples": 496,
+          "median": 3.112,
+          "p95": 5.747,
+          "p99": 6.879,
+          "peak": 8.914
+        },
+        "wet": {
+          "samples": 485,
+          "median": 3.314,
+          "p95": 5.128,
+          "p99": 5.889,
+          "peak": 6.383
+        },
+        "rear": {
+          "samples": 248,
+          "median": 3.044,
+          "p95": 4.815,
+          "p99": 5.447,
+          "peak": 6.584
+        },
+        "probe": {
+          "samples": 903,
+          "median": 3.087,
+          "p95": 5.335,
+          "p99": 6.175,
+          "peak": 7.609
+        }
+      },
+      "slowest": {
+        "frame": 4431,
+        "startMs": 36923.9,
+        "spanMs": 11,
+        "inRenderMs": 6.8,
+        "outsideRenderMs": 4.2,
+        "cell": "283_74",
+        "distanceM": 54.53,
+        "passesMs": {
+          "main": 2.5,
+          "wet": 1.9,
+          "rear": 1.1,
+          "other": 0.1
+        }
+      },
+      "window": [
+        35,
+        56
+      ],
+      "mainP95": 13.335
+    },
+    {
+      "name": "pass56night-moving.log",
+      "frames": 8798,
+      "auxiliary0": 450,
+      "auxiliary2plus": 1286,
+      "auxiliary3plus": 0,
+      "wetAndProbe": 22,
+      "masks": {
+        "2": 1928,
+        "8": 1317,
+        "4": 808,
+        "3": 22,
+        "0": 450,
+        "5": 322,
+        "1": 3009,
+        "9": 692,
+        "10": 250
+      },
+      "calls": {
+        "probe": 4045,
+        "wet": 2200,
+        "rear": 1130,
+        "side": 2259
+      },
+      "cpu": {
+        "total": {
+          "samples": 8798,
+          "median": 5.4,
+          "p95": 7.2,
+          "p99": 8,
+          "peak": 10.9
+        },
+        "main": {
+          "samples": 8798,
+          "median": 2.5,
+          "p95": 3.3,
+          "p99": 3.6,
+          "peak": 4.8
+        },
+        "wet": {
+          "samples": 2200,
+          "median": 2,
+          "p95": 2.6,
+          "p99": 2.8,
+          "peak": 3.3
+        },
+        "probe": {
+          "samples": 4045,
+          "median": 1.3,
+          "p95": 2.3,
+          "p99": 2.6,
+          "peak": 3.6
+        },
+        "rear": {
+          "samples": 1130,
+          "median": 1.6,
+          "p95": 2.5,
+          "p99": 2.7,
+          "peak": 2.8
+        },
+        "side": {
+          "samples": 2259,
+          "median": 1.7,
+          "p95": 2.4,
+          "p99": 2.7,
+          "peak": 3.1
+        },
+        "other": {
+          "samples": 8798,
+          "median": 0,
+          "p95": 0.1,
+          "p99": 0.2,
+          "peak": 0.2
+        }
+      },
+      "gpu": {
+        "main": {
+          "samples": 2199,
+          "median": 7.035,
+          "p95": 13.6,
+          "p99": 19.933,
+          "peak": 25.916
+        },
+        "side": {
+          "samples": 564,
+          "median": 3.703,
+          "p95": 6.083,
+          "p99": 7.173,
+          "peak": 15.752
+        },
+        "wet": {
+          "samples": 550,
+          "median": 4.533,
+          "p95": 7.079,
+          "p99": 8.694,
+          "peak": 9.409
+        },
+        "rear": {
+          "samples": 282,
+          "median": 3.706,
+          "p95": 6.261,
+          "p99": 6.935,
+          "peak": 7.986
+        },
+        "probe": {
+          "samples": 1011,
+          "median": 4.345,
+          "p95": 6.876,
+          "p99": 8.287,
+          "peak": 27.998
+        }
+      },
+      "slowest": {
+        "frame": 1966,
+        "startMs": 16382.2,
+        "spanMs": 10.8,
+        "inRenderMs": 6,
+        "outsideRenderMs": 4.8,
+        "cell": "286_71",
+        "distanceM": 20.82,
+        "passesMs": {
+          "main": 2.7,
+          "rear": 1.8,
+          "other": 0.1
+        }
+      },
+      "window": [
+        13,
+        26
+      ],
+      "mainP95": 16.666
+    },
+    {
+      "name": "pass57sunset-mall.log",
+      "frames": 7739,
+      "auxiliary0": 1478,
+      "auxiliary2plus": 917,
+      "auxiliary3plus": 7,
+      "wetAndProbe": 91,
+      "masks": {
+        "4": 859,
+        "3": 90,
+        "8": 1686,
+        "2": 1822,
+        "0": 1478,
+        "5": 252,
+        "1": 977,
+        "6": 6,
+        "9": 511,
+        "12": 32,
+        "14": 3,
+        "10": 19,
+        "13": 3,
+        "7": 1
+      },
+      "calls": {
+        "probe": 1834,
+        "wet": 1941,
+        "rear": 1156,
+        "side": 2254
+      },
+      "cpu": {
+        "total": {
+          "samples": 7739,
+          "median": 6,
+          "p95": 8.2,
+          "p99": 9.1,
+          "peak": 12.4
+        },
+        "main": {
+          "samples": 7739,
+          "median": 3.1,
+          "p95": 4.1,
+          "p99": 4.5,
+          "peak": 5.9
+        },
+        "wet": {
+          "samples": 1941,
+          "median": 2.6,
+          "p95": 3.5,
+          "p99": 3.8,
+          "peak": 4.1
+        },
+        "probe": {
+          "samples": 1834,
+          "median": 1,
+          "p95": 3.1,
+          "p99": 3.7,
+          "peak": 4.2
+        },
+        "rear": {
+          "samples": 1156,
+          "median": 1.5,
+          "p95": 2.1,
+          "p99": 2.4,
+          "peak": 2.9
+        },
+        "side": {
+          "samples": 2254,
+          "median": 1.6,
+          "p95": 2.3,
+          "p99": 2.6,
+          "peak": 4
+        },
+        "other": {
+          "samples": 7739,
+          "median": 0,
+          "p95": 0.1,
+          "p99": 0.2,
+          "peak": 0.2
+        }
+      },
+      "gpu": {
+        "main": {
+          "samples": 1934,
+          "median": 6.86,
+          "p95": 13.396,
+          "p99": 21.448,
+          "peak": 38.464
+        },
+        "side": {
+          "samples": 565,
+          "median": 4.087,
+          "p95": 7.277,
+          "p99": 9.476,
+          "peak": 10.181
+        },
+        "wet": {
+          "samples": 485,
+          "median": 3.42,
+          "p95": 6.456,
+          "p99": 8.555,
+          "peak": 9.153
+        },
+        "rear": {
+          "samples": 289,
+          "median": 4.264,
+          "p95": 7.721,
+          "p99": 10.08,
+          "peak": 11.204
+        },
+        "probe": {
+          "samples": 458,
+          "median": 3.983,
+          "p95": 7.49,
+          "p99": 9.643,
+          "peak": 11.225
+        }
+      },
+      "slowest": {
+        "frame": 5685,
+        "startMs": 47376.9,
+        "spanMs": 13.2,
+        "inRenderMs": 12.4,
+        "outsideRenderMs": 0.8,
+        "cell": "283_74",
+        "distanceM": 68.23,
+        "passesMs": {
+          "main": 3.4,
+          "wet": 3.5,
+          "other": 0
+        }
+      },
+      "window": [
+        35,
+        56
+      ],
+      "mainP95": 21.654
+    },
+    {
+      "name": "pass57night-moving.log",
+      "frames": 8767,
+      "auxiliary0": 1241,
+      "auxiliary2plus": 588,
+      "auxiliary3plus": 1,
+      "wetAndProbe": 22,
+      "masks": {
+        "4": 1250,
+        "0": 1241,
+        "8": 1996,
+        "2": 1665,
+        "1": 2027,
+        "3": 21,
+        "5": 21,
+        "9": 40,
+        "10": 505,
+        "11": 1
+      },
+      "calls": {
+        "probe": 2110,
+        "wet": 2192,
+        "rear": 1271,
+        "side": 2542
+      },
+      "cpu": {
+        "total": {
+          "samples": 8767,
+          "median": 5.4,
+          "p95": 7.2,
+          "p99": 8.2,
+          "peak": 10.3
+        },
+        "main": {
+          "samples": 8767,
+          "median": 2.6,
+          "p95": 3.4,
+          "p99": 3.9,
+          "peak": 4.9
+        },
+        "wet": {
+          "samples": 2192,
+          "median": 2.1,
+          "p95": 2.7,
+          "p99": 2.9,
+          "peak": 3.2
+        },
+        "probe": {
+          "samples": 2110,
+          "median": 1.3,
+          "p95": 2.2,
+          "p99": 2.6,
+          "peak": 3
+        },
+        "rear": {
+          "samples": 1271,
+          "median": 1.8,
+          "p95": 2.4,
+          "p99": 2.6,
+          "peak": 2.9
+        },
+        "side": {
+          "samples": 2542,
+          "median": 1.9,
+          "p95": 2.5,
+          "p99": 2.7,
+          "peak": 3
+        },
+        "other": {
+          "samples": 8767,
+          "median": 0,
+          "p95": 0.1,
+          "p99": 0.2,
+          "peak": 0.2
+        }
+      },
+      "gpu": {
+        "main": {
+          "samples": 2191,
+          "median": 7.006,
+          "p95": 12.689,
+          "p99": 16.97,
+          "peak": 27.868
+        },
+        "side": {
+          "samples": 635,
+          "median": 3.746,
+          "p95": 5.855,
+          "p99": 7.014,
+          "peak": 8.758
+        },
+        "wet": {
+          "samples": 548,
+          "median": 3.965,
+          "p95": 6.036,
+          "p99": 7.072,
+          "peak": 8.512
+        },
+        "rear": {
+          "samples": 317,
+          "median": 4.255,
+          "p95": 6.966,
+          "p99": 8.06,
+          "peak": 9.042
+        },
+        "probe": {
+          "samples": 527,
+          "median": 5.864,
+          "p95": 9.339,
+          "p99": 10.988,
+          "peak": 14.833
+        }
+      },
+      "slowest": {
+        "frame": 1631,
+        "startMs": 13600.6,
+        "spanMs": 11,
+        "inRenderMs": 3.8,
+        "outsideRenderMs": 7.2,
+        "cell": "286_71",
+        "distanceM": 17.99,
+        "passesMs": {
+          "main": 2.8,
+          "other": 0
+        }
+      },
+      "window": [
+        13,
+        26
+      ],
+      "mainP95": 24.795
+    },
+    {
+      "name": "pass57bsunset-mall.log",
+      "frames": 7741,
+      "auxiliary0": 1898,
+      "auxiliary2plus": 925,
+      "auxiliary3plus": 0,
+      "wetAndProbe": 17,
+      "masks": {
+        "0": 1898,
+        "4": 948,
+        "2": 1034,
+        "8": 1099,
+        "1": 1837,
+        "3": 17,
+        "6": 37,
+        "9": 23,
+        "10": 848
+      },
+      "calls": {
+        "probe": 1877,
+        "wet": 1936,
+        "rear": 985,
+        "side": 1970
+      },
+      "cpu": {
+        "total": {
+          "samples": 7741,
+          "median": 5.7,
+          "p95": 8.1,
+          "p99": 9.3,
+          "peak": 11.6
+        },
+        "main": {
+          "samples": 7741,
+          "median": 3,
+          "p95": 4.1,
+          "p99": 4.6,
+          "peak": 5.4
+        },
+        "wet": {
+          "samples": 1936,
+          "median": 2.6,
+          "p95": 3.4,
+          "p99": 3.7,
+          "peak": 3.9
+        },
+        "probe": {
+          "samples": 1877,
+          "median": 1,
+          "p95": 3,
+          "p99": 3.6,
+          "peak": 4.4
+        },
+        "rear": {
+          "samples": 985,
+          "median": 1.5,
+          "p95": 2,
+          "p99": 2.2,
+          "peak": 2.5
+        },
+        "side": {
+          "samples": 1970,
+          "median": 1.6,
+          "p95": 2.2,
+          "p99": 2.4,
+          "peak": 3
+        },
+        "other": {
+          "samples": 7741,
+          "median": 0,
+          "p95": 0.1,
+          "p99": 0.2,
+          "peak": 0.2
+        }
+      },
+      "gpu": {
+        "main": {
+          "samples": 1935,
+          "median": 6.363,
+          "p95": 13.469,
+          "p99": 20.723,
+          "peak": 78.108
+        },
+        "side": {
+          "samples": 492,
+          "median": 3,
+          "p95": 5.845,
+          "p99": 6.949,
+          "peak": 8.225
+        },
+        "wet": {
+          "samples": 483,
+          "median": 3.284,
+          "p95": 5.205,
+          "p99": 6.825,
+          "peak": 7.606
+        },
+        "rear": {
+          "samples": 246,
+          "median": 4.813,
+          "p95": 8.205,
+          "p99": 10.274,
+          "peak": 10.384
+        },
+        "probe": {
+          "samples": 469,
+          "median": 5.045,
+          "p95": 7.986,
+          "p99": 8.995,
+          "peak": 9.938
+        }
+      },
+      "slowest": {
+        "frame": 5756,
+        "startMs": 47977.2,
+        "spanMs": 12.3,
+        "inRenderMs": 11.6,
+        "outsideRenderMs": 0.7,
+        "cell": "283_74",
+        "distanceM": 68.85,
+        "passesMs": {
+          "main": 3,
+          "wet": 3.2,
+          "side": 1.8,
+          "other": 0
+        }
+      },
+      "window": [
+        35,
+        56
+      ],
+      "mainP95": 18.64
+    },
+    {
+      "name": "pass57bnight-moving.log",
+      "frames": 8805,
+      "auxiliary0": 639,
+      "auxiliary2plus": 47,
+      "auxiliary3plus": 0,
+      "wetAndProbe": 19,
+      "masks": {
+        "1": 2073,
+        "4": 1296,
+        "2": 2182,
+        "8": 2568,
+        "0": 639,
+        "3": 19,
+        "5": 1,
+        "9": 26,
+        "6": 1
+      },
+      "calls": {
+        "probe": 2119,
+        "wet": 2202,
+        "rear": 1298,
+        "side": 2594
+      },
+      "cpu": {
+        "total": {
+          "samples": 8805,
+          "median": 5.4,
+          "p95": 6.7,
+          "p99": 7.2,
+          "peak": 9.5
+        },
+        "main": {
+          "samples": 8805,
+          "median": 2.5,
+          "p95": 3.3,
+          "p99": 3.6,
+          "peak": 5.2
+        },
+        "wet": {
+          "samples": 2202,
+          "median": 2,
+          "p95": 2.6,
+          "p99": 2.8,
+          "peak": 3.1
+        },
+        "probe": {
+          "samples": 2119,
+          "median": 1.3,
+          "p95": 2.3,
+          "p99": 2.6,
+          "peak": 3
+        },
+        "rear": {
+          "samples": 1298,
+          "median": 1.7,
+          "p95": 2.4,
+          "p99": 2.6,
+          "peak": 2.9
+        },
+        "side": {
+          "samples": 2594,
+          "median": 1.8,
+          "p95": 2.5,
+          "p99": 2.7,
+          "peak": 3.1
+        },
+        "other": {
+          "samples": 8805,
+          "median": 0,
+          "p95": 0.1,
+          "p99": 0.2,
+          "peak": 0.3
+        }
+      },
+      "gpu": {
+        "main": {
+          "samples": 2201,
+          "median": 7.223,
+          "p95": 15.066,
+          "p99": 20.856,
+          "peak": 26.175
+        },
+        "side": {
+          "samples": 648,
+          "median": 4.193,
+          "p95": 6.795,
+          "p99": 7.504,
+          "peak": 8.632
+        },
+        "wet": {
+          "samples": 550,
+          "median": 4.003,
+          "p95": 6.048,
+          "p99": 7.027,
+          "peak": 8.236
+        },
+        "rear": {
+          "samples": 324,
+          "median": 5.047,
+          "p95": 6.951,
+          "p99": 7.695,
+          "peak": 9.16
+        },
+        "probe": {
+          "samples": 529,
+          "median": 3.502,
+          "p95": 6.449,
+          "p99": 7.518,
+          "peak": 9.849
+        }
+      },
+      "slowest": {
+        "frame": 2447,
+        "startMs": 20398.9,
+        "spanMs": 10.9,
+        "inRenderMs": 4.8,
+        "outsideRenderMs": 6.1,
+        "cell": "286_71",
+        "distanceM": 24.4,
+        "passesMs": {
+          "main": 2.3,
+          "rear": 1.6,
+          "other": 0.1
+        }
+      },
+      "window": [
+        13,
+        26
+      ],
+      "mainP95": 20.856
+    },
+    {
+      "name": "pass57csunset-mall.log",
+      "frames": 7806,
+      "auxiliary0": 1067,
+      "auxiliary2plus": 54,
+      "auxiliary3plus": 0,
+      "wetAndProbe": 16,
+      "masks": {
+        "0": 1067,
+        "2": 1936,
+        "4": 979,
+        "8": 1927,
+        "3": 16,
+        "1": 1843,
+        "9": 33,
+        "5": 3,
+        "10": 2
+      },
+      "calls": {
+        "probe": 1895,
+        "wet": 1954,
+        "rear": 982,
+        "side": 1962
+      },
+      "cpu": {
+        "total": {
+          "samples": 7806,
+          "median": 6,
+          "p95": 7.4,
+          "p99": 8.1,
+          "peak": 12
+        },
+        "main": {
+          "samples": 7806,
+          "median": 3.1,
+          "p95": 3.9,
+          "p99": 4.4,
+          "peak": 8.1
+        },
+        "wet": {
+          "samples": 1954,
+          "median": 2.6,
+          "p95": 3.3,
+          "p99": 3.7,
+          "peak": 4.2
+        },
+        "probe": {
+          "samples": 1895,
+          "median": 1,
+          "p95": 3,
+          "p99": 3.5,
+          "peak": 4
+        },
+        "rear": {
+          "samples": 982,
+          "median": 1.7,
+          "p95": 2.1,
+          "p99": 2.4,
+          "peak": 2.9
+        },
+        "side": {
+          "samples": 1962,
+          "median": 1.7,
+          "p95": 2.2,
+          "p99": 2.4,
+          "peak": 2.8
+        },
+        "other": {
+          "samples": 7806,
+          "median": 0,
+          "p95": 0.1,
+          "p99": 0.2,
+          "peak": 0.2
+        }
+      },
+      "gpu": {
+        "main": {
+          "samples": 1951,
+          "median": 6.174,
+          "p95": 13.068,
+          "p99": 17.279,
+          "peak": 22.897
+        },
+        "wet": {
+          "samples": 488,
+          "median": 3.319,
+          "p95": 5.308,
+          "p99": 6.127,
+          "peak": 7.033
+        },
+        "side": {
+          "samples": 490,
+          "median": 5.322,
+          "p95": 6.983,
+          "p99": 8.56,
+          "peak": 9.51
+        },
+        "rear": {
+          "samples": 245,
+          "median": 2.635,
+          "p95": 5.369,
+          "p99": 6.793,
+          "peak": 9.028
+        },
+        "probe": {
+          "samples": 473,
+          "median": 3.356,
+          "p95": 5.737,
+          "p99": 6.839,
+          "peak": 10.07
+        }
+      },
+      "slowest": {
+        "frame": 4575,
+        "startMs": 38135,
+        "spanMs": 13.1,
+        "inRenderMs": 11.8,
+        "outsideRenderMs": 1.3,
+        "cell": "283_74",
+        "distanceM": 57.45,
+        "passesMs": {
+          "main": 3.2,
+          "probe": 3.9,
+          "other": 0
+        }
+      },
+      "window": [
+        35,
+        56
+      ],
+      "mainP95": 21.946
+    },
+    {
+      "name": "pass57cnight-moving.log",
+      "frames": 8773,
+      "auxiliary0": 1822,
+      "auxiliary2plus": 668,
+      "auxiliary3plus": 0,
+      "wetAndProbe": 20,
+      "masks": {
+        "8": 2112,
+        "0": 1822,
+        "2": 2176,
+        "4": 550,
+        "1": 1445,
+        "3": 20,
+        "5": 553,
+        "9": 95
+      },
+      "calls": {
+        "probe": 2113,
+        "wet": 2196,
+        "rear": 1103,
+        "side": 2207
+      },
+      "cpu": {
+        "total": {
+          "samples": 8773,
+          "median": 5.3,
+          "p95": 6.7,
+          "p99": 7.2,
+          "peak": 8.8
+        },
+        "main": {
+          "samples": 8773,
+          "median": 2.5,
+          "p95": 3.3,
+          "p99": 3.7,
+          "peak": 4.6
+        },
+        "wet": {
+          "samples": 2196,
+          "median": 2,
+          "p95": 2.5,
+          "p99": 2.8,
+          "peak": 3.1
+        },
+        "probe": {
+          "samples": 2113,
+          "median": 1.3,
+          "p95": 2.2,
+          "p99": 2.5,
+          "peak": 3
+        },
+        "rear": {
+          "samples": 1103,
+          "median": 1.4,
+          "p95": 2.3,
+          "p99": 2.5,
+          "peak": 2.8
+        },
+        "side": {
+          "samples": 2207,
+          "median": 1.9,
+          "p95": 2.3,
+          "p99": 2.6,
+          "peak": 3
+        },
+        "other": {
+          "samples": 8773,
+          "median": 0,
+          "p95": 0.1,
+          "p99": 0.2,
+          "peak": 0.2
+        }
+      },
+      "gpu": {
+        "main": {
+          "samples": 2193,
+          "median": 7.619,
+          "p95": 15.019,
+          "p99": 20.538,
+          "peak": 25.987
+        },
+        "side": {
+          "samples": 551,
+          "median": 4.381,
+          "p95": 7.096,
+          "p99": 7.963,
+          "peak": 9.009
+        },
+        "wet": {
+          "samples": 549,
+          "median": 4.058,
+          "p95": 6.55,
+          "p99": 7.101,
+          "peak": 7.794
+        },
+        "rear": {
+          "samples": 275,
+          "median": 3.732,
+          "p95": 6.175,
+          "p99": 6.799,
+          "peak": 7.801
+        },
+        "probe": {
+          "samples": 528,
+          "median": 4.432,
+          "p95": 6.201,
+          "p99": 6.773,
+          "peak": 7.385
+        }
+      },
+      "slowest": {
+        "frame": 1752,
+        "startMs": 14599.1,
+        "spanMs": 10.7,
+        "inRenderMs": 5.4,
+        "outsideRenderMs": 5.3,
+        "cell": "286_71",
+        "distanceM": 18.86,
+        "passesMs": {
+          "main": 2.6,
+          "wet": 2,
+          "other": 0
+        }
+      },
+      "window": [
+        13,
+        26
+      ],
+      "mainP95": 19.729
+    }
+  ],
+  "beforeAndReplay": [
+    {
+      "name": "clock56after-moving.log",
+      "launch": "new",
+      "frames": 8779,
+      "wetAndProbe": 21,
+      "threeOrMore": 1,
+      "moving": 7973,
+      "onDouble": 1,
+      "actual": {
+        "repeats": 1,
+        "singles": 8775,
+        "doubles": 2,
+        "regular": 6222,
+        "uneven": 0,
+        "swaps": 0,
+        "steps": 8779
+      },
+      "replay": {
+        "startMs": 6.549999999998287,
+        "maxLagMs": 10.583333333329723,
+        "repeats": 0,
+        "singles": 8777,
+        "doubles": 1,
+        "regular": 6222,
+        "uneven": 0,
+        "swaps": 0,
+        "steps": 8779
+      }
+    },
+    {
+      "name": "clock56after-mall.log",
+      "launch": "new",
+      "frames": 7768,
+      "wetAndProbe": 15,
+      "threeOrMore": 0,
+      "moving": 7109,
+      "onDouble": 0,
+      "actual": {
+        "repeats": 0,
+        "singles": 7767,
+        "doubles": 0,
+        "regular": 5445,
+        "uneven": 0,
+        "swaps": 0,
+        "steps": 7767
+      },
+      "replay": {
+        "startMs": 4.5833333333327335,
+        "maxLagMs": 5.549999999999672,
+        "repeats": 0,
+        "singles": 7767,
+        "doubles": 0,
+        "regular": 5445,
+        "uneven": 0,
+        "swaps": 0,
+        "steps": 7767
+      }
+    },
+    {
+      "name": "clock56after-gc23.log",
+      "launch": "new",
+      "frames": 1667,
+      "wetAndProbe": 3,
+      "threeOrMore": 0,
+      "moving": 1522,
+      "onDouble": 0,
+      "actual": {
+        "repeats": 0,
+        "singles": 1666,
+        "doubles": 0,
+        "regular": 1251,
+        "uneven": 0,
+        "swaps": 0,
+        "steps": 1666
+      },
+      "replay": {
+        "startMs": 3.4499999999986293,
+        "maxLagMs": 5.483333333333221,
+        "repeats": 0,
+        "singles": 1666,
+        "doubles": 0,
+        "regular": 1251,
+        "uneven": 0,
+        "swaps": 0,
+        "steps": 1666
+      }
+    },
+    {
+      "name": "clock56after-gc23.log",
+      "launch": "reuse",
+      "frames": 1666,
+      "wetAndProbe": 4,
+      "threeOrMore": 0,
+      "moving": 1523,
+      "onDouble": 0,
+      "actual": {
+        "repeats": 0,
+        "singles": 1665,
+        "doubles": 0,
+        "regular": 1244,
+        "uneven": 0,
+        "swaps": 0,
+        "steps": 1665
+      },
+      "replay": {
+        "startMs": 5.383333333332285,
+        "maxLagMs": 5.483333333332993,
+        "repeats": 0,
+        "singles": 1665,
+        "doubles": 0,
+        "regular": 1244,
+        "uneven": 0,
+        "swaps": 0,
+        "steps": 1665
+      }
+    },
+    {
+      "name": "clock56after-gc23-south.log",
+      "launch": "new",
+      "frames": 2307,
+      "wetAndProbe": 2,
+      "threeOrMore": 0,
+      "moving": 2234,
+      "onDouble": 0,
+      "actual": {
+        "repeats": 0,
+        "singles": 2306,
+        "doubles": 0,
+        "regular": 1769,
+        "uneven": 0,
+        "swaps": 0,
+        "steps": 2306
+      },
+      "replay": {
+        "startMs": 4.466666666665634,
+        "maxLagMs": 5.499999999999935,
+        "repeats": 0,
+        "singles": 2306,
+        "doubles": 0,
+        "regular": 1769,
+        "uneven": 0,
+        "swaps": 0,
+        "steps": 2306
+      }
+    },
+    {
+      "name": "clock56after-gc23-south.log",
+      "launch": "reuse",
+      "frames": 2293,
+      "wetAndProbe": 15,
+      "threeOrMore": 4,
+      "moving": 2216,
+      "onDouble": 13,
+      "actual": {
+        "repeats": 0,
+        "singles": 2260,
+        "doubles": 32,
+        "regular": 1546,
+        "uneven": 0,
+        "swaps": 0,
+        "steps": 2324
+      },
+      "replay": {
+        "startMs": 3.3833333333322635,
+        "maxLagMs": 5.516666666666692,
+        "repeats": 0,
+        "singles": 2260,
+        "doubles": 32,
+        "regular": 1546,
+        "uneven": 0,
+        "swaps": 0,
+        "steps": 2324
+      }
+    },
+    {
+      "name": "pass56sunset-mall.log",
+      "launch": "new",
+      "frames": 7765,
+      "wetAndProbe": 15,
+      "threeOrMore": 0,
+      "moving": 7108,
+      "onDouble": 0,
+      "actual": {
+        "repeats": 0,
+        "singles": 7764,
+        "doubles": 0,
+        "regular": 4961,
+        "uneven": 0,
+        "swaps": 0,
+        "steps": 7764
+      },
+      "replay": {
+        "startMs": 5.299999999998772,
+        "maxLagMs": 5.500000000000389,
+        "repeats": 0,
+        "singles": 7764,
+        "doubles": 0,
+        "regular": 4961,
+        "uneven": 0,
+        "swaps": 0,
+        "steps": 7764
+      }
+    },
+    {
+      "name": "pass56night-moving.log",
+      "launch": "new",
+      "frames": 8798,
+      "wetAndProbe": 22,
+      "threeOrMore": 0,
+      "moving": 7938,
+      "onDouble": 0,
+      "actual": {
+        "repeats": 0,
+        "singles": 8797,
+        "doubles": 0,
+        "regular": 6303,
+        "uneven": 0,
+        "swaps": 0,
+        "steps": 8797
+      },
+      "replay": {
+        "startMs": 5.199999999999811,
+        "maxLagMs": 5.566666666665736,
+        "repeats": 0,
+        "singles": 8797,
+        "doubles": 0,
+        "regular": 6303,
+        "uneven": 0,
+        "swaps": 0,
+        "steps": 8797
+      }
+    },
+    {
+      "name": "pass57sunset-mall.log",
+      "launch": "new",
+      "frames": 7739,
+      "wetAndProbe": 91,
+      "threeOrMore": 7,
+      "moving": 7087,
+      "onDouble": 77,
+      "actual": {
+        "repeats": 810,
+        "singles": 6118,
+        "doubles": 810,
+        "regular": 5282,
+        "uneven": 14,
+        "swaps": 0,
+        "steps": 7738
+      },
+      "replay": {
+        "startMs": 8.549999999996563,
+        "maxLagMs": 9.81666666667054,
+        "repeats": 0,
+        "singles": 7738,
+        "doubles": 0,
+        "regular": 5282,
+        "uneven": 0,
+        "swaps": 0,
+        "steps": 7738
+      }
+    },
+    {
+      "name": "pass57night-moving.log",
+      "launch": "new",
+      "frames": 8767,
+      "wetAndProbe": 22,
+      "threeOrMore": 1,
+      "moving": 7960,
+      "onDouble": 1,
+      "actual": {
+        "repeats": 0,
+        "singles": 8765,
+        "doubles": 1,
+        "regular": 6017,
+        "uneven": 0,
+        "swaps": 0,
+        "steps": 8767
+      },
+      "replay": {
+        "startMs": 3.533333333334814,
+        "maxLagMs": 5.566666666669555,
+        "repeats": 0,
+        "singles": 8765,
+        "doubles": 1,
+        "regular": 6017,
+        "uneven": 0,
+        "swaps": 0,
+        "steps": 8767
+      }
+    }
+  ],
+  "after": [
+    {
+      "name": "pass57csunset-mall.log",
+      "launch": "new",
+      "frames": 7806,
+      "wetAndProbe": 16,
+      "threeOrMore": 0,
+      "moving": 7147,
+      "onDouble": 0,
+      "actual": {
+        "repeats": 0,
+        "singles": 7804,
+        "doubles": 1,
+        "regular": 5195,
+        "uneven": 0,
+        "swaps": 0,
+        "steps": 7806
+      }
+    },
+    {
+      "name": "pass57cnight-moving.log",
+      "launch": "new",
+      "frames": 8773,
+      "wetAndProbe": 20,
+      "threeOrMore": 0,
+      "moving": 7966,
+      "onDouble": 0,
+      "actual": {
+        "repeats": 0,
+        "singles": 8772,
+        "doubles": 0,
+        "regular": 5973,
+        "uneven": 0,
+        "swaps": 0,
+        "steps": 8772
+      }
+    }
+  ]
+}

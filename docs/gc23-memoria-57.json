@@ -1,0 +1,773 @@
+{
+  "unit": "KiB per process role, bytes for JS heap, ms for frame times",
+  "scenarios": [
+    {
+      "report": "alta-56.json",
+      "start": "Doctor Juan Díaz Rodríguez",
+      "launch": "new",
+      "continuousOverBudget": 0,
+      "windows": [
+        {
+          "sample": 0,
+          "kmh": 19,
+          "intervals": 204,
+          "p99Ms": 10.4,
+          "maxMs": 10.4,
+          "browserKiB": 214176,
+          "tabKiB": 2013024,
+          "gpuKiB": 1130272,
+          "heapBytes": 1304645521
+        },
+        {
+          "sample": 1,
+          "kmh": 23,
+          "intervals": 205,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 214192,
+          "tabKiB": 2018464,
+          "gpuKiB": 1130816,
+          "heapBytes": 1311828426
+        },
+        {
+          "sample": 2,
+          "kmh": 22,
+          "intervals": 204,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 214080,
+          "tabKiB": 2021696,
+          "gpuKiB": 1064624,
+          "heapBytes": 1317603676
+        },
+        {
+          "sample": 3,
+          "kmh": 21,
+          "intervals": 205,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 214080,
+          "tabKiB": 2026112,
+          "gpuKiB": 1064944,
+          "heapBytes": 1331292946
+        },
+        {
+          "sample": 4,
+          "kmh": 20,
+          "intervals": 205,
+          "p99Ms": 10.2,
+          "maxMs": 10.3,
+          "browserKiB": 214096,
+          "tabKiB": 2029680,
+          "gpuKiB": 1067632,
+          "heapBytes": 1324660114
+        },
+        {
+          "sample": 5,
+          "kmh": 19,
+          "intervals": 205,
+          "p99Ms": 10.4,
+          "maxMs": 10.4,
+          "browserKiB": 214096,
+          "tabKiB": 2032480,
+          "gpuKiB": 1067968,
+          "heapBytes": 1332113886
+        },
+        {
+          "sample": 6,
+          "kmh": 17,
+          "intervals": 205,
+          "p99Ms": 10.4,
+          "maxMs": 10.4,
+          "browserKiB": 214112,
+          "tabKiB": 2038096,
+          "gpuKiB": 1066624,
+          "heapBytes": 1333427446
+        },
+        {
+          "sample": 7,
+          "kmh": 0,
+          "intervals": 205,
+          "p99Ms": 10.3,
+          "maxMs": 10.3,
+          "browserKiB": 214128,
+          "tabKiB": 2042032,
+          "gpuKiB": 1066672,
+          "heapBytes": 1322321122
+        }
+      ]
+    },
+    {
+      "report": "alta-56.json",
+      "start": "Doctor Juan Díaz Rodríguez",
+      "launch": "reuse",
+      "continuousOverBudget": 0,
+      "windows": [
+        {
+          "sample": 0,
+          "kmh": 18,
+          "intervals": 204,
+          "p99Ms": 10.4,
+          "maxMs": 10.4,
+          "browserKiB": 214080,
+          "tabKiB": 2518208,
+          "gpuKiB": 1148832,
+          "heapBytes": 1778500659
+        },
+        {
+          "sample": 1,
+          "kmh": 23,
+          "intervals": 204,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 214096,
+          "tabKiB": 2490176,
+          "gpuKiB": 1149056,
+          "heapBytes": 1765610260
+        },
+        {
+          "sample": 2,
+          "kmh": 22,
+          "intervals": 204,
+          "p99Ms": 10.1,
+          "maxMs": 10.3,
+          "browserKiB": 214080,
+          "tabKiB": 2493728,
+          "gpuKiB": 1082816,
+          "heapBytes": 1765879076
+        },
+        {
+          "sample": 3,
+          "kmh": 21,
+          "intervals": 204,
+          "p99Ms": 10.4,
+          "maxMs": 10.4,
+          "browserKiB": 214096,
+          "tabKiB": 2497904,
+          "gpuKiB": 1083168,
+          "heapBytes": 1773432110
+        },
+        {
+          "sample": 4,
+          "kmh": 20,
+          "intervals": 205,
+          "p99Ms": 10.3,
+          "maxMs": 10.3,
+          "browserKiB": 214112,
+          "tabKiB": 2501408,
+          "gpuKiB": 1085856,
+          "heapBytes": 1784270762
+        },
+        {
+          "sample": 5,
+          "kmh": 19,
+          "intervals": 205,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 214112,
+          "tabKiB": 2504368,
+          "gpuKiB": 1086400,
+          "heapBytes": 1786173804
+        },
+        {
+          "sample": 6,
+          "kmh": 17,
+          "intervals": 204,
+          "p99Ms": 10.4,
+          "maxMs": 10.5,
+          "browserKiB": 214128,
+          "tabKiB": 2507664,
+          "gpuKiB": 1085136,
+          "heapBytes": 1775946034
+        },
+        {
+          "sample": 7,
+          "kmh": 0,
+          "intervals": 204,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 214160,
+          "tabKiB": 2514512,
+          "gpuKiB": 1085488,
+          "heapBytes": 1786127399
+        }
+      ]
+    },
+    {
+      "report": "alta-56b.json",
+      "start": "Doctor Juan Díaz Rodríguez",
+      "launch": "new",
+      "continuousOverBudget": 0,
+      "windows": [
+        {
+          "sample": 0,
+          "kmh": 19,
+          "intervals": 205,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 214592,
+          "tabKiB": 2448432,
+          "gpuKiB": 1110656,
+          "heapBytes": 1736304158
+        },
+        {
+          "sample": 1,
+          "kmh": 23,
+          "intervals": 205,
+          "p99Ms": 10.3,
+          "maxMs": 10.3,
+          "browserKiB": 214608,
+          "tabKiB": 2453520,
+          "gpuKiB": 1111392,
+          "heapBytes": 1740482919
+        },
+        {
+          "sample": 2,
+          "kmh": 22,
+          "intervals": 205,
+          "p99Ms": 9.9,
+          "maxMs": 10,
+          "browserKiB": 214592,
+          "tabKiB": 2457008,
+          "gpuKiB": 1045296,
+          "heapBytes": 1746075483
+        },
+        {
+          "sample": 3,
+          "kmh": 21,
+          "intervals": 204,
+          "p99Ms": 10.4,
+          "maxMs": 10.4,
+          "browserKiB": 214560,
+          "tabKiB": 2461216,
+          "gpuKiB": 1045632,
+          "heapBytes": 1734631701
+        },
+        {
+          "sample": 4,
+          "kmh": 20,
+          "intervals": 205,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 214560,
+          "tabKiB": 2464736,
+          "gpuKiB": 1048576,
+          "heapBytes": 1728076669
+        },
+        {
+          "sample": 5,
+          "kmh": 19,
+          "intervals": 205,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 214592,
+          "tabKiB": 2467568,
+          "gpuKiB": 1048960,
+          "heapBytes": 1732309625
+        },
+        {
+          "sample": 6,
+          "kmh": 17,
+          "intervals": 205,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 214592,
+          "tabKiB": 2474016,
+          "gpuKiB": 1047600,
+          "heapBytes": 1730163383
+        },
+        {
+          "sample": 7,
+          "kmh": 0,
+          "intervals": 204,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 214592,
+          "tabKiB": 2478000,
+          "gpuKiB": 1047696,
+          "heapBytes": 1737445447
+        }
+      ]
+    },
+    {
+      "report": "alta-56b.json",
+      "start": "Doctor Juan Díaz Rodríguez",
+      "launch": "reuse",
+      "continuousOverBudget": 0,
+      "windows": [
+        {
+          "sample": 0,
+          "kmh": 19,
+          "intervals": 205,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 215040,
+          "tabKiB": 2475376,
+          "gpuKiB": 1112000,
+          "heapBytes": 1739606762
+        },
+        {
+          "sample": 1,
+          "kmh": 23,
+          "intervals": 204,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 215056,
+          "tabKiB": 2447648,
+          "gpuKiB": 1112352,
+          "heapBytes": 1735727303
+        },
+        {
+          "sample": 2,
+          "kmh": 22,
+          "intervals": 205,
+          "p99Ms": 10.2,
+          "maxMs": 10.3,
+          "browserKiB": 215088,
+          "tabKiB": 2451008,
+          "gpuKiB": 1046032,
+          "heapBytes": 1733335603
+        },
+        {
+          "sample": 3,
+          "kmh": 21,
+          "intervals": 204,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 215072,
+          "tabKiB": 2455456,
+          "gpuKiB": 1046448,
+          "heapBytes": 1737249337
+        },
+        {
+          "sample": 4,
+          "kmh": 20,
+          "intervals": 205,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 215072,
+          "tabKiB": 2458944,
+          "gpuKiB": 1049120,
+          "heapBytes": 1748791641
+        },
+        {
+          "sample": 5,
+          "kmh": 19,
+          "intervals": 205,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 215072,
+          "tabKiB": 2461968,
+          "gpuKiB": 1049824,
+          "heapBytes": 1750633685
+        },
+        {
+          "sample": 6,
+          "kmh": 17,
+          "intervals": 205,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 215120,
+          "tabKiB": 2465744,
+          "gpuKiB": 1047424,
+          "heapBytes": 1744480647
+        },
+        {
+          "sample": 7,
+          "kmh": 0,
+          "intervals": 205,
+          "p99Ms": 10.4,
+          "maxMs": 10.4,
+          "browserKiB": 215120,
+          "tabKiB": 2472544,
+          "gpuKiB": 1048832,
+          "heapBytes": 1757275155
+        }
+      ]
+    },
+    {
+      "report": "alta-57.json",
+      "start": "Doctor Juan Díaz Rodríguez",
+      "launch": "new",
+      "continuousOverBudget": 13,
+      "windows": [
+        {
+          "sample": 0,
+          "kmh": 19,
+          "intervals": 205,
+          "p99Ms": 10,
+          "maxMs": 10.3,
+          "browserKiB": 215232,
+          "tabKiB": 2482640,
+          "gpuKiB": 1117024,
+          "heapBytes": 1759171553
+        },
+        {
+          "sample": 1,
+          "kmh": 24,
+          "intervals": 204,
+          "p99Ms": 10.2,
+          "maxMs": 10.2,
+          "browserKiB": 215248,
+          "tabKiB": 2487728,
+          "gpuKiB": 1117488,
+          "heapBytes": 1781077808
+        },
+        {
+          "sample": 2,
+          "kmh": 22,
+          "intervals": 205,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 215232,
+          "tabKiB": 2491120,
+          "gpuKiB": 1051280,
+          "heapBytes": 1787808542
+        },
+        {
+          "sample": 3,
+          "kmh": 21,
+          "intervals": 205,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 215248,
+          "tabKiB": 2496000,
+          "gpuKiB": 1051664,
+          "heapBytes": 1771461668
+        },
+        {
+          "sample": 4,
+          "kmh": 20,
+          "intervals": 194,
+          "p99Ms": 17.5,
+          "maxMs": 17.5,
+          "browserKiB": 215296,
+          "tabKiB": 2499392,
+          "gpuKiB": 1054816,
+          "heapBytes": 1774004592
+        },
+        {
+          "sample": 5,
+          "kmh": 19,
+          "intervals": 185,
+          "p99Ms": 17.3,
+          "maxMs": 18.2,
+          "browserKiB": 215296,
+          "tabKiB": 2502464,
+          "gpuKiB": 1055328,
+          "heapBytes": 1783272240
+        },
+        {
+          "sample": 6,
+          "kmh": 17,
+          "intervals": 193,
+          "p99Ms": 17.7,
+          "maxMs": 18.6,
+          "browserKiB": 215296,
+          "tabKiB": 2508672,
+          "gpuKiB": 1054112,
+          "heapBytes": 1792542040
+        },
+        {
+          "sample": 7,
+          "kmh": 0,
+          "intervals": 199,
+          "p99Ms": 16.9,
+          "maxMs": 17.5,
+          "browserKiB": 215296,
+          "tabKiB": 2512592,
+          "gpuKiB": 1054208,
+          "heapBytes": 1792929364
+        }
+      ]
+    },
+    {
+      "report": "alta-57.json",
+      "start": "Doctor Juan Díaz Rodríguez",
+      "launch": "reuse",
+      "continuousOverBudget": 1,
+      "windows": [
+        {
+          "sample": 0,
+          "kmh": 18,
+          "intervals": 205,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 216624,
+          "tabKiB": 1952064,
+          "gpuKiB": 1123296,
+          "heapBytes": 1217712391
+        },
+        {
+          "sample": 1,
+          "kmh": 24,
+          "intervals": 205,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 216624,
+          "tabKiB": 1907184,
+          "gpuKiB": 1123600,
+          "heapBytes": 1217397820
+        },
+        {
+          "sample": 2,
+          "kmh": 23,
+          "intervals": 204,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 216672,
+          "tabKiB": 1909536,
+          "gpuKiB": 1057296,
+          "heapBytes": 1220371800
+        },
+        {
+          "sample": 3,
+          "kmh": 21,
+          "intervals": 204,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 216672,
+          "tabKiB": 1917328,
+          "gpuKiB": 1057536,
+          "heapBytes": 1206043158
+        },
+        {
+          "sample": 4,
+          "kmh": 20,
+          "intervals": 205,
+          "p99Ms": 10.4,
+          "maxMs": 10.4,
+          "browserKiB": 216672,
+          "tabKiB": 1919776,
+          "gpuKiB": 1060592,
+          "heapBytes": 1227587390
+        },
+        {
+          "sample": 5,
+          "kmh": 19,
+          "intervals": 205,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 216672,
+          "tabKiB": 1921568,
+          "gpuKiB": 1061200,
+          "heapBytes": 1210165070
+        },
+        {
+          "sample": 6,
+          "kmh": 17,
+          "intervals": 203,
+          "p99Ms": 10.3,
+          "maxMs": 15.7,
+          "browserKiB": 216688,
+          "tabKiB": 1925648,
+          "gpuKiB": 1059984,
+          "heapBytes": 1208058726
+        },
+        {
+          "sample": 7,
+          "kmh": 0,
+          "intervals": 202,
+          "p99Ms": 10.4,
+          "maxMs": 16.9,
+          "browserKiB": 216688,
+          "tabKiB": 1928960,
+          "gpuKiB": 1060064,
+          "heapBytes": 1212863848
+        }
+      ]
+    },
+    {
+      "report": "alta-57b.json",
+      "start": "Doctor Juan Díaz Rodríguez",
+      "launch": "new",
+      "continuousOverBudget": 0,
+      "windows": [
+        {
+          "sample": 0,
+          "kmh": 19,
+          "intervals": 204,
+          "p99Ms": 10.3,
+          "maxMs": 10.3,
+          "browserKiB": 214272,
+          "tabKiB": 2480368,
+          "gpuKiB": 1121968,
+          "heapBytes": 1773614805
+        },
+        {
+          "sample": 1,
+          "kmh": 24,
+          "intervals": 205,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 214272,
+          "tabKiB": 2485664,
+          "gpuKiB": 1122352,
+          "heapBytes": 1777358970
+        },
+        {
+          "sample": 2,
+          "kmh": 22,
+          "intervals": 205,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 214208,
+          "tabKiB": 2489104,
+          "gpuKiB": 1056192,
+          "heapBytes": 1782392170
+        },
+        {
+          "sample": 3,
+          "kmh": 21,
+          "intervals": 204,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 214272,
+          "tabKiB": 2493424,
+          "gpuKiB": 1056544,
+          "heapBytes": 1789207592
+        },
+        {
+          "sample": 4,
+          "kmh": 20,
+          "intervals": 205,
+          "p99Ms": 10.3,
+          "maxMs": 10.3,
+          "browserKiB": 214272,
+          "tabKiB": 2496896,
+          "gpuKiB": 1059552,
+          "heapBytes": 1773877504
+        },
+        {
+          "sample": 5,
+          "kmh": 19,
+          "intervals": 205,
+          "p99Ms": 10.1,
+          "maxMs": 10.4,
+          "browserKiB": 214272,
+          "tabKiB": 2499776,
+          "gpuKiB": 1059952,
+          "heapBytes": 1776768524
+        },
+        {
+          "sample": 6,
+          "kmh": 17,
+          "intervals": 204,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 214304,
+          "tabKiB": 2505808,
+          "gpuKiB": 1057600,
+          "heapBytes": 1797157204
+        },
+        {
+          "sample": 7,
+          "kmh": 0,
+          "intervals": 205,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 214320,
+          "tabKiB": 2510048,
+          "gpuKiB": 1058672,
+          "heapBytes": 1803112796
+        }
+      ]
+    },
+    {
+      "report": "alta-57b.json",
+      "start": "Doctor Juan Díaz Rodríguez",
+      "launch": "reuse",
+      "continuousOverBudget": 0,
+      "windows": [
+        {
+          "sample": 0,
+          "kmh": 18,
+          "intervals": 205,
+          "p99Ms": 9.7,
+          "maxMs": 10.1,
+          "browserKiB": 215984,
+          "tabKiB": 2505200,
+          "gpuKiB": 1114592,
+          "heapBytes": 1753448177
+        },
+        {
+          "sample": 1,
+          "kmh": 23,
+          "intervals": 204,
+          "p99Ms": 10.3,
+          "maxMs": 10.3,
+          "browserKiB": 216000,
+          "tabKiB": 2477200,
+          "gpuKiB": 1114560,
+          "heapBytes": 1770693310
+        },
+        {
+          "sample": 2,
+          "kmh": 22,
+          "intervals": 205,
+          "p99Ms": 10.2,
+          "maxMs": 10.4,
+          "browserKiB": 215984,
+          "tabKiB": 2480768,
+          "gpuKiB": 1048400,
+          "heapBytes": 1768176222
+        },
+        {
+          "sample": 3,
+          "kmh": 21,
+          "intervals": 205,
+          "p99Ms": 10.3,
+          "maxMs": 10.4,
+          "browserKiB": 215984,
+          "tabKiB": 2485104,
+          "gpuKiB": 1048768,
+          "heapBytes": 1777704328
+        },
+        {
+          "sample": 4,
+          "kmh": 20,
+          "intervals": 204,
+          "p99Ms": 10.4,
+          "maxMs": 10.4,
+          "browserKiB": 215984,
+          "tabKiB": 2488704,
+          "gpuKiB": 1051808,
+          "heapBytes": 1783737608
+        },
+        {
+          "sample": 5,
+          "kmh": 19,
+          "intervals": 205,
+          "p99Ms": 10.4,
+          "maxMs": 10.4,
+          "browserKiB": 215984,
+          "tabKiB": 2491760,
+          "gpuKiB": 1052320,
+          "heapBytes": 1781669580
+        },
+        {
+          "sample": 6,
+          "kmh": 17,
+          "intervals": 205,
+          "p99Ms": 10.4,
+          "maxMs": 10.4,
+          "browserKiB": 216032,
+          "tabKiB": 2497056,
+          "gpuKiB": 1050896,
+          "heapBytes": 1774372528
+        },
+        {
+          "sample": 7,
+          "kmh": 0,
+          "intervals": 205,
+          "p99Ms": 10.3,
+          "maxMs": 10.3,
+          "browserKiB": 216048,
+          "tabKiB": 2502016,
+          "gpuKiB": 1051232,
+          "heapBytes": 1782353513
+        }
+      ]
+    }
+  ]
+}
