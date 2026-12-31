@@ -107,6 +107,16 @@ Las faltas no se ven durante la prueba, salvo que actives **Mostrar las faltas m
 
 En **Tráfico** hay cuatro ajustes rápidos y dos controles separados, uno para los coches y otro para los peatones, de 0 a 100 %. También están en la pausa, así que puedes cambiarlos sin salir. En el examen se fijan antes de empezar.
 
+### Tráfico por barrios y hora de salida
+
+Para ver más movimiento, elige **Conducción libre**, **Centro Comercial Siete Palmas**, las 18:00 y **Tráfico alto**. También puedes salir desde Hoya del Enamorado o el paseo de Pintor Felo Monzón. Repite a las 23:00 para ver la misma zona sin los refuerzos. Puedes cambiar la cantidad de coches y de peatones por separado en la pausa.
+
+La hora de salida fija el horario de los refuerzos para toda la sesión. Adelantar el reloj del sol deja en su sitio a los coches que ya circulan. Hay más salidas de mañana y tarde en Hoya y Guillermo Santana Rivero. En el paseo también se concentra gente a media mañana. Los horarios son estimaciones para practicar.
+
+Los conductores prudentes dejan más espacio al llover. Los previsores suavizan antes la aproximación a una cola. Los decididos suelen salir antes al despejarse el paso. Hay diferencias incluso entre dos coches de un mismo perfil. Las señales, las prioridades y las reservas de los pasos siguen aplicándose a todos.
+
+Los refuerzos también funcionan en **Ruta personalizada** y **Modo instructor**. Se excluyen de la Academia, las prácticas de examen, Aprender, los circuitos y las demostraciones. El control de peatones regula a quienes pasean. Los cruces necesarios para la práctica tienen sus propias reglas.
+
 ### Cabina y retrovisores
 
 El espejo izquierdo se ve entero desde el asiento. El derecho queda fuera del campo de visión, como en un coche, y se muestra sobre la imagen. En **Configuración → Retrovisores en pantalla** puedes quitarlo o añadir el izquierdo. Si el panel del profesor o del examinador llega hasta un espejo, el espejo baja. Una luz ámbar en el cristal avisa de quien circula por el ángulo muerto. La línea de puntos marca la parte más curva.

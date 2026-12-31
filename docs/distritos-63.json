@@ -1,0 +1,1785 @@
+{
+  "control": [
+    {
+      "site": "Hoya",
+      "seconds": 75,
+      "seed": 42,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": false,
+      "start": 4,
+      "seen": 2,
+      "extra": [],
+      "models": 2,
+      "stopped": 0,
+      "activeCars": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Felo",
+      "seconds": 75,
+      "seed": 42,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": false,
+      "start": 7,
+      "seen": 9,
+      "extra": [],
+      "models": 6,
+      "stopped": 6,
+      "activeCars": [
+        5,
+        7,
+        7,
+        7
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Paseo",
+      "seconds": 75,
+      "seed": 42,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": false,
+      "start": 14,
+      "seen": 12,
+      "extra": [],
+      "models": 6,
+      "stopped": 7,
+      "activeCars": [
+        7,
+        8,
+        9,
+        9
+      ],
+      "promenade": [
+        11,
+        11,
+        11,
+        11
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Guillermo",
+      "seconds": 75,
+      "seed": 42,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": false,
+      "start": 10,
+      "seen": 28,
+      "extra": [],
+      "models": 8,
+      "stopped": 5,
+      "activeCars": [
+        7,
+        10,
+        10,
+        11
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "GC23",
+      "seconds": 75,
+      "seed": 42,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": false,
+      "start": 23,
+      "seen": 32,
+      "extra": [],
+      "models": 8,
+      "stopped": 4,
+      "activeCars": [
+        10,
+        12,
+        12,
+        12
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Hoya",
+      "seconds": 75,
+      "seed": 17,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": false,
+      "start": 7,
+      "seen": 2,
+      "extra": [],
+      "models": 2,
+      "stopped": 0,
+      "activeCars": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Felo",
+      "seconds": 75,
+      "seed": 17,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": false,
+      "start": 7,
+      "seen": 8,
+      "extra": [],
+      "models": 5,
+      "stopped": 4,
+      "activeCars": [
+        3,
+        7,
+        7,
+        7
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Paseo",
+      "seconds": 75,
+      "seed": 17,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": false,
+      "start": 13,
+      "seen": 15,
+      "extra": [],
+      "models": 7,
+      "stopped": 4,
+      "activeCars": [
+        5,
+        6,
+        7,
+        7
+      ],
+      "promenade": [
+        11,
+        11,
+        11,
+        11
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Guillermo",
+      "seconds": 75,
+      "seed": 17,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": false,
+      "start": 8,
+      "seen": 25,
+      "extra": [],
+      "models": 8,
+      "stopped": 4,
+      "activeCars": [
+        8,
+        10,
+        10,
+        11
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "GC23",
+      "seconds": 75,
+      "seed": 17,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": false,
+      "start": 18,
+      "seen": 38,
+      "extra": [],
+      "models": 8,
+      "stopped": 3,
+      "activeCars": [
+        10,
+        13,
+        13,
+        13
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Hoya",
+      "seconds": 75,
+      "seed": 251,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": false,
+      "start": 5,
+      "seen": 5,
+      "extra": [],
+      "models": 5,
+      "stopped": 0,
+      "activeCars": [
+        1,
+        3,
+        3,
+        3
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Felo",
+      "seconds": 75,
+      "seed": 251,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": false,
+      "start": 9,
+      "seen": 13,
+      "extra": [],
+      "models": 6,
+      "stopped": 4,
+      "activeCars": [
+        4,
+        7,
+        7,
+        7
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Paseo",
+      "seconds": 75,
+      "seed": 251,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": false,
+      "start": 8,
+      "seen": 13,
+      "extra": [],
+      "models": 6,
+      "stopped": 3,
+      "activeCars": [
+        4,
+        9,
+        9,
+        9
+      ],
+      "promenade": [
+        11,
+        11,
+        11,
+        11
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Guillermo",
+      "seconds": 75,
+      "seed": 251,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": false,
+      "start": 10,
+      "seen": 30,
+      "extra": [],
+      "models": 8,
+      "stopped": 0,
+      "activeCars": [
+        5,
+        12,
+        12,
+        13
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "GC23",
+      "seconds": 75,
+      "seed": 251,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": false,
+      "start": 19,
+      "seen": 26,
+      "extra": [],
+      "models": 8,
+      "stopped": 2,
+      "activeCars": [
+        7,
+        10,
+        10,
+        11
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    }
+  ],
+  "withDepartures": [
+    {
+      "site": "Hoya",
+      "seconds": 75,
+      "seed": 42,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": true,
+      "start": 10,
+      "seen": 8,
+      "extra": [
+        9621,
+        9624,
+        9622,
+        9625,
+        9623,
+        9626
+      ],
+      "models": 6,
+      "stopped": 4,
+      "activeCars": [
+        4,
+        6,
+        6,
+        6
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Felo",
+      "seconds": 75,
+      "seed": 42,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": true,
+      "start": 12,
+      "seen": 15,
+      "extra": [
+        9630,
+        9627,
+        9628,
+        9631,
+        9629,
+        9632
+      ],
+      "models": 7,
+      "stopped": 9,
+      "activeCars": [
+        9,
+        11,
+        11,
+        11
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Paseo",
+      "seconds": 75,
+      "seed": 42,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": true,
+      "start": 20,
+      "seen": 19,
+      "extra": [
+        9636,
+        9633,
+        9634,
+        9637,
+        9635,
+        9638,
+        9630
+      ],
+      "models": 8,
+      "stopped": 10,
+      "activeCars": [
+        11,
+        13,
+        13,
+        13
+      ],
+      "promenade": [
+        23,
+        23,
+        23,
+        23
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Guillermo",
+      "seconds": 75,
+      "seed": 42,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": true,
+      "start": 16,
+      "seen": 34,
+      "extra": [
+        9642,
+        9639,
+        9644,
+        9640,
+        9643,
+        9641
+      ],
+      "models": 8,
+      "stopped": 10,
+      "activeCars": [
+        13,
+        16,
+        16,
+        17
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "GC23",
+      "seconds": 75,
+      "seed": 42,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": true,
+      "start": 23,
+      "seen": 32,
+      "extra": [],
+      "models": 8,
+      "stopped": 4,
+      "activeCars": [
+        10,
+        12,
+        12,
+        12
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Hoya",
+      "seconds": 75,
+      "seed": 17,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": true,
+      "start": 13,
+      "seen": 8,
+      "extra": [
+        9621,
+        9624,
+        9622,
+        9626,
+        9625,
+        9623
+      ],
+      "models": 6,
+      "stopped": 5,
+      "activeCars": [
+        4,
+        6,
+        6,
+        6
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Felo",
+      "seconds": 75,
+      "seed": 17,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": true,
+      "start": 12,
+      "seen": 14,
+      "extra": [
+        9627,
+        9630,
+        9628,
+        9631,
+        9629,
+        9632
+      ],
+      "models": 7,
+      "stopped": 7,
+      "activeCars": [
+        7,
+        10,
+        10,
+        10
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Paseo",
+      "seconds": 75,
+      "seed": 17,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": true,
+      "start": 19,
+      "seen": 21,
+      "extra": [
+        9636,
+        9633,
+        9634,
+        9637,
+        9638,
+        9635
+      ],
+      "models": 8,
+      "stopped": 6,
+      "activeCars": [
+        9,
+        11,
+        11,
+        11
+      ],
+      "promenade": [
+        23,
+        23,
+        23,
+        23
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Guillermo",
+      "seconds": 75,
+      "seed": 17,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": true,
+      "start": 14,
+      "seen": 30,
+      "extra": [
+        9642,
+        9639,
+        9640,
+        9643,
+        9644,
+        9641
+      ],
+      "models": 8,
+      "stopped": 8,
+      "activeCars": [
+        12,
+        14,
+        15,
+        15
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "GC23",
+      "seconds": 75,
+      "seed": 17,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": true,
+      "start": 18,
+      "seen": 38,
+      "extra": [],
+      "models": 8,
+      "stopped": 3,
+      "activeCars": [
+        10,
+        13,
+        13,
+        13
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Hoya",
+      "seconds": 75,
+      "seed": 251,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": true,
+      "start": 12,
+      "seen": 11,
+      "extra": [
+        9621,
+        9624,
+        9622,
+        9625,
+        9623,
+        9626
+      ],
+      "models": 8,
+      "stopped": 4,
+      "activeCars": [
+        5,
+        7,
+        7,
+        7
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Felo",
+      "seconds": 75,
+      "seed": 251,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": true,
+      "start": 14,
+      "seen": 19,
+      "extra": [
+        9627,
+        9630,
+        9631,
+        9628,
+        9629,
+        9632
+      ],
+      "models": 8,
+      "stopped": 7,
+      "activeCars": [
+        8,
+        10,
+        10,
+        11
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Paseo",
+      "seconds": 75,
+      "seed": 251,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": true,
+      "start": 14,
+      "seen": 19,
+      "extra": [
+        9636,
+        9633,
+        9634,
+        9637,
+        9635,
+        9638
+      ],
+      "models": 7,
+      "stopped": 7,
+      "activeCars": [
+        8,
+        11,
+        11,
+        11
+      ],
+      "promenade": [
+        23,
+        23,
+        23,
+        23
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Guillermo",
+      "seconds": 75,
+      "seed": 251,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": true,
+      "start": 16,
+      "seen": 36,
+      "extra": [
+        9639,
+        9642,
+        9640,
+        9643,
+        9644,
+        9641
+      ],
+      "models": 8,
+      "stopped": 7,
+      "activeCars": [
+        11,
+        17,
+        18,
+        18
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "GC23",
+      "seconds": 75,
+      "seed": 251,
+      "hour": 18,
+      "wet": true,
+      "density": 3,
+      "active": true,
+      "start": 19,
+      "seen": 26,
+      "extra": [],
+      "models": 8,
+      "stopped": 2,
+      "activeCars": [
+        7,
+        10,
+        10,
+        11
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    }
+  ],
+  "day": [
+    {
+      "site": "Hoya",
+      "seconds": 90,
+      "seed": 948,
+      "hour": 8.5,
+      "wet": false,
+      "density": 2,
+      "active": true,
+      "start": 6,
+      "seen": 5,
+      "extra": [
+        9624,
+        9621,
+        9622,
+        9625
+      ],
+      "models": 4,
+      "stopped": 3,
+      "activeCars": [
+        1,
+        5,
+        5,
+        5
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Felo",
+      "seconds": 90,
+      "seed": 948,
+      "hour": 8.5,
+      "wet": false,
+      "density": 2,
+      "active": true,
+      "start": 7,
+      "seen": 8,
+      "extra": [
+        9630,
+        9627
+      ],
+      "models": 6,
+      "stopped": 4,
+      "activeCars": [
+        5,
+        5,
+        5,
+        6
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Paseo",
+      "seconds": 90,
+      "seed": 948,
+      "hour": 8.5,
+      "wet": false,
+      "density": 2,
+      "active": true,
+      "start": 6,
+      "seen": 12,
+      "extra": [
+        9636,
+        9633,
+        9630,
+        9622
+      ],
+      "models": 5,
+      "stopped": 5,
+      "activeCars": [
+        4,
+        6,
+        6,
+        6
+      ],
+      "promenade": [
+        11,
+        11,
+        11,
+        11
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Guillermo",
+      "seconds": 90,
+      "seed": 948,
+      "hour": 8.5,
+      "wet": false,
+      "density": 2,
+      "active": true,
+      "start": 12,
+      "seen": 30,
+      "extra": [
+        9642,
+        9639,
+        9640,
+        9643
+      ],
+      "models": 8,
+      "stopped": 4,
+      "activeCars": [
+        8,
+        12,
+        13,
+        13
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "GC23",
+      "seconds": 90,
+      "seed": 948,
+      "hour": 8.5,
+      "wet": false,
+      "density": 2,
+      "active": true,
+      "start": 10,
+      "seen": 27,
+      "extra": [],
+      "models": 8,
+      "stopped": 2,
+      "activeCars": [
+        6,
+        9,
+        10,
+        11
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    }
+  ],
+  "late": [
+    {
+      "site": "Hoya",
+      "seconds": 90,
+      "seed": 834,
+      "hour": 23,
+      "wet": true,
+      "density": 3,
+      "active": true,
+      "start": 7,
+      "seen": 5,
+      "extra": [],
+      "models": 4,
+      "stopped": 2,
+      "activeCars": [
+        1,
+        3,
+        3,
+        3
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Felo",
+      "seconds": 90,
+      "seed": 834,
+      "hour": 23,
+      "wet": true,
+      "density": 3,
+      "active": true,
+      "start": 5,
+      "seen": 14,
+      "extra": [],
+      "models": 6,
+      "stopped": 5,
+      "activeCars": [
+        6,
+        9,
+        9,
+        9
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Paseo",
+      "seconds": 90,
+      "seed": 834,
+      "hour": 23,
+      "wet": true,
+      "density": 3,
+      "active": true,
+      "start": 7,
+      "seen": 13,
+      "extra": [],
+      "models": 6,
+      "stopped": 9,
+      "activeCars": [
+        6,
+        8,
+        8,
+        8
+      ],
+      "promenade": [
+        11,
+        11,
+        11,
+        11
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "Guillermo",
+      "seconds": 90,
+      "seed": 834,
+      "hour": 23,
+      "wet": true,
+      "density": 3,
+      "active": true,
+      "start": 12,
+      "seen": 39,
+      "extra": [],
+      "models": 8,
+      "stopped": 7,
+      "activeCars": [
+        10,
+        13,
+        13,
+        13
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    },
+    {
+      "site": "GC23",
+      "seconds": 90,
+      "seed": 834,
+      "hour": 23,
+      "wet": true,
+      "density": 3,
+      "active": true,
+      "start": 18,
+      "seen": 30,
+      "extra": [],
+      "models": 8,
+      "stopped": 3,
+      "activeCars": [
+        6,
+        12,
+        12,
+        12
+      ],
+      "promenade": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawn": 0,
+      "contacts": [],
+      "maxDepth": 0
+    }
+  ],
+  "promenade": {
+    "busy": [
+      {
+        "shift": 0,
+        "samples": 469200,
+        "minimum": 1.2246664977950565,
+        "toSignal": 1.224675634270256,
+        "along": 1.414752706669407,
+        "pauses": 21,
+        "stopped": 893,
+        "shortest": 1.1781425376478099
+      },
+      {
+        "shift": 5,
+        "samples": 469200,
+        "minimum": 1.2246664977932737,
+        "toSignal": 1.2669757610119048,
+        "along": 1.414752706669407,
+        "pauses": 17,
+        "stopped": 581,
+        "shortest": 1.178142537647793
+      },
+      {
+        "shift": 11,
+        "samples": 469200,
+        "minimum": 1.2246664977950565,
+        "toSignal": 1.2248379847485562,
+        "along": 1.414752706669407,
+        "pauses": 18,
+        "stopped": 775,
+        "shortest": 1.178142537647773
+      },
+      {
+        "shift": 15,
+        "samples": 469200,
+        "minimum": 1.2246664977950565,
+        "toSignal": 1.3127979631012752,
+        "along": 1.414752706669407,
+        "pauses": 17,
+        "stopped": 576,
+        "shortest": 1.1781425376477597
+      },
+      {
+        "shift": 22,
+        "samples": 469200,
+        "minimum": 1.2246664977950565,
+        "toSignal": 1.3424097562136301,
+        "along": 1.4147527066676306,
+        "pauses": 17,
+        "stopped": 768,
+        "shortest": 1.170270984561149
+      },
+      {
+        "shift": 32,
+        "samples": 469200,
+        "minimum": 1.2246664977950565,
+        "toSignal": 1.224661684522292,
+        "along": 1.4147544311304066,
+        "pauses": 16,
+        "stopped": 834,
+        "shortest": 1.1781425376477028
+      },
+      {
+        "shift": 40,
+        "samples": 469200,
+        "minimum": 1.2246664977950565,
+        "toSignal": 1.2246648905937183,
+        "along": 1.414752706669407,
+        "pauses": 22,
+        "stopped": 961,
+        "shortest": 1.178142537647676
+      },
+      {
+        "shift": 43,
+        "samples": 469200,
+        "minimum": 1.2246664977950565,
+        "toSignal": 1.2247830206808152,
+        "along": 1.4147544311286302,
+        "pauses": 16,
+        "stopped": 672,
+        "shortest": 1.1757127129136105
+      },
+      {
+        "shift": 59,
+        "samples": 469200,
+        "minimum": 1.2246664977950565,
+        "toSignal": 1.2246756342684815,
+        "along": 1.414752706669407,
+        "pauses": 22,
+        "stopped": 873,
+        "shortest": 1.1781425376476125
+      },
+      {
+        "shift": 80,
+        "samples": 469200,
+        "minimum": 1.2246664977950565,
+        "toSignal": 1.3424097562136301,
+        "along": 1.414752706669407,
+        "pauses": 17,
+        "stopped": 768,
+        "shortest": 1.170270984560952
+      }
+    ],
+    "original": [
+      {
+        "shift": 0,
+        "samples": 204600,
+        "minimum": 1.2246738841610099,
+        "toSignal": 1.9386181511693348,
+        "along": 1.8400000650686632,
+        "pauses": 5,
+        "stopped": 201,
+        "shortest": 1.2477791675962153
+      },
+      {
+        "shift": 5,
+        "samples": 204600,
+        "minimum": 1.2246738841610099,
+        "toSignal": 1.2247223492808237,
+        "along": 1.8400000147285784,
+        "pauses": 6,
+        "stopped": 256,
+        "shortest": 1.2477921553246432
+      },
+      {
+        "shift": 11,
+        "samples": 204600,
+        "minimum": 1.2246738841610099,
+        "toSignal": 1.2246970983417331,
+        "along": 1.8400000650686632,
+        "pauses": 7,
+        "stopped": 307,
+        "shortest": 1.2477791675962153
+      },
+      {
+        "shift": 15,
+        "samples": 204600,
+        "minimum": 1.2246738841610099,
+        "toSignal": 1.224724347073205,
+        "along": 1.8400000465371176,
+        "pauses": 9,
+        "stopped": 428,
+        "shortest": 1.240766693452629
+      },
+      {
+        "shift": 22,
+        "samples": 204600,
+        "minimum": 1.2246738841610099,
+        "toSignal": 1.2922075468640872,
+        "along": 1.8400000872989029,
+        "pauses": 5,
+        "stopped": 208,
+        "shortest": 1.2473071099168809
+      },
+      {
+        "shift": 32,
+        "samples": 204600,
+        "minimum": 1.2246738841610099,
+        "toSignal": 1.2246824701656043,
+        "along": 1.8400000455506196,
+        "pauses": 6,
+        "stopped": 260,
+        "shortest": 1.2477791675962153
+      },
+      {
+        "shift": 40,
+        "samples": 204600,
+        "minimum": 1.2246738841610099,
+        "toSignal": 1.224658342627949,
+        "along": 1.8399999999934789,
+        "pauses": 6,
+        "stopped": 252,
+        "shortest": 1.2477791675962153
+      },
+      {
+        "shift": 43,
+        "samples": 204600,
+        "minimum": 1.2246738841610099,
+        "toSignal": 1.2248186894443065,
+        "along": 1.840000267586641,
+        "pauses": 6,
+        "stopped": 235,
+        "shortest": 1.2477791675962153
+      },
+      {
+        "shift": 59,
+        "samples": 204600,
+        "minimum": 1.2246738841610099,
+        "toSignal": 1.8535198307137801,
+        "along": 1.8400000650651456,
+        "pauses": 5,
+        "stopped": 201,
+        "shortest": 1.2477791675962147
+      },
+      {
+        "shift": 80,
+        "samples": 204600,
+        "minimum": 1.2246738841610099,
+        "toSignal": 1.2922075468640872,
+        "along": 1.8400000872925786,
+        "pauses": 5,
+        "stopped": 208,
+        "shortest": 1.2473071099168809
+      }
+    ]
+  },
+  "fleetTiming": {
+    "baseline": [
+      {
+        "site": "Hoya",
+        "seconds": 35,
+        "seed": 42,
+        "hour": 18,
+        "wet": true,
+        "density": 3,
+        "active": false,
+        "start": 4,
+        "seen": 1,
+        "contacts": [],
+        "tickMs": [
+          0.4345,
+          2.6055,
+          5.23,
+          25.4291
+        ],
+        "distantMs": [
+          0.2724,
+          1.9144,
+          4.9407,
+          30.568
+        ],
+        "populateMs": [
+          3.4441,
+          14.9998,
+          18.9772,
+          18.9772
+        ]
+      },
+      {
+        "site": "Felo",
+        "seconds": 35,
+        "seed": 42,
+        "hour": 18,
+        "wet": true,
+        "density": 3,
+        "active": false,
+        "start": 7,
+        "seen": 6,
+        "contacts": [],
+        "tickMs": [
+          0.3034,
+          1.4271,
+          2.8074,
+          8.4621
+        ],
+        "distantMs": [
+          0.1746,
+          0.8126,
+          1.3507,
+          4.7648
+        ],
+        "populateMs": [
+          3.0142,
+          9.2672,
+          15.8212,
+          15.8212
+        ]
+      },
+      {
+        "site": "Paseo",
+        "seconds": 35,
+        "seed": 42,
+        "hour": 18,
+        "wet": true,
+        "density": 3,
+        "active": false,
+        "start": 14,
+        "seen": 11,
+        "contacts": [],
+        "tickMs": [
+          0.5474,
+          2.1596,
+          3.8205,
+          13.4319
+        ],
+        "distantMs": [
+          0.1782,
+          0.7972,
+          1.7355,
+          6.3081
+        ],
+        "populateMs": [
+          2.5404,
+          5.4063,
+          5.8798,
+          5.8798
+        ]
+      },
+      {
+        "site": "Guillermo",
+        "seconds": 35,
+        "seed": 42,
+        "hour": 18,
+        "wet": true,
+        "density": 3,
+        "active": false,
+        "start": 10,
+        "seen": 17,
+        "contacts": [],
+        "tickMs": [
+          0.3356,
+          1.1222,
+          2.0174,
+          5.6997
+        ],
+        "distantMs": [
+          0.1609,
+          0.456,
+          0.895,
+          2.8943
+        ],
+        "populateMs": [
+          2.4961,
+          7.3246,
+          9.3165,
+          9.3165
+        ]
+      },
+      {
+        "site": "GC23",
+        "seconds": 35,
+        "seed": 42,
+        "hour": 18,
+        "wet": true,
+        "density": 3,
+        "active": false,
+        "start": 23,
+        "seen": 22,
+        "contacts": [],
+        "tickMs": [
+          0.5729,
+          1.064,
+          2.3356,
+          9.7528
+        ],
+        "distantMs": [
+          0.1851,
+          0.3872,
+          0.8861,
+          4.265
+        ],
+        "populateMs": [
+          2.4095,
+          5.2041,
+          6.1472,
+          6.1472
+        ]
+      }
+    ],
+    "fast": [
+      {
+        "site": "Hoya",
+        "seconds": 35,
+        "seed": 42,
+        "hour": 18,
+        "wet": true,
+        "density": 3,
+        "active": false,
+        "start": 4,
+        "seen": 1,
+        "contacts": [],
+        "tickMs": [
+          0.1649,
+          0.6618,
+          1.2032,
+          9.5633
+        ],
+        "distantMs": [
+          0.0923,
+          0.2592,
+          0.5413,
+          11.046
+        ],
+        "populateMs": [
+          0.4224,
+          1.662,
+          2.4211,
+          2.4211
+        ]
+      },
+      {
+        "site": "Felo",
+        "seconds": 35,
+        "seed": 42,
+        "hour": 18,
+        "wet": true,
+        "density": 3,
+        "active": false,
+        "start": 7,
+        "seen": 6,
+        "contacts": [],
+        "tickMs": [
+          0.1852,
+          0.7018,
+          1.3746,
+          4.2497
+        ],
+        "distantMs": [
+          0.0724,
+          0.1857,
+          0.3958,
+          6.42
+        ],
+        "populateMs": [
+          0.4217,
+          0.8146,
+          0.8637,
+          0.8637
+        ]
+      },
+      {
+        "site": "Paseo",
+        "seconds": 35,
+        "seed": 42,
+        "hour": 18,
+        "wet": true,
+        "density": 3,
+        "active": false,
+        "start": 14,
+        "seen": 11,
+        "contacts": [],
+        "tickMs": [
+          0.4422,
+          1.5375,
+          2.3547,
+          5.4788
+        ],
+        "distantMs": [
+          0.0803,
+          0.2361,
+          0.4885,
+          2.4664
+        ],
+        "populateMs": [
+          0.4153,
+          0.9169,
+          0.9606,
+          0.9606
+        ]
+      },
+      {
+        "site": "Guillermo",
+        "seconds": 35,
+        "seed": 42,
+        "hour": 18,
+        "wet": true,
+        "density": 3,
+        "active": false,
+        "start": 10,
+        "seen": 17,
+        "contacts": [],
+        "tickMs": [
+          0.3053,
+          1.0422,
+          1.9784,
+          5.8884
+        ],
+        "distantMs": [
+          0.0745,
+          0.1954,
+          0.4551,
+          3.2302
+        ],
+        "populateMs": [
+          0.4395,
+          0.9293,
+          0.9873,
+          0.9873
+        ]
+      },
+      {
+        "site": "GC23",
+        "seconds": 35,
+        "seed": 42,
+        "hour": 18,
+        "wet": true,
+        "density": 3,
+        "active": false,
+        "start": 23,
+        "seen": 22,
+        "contacts": [],
+        "tickMs": [
+          0.5149,
+          1.5697,
+          2.2702,
+          4.2746
+        ],
+        "distantMs": [
+          0.0779,
+          0.2233,
+          0.444,
+          2.725
+        ],
+        "populateMs": [
+          0.4249,
+          0.471,
+          0.9497,
+          0.9497
+        ]
+      }
+    ]
+  }
+}

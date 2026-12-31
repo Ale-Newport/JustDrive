@@ -1,0 +1,3582 @@
+{
+  "runtime": "72e98e4",
+  "machine": "Apple M2 Max",
+  "date": "2026-12-31",
+  "dist": "index-DHo2LzWb",
+  "quality": "alta",
+  "traffic": "alto",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "rainMm": 3,
+  "study": "corridor",
+  "night": true,
+  "runs": {
+    "northMemory": {
+      "distance": 649,
+      "continuous": {
+        "worst": {
+          "startMs": 10451.8,
+          "endMs": 11459.5,
+          "frames": 71
+        },
+        "peaks": [
+          {
+            "startMs": 57535,
+            "ms": 100
+          },
+          {
+            "startMs": 10930.3,
+            "ms": 28.2
+          },
+          {
+            "startMs": 35967.4,
+            "ms": 26
+          },
+          {
+            "startMs": 10621.1,
+            "ms": 25.6
+          },
+          {
+            "startMs": 16155.4,
+            "ms": 25.5
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 6416,
+        "seconds": 57.743,
+        "rate": 111.11,
+        "minRate": 70.46,
+        "p95": 16.5,
+        "p99": 17.4,
+        "longest": 100,
+        "overBudget": 154,
+        "over33": 1,
+        "over50": 1
+      },
+      "activeSamples": 29,
+      "corridor": {
+        "covered": [
+          208423,
+          208422
+        ],
+        "edges": [
+          208424,
+          208423,
+          84871,
+          208421,
+          208422,
+          22162
+        ],
+        "changes": [
+          {
+            "at": 10516.5,
+            "cell": "290_73",
+            "time": 0,
+            "z": 11765
+          },
+          {
+            "at": 19024.800000071526,
+            "cell": "290_72",
+            "time": 8509,
+            "z": 11679.9
+          },
+          {
+            "at": 30676.899999976158,
+            "cell": "290_71",
+            "time": 20161,
+            "z": 11519.9
+          },
+          {
+            "at": 42409.89999997616,
+            "cell": "290_70",
+            "time": 31894,
+            "z": 11360
+          },
+          {
+            "at": 54289.300000071526,
+            "cell": "290_69",
+            "time": 43773,
+            "z": 11199.9
+          }
+        ],
+        "slow": [
+          {
+            "time": 6418,
+            "ms": 25.2,
+            "x": 46413.7,
+            "z": 11708.8
+          },
+          {
+            "time": 7022,
+            "ms": 23.5,
+            "x": 46414.6,
+            "z": 11700.4
+          },
+          {
+            "time": 7055,
+            "ms": 24.8,
+            "x": 46414.7,
+            "z": 11699.9
+          },
+          {
+            "time": 8843,
+            "ms": 25.1,
+            "x": 46417.2,
+            "z": 11675.2
+          },
+          {
+            "time": 9426,
+            "ms": 25.1,
+            "x": 46418,
+            "z": 11667.1
+          },
+          {
+            "time": 9497,
+            "ms": 20.3,
+            "x": 46418.1,
+            "z": 11666.2
+          },
+          {
+            "time": 10509,
+            "ms": 24.6,
+            "x": 46419.5,
+            "z": 11652.2
+          },
+          {
+            "time": 10572,
+            "ms": 24.4,
+            "x": 46419.5,
+            "z": 11651.3
+          },
+          {
+            "time": 10611,
+            "ms": 22.2,
+            "x": 46419.6,
+            "z": 11650.8
+          },
+          {
+            "time": 10646,
+            "ms": 25.6,
+            "x": 46419.6,
+            "z": 11650.4
+          },
+          {
+            "time": 10838,
+            "ms": 24.2,
+            "x": 46419.9,
+            "z": 11647.7
+          },
+          {
+            "time": 10914,
+            "ms": 24,
+            "x": 46420,
+            "z": 11646.6
+          },
+          {
+            "time": 10958,
+            "ms": 28.2,
+            "x": 46420.1,
+            "z": 11646
+          },
+          {
+            "time": 10982,
+            "ms": 24.1,
+            "x": 46420.1,
+            "z": 11645.7
+          },
+          {
+            "time": 16180,
+            "ms": 25.5,
+            "x": 46426.4,
+            "z": 11574.6
+          },
+          {
+            "time": 35192,
+            "ms": 24.6,
+            "x": 46434.2,
+            "z": 11315.5
+          },
+          {
+            "time": 35993,
+            "ms": 26,
+            "x": 46434.2,
+            "z": 11304.7
+          }
+        ],
+        "work": [
+          {
+            "time": 730,
+            "label": "frame",
+            "ms": 19.5,
+            "z": 11764.3
+          },
+          {
+            "time": 4615,
+            "label": "frame",
+            "ms": 15.1,
+            "z": 11733.4
+          },
+          {
+            "time": 5116,
+            "label": "frame",
+            "ms": 17.1,
+            "z": 11726.8
+          },
+          {
+            "time": 6483,
+            "label": "frame",
+            "ms": 21,
+            "z": 11708
+          },
+          {
+            "time": 6505,
+            "label": "frame",
+            "ms": 15.4,
+            "z": 11707.8
+          },
+          {
+            "time": 44290,
+            "label": "far",
+            "ms": 6.5,
+            "z": 11192.9
+          }
+        ],
+        "maxError": 0.10632923597586341,
+        "speed": 0,
+        "done": true
+      },
+      "afterStart": 0,
+      "trace": {
+        "startMs": 341.90000004768444,
+        "endMs": 51671.90000004768,
+        "allocations": {
+          "intervalBytes": 131072,
+          "total": 4396809064,
+          "distant": 305984052,
+          "largestSelf": [
+            [
+              "n1",
+              727620980
+            ],
+            [
+              "e1",
+              252325164
+            ],
+            [
+              "height",
+              219556380
+            ],
+            [
+              "pedestrians",
+              187325200
+            ],
+            [
+              "update",
+              166086072
+            ],
+            [
+              "(anonymous)",
+              140266240
+            ],
+            [
+              "MG",
+              131864472
+            ],
+            [
+              "project",
+              114694248
+            ],
+            [
+              "setValue",
+              106435344
+            ],
+            [
+              "C_",
+              101323296
+            ],
+            [
+              "locate",
+              99754624
+            ],
+            [
+              "K",
+              84938580
+            ],
+            [
+              "strand",
+              83106132
+            ],
+            [
+              "animate",
+              77733788
+            ],
+            [
+              "hypot",
+              76549584
+            ],
+            [
+              "tick",
+              71442080
+            ],
+            [
+              "road",
+              67505424
+            ],
+            [
+              "roadHeight",
+              65932376
+            ],
+            [
+              "positionOn",
+              58995248
+            ],
+            [
+              "r",
+              53873088
+            ]
+          ]
+        },
+        "events": {
+          "MinorGC": {
+            "count": 148,
+            "longest": [
+              {
+                "ms": 40213.979,
+                "durationMs": 1.657,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 39836.37,
+                "durationMs": 1.65,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 25121.722,
+                "durationMs": 1.22,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 43747.293,
+                "durationMs": 1.219,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 43370.92,
+                "durationMs": 1.209,
+                "type": "MinorGC"
+              }
+            ]
+          },
+          "MajorGC": {
+            "count": 0,
+            "longest": []
+          },
+          "FunctionCall": {
+            "count": 23254,
+            "longest": [
+              {
+                "ms": 6481.822,
+                "durationMs": 22.591,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 729.47,
+                "durationMs": 20.028,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 5114.641,
+                "durationMs": 19.279,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 4613.796,
+                "durationMs": 16.768,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 6504.697,
+                "durationMs": 16.192,
+                "type": "FunctionCall"
+              }
+            ]
+          }
+        }
+      },
+      "MBps": 85.658,
+      "frames": 5717,
+      "columns": [
+        "startMs",
+        "intervalMs",
+        "cell",
+        "FunctionCall",
+        "MinorGC",
+        "MajorGC"
+      ],
+      "cleanup": {
+        "windows": [
+          {
+            "operation": "trace",
+            "from": 51671.90000004768,
+            "to": 57534.099999976155
+          },
+          {
+            "operation": "heap",
+            "from": 57534.099999976155,
+            "to": 57698.7
+          },
+          {
+            "operation": "summary",
+            "from": 57698.7,
+            "to": 57717.90000004768
+          }
+        ],
+        "count": 655,
+        "longest": 100,
+        "slow": [
+          {
+            "startMs": 51659.1,
+            "duration": 17,
+            "overlapMs": {
+              "trace": 4.2
+            }
+          },
+          {
+            "startMs": 51709.7,
+            "duration": 17,
+            "overlapMs": {
+              "trace": 17
+            }
+          },
+          {
+            "startMs": 51759.2,
+            "duration": 17.4,
+            "overlapMs": {
+              "trace": 17.4
+            }
+          },
+          {
+            "startMs": 51784.1,
+            "duration": 17.5,
+            "overlapMs": {
+              "trace": 17.5
+            }
+          },
+          {
+            "startMs": 51968.1,
+            "duration": 16.9,
+            "overlapMs": {
+              "trace": 16.9
+            }
+          },
+          {
+            "startMs": 52192.9,
+            "duration": 17.1,
+            "overlapMs": {
+              "trace": 17.1
+            }
+          },
+          {
+            "startMs": 52250.8,
+            "duration": 17.4,
+            "overlapMs": {
+              "trace": 17.4
+            }
+          },
+          {
+            "startMs": 52276.6,
+            "duration": 16.8,
+            "overlapMs": {
+              "trace": 16.8
+            }
+          },
+          {
+            "startMs": 52338.9,
+            "duration": 16.9,
+            "overlapMs": {
+              "trace": 16.9
+            }
+          },
+          {
+            "startMs": 52488.4,
+            "duration": 17.3,
+            "overlapMs": {
+              "trace": 17.3
+            }
+          },
+          {
+            "startMs": 53288.2,
+            "duration": 17.6,
+            "overlapMs": {
+              "trace": 17.6
+            }
+          },
+          {
+            "startMs": 53322.3,
+            "duration": 16.8,
+            "overlapMs": {
+              "trace": 16.8
+            }
+          },
+          {
+            "startMs": 53355.3,
+            "duration": 17.2,
+            "overlapMs": {
+              "trace": 17.2
+            }
+          },
+          {
+            "startMs": 53380.3,
+            "duration": 17.2,
+            "overlapMs": {
+              "trace": 17.2
+            }
+          },
+          {
+            "startMs": 53847.5,
+            "duration": 24.5,
+            "overlapMs": {
+              "trace": 24.5
+            }
+          },
+          {
+            "startMs": 53896.9,
+            "duration": 20.5,
+            "overlapMs": {
+              "trace": 20.5
+            }
+          },
+          {
+            "startMs": 53933.8,
+            "duration": 17.8,
+            "overlapMs": {
+              "trace": 17.8
+            }
+          },
+          {
+            "startMs": 53976,
+            "duration": 25.1,
+            "overlapMs": {
+              "trace": 25.1
+            }
+          },
+          {
+            "startMs": 54034.2,
+            "duration": 25.1,
+            "overlapMs": {
+              "trace": 25.1
+            }
+          },
+          {
+            "startMs": 55284.3,
+            "duration": 16.9,
+            "overlapMs": {
+              "trace": 16.9
+            }
+          },
+          {
+            "startMs": 56018.2,
+            "duration": 16.8,
+            "overlapMs": {
+              "trace": 16.8
+            }
+          },
+          {
+            "startMs": 57535,
+            "duration": 100,
+            "overlapMs": {
+              "heap": 100
+            }
+          }
+        ]
+      },
+      "slowest": [
+        [
+          10930.3,
+          28.2,
+          "290_72",
+          5.428,
+          0,
+          0
+        ],
+        [
+          35967.4,
+          26,
+          "290_70",
+          12.288,
+          0,
+          0
+        ],
+        [
+          10621.1,
+          25.6,
+          "290_72",
+          7.17,
+          0,
+          0
+        ],
+        [
+          16155.4,
+          25.5,
+          "290_72",
+          11.307,
+          0,
+          0
+        ],
+        [
+          6393.2,
+          25.2,
+          "290_73",
+          5.452,
+          0,
+          0
+        ],
+        [
+          8818.3,
+          25.1,
+          "290_72",
+          5.778,
+          0,
+          0
+        ],
+        [
+          9401.4,
+          25.1,
+          "290_72",
+          8.762,
+          0,
+          0
+        ],
+        [
+          7031.1,
+          24.8,
+          "290_73",
+          7.512,
+          0,
+          0
+        ],
+        [
+          10485,
+          24.6,
+          "290_72",
+          5.009,
+          0,
+          0
+        ],
+        [
+          35168,
+          24.6,
+          "290_70",
+          9.335,
+          0,
+          0
+        ]
+      ]
+    },
+    "northTimers": {
+      "distance": 649,
+      "continuous": {
+        "worst": {
+          "startMs": 9682.6,
+          "endMs": 10683.4,
+          "frames": 105
+        },
+        "peaks": [
+          {
+            "startMs": 43604.3,
+            "ms": 25
+          },
+          {
+            "startMs": 10633.5,
+            "ms": 24.4
+          },
+          {
+            "startMs": 9966.3,
+            "ms": 20.3
+          },
+          {
+            "startMs": 53083.4,
+            "ms": 18.9
+          },
+          {
+            "startMs": 24466.8,
+            "ms": 18.7
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 6380,
+        "seconds": 53.72,
+        "rate": 118.76,
+        "minRate": 104.92,
+        "p95": 9.3,
+        "p99": 14.6,
+        "longest": 25,
+        "overBudget": 25,
+        "over33": 0,
+        "over50": 0
+      },
+      "activeSamples": 28,
+      "corridor": {
+        "covered": [
+          208423,
+          208422
+        ],
+        "edges": [
+          208424,
+          208423,
+          84871,
+          208421,
+          208422,
+          22162
+        ],
+        "changes": [
+          {
+            "at": 15245.100000023842,
+            "cell": "290_73",
+            "time": 1,
+            "z": 11765
+          },
+          {
+            "at": 23766.5,
+            "cell": "290_72",
+            "time": 8523,
+            "z": 11679.9
+          },
+          {
+            "at": 35415.60000002384,
+            "cell": "290_71",
+            "time": 20172,
+            "z": 11519.9
+          },
+          {
+            "at": 47145.10000002384,
+            "cell": "290_70",
+            "time": 31901,
+            "z": 11360
+          },
+          {
+            "at": 59025.39999997616,
+            "cell": "290_69",
+            "time": 43782,
+            "z": 11199.9
+          }
+        ],
+        "slow": [
+          {
+            "time": 9953,
+            "ms": 20.3,
+            "x": 46418.7,
+            "z": 11660
+          },
+          {
+            "time": 10624,
+            "ms": 24.4,
+            "x": 46419.6,
+            "z": 11650.7
+          },
+          {
+            "time": 43596,
+            "ms": 25,
+            "x": 46433.5,
+            "z": 11202.3
+          }
+        ],
+        "work": [
+          {
+            "time": 10610,
+            "label": "animate",
+            "ms": 8.8,
+            "z": 11651.1
+          },
+          {
+            "time": 10608,
+            "label": "frame",
+            "ms": 15.8,
+            "z": 11651.1
+          },
+          {
+            "time": 19606,
+            "label": "animate",
+            "ms": 8.6,
+            "z": 11527.7
+          },
+          {
+            "time": 44583,
+            "label": "far",
+            "ms": 8.1,
+            "z": 11189.1
+          },
+          {
+            "time": 44583,
+            "label": "frame",
+            "ms": 15.5,
+            "z": 11189.1
+          }
+        ],
+        "maxError": 0.10632920693024062,
+        "speed": 0,
+        "done": true
+      },
+      "afterStart": 0,
+      "render": {
+        "gpu": {
+          "invalid": 0,
+          "skipped": 4,
+          "passes": {
+            "main": {
+              "samples": 1593,
+              "median": 6.169,
+              "p95": 14.271,
+              "p99": 27.186,
+              "peak": 49.636
+            },
+            "side": {
+              "samples": 406,
+              "median": 2.89,
+              "p95": 8.554,
+              "p99": 11.184,
+              "peak": 14.328
+            },
+            "wet": {
+              "samples": 404,
+              "median": 2.735,
+              "p95": 8.637,
+              "p99": 10.652,
+              "peak": 15.369
+            },
+            "probe": {
+              "samples": 769,
+              "median": 3.473,
+              "p95": 8.64,
+              "p99": 13.145,
+              "peak": 24.473
+            },
+            "rear": {
+              "samples": 253,
+              "median": 2.792,
+              "p95": 8.632,
+              "p99": 12.316,
+              "peak": 13.52
+            }
+          },
+          "peakSeconds": [
+            {
+              "second": 9,
+              "slowestDraw": {
+                "frame": 1174,
+                "startMs": 9878.2,
+                "spanMs": 16.3,
+                "inRenderMs": 6.5,
+                "outsideRenderMs": 9.8,
+                "cell": "290_72",
+                "covered": true,
+                "distanceM": 104.06,
+                "passesMs": {
+                  "main": 2.7,
+                  "probe": 0.9,
+                  "rear": 1.5,
+                  "other": 0
+                }
+              },
+              "passes": {
+                "main": {
+                  "samples": 28,
+                  "median": 11.042,
+                  "p95": 15.329,
+                  "p99": 49.636,
+                  "peak": 49.636
+                },
+                "side": {
+                  "samples": 7,
+                  "median": 6.729,
+                  "p95": 7.373,
+                  "p99": 7.373,
+                  "peak": 7.373
+                },
+                "wet": {
+                  "samples": 8,
+                  "median": 6.475,
+                  "p95": 8.919,
+                  "p99": 8.919,
+                  "peak": 8.919
+                },
+                "probe": {
+                  "samples": 14,
+                  "median": 6.624,
+                  "p95": 14.134,
+                  "p99": 14.134,
+                  "peak": 14.134
+                },
+                "rear": {
+                  "samples": 4,
+                  "median": 6.914,
+                  "p95": 13.52,
+                  "p99": 13.52,
+                  "peak": 13.52
+                }
+              }
+            },
+            {
+              "second": 43,
+              "slowestDraw": {
+                "frame": 5191,
+                "startMs": 43612.6,
+                "spanMs": 18,
+                "inRenderMs": 6.1,
+                "outsideRenderMs": 11.9,
+                "cell": "290_70",
+                "covered": false,
+                "distanceM": 563.4,
+                "passesMs": {
+                  "main": 2.7,
+                  "probe": 1.9,
+                  "other": 0.1
+                }
+              },
+              "passes": {
+                "main": {
+                  "samples": 28,
+                  "median": 6.977,
+                  "p95": 27.186,
+                  "p99": 43.165,
+                  "peak": 43.165
+                },
+                "side": {
+                  "samples": 8,
+                  "median": 3.673,
+                  "p95": 8.876,
+                  "p99": 8.876,
+                  "peak": 8.876
+                },
+                "wet": {
+                  "samples": 8,
+                  "median": 4.344,
+                  "p95": 13.167,
+                  "p99": 13.167,
+                  "peak": 13.167
+                },
+                "probe": {
+                  "samples": 15,
+                  "median": 4.597,
+                  "p95": 9.33,
+                  "p99": 9.33,
+                  "peak": 9.33
+                },
+                "rear": {
+                  "samples": 3,
+                  "median": 6.625,
+                  "p95": 11.336,
+                  "p99": 11.336,
+                  "peak": 11.336
+                }
+              }
+            },
+            {
+              "second": 24,
+              "slowestDraw": {
+                "frame": 2900,
+                "startMs": 24456.6,
+                "spanMs": 16.9,
+                "inRenderMs": 9,
+                "outsideRenderMs": 7.9,
+                "cell": "290_71",
+                "covered": false,
+                "distanceM": 304.81,
+                "passesMs": {
+                  "main": 2.5,
+                  "probe": 1.9,
+                  "side": 2.2,
+                  "other": 0.1
+                }
+              },
+              "passes": {
+                "main": {
+                  "samples": 28,
+                  "median": 8.179,
+                  "p95": 29.929,
+                  "p99": 40.439,
+                  "peak": 40.439
+                },
+                "side": {
+                  "samples": 8,
+                  "median": 5.222,
+                  "p95": 10.498,
+                  "p99": 10.498,
+                  "peak": 10.498
+                },
+                "wet": {
+                  "samples": 8,
+                  "median": 4.43,
+                  "p95": 15.369,
+                  "p99": 15.369,
+                  "peak": 15.369
+                },
+                "probe": {
+                  "samples": 15,
+                  "median": 6.061,
+                  "p95": 14.26,
+                  "p99": 14.26,
+                  "peak": 14.26
+                },
+                "rear": {
+                  "samples": 5,
+                  "median": 4.082,
+                  "p95": 12.912,
+                  "p99": 12.912,
+                  "peak": 12.912
+                }
+              }
+            }
+          ]
+        },
+        "cpu": {
+          "total": {
+            "samples": 6380,
+            "median": 5.9,
+            "p95": 8.3,
+            "p99": 9.5,
+            "peak": 15.8
+          },
+          "main": {
+            "samples": 6380,
+            "median": 2.5,
+            "p95": 3.4,
+            "p99": 3.9,
+            "peak": 7.3
+          },
+          "wet": {
+            "samples": 1620,
+            "median": 2,
+            "p95": 2.9,
+            "p99": 3.2,
+            "peak": 5
+          },
+          "probe": {
+            "samples": 3077,
+            "median": 1.6,
+            "p95": 2.7,
+            "p99": 3.1,
+            "peak": 3.8
+          },
+          "rear": {
+            "samples": 1016,
+            "median": 2.1,
+            "p95": 2.8,
+            "p99": 3,
+            "peak": 3.5
+          },
+          "side": {
+            "samples": 1623,
+            "median": 1.8,
+            "p95": 2.7,
+            "p99": 3,
+            "peak": 5.4
+          },
+          "other": {
+            "samples": 6380,
+            "median": 0.1,
+            "p95": 0.2,
+            "p99": 0.2,
+            "peak": 0.4
+          }
+        },
+        "frames": 6380,
+        "peakWindows": [
+          {
+            "startMs": 43604.3,
+            "ms": 25,
+            "draws": [
+              {
+                "frame": 5188,
+                "startMs": 43585,
+                "spanMs": 9.2,
+                "inRenderMs": 7.6,
+                "outsideRenderMs": 1.6,
+                "cell": "290_70",
+                "covered": false,
+                "distanceM": 563.06,
+                "passesMs": {
+                  "main": 2.9,
+                  "rear": 3,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 5189,
+                "startMs": 43594.2,
+                "spanMs": 8.8,
+                "inRenderMs": 6.1,
+                "outsideRenderMs": 2.7,
+                "cell": "290_70",
+                "covered": false,
+                "distanceM": 563.17,
+                "passesMs": {
+                  "main": 2.7,
+                  "probe": 2.2,
+                  "other": 0
+                }
+              },
+              {
+                "frame": 5190,
+                "startMs": 43603,
+                "spanMs": 9.6,
+                "inRenderMs": 7.1,
+                "outsideRenderMs": 2.5,
+                "cell": "290_70",
+                "covered": false,
+                "distanceM": 563.29,
+                "passesMs": {
+                  "main": 3.6,
+                  "wet": 2.2,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 5191,
+                "startMs": 43612.6,
+                "spanMs": 18,
+                "inRenderMs": 6.1,
+                "outsideRenderMs": 11.9,
+                "cell": "290_70",
+                "covered": false,
+                "distanceM": 563.4,
+                "passesMs": {
+                  "main": 2.7,
+                  "probe": 1.9,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 5192,
+                "startMs": 43630.6,
+                "spanMs": 12,
+                "inRenderMs": 10.2,
+                "outsideRenderMs": 1.8,
+                "cell": "290_70",
+                "covered": false,
+                "distanceM": 563.85,
+                "passesMs": {
+                  "main": 2.5,
+                  "wet": 1,
+                  "probe": 0.8,
+                  "side": 4.1,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 5193,
+                "startMs": 43642.6,
+                "spanMs": 7.6,
+                "inRenderMs": 7,
+                "outsideRenderMs": 0.6,
+                "cell": "290_70",
+                "covered": false,
+                "distanceM": 563.96,
+                "passesMs": {
+                  "main": 2.8,
+                  "rear": 2.8,
+                  "other": 0.1
+                }
+              }
+            ]
+          },
+          {
+            "startMs": 10633.5,
+            "ms": 24.4,
+            "draws": [
+              {
+                "frame": 1252,
+                "startMs": 10612.6,
+                "spanMs": 8.7,
+                "inRenderMs": 7.6,
+                "outsideRenderMs": 1.1,
+                "cell": "290_72",
+                "covered": true,
+                "distanceM": 114.19,
+                "passesMs": {
+                  "main": 2.9,
+                  "side": 2.5,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 1253,
+                "startMs": 10621.3,
+                "spanMs": 11,
+                "inRenderMs": 9.9,
+                "outsideRenderMs": 1.1,
+                "cell": "290_72",
+                "covered": true,
+                "distanceM": 114.3,
+                "passesMs": {
+                  "main": 3.5,
+                  "probe": 1.9,
+                  "side": 1.7,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 1254,
+                "startMs": 10632.3,
+                "spanMs": 9.4,
+                "inRenderMs": 7.3,
+                "outsideRenderMs": 2.1,
+                "cell": "290_72",
+                "covered": true,
+                "distanceM": 114.42,
+                "passesMs": {
+                  "main": 2.5,
+                  "wet": 2.4,
+                  "other": 0.2
+                }
+              },
+              {
+                "frame": 1255,
+                "startMs": 10641.7,
+                "spanMs": 18.9,
+                "inRenderMs": 15.8,
+                "outsideRenderMs": 3.1,
+                "cell": "290_72",
+                "covered": true,
+                "distanceM": 114.53,
+                "passesMs": {
+                  "main": 3.6,
+                  "probe": 0.8,
+                  "other": 0.2
+                }
+              },
+              {
+                "frame": 1256,
+                "startMs": 10660.6,
+                "spanMs": 10.7,
+                "inRenderMs": 8,
+                "outsideRenderMs": 2.7,
+                "cell": "290_72",
+                "covered": true,
+                "distanceM": 114.88,
+                "passesMs": {
+                  "main": 2.4,
+                  "wet": 1.7,
+                  "probe": 0.7,
+                  "rear": 1.3,
+                  "other": 0
+                }
+              },
+              {
+                "frame": 1257,
+                "startMs": 10671.3,
+                "spanMs": 8.2,
+                "inRenderMs": 7.5,
+                "outsideRenderMs": 0.7,
+                "cell": "290_72",
+                "covered": true,
+                "distanceM": 114.99,
+                "passesMs": {
+                  "main": 2.7,
+                  "side": 2.3,
+                  "other": 0.2
+                }
+              }
+            ]
+          },
+          {
+            "startMs": 9966.3,
+            "ms": 20.3,
+            "draws": [
+              {
+                "frame": 1179,
+                "startMs": 9945.7,
+                "spanMs": 13.8,
+                "inRenderMs": 7.5,
+                "outsideRenderMs": 6.3,
+                "cell": "290_72",
+                "covered": true,
+                "distanceM": 104.98,
+                "passesMs": {
+                  "main": 2.8,
+                  "wet": 1.8,
+                  "rear": 1.4,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 1180,
+                "startMs": 9959.5,
+                "spanMs": 15.1,
+                "inRenderMs": 9.4,
+                "outsideRenderMs": 5.7,
+                "cell": "290_72",
+                "covered": true,
+                "distanceM": 105.21,
+                "passesMs": {
+                  "main": 2.9,
+                  "probe": 3.1,
+                  "side": 1.8,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 1181,
+                "startMs": 9974.6,
+                "spanMs": 13.4,
+                "inRenderMs": 7.8,
+                "outsideRenderMs": 5.6,
+                "cell": "290_72",
+                "covered": true,
+                "distanceM": 105.33,
+                "passesMs": {
+                  "main": 3,
+                  "wet": 2.5,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 1182,
+                "startMs": 9988,
+                "spanMs": 10.8,
+                "inRenderMs": 8.8,
+                "outsideRenderMs": 2,
+                "cell": "290_72",
+                "covered": true,
+                "distanceM": 105.56,
+                "passesMs": {
+                  "main": 3.1,
+                  "probe": 2.1,
+                  "side": 1.9,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 1183,
+                "startMs": 9998.8,
+                "spanMs": 8.7,
+                "inRenderMs": 6.7,
+                "outsideRenderMs": 2,
+                "cell": "290_72",
+                "covered": true,
+                "distanceM": 105.67,
+                "passesMs": {
+                  "main": 2.9,
+                  "wet": 2,
+                  "other": 0.2
+                }
+              }
+            ]
+          },
+          {
+            "startMs": 53083.4,
+            "ms": 18.9,
+            "draws": [
+              {
+                "frame": 6300,
+                "startMs": 53062.8,
+                "spanMs": 15.6,
+                "inRenderMs": 3.9,
+                "outsideRenderMs": 11.7,
+                "cell": "290_69",
+                "covered": false,
+                "distanceM": 648.74,
+                "passesMs": {
+                  "main": 2.6,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 6301,
+                "startMs": 53078.4,
+                "spanMs": 9.9,
+                "inRenderMs": 7.4,
+                "outsideRenderMs": 2.5,
+                "cell": "290_69",
+                "covered": false,
+                "distanceM": 648.74,
+                "passesMs": {
+                  "main": 2.2,
+                  "wet": 1.9,
+                  "side": 1.7,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 6302,
+                "startMs": 53088.3,
+                "spanMs": 15.6,
+                "inRenderMs": 7.3,
+                "outsideRenderMs": 8.3,
+                "cell": "290_69",
+                "covered": false,
+                "distanceM": 648.74,
+                "passesMs": {
+                  "main": 2.2,
+                  "probe": 2.3,
+                  "rear": 1.6,
+                  "other": 0
+                }
+              },
+              {
+                "frame": 6303,
+                "startMs": 53103.9,
+                "spanMs": 8.7,
+                "inRenderMs": 6.3,
+                "outsideRenderMs": 2.4,
+                "cell": "290_69",
+                "covered": false,
+                "distanceM": 648.74,
+                "passesMs": {
+                  "main": 2.7,
+                  "side": 2.4,
+                  "other": 0
+                }
+              },
+              {
+                "frame": 6304,
+                "startMs": 53112.6,
+                "spanMs": 8.8,
+                "inRenderMs": 5.4,
+                "outsideRenderMs": 3.4,
+                "cell": "290_69",
+                "covered": false,
+                "distanceM": 648.74,
+                "passesMs": {
+                  "main": 2.2,
+                  "wet": 2,
+                  "other": 0
+                }
+              }
+            ]
+          },
+          {
+            "startMs": 24466.8,
+            "ms": 18.7,
+            "draws": [
+              {
+                "frame": 2899,
+                "startMs": 24443.3,
+                "spanMs": 13.3,
+                "inRenderMs": 7.7,
+                "outsideRenderMs": 5.6,
+                "cell": "290_71",
+                "covered": false,
+                "distanceM": 304.59,
+                "passesMs": {
+                  "main": 2.6,
+                  "probe": 2.3,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 2900,
+                "startMs": 24456.6,
+                "spanMs": 16.9,
+                "inRenderMs": 9,
+                "outsideRenderMs": 7.9,
+                "cell": "290_71",
+                "covered": false,
+                "distanceM": 304.81,
+                "passesMs": {
+                  "main": 2.5,
+                  "probe": 1.9,
+                  "side": 2.2,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 2901,
+                "startMs": 24473.5,
+                "spanMs": 13.1,
+                "inRenderMs": 9.1,
+                "outsideRenderMs": 4,
+                "cell": "290_71",
+                "covered": false,
+                "distanceM": 305.04,
+                "passesMs": {
+                  "main": 2.4,
+                  "wet": 2,
+                  "probe": 1.8,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 2902,
+                "startMs": 24486.6,
+                "spanMs": 10.4,
+                "inRenderMs": 8.6,
+                "outsideRenderMs": 1.8,
+                "cell": "290_71",
+                "covered": false,
+                "distanceM": 305.27,
+                "passesMs": {
+                  "main": 3.1,
+                  "probe": 0.7,
+                  "side": 2.5,
+                  "other": 0.2
+                }
+              },
+              {
+                "frame": 2903,
+                "startMs": 24497,
+                "spanMs": 11.4,
+                "inRenderMs": 9.6,
+                "outsideRenderMs": 1.8,
+                "cell": "290_71",
+                "covered": false,
+                "distanceM": 305.38,
+                "passesMs": {
+                  "main": 2.3,
+                  "wet": 2.6,
+                  "rear": 2.4,
+                  "other": 0.1
+                }
+              }
+            ]
+          }
+        ],
+        "wetAndProbe": 49,
+        "threeOrMore": 23,
+        "byCell": [
+          {
+            "cell": "290_73",
+            "frames": 1019,
+            "wetAndProbe": 4,
+            "threeOrMore": 1,
+            "cpu": {
+              "total": {
+                "samples": 1019,
+                "median": 5.7,
+                "p95": 7.9,
+                "p99": 9.7,
+                "peak": 12.1
+              },
+              "main": {
+                "samples": 1019,
+                "median": 2.5,
+                "p95": 3.4,
+                "p99": 3.9,
+                "peak": 5
+              },
+              "wet": {
+                "samples": 257,
+                "median": 2.1,
+                "p95": 2.7,
+                "p99": 3.1,
+                "peak": 5
+              },
+              "probe": {
+                "samples": 489,
+                "median": 1.4,
+                "p95": 2.6,
+                "p99": 3.1,
+                "peak": 3.3
+              },
+              "rear": {
+                "samples": 128,
+                "median": 1.9,
+                "p95": 2.7,
+                "p99": 3.1,
+                "peak": 3.2
+              },
+              "side": {
+                "samples": 258,
+                "median": 1.6,
+                "p95": 2.7,
+                "p99": 3.1,
+                "peak": 3.7
+              },
+              "other": {
+                "samples": 1019,
+                "median": 0.1,
+                "p95": 0.2,
+                "p99": 0.2,
+                "peak": 0.4
+              }
+            }
+          },
+          {
+            "cell": "290_72",
+            "frames": 1379,
+            "wetAndProbe": 13,
+            "threeOrMore": 5,
+            "cpu": {
+              "total": {
+                "samples": 1379,
+                "median": 5.6,
+                "p95": 8.2,
+                "p99": 9.9,
+                "peak": 15.8
+              },
+              "main": {
+                "samples": 1379,
+                "median": 2.1,
+                "p95": 3.1,
+                "p99": 3.6,
+                "peak": 5.5
+              },
+              "wet": {
+                "samples": 352,
+                "median": 1.7,
+                "p95": 2.4,
+                "p99": 2.6,
+                "peak": 3.3
+              },
+              "probe": {
+                "samples": 696,
+                "median": 1.4,
+                "p95": 2.6,
+                "p99": 3.1,
+                "peak": 3.8
+              },
+              "rear": {
+                "samples": 303,
+                "median": 2.1,
+                "p95": 2.7,
+                "p99": 2.8,
+                "peak": 3.1
+              },
+              "side": {
+                "samples": 351,
+                "median": 1.6,
+                "p95": 2.3,
+                "p99": 2.6,
+                "peak": 2.8
+              },
+              "other": {
+                "samples": 1379,
+                "median": 0.1,
+                "p95": 0.2,
+                "p99": 0.2,
+                "peak": 0.2
+              }
+            }
+          },
+          {
+            "cell": "290_71",
+            "frames": 1395,
+            "wetAndProbe": 8,
+            "threeOrMore": 6,
+            "cpu": {
+              "total": {
+                "samples": 1395,
+                "median": 6.5,
+                "p95": 8.8,
+                "p99": 10.3,
+                "peak": 12.1
+              },
+              "main": {
+                "samples": 1395,
+                "median": 2.8,
+                "p95": 3.5,
+                "p99": 3.9,
+                "peak": 7.3
+              },
+              "wet": {
+                "samples": 354,
+                "median": 2.4,
+                "p95": 3.1,
+                "p99": 3.3,
+                "peak": 3.9
+              },
+              "probe": {
+                "samples": 704,
+                "median": 1.6,
+                "p95": 2.7,
+                "p99": 3,
+                "peak": 3.3
+              },
+              "rear": {
+                "samples": 238,
+                "median": 2.3,
+                "p95": 2.9,
+                "p99": 3,
+                "peak": 3.3
+              },
+              "side": {
+                "samples": 353,
+                "median": 1.9,
+                "p95": 2.7,
+                "p99": 3,
+                "peak": 5.4
+              },
+              "other": {
+                "samples": 1395,
+                "median": 0.1,
+                "p95": 0.1,
+                "p99": 0.2,
+                "peak": 0.2
+              }
+            }
+          },
+          {
+            "cell": "290_70",
+            "frames": 1421,
+            "wetAndProbe": 5,
+            "threeOrMore": 2,
+            "cpu": {
+              "total": {
+                "samples": 1421,
+                "median": 5.5,
+                "p95": 7.4,
+                "p99": 8.5,
+                "peak": 11.2
+              },
+              "main": {
+                "samples": 1421,
+                "median": 2.2,
+                "p95": 3.1,
+                "p99": 3.5,
+                "peak": 4.4
+              },
+              "wet": {
+                "samples": 357,
+                "median": 1.7,
+                "p95": 2.5,
+                "p99": 2.8,
+                "peak": 3
+              },
+              "probe": {
+                "samples": 713,
+                "median": 1.7,
+                "p95": 2.7,
+                "p99": 3,
+                "peak": 3.3
+              },
+              "rear": {
+                "samples": 179,
+                "median": 2.1,
+                "p95": 2.8,
+                "p99": 3.5,
+                "peak": 3.5
+              },
+              "side": {
+                "samples": 356,
+                "median": 1.9,
+                "p95": 2.8,
+                "p99": 3,
+                "peak": 4.1
+              },
+              "other": {
+                "samples": 1421,
+                "median": 0.1,
+                "p95": 0.1,
+                "p99": 0.2,
+                "peak": 0.3
+              }
+            }
+          },
+          {
+            "cell": "290_69",
+            "frames": 1166,
+            "wetAndProbe": 19,
+            "threeOrMore": 9,
+            "cpu": {
+              "total": {
+                "samples": 1166,
+                "median": 6,
+                "p95": 8.5,
+                "p99": 9.8,
+                "peak": 15.5
+              },
+              "main": {
+                "samples": 1166,
+                "median": 2.5,
+                "p95": 3.7,
+                "p99": 4.1,
+                "peak": 5.2
+              },
+              "wet": {
+                "samples": 300,
+                "median": 2.1,
+                "p95": 2.9,
+                "p99": 3.2,
+                "peak": 3.8
+              },
+              "probe": {
+                "samples": 475,
+                "median": 1.9,
+                "p95": 2.9,
+                "p99": 3.3,
+                "peak": 3.6
+              },
+              "rear": {
+                "samples": 168,
+                "median": 1.9,
+                "p95": 2.5,
+                "p99": 2.9,
+                "peak": 3.2
+              },
+              "side": {
+                "samples": 305,
+                "median": 2,
+                "p95": 2.7,
+                "p99": 2.9,
+                "peak": 3.1
+              },
+              "other": {
+                "samples": 1166,
+                "median": 0.1,
+                "p95": 0.2,
+                "p99": 0.2,
+                "peak": 0.2
+              }
+            }
+          }
+        ]
+      }
+    },
+    "southMemory": {
+      "distance": 628,
+      "continuous": {
+        "worst": {
+          "startMs": 47182.9,
+          "endMs": 48183.3,
+          "frames": 91
+        },
+        "peaks": [
+          {
+            "startMs": 57674.5,
+            "ms": 100.4
+          },
+          {
+            "startMs": 48075,
+            "ms": 32.7
+          },
+          {
+            "startMs": 47716.3,
+            "ms": 25.4
+          },
+          {
+            "startMs": 39349.7,
+            "ms": 25.1
+          },
+          {
+            "startMs": 10441.6,
+            "ms": 25.1
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 6615,
+        "seconds": 57.908,
+        "rate": 114.23,
+        "minRate": 90.96,
+        "p95": 10.5,
+        "p99": 16.9,
+        "longest": 100.4,
+        "overBudget": 84,
+        "over33": 1,
+        "over50": 1
+      },
+      "activeSamples": 28,
+      "corridor": {
+        "covered": [
+          7892,
+          208466
+        ],
+        "edges": [
+          56649,
+          7892,
+          208467,
+          208466,
+          208462
+        ],
+        "changes": [
+          {
+            "at": 9914.300000071526,
+            "cell": "290_69",
+            "time": 0,
+            "z": 11128
+          },
+          {
+            "at": 18128.100000023842,
+            "cell": "290_70",
+            "time": 8214,
+            "z": 11200
+          },
+          {
+            "at": 29616.399999976158,
+            "cell": "290_71",
+            "time": 19702,
+            "z": 11360
+          },
+          {
+            "at": 41190.300000071526,
+            "cell": "290_72",
+            "time": 31276,
+            "z": 11520
+          },
+          {
+            "at": 42280.800000071526,
+            "cell": "289_72",
+            "time": 32367,
+            "z": 11534.8
+          },
+          {
+            "at": 52924.5,
+            "cell": "289_73",
+            "time": 43010,
+            "z": 11680.1
+          }
+        ],
+        "slow": [
+          {
+            "time": 10467,
+            "ms": 25.1,
+            "x": 46413.8,
+            "z": 11231.2
+          },
+          {
+            "time": 36380,
+            "ms": 22.4,
+            "x": 46396.8,
+            "z": 11589.5
+          },
+          {
+            "time": 36429,
+            "ms": 25,
+            "x": 46396.7,
+            "z": 11590.2
+          },
+          {
+            "time": 37637,
+            "ms": 25,
+            "x": 46395.9,
+            "z": 11606.7
+          },
+          {
+            "time": 37670,
+            "ms": 24.8,
+            "x": 46395.9,
+            "z": 11607.1
+          },
+          {
+            "time": 38162,
+            "ms": 25,
+            "x": 46395.5,
+            "z": 11613.9
+          },
+          {
+            "time": 39375,
+            "ms": 25.1,
+            "x": 46394.8,
+            "z": 11630.4
+          },
+          {
+            "time": 44259,
+            "ms": 22.5,
+            "x": 46391.6,
+            "z": 11697.2
+          },
+          {
+            "time": 44338,
+            "ms": 23.5,
+            "x": 46391.6,
+            "z": 11698.2
+          },
+          {
+            "time": 47742,
+            "ms": 25.4,
+            "x": 46389.3,
+            "z": 11740.7
+          },
+          {
+            "time": 48108,
+            "ms": 32.7,
+            "x": 46389.1,
+            "z": 11744
+          }
+        ],
+        "work": [
+          {
+            "time": 2435,
+            "label": "animate",
+            "ms": 6.4,
+            "z": 11135.2
+          },
+          {
+            "time": 10450,
+            "label": "frame",
+            "ms": 17.8,
+            "z": 11230.9
+          },
+          {
+            "time": 28260,
+            "label": "animate",
+            "ms": 6.1,
+            "z": 11478.9
+          },
+          {
+            "time": 41793,
+            "label": "frame",
+            "ms": 16.9,
+            "z": 11663.5
+          }
+        ],
+        "maxError": 0.09172233636491,
+        "speed": 0,
+        "done": true
+      },
+      "afterStart": 0,
+      "trace": {
+        "startMs": 364.10000002384186,
+        "endMs": 50483.300000071526,
+        "allocations": {
+          "intervalBytes": 131072,
+          "total": 4276050892,
+          "distant": 330623564,
+          "largestSelf": [
+            [
+              "n1",
+              734298996
+            ],
+            [
+              "e1",
+              255602112
+            ],
+            [
+              "pedestrians",
+              174478616
+            ],
+            [
+              "update",
+              163072416
+            ],
+            [
+              "height",
+              147594492
+            ],
+            [
+              "(anonymous)",
+              141975172
+            ],
+            [
+              "locate",
+              123612344
+            ],
+            [
+              "project",
+              116397788
+            ],
+            [
+              "setValue",
+              107483976
+            ],
+            [
+              "C_",
+              97784196
+            ],
+            [
+              "MG",
+              93589692
+            ],
+            [
+              "K",
+              91885788
+            ],
+            [
+              "strand",
+              83368140
+            ],
+            [
+              "hypot",
+              77336064
+            ],
+            [
+              "animate",
+              71832232
+            ],
+            [
+              "roadHeight",
+              66325464
+            ],
+            [
+              "tick",
+              64887088
+            ],
+            [
+              "road",
+              57938116
+            ],
+            [
+              "r",
+              53490628
+            ],
+            [
+              "Dr",
+              51265132
+            ]
+          ]
+        },
+        "events": {
+          "MinorGC": {
+            "count": 134,
+            "longest": [
+              {
+                "ms": 16704.153,
+                "durationMs": 1.582,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 19732.545,
+                "durationMs": 1.254,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 23894.101,
+                "durationMs": 1.25,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 22825.428,
+                "durationMs": 1.237,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 41527.35,
+                "durationMs": 1.22,
+                "type": "MinorGC"
+              }
+            ]
+          },
+          "MajorGC": {
+            "count": 0,
+            "longest": []
+          },
+          "FunctionCall": {
+            "count": 23217,
+            "longest": [
+              {
+                "ms": 41791.283,
+                "durationMs": 18.571,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 10449.189,
+                "durationMs": 18.351,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 12215.854,
+                "durationMs": 17.301,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 44241.849,
+                "durationMs": 15.894,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 12246.204,
+                "durationMs": 15.578,
+                "type": "FunctionCall"
+              }
+            ]
+          }
+        }
+      },
+      "MBps": 85.318,
+      "frames": 5725,
+      "columns": [
+        "startMs",
+        "intervalMs",
+        "cell",
+        "FunctionCall",
+        "MinorGC",
+        "MajorGC"
+      ],
+      "cleanup": {
+        "windows": [
+          {
+            "operation": "trace",
+            "from": 50483.300000071526,
+            "to": 57671.5
+          },
+          {
+            "operation": "heap",
+            "from": 57671.5,
+            "to": 57847.89999997616
+          },
+          {
+            "operation": "summary",
+            "from": 57847.89999997616,
+            "to": 57882.10000002384
+          }
+        ],
+        "count": 843,
+        "longest": 100.4,
+        "slow": [
+          {
+            "startMs": 51157.8,
+            "duration": 17.1,
+            "overlapMs": {
+              "trace": 17.1
+            }
+          },
+          {
+            "startMs": 51183,
+            "duration": 16.8,
+            "overlapMs": {
+              "trace": 16.8
+            }
+          },
+          {
+            "startMs": 51224.9,
+            "duration": 16.8,
+            "overlapMs": {
+              "trace": 16.8
+            }
+          },
+          {
+            "startMs": 51757.7,
+            "duration": 17.1,
+            "overlapMs": {
+              "trace": 17.1
+            }
+          },
+          {
+            "startMs": 51882.5,
+            "duration": 16.9,
+            "overlapMs": {
+              "trace": 16.9
+            }
+          },
+          {
+            "startMs": 52553.5,
+            "duration": 17.2,
+            "overlapMs": {
+              "trace": 17.2
+            }
+          },
+          {
+            "startMs": 53537,
+            "duration": 17,
+            "overlapMs": {
+              "trace": 17
+            }
+          },
+          {
+            "startMs": 53570.1,
+            "duration": 17.3,
+            "overlapMs": {
+              "trace": 17.3
+            }
+          },
+          {
+            "startMs": 56145,
+            "duration": 17.2,
+            "overlapMs": {
+              "trace": 17.2
+            }
+          },
+          {
+            "startMs": 57674.5,
+            "duration": 100.4,
+            "overlapMs": {
+              "heap": 100.4
+            }
+          }
+        ]
+      },
+      "slowest": [
+        [
+          48075,
+          32.7,
+          "289_73",
+          6.859,
+          0,
+          0
+        ],
+        [
+          47716.3,
+          25.4,
+          "289_73",
+          5.361,
+          0,
+          0
+        ],
+        [
+          10441.6,
+          25.1,
+          "290_70",
+          24.864,
+          0,
+          0
+        ],
+        [
+          39349.7,
+          25.1,
+          "289_72",
+          4.454,
+          0,
+          0
+        ],
+        [
+          36404.2,
+          25,
+          "289_72",
+          10.259,
+          0,
+          0
+        ],
+        [
+          37612.5,
+          25,
+          "289_72",
+          8.458,
+          0,
+          0
+        ],
+        [
+          38137.3,
+          25,
+          "289_72",
+          11.245,
+          0,
+          0
+        ],
+        [
+          37645.2,
+          24.8,
+          "289_72",
+          13.125,
+          0,
+          0
+        ],
+        [
+          44315.1,
+          23.5,
+          "289_73",
+          12.73,
+          0,
+          0
+        ],
+        [
+          44237,
+          22.5,
+          "289_73",
+          15.923,
+          0,
+          0
+        ]
+      ]
+    },
+    "southTimers": {
+      "distance": 628,
+      "continuous": {
+        "worst": {
+          "startMs": 30166.4,
+          "endMs": 31167.4,
+          "frames": 103
+        },
+        "peaks": [
+          {
+            "startMs": 8461.3,
+            "ms": 17.9
+          },
+          {
+            "startMs": 5049.8,
+            "ms": 17.6
+          },
+          {
+            "startMs": 43883.1,
+            "ms": 17.6
+          },
+          {
+            "startMs": 583.2,
+            "ms": 17.5
+          },
+          {
+            "startMs": 10567.3,
+            "ms": 17.5
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 6241,
+        "seconds": 53.041,
+        "rate": 117.66,
+        "minRate": 102.9,
+        "p95": 9.3,
+        "p99": 16.6,
+        "longest": 17.9,
+        "overBudget": 34,
+        "over33": 0,
+        "over50": 0
+      },
+      "activeSamples": 27,
+      "corridor": {
+        "covered": [
+          7892,
+          208466
+        ],
+        "edges": [
+          56649,
+          7892,
+          208467,
+          208466,
+          208462
+        ],
+        "changes": [
+          {
+            "at": 9938.399999976158,
+            "cell": "290_69",
+            "time": 2,
+            "z": 11128
+          },
+          {
+            "at": 18149.699999928474,
+            "cell": "290_70",
+            "time": 8214,
+            "z": 11200
+          },
+          {
+            "at": 29639.199999928474,
+            "cell": "290_71",
+            "time": 19703,
+            "z": 11360
+          },
+          {
+            "at": 41214.699999928474,
+            "cell": "290_72",
+            "time": 31279,
+            "z": 11520
+          },
+          {
+            "at": 42305,
+            "cell": "289_72",
+            "time": 32369,
+            "z": 11534.8
+          },
+          {
+            "at": 52948.799999952316,
+            "cell": "289_73",
+            "time": 43013,
+            "z": 11680.1
+          }
+        ],
+        "slow": [],
+        "work": [
+          {
+            "time": 2437,
+            "label": "animate",
+            "ms": 6.4,
+            "z": 11135.2
+          },
+          {
+            "time": 10016,
+            "label": "frame",
+            "ms": 16.3,
+            "z": 11224.9
+          },
+          {
+            "time": 28262,
+            "label": "animate",
+            "ms": 7.3,
+            "z": 11478.9
+          },
+          {
+            "time": 30804,
+            "label": "animate",
+            "ms": 6.2,
+            "z": 11513.6
+          }
+        ],
+        "maxError": 0.09172233524441253,
+        "speed": 0,
+        "done": true
+      },
+      "afterStart": 0,
+      "render": {
+        "gpu": {
+          "invalid": 0,
+          "skipped": 1,
+          "passes": {
+            "main": {
+              "samples": 1560,
+              "median": 6.909,
+              "p95": 17.691,
+              "p99": 30.815,
+              "peak": 46.114
+            },
+            "side": {
+              "samples": 403,
+              "median": 3.285,
+              "p95": 9.803,
+              "p99": 12.636,
+              "peak": 14.637
+            },
+            "wet": {
+              "samples": 400,
+              "median": 4.134,
+              "p95": 11.208,
+              "p99": 14.682,
+              "peak": 17.856
+            },
+            "probe": {
+              "samples": 748,
+              "median": 3.663,
+              "p95": 9.867,
+              "p99": 13.844,
+              "peak": 18.143
+            },
+            "rear": {
+              "samples": 202,
+              "median": 3.648,
+              "p95": 11.335,
+              "p99": 14.661,
+              "peak": 14.889
+            }
+          },
+          "peakSeconds": [
+            {
+              "second": 32,
+              "slowestDraw": {
+                "frame": 3818,
+                "startMs": 32595.2,
+                "spanMs": 16.1,
+                "inRenderMs": 5.6,
+                "outsideRenderMs": 10.5,
+                "cell": "289_72",
+                "covered": false,
+                "distanceM": 410.18,
+                "passesMs": {
+                  "main": 1.9,
+                  "wet": 1.5,
+                  "probe": 0.7,
+                  "other": 0.1
+                }
+              },
+              "passes": {
+                "main": {
+                  "samples": 29,
+                  "median": 8.126,
+                  "p95": 33.021,
+                  "p99": 46.114,
+                  "peak": 46.114
+                },
+                "side": {
+                  "samples": 7,
+                  "median": 7.268,
+                  "p95": 12.909,
+                  "p99": 12.909,
+                  "peak": 12.909
+                },
+                "wet": {
+                  "samples": 8,
+                  "median": 5.085,
+                  "p95": 10.434,
+                  "p99": 10.434,
+                  "peak": 10.434
+                },
+                "probe": {
+                  "samples": 15,
+                  "median": 6.223,
+                  "p95": 14.466,
+                  "p99": 14.466,
+                  "peak": 14.466
+                },
+                "rear": {
+                  "samples": 3,
+                  "median": 6.228,
+                  "p95": 9.809,
+                  "p99": 9.809,
+                  "peak": 9.809
+                }
+              }
+            },
+            {
+              "second": 43,
+              "slowestDraw": {
+                "frame": 5151,
+                "startMs": 43888,
+                "spanMs": 15.5,
+                "inRenderMs": 6,
+                "outsideRenderMs": 9.5,
+                "cell": "289_73",
+                "covered": true,
+                "distanceM": 564.58,
+                "passesMs": {
+                  "main": 2.4,
+                  "probe": 1.8,
+                  "other": 0
+                }
+              },
+              "passes": {
+                "main": {
+                  "samples": 29,
+                  "median": 7.673,
+                  "p95": 26.078,
+                  "p99": 43.05,
+                  "peak": 43.05
+                },
+                "side": {
+                  "samples": 7,
+                  "median": 4.779,
+                  "p95": 9.815,
+                  "p99": 9.815,
+                  "peak": 9.815
+                },
+                "wet": {
+                  "samples": 8,
+                  "median": 5.653,
+                  "p95": 11.291,
+                  "p99": 11.291,
+                  "peak": 11.291
+                },
+                "probe": {
+                  "samples": 15,
+                  "median": 3.218,
+                  "p95": 13.226,
+                  "p99": 13.226,
+                  "peak": 13.226
+                },
+                "rear": {
+                  "samples": 4,
+                  "median": 2.865,
+                  "p95": 3.815,
+                  "p99": 3.815,
+                  "peak": 3.815
+                }
+              }
+            },
+            {
+              "second": 30,
+              "slowestDraw": {
+                "frame": 3601,
+                "startMs": 30693.4,
+                "spanMs": 18.7,
+                "inRenderMs": 8.9,
+                "outsideRenderMs": 9.8,
+                "cell": "290_71",
+                "covered": false,
+                "distanceM": 384.44,
+                "passesMs": {
+                  "main": 2.7,
+                  "probe": 2.5,
+                  "rear": 1.2,
+                  "other": 0
+                }
+              },
+              "passes": {
+                "main": {
+                  "samples": 26,
+                  "median": 11.642,
+                  "p95": 33.697,
+                  "p99": 41.05,
+                  "peak": 41.05
+                },
+                "side": {
+                  "samples": 8,
+                  "median": 6.537,
+                  "p95": 13.52,
+                  "p99": 13.52,
+                  "peak": 13.52
+                },
+                "wet": {
+                  "samples": 8,
+                  "median": 8.072,
+                  "p95": 14.817,
+                  "p99": 14.817,
+                  "peak": 14.817
+                },
+                "probe": {
+                  "samples": 14,
+                  "median": 6.413,
+                  "p95": 12.171,
+                  "p99": 12.171,
+                  "peak": 12.171
+                },
+                "rear": {
+                  "samples": 4,
+                  "median": 6.382,
+                  "p95": 13.801,
+                  "p99": 13.801,
+                  "peak": 13.801
+                }
+              }
+            }
+          ]
+        },
+        "cpu": {
+          "total": {
+            "samples": 6244,
+            "median": 5.2,
+            "p95": 7.7,
+            "p99": 9.2,
+            "peak": 16.3
+          },
+          "main": {
+            "samples": 6244,
+            "median": 2.1,
+            "p95": 3.5,
+            "p99": 4.3,
+            "peak": 11.6
+          },
+          "wet": {
+            "samples": 1602,
+            "median": 1.7,
+            "p95": 2.8,
+            "p99": 3.3,
+            "peak": 5.8
+          },
+          "probe": {
+            "samples": 2995,
+            "median": 1.4,
+            "p95": 2.6,
+            "p99": 3.1,
+            "peak": 4.2
+          },
+          "rear": {
+            "samples": 808,
+            "median": 1.6,
+            "p95": 2.4,
+            "p99": 2.7,
+            "peak": 3.2
+          },
+          "side": {
+            "samples": 1610,
+            "median": 1.8,
+            "p95": 2.5,
+            "p99": 2.7,
+            "peak": 3.5
+          },
+          "other": {
+            "samples": 6244,
+            "median": 0.1,
+            "p95": 0.1,
+            "p99": 0.2,
+            "peak": 0.3
+          }
+        },
+        "frames": 6244,
+        "peakWindows": [
+          {
+            "startMs": 8461.3,
+            "ms": 17.9,
+            "draws": [
+              {
+                "frame": 1004,
+                "startMs": 8442.6,
+                "spanMs": 6.5,
+                "inRenderMs": 5.3,
+                "outsideRenderMs": 1.2,
+                "cell": "290_70",
+                "covered": false,
+                "distanceM": 75.22,
+                "passesMs": {
+                  "main": 3.2,
+                  "probe": 1,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 1005,
+                "startMs": 8449.1,
+                "spanMs": 8.1,
+                "inRenderMs": 5.6,
+                "outsideRenderMs": 2.5,
+                "cell": "290_70",
+                "covered": false,
+                "distanceM": 75.34,
+                "passesMs": {
+                  "main": 2.7,
+                  "side": 1.4,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 1006,
+                "startMs": 8457.2,
+                "spanMs": 10.8,
+                "inRenderMs": 4.8,
+                "outsideRenderMs": 6,
+                "cell": "290_70",
+                "covered": false,
+                "distanceM": 75.45,
+                "passesMs": {
+                  "main": 2.6,
+                  "probe": 0.4,
+                  "rear": 0.9,
+                  "other": 0
+                }
+              },
+              {
+                "frame": 1007,
+                "startMs": 8468,
+                "spanMs": 12.8,
+                "inRenderMs": 11.2,
+                "outsideRenderMs": 1.6,
+                "cell": "290_70",
+                "covered": false,
+                "distanceM": 75.56,
+                "passesMs": {
+                  "main": 6.8,
+                  "wet": 3,
+                  "other": 0
+                }
+              },
+              {
+                "frame": 1008,
+                "startMs": 8480.8,
+                "spanMs": 8.7,
+                "inRenderMs": 8,
+                "outsideRenderMs": 0.7,
+                "cell": "290_70",
+                "covered": false,
+                "distanceM": 75.79,
+                "passesMs": {
+                  "main": 4.3,
+                  "probe": 0.6,
+                  "side": 1.5,
+                  "other": 0
+                }
+              },
+              {
+                "frame": 1009,
+                "startMs": 8489.5,
+                "spanMs": 7.9,
+                "inRenderMs": 7.4,
+                "outsideRenderMs": 0.5,
+                "cell": "290_70",
+                "covered": false,
+                "distanceM": 75.91,
+                "passesMs": {
+                  "main": 3.7,
+                  "wet": 2.4,
+                  "other": 0.1
+                }
+              }
+            ]
+          },
+          {
+            "startMs": 5049.8,
+            "ms": 17.6,
+            "draws": [
+              {
+                "frame": 598,
+                "startMs": 5029.3,
+                "spanMs": 10,
+                "inRenderMs": 4.4,
+                "outsideRenderMs": 5.6,
+                "cell": "290_69",
+                "covered": false,
+                "distanceM": 30.54,
+                "passesMs": {
+                  "main": 2.1,
+                  "probe": 1.1,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 599,
+                "startMs": 5039.3,
+                "spanMs": 12.5,
+                "inRenderMs": 3.9,
+                "outsideRenderMs": 8.6,
+                "cell": "290_69",
+                "covered": false,
+                "distanceM": 30.64,
+                "passesMs": {
+                  "main": 1.9,
+                  "side": 1.3,
+                  "other": 0
+                }
+              },
+              {
+                "frame": 600,
+                "startMs": 5051.8,
+                "spanMs": 17.8,
+                "inRenderMs": 4.9,
+                "outsideRenderMs": 12.9,
+                "cell": "290_69",
+                "covered": false,
+                "distanceM": 30.83,
+                "passesMs": {
+                  "main": 2,
+                  "wet": 1,
+                  "probe": 0.7,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 601,
+                "startMs": 5069.6,
+                "spanMs": 9.9,
+                "inRenderMs": 5.8,
+                "outsideRenderMs": 4.1,
+                "cell": "290_69",
+                "covered": false,
+                "distanceM": 31.02,
+                "passesMs": {
+                  "main": 2.9,
+                  "probe": 0.6,
+                  "side": 1.1,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 602,
+                "startMs": 5079.5,
+                "spanMs": 14.5,
+                "inRenderMs": 4.7,
+                "outsideRenderMs": 9.8,
+                "cell": "290_69",
+                "covered": false,
+                "distanceM": 31.12,
+                "passesMs": {
+                  "main": 1.5,
+                  "wet": 1.5,
+                  "rear": 0.8,
+                  "other": 0
+                }
+              }
+            ]
+          },
+          {
+            "startMs": 43883.1,
+            "ms": 17.6,
+            "draws": [
+              {
+                "frame": 5148,
+                "startMs": 43858.7,
+                "spanMs": 8.7,
+                "inRenderMs": 6,
+                "outsideRenderMs": 2.7,
+                "cell": "289_73",
+                "covered": true,
+                "distanceM": 564.24,
+                "passesMs": {
+                  "main": 2.6,
+                  "side": 2.3,
+                  "other": 0
+                }
+              },
+              {
+                "frame": 5149,
+                "startMs": 43867.4,
+                "spanMs": 9,
+                "inRenderMs": 6.7,
+                "outsideRenderMs": 2.3,
+                "cell": "289_73",
+                "covered": true,
+                "distanceM": 564.36,
+                "passesMs": {
+                  "main": 2.7,
+                  "probe": 1.7,
+                  "rear": 1.3,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 5150,
+                "startMs": 43876.4,
+                "spanMs": 11.6,
+                "inRenderMs": 5.3,
+                "outsideRenderMs": 6.3,
+                "cell": "289_73",
+                "covered": true,
+                "distanceM": 564.47,
+                "passesMs": {
+                  "main": 2.2,
+                  "wet": 1.8,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 5151,
+                "startMs": 43888,
+                "spanMs": 15.5,
+                "inRenderMs": 6,
+                "outsideRenderMs": 9.5,
+                "cell": "289_73",
+                "covered": true,
+                "distanceM": 564.58,
+                "passesMs": {
+                  "main": 2.4,
+                  "probe": 1.8,
+                  "other": 0
+                }
+              },
+              {
+                "frame": 5152,
+                "startMs": 43903.5,
+                "spanMs": 12,
+                "inRenderMs": 5.3,
+                "outsideRenderMs": 6.7,
+                "cell": "289_73",
+                "covered": true,
+                "distanceM": 564.81,
+                "passesMs": {
+                  "main": 2.1,
+                  "probe": 0.8,
+                  "side": 1.1,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 5153,
+                "startMs": 43915.5,
+                "spanMs": 12.6,
+                "inRenderMs": 6.1,
+                "outsideRenderMs": 6.5,
+                "cell": "289_73",
+                "covered": true,
+                "distanceM": 564.92,
+                "passesMs": {
+                  "main": 2.4,
+                  "wet": 2.5,
+                  "other": 0.1
+                }
+              }
+            ]
+          },
+          {
+            "startMs": 583.2,
+            "ms": 17.5,
+            "draws": [
+              {
+                "frame": 67,
+                "startMs": 559.8,
+                "spanMs": 9.7,
+                "inRenderMs": 4.8,
+                "outsideRenderMs": 4.9,
+                "cell": "290_69",
+                "covered": false,
+                "distanceM": 0.28,
+                "passesMs": {
+                  "main": 2.1,
+                  "side": 1.6,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 68,
+                "startMs": 569.5,
+                "spanMs": 9.1,
+                "inRenderMs": 4.1,
+                "outsideRenderMs": 5,
+                "cell": "290_69",
+                "covered": false,
+                "distanceM": 0.29,
+                "passesMs": {
+                  "main": 1.5,
+                  "wet": 1.1,
+                  "rear": 0.6,
+                  "other": 0
+                }
+              },
+              {
+                "frame": 69,
+                "startMs": 578.6,
+                "spanMs": 12.9,
+                "inRenderMs": 3,
+                "outsideRenderMs": 9.9,
+                "cell": "290_69",
+                "covered": false,
+                "distanceM": 0.3,
+                "passesMs": {
+                  "main": 2.2,
+                  "other": 0
+                }
+              },
+              {
+                "frame": 70,
+                "startMs": 591.5,
+                "spanMs": 10.2,
+                "inRenderMs": 4.9,
+                "outsideRenderMs": 5.3,
+                "cell": "290_69",
+                "covered": false,
+                "distanceM": 0.31,
+                "passesMs": {
+                  "main": 2.2,
+                  "probe": 1.2,
+                  "other": 0
+                }
+              },
+              {
+                "frame": 71,
+                "startMs": 601.7,
+                "spanMs": 14.7,
+                "inRenderMs": 5.5,
+                "outsideRenderMs": 9.2,
+                "cell": "290_69",
+                "covered": false,
+                "distanceM": 0.34,
+                "passesMs": {
+                  "main": 2.4,
+                  "wet": 1.9,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 72,
+                "startMs": 616.4,
+                "spanMs": 8.3,
+                "inRenderMs": 4.4,
+                "outsideRenderMs": 3.9,
+                "cell": "290_69",
+                "covered": false,
+                "distanceM": 0.35,
+                "passesMs": {
+                  "main": 1.9,
+                  "side": 1.3,
+                  "other": 0
+                }
+              }
+            ]
+          },
+          {
+            "startMs": 10567.3,
+            "ms": 17.5,
+            "draws": [
+              {
+                "frame": 1244,
+                "startMs": 10549.4,
+                "spanMs": 9.8,
+                "inRenderMs": 8.8,
+                "outsideRenderMs": 1,
+                "cell": "290_70",
+                "covered": false,
+                "distanceM": 104.4,
+                "passesMs": {
+                  "main": 3.8,
+                  "wet": 3.1,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 1245,
+                "startMs": 10559.2,
+                "spanMs": 8.5,
+                "inRenderMs": 7.5,
+                "outsideRenderMs": 1,
+                "cell": "290_70",
+                "covered": false,
+                "distanceM": 104.52,
+                "passesMs": {
+                  "main": 4.1,
+                  "probe": 2.3,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 1246,
+                "startMs": 10567.7,
+                "spanMs": 9.3,
+                "inRenderMs": 8.5,
+                "outsideRenderMs": 0.8,
+                "cell": "290_70",
+                "covered": false,
+                "distanceM": 104.64,
+                "passesMs": {
+                  "main": 4.6,
+                  "side": 2.4,
+                  "other": 0.2
+                }
+              },
+              {
+                "frame": 1247,
+                "startMs": 10577,
+                "spanMs": 9.6,
+                "inRenderMs": 7.1,
+                "outsideRenderMs": 2.5,
+                "cell": "290_70",
+                "covered": false,
+                "distanceM": 104.64,
+                "passesMs": {
+                  "main": 3.9,
+                  "side": 2,
+                  "other": 0
+                }
+              },
+              {
+                "frame": 1248,
+                "startMs": 10586.6,
+                "spanMs": 11.6,
+                "inRenderMs": 10.7,
+                "outsideRenderMs": 0.9,
+                "cell": "290_70",
+                "covered": false,
+                "distanceM": 104.98,
+                "passesMs": {
+                  "main": 4.1,
+                  "wet": 3.1,
+                  "probe": 1.4,
+                  "other": 0.1
+                }
+              },
+              {
+                "frame": 1249,
+                "startMs": 10598.2,
+                "spanMs": 7.5,
+                "inRenderMs": 6.9,
+                "outsideRenderMs": 0.6,
+                "cell": "290_70",
+                "covered": false,
+                "distanceM": 105.1,
+                "passesMs": {
+                  "main": 3.5,
+                  "rear": 2,
+                  "other": 0.1
+                }
+              }
+            ]
+          }
+        ],
+        "wetAndProbe": 66,
+        "threeOrMore": 14,
+        "byCell": [
+          {
+            "cell": "290_69",
+            "frames": 977,
+            "wetAndProbe": 3,
+            "threeOrMore": 1,
+            "cpu": {
+              "total": {
+                "samples": 977,
+                "median": 4.4,
+                "p95": 6.1,
+                "p99": 6.9,
+                "peak": 9.8
+              },
+              "main": {
+                "samples": 977,
+                "median": 2,
+                "p95": 3,
+                "p99": 3.4,
+                "peak": 3.9
+              },
+              "wet": {
+                "samples": 248,
+                "median": 1.4,
+                "p95": 2,
+                "p99": 2.3,
+                "peak": 2.3
+              },
+              "probe": {
+                "samples": 464,
+                "median": 1.1,
+                "p95": 2.1,
+                "p99": 2.3,
+                "peak": 3.1
+              },
+              "rear": {
+                "samples": 125,
+                "median": 0.8,
+                "p95": 1.3,
+                "p99": 1.4,
+                "peak": 1.5
+              },
+              "side": {
+                "samples": 248,
+                "median": 1.4,
+                "p95": 1.8,
+                "p99": 1.9,
+                "peak": 2.4
+              },
+              "other": {
+                "samples": 977,
+                "median": 0,
+                "p95": 0.1,
+                "p99": 0.2,
+                "peak": 0.3
+              }
+            }
+          },
+          {
+            "cell": "290_70",
+            "frames": 1343,
+            "wetAndProbe": 22,
+            "threeOrMore": 7,
+            "cpu": {
+              "total": {
+                "samples": 1343,
+                "median": 6.2,
+                "p95": 9,
+                "p99": 11.2,
+                "peak": 16.3
+              },
+              "main": {
+                "samples": 1343,
+                "median": 2.9,
+                "p95": 4.2,
+                "p99": 5.2,
+                "peak": 11.6
+              },
+              "wet": {
+                "samples": 347,
+                "median": 2.3,
+                "p95": 3.3,
+                "p99": 3.7,
+                "peak": 5.8
+              },
+              "probe": {
+                "samples": 682,
+                "median": 1.5,
+                "p95": 3,
+                "p99": 3.4,
+                "peak": 4.2
+              },
+              "rear": {
+                "samples": 177,
+                "median": 1.7,
+                "p95": 2.4,
+                "p99": 2.6,
+                "peak": 2.9
+              },
+              "side": {
+                "samples": 349,
+                "median": 1.7,
+                "p95": 2.4,
+                "p99": 2.6,
+                "peak": 2.9
+              },
+              "other": {
+                "samples": 1343,
+                "median": 0.1,
+                "p95": 0.1,
+                "p99": 0.2,
+                "peak": 0.3
+              }
+            }
+          },
+          {
+            "cell": "290_71",
+            "frames": 1348,
+            "wetAndProbe": 12,
+            "threeOrMore": 2,
+            "cpu": {
+              "total": {
+                "samples": 1348,
+                "median": 5.3,
+                "p95": 7.2,
+                "p99": 8.4,
+                "peak": 11.9
+              },
+              "main": {
+                "samples": 1348,
+                "median": 2,
+                "p95": 2.6,
+                "p99": 2.9,
+                "peak": 4
+              },
+              "wet": {
+                "samples": 351,
+                "median": 1.6,
+                "p95": 2.1,
+                "p99": 2.3,
+                "peak": 2.9
+              },
+              "probe": {
+                "samples": 685,
+                "median": 1.5,
+                "p95": 2.8,
+                "p99": 3,
+                "peak": 3.5
+              },
+              "rear": {
+                "samples": 175,
+                "median": 2,
+                "p95": 2.6,
+                "p99": 3,
+                "peak": 3.2
+              },
+              "side": {
+                "samples": 351,
+                "median": 2,
+                "p95": 2.6,
+                "p99": 2.8,
+                "peak": 3.5
+              },
+              "other": {
+                "samples": 1348,
+                "median": 0.1,
+                "p95": 0.2,
+                "p99": 0.2,
+                "peak": 0.3
+              }
+            }
+          },
+          {
+            "cell": "290_72",
+            "frames": 127,
+            "wetAndProbe": 3,
+            "threeOrMore": 1,
+            "cpu": {
+              "total": {
+                "samples": 127,
+                "median": 5,
+                "p95": 6.7,
+                "p99": 8.2,
+                "peak": 9.5
+              },
+              "main": {
+                "samples": 127,
+                "median": 2,
+                "p95": 2.6,
+                "p99": 3,
+                "peak": 3
+              },
+              "wet": {
+                "samples": 33,
+                "median": 1.7,
+                "p95": 2.2,
+                "p99": 2.3,
+                "peak": 2.3
+              },
+              "probe": {
+                "samples": 65,
+                "median": 1.4,
+                "p95": 2.4,
+                "p99": 2.7,
+                "peak": 2.7
+              },
+              "rear": {
+                "samples": 17,
+                "median": 1.6,
+                "p95": 2.2,
+                "p99": 2.2,
+                "peak": 2.2
+              },
+              "side": {
+                "samples": 33,
+                "median": 1.8,
+                "p95": 2.2,
+                "p99": 2.4,
+                "peak": 2.4
+              },
+              "other": {
+                "samples": 127,
+                "median": 0,
+                "p95": 0.1,
+                "p99": 0.2,
+                "peak": 0.2
+              }
+            }
+          },
+          {
+            "cell": "289_72",
+            "frames": 1252,
+            "wetAndProbe": 14,
+            "threeOrMore": 1,
+            "cpu": {
+              "total": {
+                "samples": 1252,
+                "median": 5.3,
+                "p95": 6.9,
+                "p99": 7.7,
+                "peak": 8.8
+              },
+              "main": {
+                "samples": 1252,
+                "median": 2.3,
+                "p95": 2.9,
+                "p99": 3.3,
+                "peak": 4.2
+              },
+              "wet": {
+                "samples": 321,
+                "median": 1.9,
+                "p95": 2.4,
+                "p99": 2.8,
+                "peak": 3
+              },
+              "probe": {
+                "samples": 635,
+                "median": 1.5,
+                "p95": 2.1,
+                "p99": 2.4,
+                "peak": 3.2
+              },
+              "rear": {
+                "samples": 161,
+                "median": 1.3,
+                "p95": 1.8,
+                "p99": 2.4,
+                "peak": 2.7
+              },
+              "side": {
+                "samples": 321,
+                "median": 1.8,
+                "p95": 2.4,
+                "p99": 2.6,
+                "peak": 2.8
+              },
+              "other": {
+                "samples": 1252,
+                "median": 0.1,
+                "p95": 0.1,
+                "p99": 0.2,
+                "peak": 0.2
+              }
+            }
+          },
+          {
+            "cell": "289_73",
+            "frames": 1197,
+            "wetAndProbe": 12,
+            "threeOrMore": 2,
+            "cpu": {
+              "total": {
+                "samples": 1197,
+                "median": 5,
+                "p95": 7,
+                "p99": 7.9,
+                "peak": 10.4
+              },
+              "main": {
+                "samples": 1197,
+                "median": 2,
+                "p95": 2.8,
+                "p99": 3.1,
+                "peak": 4.9
+              },
+              "wet": {
+                "samples": 302,
+                "median": 1.7,
+                "p95": 2.3,
+                "p99": 2.5,
+                "peak": 2.5
+              },
+              "probe": {
+                "samples": 464,
+                "median": 1.6,
+                "p95": 2.3,
+                "p99": 2.6,
+                "peak": 4
+              },
+              "rear": {
+                "samples": 153,
+                "median": 1.9,
+                "p95": 2.5,
+                "p99": 2.6,
+                "peak": 2.7
+              },
+              "side": {
+                "samples": 308,
+                "median": 1.9,
+                "p95": 2.6,
+                "p99": 2.8,
+                "peak": 3.1
+              },
+              "other": {
+                "samples": 1197,
+                "median": 0,
+                "p95": 0.1,
+                "p99": 0.2,
+                "peak": 0.2
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

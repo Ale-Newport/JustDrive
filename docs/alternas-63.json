@@ -1,0 +1,588 @@
+{
+  "date": "2026-12-31",
+  "hardware": "Apple M2 Max",
+  "rainMm": 3,
+  "traffic": "alto",
+  "quality": "alta",
+  "runs": [
+    {
+      "order": 1,
+      "site": "Felo al atardecer",
+      "entry": "index-BEARosHH",
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 60454.9,
+          "endMs": 61464.3,
+          "frames": 52
+        },
+        "peaks": [
+          {
+            "startMs": 41359.9,
+            "ms": 83.3
+          },
+          {
+            "startMs": 60529.5,
+            "ms": 70.1
+          },
+          {
+            "startMs": 61196.9,
+            "ms": 58.7
+          },
+          {
+            "startMs": 47119.6,
+            "ms": 55.6
+          },
+          {
+            "startMs": 46929.3,
+            "ms": 52.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 6888,
+        "seconds": 65.289,
+        "rate": 105.5,
+        "minRate": 51.52,
+        "p95": 16.8,
+        "p99": 24.7,
+        "longest": 83.3,
+        "overBudget": 364,
+        "over33": 18,
+        "over50": 5
+      }
+    },
+    {
+      "order": 2,
+      "site": "Felo al atardecer",
+      "entry": "index-DHo2LzWb",
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 21192.3,
+          "endMs": 22195.3,
+          "frames": 93
+        },
+        "peaks": [
+          {
+            "startMs": 21424.8,
+            "ms": 34.9
+          },
+          {
+            "startMs": 14821,
+            "ms": 34.4
+          },
+          {
+            "startMs": 28446.3,
+            "ms": 33.9
+          },
+          {
+            "startMs": 27376.1,
+            "ms": 33.6
+          },
+          {
+            "startMs": 17080.8,
+            "ms": 33.1
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 7350,
+        "seconds": 64.695,
+        "rate": 113.61,
+        "minRate": 92.72,
+        "p95": 14.9,
+        "p99": 17.8,
+        "longest": 34.9,
+        "overBudget": 173,
+        "over33": 4,
+        "over50": 0
+      }
+    },
+    {
+      "order": 3,
+      "site": "Felo al atardecer",
+      "entry": "index-D3SoYIOt",
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 53985.6,
+          "endMs": 54992.9,
+          "frames": 72
+        },
+        "peaks": [
+          {
+            "startMs": 54728.3,
+            "ms": 59.2
+          },
+          {
+            "startMs": 48147.3,
+            "ms": 48.6
+          },
+          {
+            "startMs": 61925.2,
+            "ms": 42.7
+          },
+          {
+            "startMs": 54815.1,
+            "ms": 36.5
+          },
+          {
+            "startMs": 46620.7,
+            "ms": 34.9
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 7009,
+        "seconds": 65.841,
+        "rate": 106.45,
+        "minRate": 71.48,
+        "p95": 16.8,
+        "p99": 19.5,
+        "longest": 59.2,
+        "overBudget": 360,
+        "over33": 9,
+        "over50": 1
+      }
+    },
+    {
+      "order": 4,
+      "site": "Hoya de noche",
+      "entry": "index-D3SoYIOt",
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 54794.5,
+          "endMs": 55800.4,
+          "frames": 103
+        },
+        "peaks": [
+          {
+            "startMs": 40837.7,
+            "ms": 25.5
+          },
+          {
+            "startMs": 31584.1,
+            "ms": 25
+          },
+          {
+            "startMs": 55579.3,
+            "ms": 24.2
+          },
+          {
+            "startMs": 55684.9,
+            "ms": 24.1
+          },
+          {
+            "startMs": 55642.1,
+            "ms": 22.9
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8612,
+        "seconds": 74.016,
+        "rate": 116.35,
+        "minRate": 102.4,
+        "p95": 10.3,
+        "p99": 16.9,
+        "longest": 25.5,
+        "overBudget": 100,
+        "over33": 0,
+        "over50": 0
+      }
+    },
+    {
+      "order": 5,
+      "site": "Hoya de noche",
+      "entry": "index-DHo2LzWb",
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 16737.7,
+          "endMs": 17741.3,
+          "frames": 82
+        },
+        "peaks": [
+          {
+            "startMs": 31584.6,
+            "ms": 28.5
+          },
+          {
+            "startMs": 21669,
+            "ms": 26.2
+          },
+          {
+            "startMs": 39873.7,
+            "ms": 25.7
+          },
+          {
+            "startMs": 47766.1,
+            "ms": 25.7
+          },
+          {
+            "startMs": 52061.2,
+            "ms": 25.6
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 7967,
+        "seconds": 74.145,
+        "rate": 107.45,
+        "minRate": 81.71,
+        "p95": 16.7,
+        "p99": 18.1,
+        "longest": 28.5,
+        "overBudget": 308,
+        "over33": 0,
+        "over50": 0
+      }
+    },
+    {
+      "order": 6,
+      "site": "Hoya de noche",
+      "entry": "index-BEARosHH",
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 54087.6,
+          "endMs": 55090.9,
+          "frames": 82
+        },
+        "peaks": [
+          {
+            "startMs": 23691.5,
+            "ms": 29.6
+          },
+          {
+            "startMs": 30905.5,
+            "ms": 27.8
+          },
+          {
+            "startMs": 54277.7,
+            "ms": 26.5
+          },
+          {
+            "startMs": 48240.7,
+            "ms": 26.2
+          },
+          {
+            "startMs": 25253.5,
+            "ms": 25.8
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 7830,
+        "seconds": 75.047,
+        "rate": 104.33,
+        "minRate": 81.73,
+        "p95": 16.8,
+        "p99": 18.4,
+        "longest": 29.6,
+        "overBudget": 450,
+        "over33": 0,
+        "over50": 0
+      }
+    },
+    {
+      "order": 7,
+      "site": "Felo al atardecer",
+      "entry": "index-D3SoYIOt",
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 58361.9,
+          "endMs": 59379.7,
+          "frames": 81
+        },
+        "peaks": [
+          {
+            "startMs": 57070.7,
+            "ms": 33.3
+          },
+          {
+            "startMs": 58790.7,
+            "ms": 27.1
+          },
+          {
+            "startMs": 49431.5,
+            "ms": 26.6
+          },
+          {
+            "startMs": 55056.8,
+            "ms": 26.5
+          },
+          {
+            "startMs": 3041.5,
+            "ms": 25.3
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 6297,
+        "seconds": 66.844,
+        "rate": 94.2,
+        "minRate": 79.58,
+        "p95": 17.1,
+        "p99": 18.3,
+        "longest": 33.3,
+        "overBudget": 594,
+        "over33": 0,
+        "over50": 0
+      }
+    },
+    {
+      "order": 8,
+      "site": "Felo al atardecer",
+      "entry": "index-DHo2LzWb",
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 50425,
+          "endMs": 51429.1,
+          "frames": 75
+        },
+        "peaks": [
+          {
+            "startMs": 46399.8,
+            "ms": 36.2
+          },
+          {
+            "startMs": 50023,
+            "ms": 33.6
+          },
+          {
+            "startMs": 56403.5,
+            "ms": 30.2
+          },
+          {
+            "startMs": 51366.9,
+            "ms": 29.8
+          },
+          {
+            "startMs": 59616.8,
+            "ms": 28.8
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 6549,
+        "seconds": 66.461,
+        "rate": 98.54,
+        "minRate": 74.69,
+        "p95": 17.3,
+        "p99": 23.2,
+        "longest": 36.2,
+        "overBudget": 562,
+        "over33": 2,
+        "over50": 0
+      }
+    },
+    {
+      "order": 9,
+      "site": "Felo al atardecer",
+      "entry": "index-BEARosHH",
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 63034.7,
+          "endMs": 64037.9,
+          "frames": 71
+        },
+        "peaks": [
+          {
+            "startMs": 28529.7,
+            "ms": 34.1
+          },
+          {
+            "startMs": 55032.2,
+            "ms": 29.8
+          },
+          {
+            "startMs": 63370.2,
+            "ms": 29.2
+          },
+          {
+            "startMs": 63399.4,
+            "ms": 28.5
+          },
+          {
+            "startMs": 54979.1,
+            "ms": 28
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 6749,
+        "seconds": 66.382,
+        "rate": 101.67,
+        "minRate": 70.77,
+        "p95": 17.1,
+        "p99": 20.9,
+        "longest": 34.1,
+        "overBudget": 473,
+        "over33": 1,
+        "over50": 0
+      }
+    },
+    {
+      "order": 10,
+      "site": "Hoya de noche",
+      "entry": "index-BEARosHH",
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 20133.7,
+          "endMs": 21178.9,
+          "frames": 29
+        },
+        "peaks": [
+          {
+            "startMs": 11504.1,
+            "ms": 100.7
+          },
+          {
+            "startMs": 20881.4,
+            "ms": 82.8
+          },
+          {
+            "startMs": 21106.3,
+            "ms": 72.6
+          },
+          {
+            "startMs": 12542.5,
+            "ms": 67.2
+          },
+          {
+            "startMs": 20407.5,
+            "ms": 66.7
+          }
+        ],
+        "sizes": [
+          "1920x1080",
+          "1536x864",
+          "1382x778",
+          "1728x972"
+        ],
+        "frames": 6978,
+        "seconds": 74.01,
+        "rate": 94.28,
+        "minRate": 27.75,
+        "p95": 19,
+        "p99": 33.6,
+        "longest": 100.7,
+        "overBudget": 723,
+        "over33": 71,
+        "over50": 14
+      }
+    },
+    {
+      "order": 11,
+      "site": "Hoya de noche",
+      "entry": "index-DHo2LzWb",
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 28392.8,
+          "endMs": 29406.3,
+          "frames": 74
+        },
+        "peaks": [
+          {
+            "startMs": 28639.4,
+            "ms": 36.7
+          },
+          {
+            "startMs": 36556.2,
+            "ms": 34.6
+          },
+          {
+            "startMs": 10617.5,
+            "ms": 34.2
+          },
+          {
+            "startMs": 4471.3,
+            "ms": 34
+          },
+          {
+            "startMs": 25375,
+            "ms": 33.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 7092,
+        "seconds": 74.227,
+        "rate": 95.54,
+        "minRate": 73.01,
+        "p95": 17.7,
+        "p99": 24.8,
+        "longest": 36.7,
+        "overBudget": 688,
+        "over33": 4,
+        "over50": 0
+      }
+    },
+    {
+      "order": 12,
+      "site": "Hoya de noche",
+      "entry": "index-D3SoYIOt",
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 26567.2,
+          "endMs": 27576.3,
+          "frames": 71
+        },
+        "peaks": [
+          {
+            "startMs": 40025.9,
+            "ms": 36.9
+          },
+          {
+            "startMs": 39990.5,
+            "ms": 35.4
+          },
+          {
+            "startMs": 14190.6,
+            "ms": 35.1
+          },
+          {
+            "startMs": 8767,
+            "ms": 33.5
+          },
+          {
+            "startMs": 37860.8,
+            "ms": 32.1
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 7262,
+        "seconds": 75.362,
+        "rate": 96.36,
+        "minRate": 70.36,
+        "p95": 17.5,
+        "p99": 24.8,
+        "longest": 36.9,
+        "overBudget": 700,
+        "over33": 4,
+        "over50": 0
+      }
+    }
+  ]
+}

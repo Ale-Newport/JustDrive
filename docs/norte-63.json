@@ -1,0 +1,198 @@
+{
+  "date": "2026-12-31",
+  "dist": "index-D3SoYIOt",
+  "machine": "Apple M2 Max",
+  "traffic": "alto",
+  "rainMm": 3,
+  "quality": "alta",
+  "runs": [
+    {
+      "pair": 1,
+      "launch": "new",
+      "continuous": {
+        "worst": {
+          "startMs": 9627.1,
+          "endMs": 10632.7,
+          "frames": 114
+        },
+        "peaks": [
+          {
+            "startMs": 11899,
+            "ms": 19.2
+          },
+          {
+            "startMs": 11831.4,
+            "ms": 18.4
+          },
+          {
+            "startMs": 10614.5,
+            "ms": 18.2
+          },
+          {
+            "startMs": 8636,
+            "ms": 18
+          },
+          {
+            "startMs": 12885.8,
+            "ms": 17.6
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 1653,
+        "seconds": 13.92,
+        "rate": 118.75,
+        "minRate": 113.37,
+        "p95": 10.1,
+        "p99": 16.3,
+        "longest": 19.2,
+        "overBudget": 9,
+        "over33": 0,
+        "over50": 0
+      },
+      "afterStart": 0
+    },
+    {
+      "pair": 1,
+      "launch": "reuse",
+      "continuous": {
+        "worst": {
+          "startMs": 7979.9,
+          "endMs": 8984.2,
+          "frames": 94
+        },
+        "peaks": [
+          {
+            "startMs": 11338.2,
+            "ms": 23.6
+          },
+          {
+            "startMs": 12717.3,
+            "ms": 23.6
+          },
+          {
+            "startMs": 8088,
+            "ms": 20.6
+          },
+          {
+            "startMs": 6470,
+            "ms": 18.3
+          },
+          {
+            "startMs": 11428,
+            "ms": 18.2
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 1606,
+        "seconds": 14.134,
+        "rate": 113.62,
+        "minRate": 93.6,
+        "p95": 15.4,
+        "p99": 17.4,
+        "longest": 23.6,
+        "overBudget": 35,
+        "over33": 0,
+        "over50": 0
+      },
+      "afterStart": 0
+    },
+    {
+      "pair": 2,
+      "launch": "new",
+      "continuous": {
+        "worst": {
+          "startMs": 11252.6,
+          "endMs": 12254,
+          "frames": 109
+        },
+        "peaks": [
+          {
+            "startMs": 10169,
+            "ms": 18
+          },
+          {
+            "startMs": 11035.9,
+            "ms": 17.9
+          },
+          {
+            "startMs": 10244.5,
+            "ms": 17.6
+          },
+          {
+            "startMs": 1328.1,
+            "ms": 17.5
+          },
+          {
+            "startMs": 7195.3,
+            "ms": 17.2
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 1659,
+        "seconds": 14.077,
+        "rate": 117.85,
+        "minRate": 108.85,
+        "p95": 10.3,
+        "p99": 16.4,
+        "longest": 18,
+        "overBudget": 11,
+        "over33": 0,
+        "over50": 0
+      },
+      "afterStart": 0
+    },
+    {
+      "pair": 2,
+      "launch": "reuse",
+      "continuous": {
+        "worst": {
+          "startMs": 12352.8,
+          "endMs": 13366.9,
+          "frames": 85
+        },
+        "peaks": [
+          {
+            "startMs": 12879.5,
+            "ms": 23.9
+          },
+          {
+            "startMs": 8325.3,
+            "ms": 21.5
+          },
+          {
+            "startMs": 12352.8,
+            "ms": 18.4
+          },
+          {
+            "startMs": 13237.6,
+            "ms": 18.2
+          },
+          {
+            "startMs": 13119.6,
+            "ms": 18
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 1603,
+        "seconds": 14.103,
+        "rate": 113.66,
+        "minRate": 83.82,
+        "p95": 14.8,
+        "p99": 17,
+        "longest": 23.9,
+        "overBudget": 30,
+        "over33": 0,
+        "over50": 0
+      },
+      "afterStart": 0
+    }
+  ]
+}

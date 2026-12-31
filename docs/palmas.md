@@ -1116,6 +1116,20 @@ Se ha prolongado la acera interior junto a los tramos 188703 y 188704. Sus cuatr
 
 Los [ensayos de paso y apoyo](pruebas.md#peatón-y-rebajes-en-los-pasillos-de-guillermo) comprueban la marcha en los dos sentidos y la altura del pavimento. El desnivel de 1,68 m entre las dos posiciones de espera proviene del terreno del simulador. La ortofoto no permite confirmar la pendiente ni la presencia de escalones.
 
+### Arbolado de Hoya y Siete Palmas
+
+En la plaza junto a Hoya, las palmeras proyectan sombras de hojas separadas. Cada hoja tiene un eje curvo, dos hileras de folíolos con inclinaciones distintas y una punta más clara. El tronco alterna los puntos de corte de las hojas antiguas. Los anillos comparten las esquinas. Las palmeras de esta familia usan hasta 2.072 triángulos en Alta, frente a los 2.128 anteriores, y conservan el máximo de 472 en su versión sencilla.
+
+[![Palmeras junto al anfiteatro de Hoya](media/palmeras-hoya-63.jpg)](media/palmeras-hoya-63.jpg)
+
+En la calle y en el frente comercial, las ramas se curvan antes de alcanzar la copa. Comparten la sección de cada codo para evitar huecos al mirar desde abajo. La corteza varía desde el alcorque hasta la bifurcación, con surcos y tonos más oscuros a ras del suelo. Cuando la horquilla es baja, los anillos se comprimen en altura para que el tronco no se pliegue. Los colores se calculan al construir el sector.
+
+| Hoya del Enamorado | Pintor Felo Monzón |
+|---|---|
+| [![Fachadas y alineación de árboles junto al parque](media/arbolado-hoya-63.jpg)](media/arbolado-hoya-63.jpg) | [![Acera y escaparates del centro comercial](media/arbolado-felo-63.jpg)](media/arbolado-felo-63.jpg) |
+
+Son capturas del simulador en Chrome, con cámara fija a 1360 × 808. No cambia la ubicación de los alcorques ni el radio de colisión. La forma de cada copa, la poda, los colores y la especie son aproximaciones visuales pendientes de contrastar a pie de calle.
+
 ### Esquinas y portales iluminados de Guillermo
 
 Al girar junto al bloque de viviendas, el zócalo de piedra y la cornisa terminaban a distinta distancia del vértice en cada pared. Se midió en los 30 encuentros la separación entre los extremos generados a ambos lados de la esquina. Era de hasta 33,16 mm en el zócalo y 72,34 mm en la cornisa. En 23 y 26 uniones, respectivamente, excedía un milímetro. En las esquinas interiores las piezas podían solaparse.
