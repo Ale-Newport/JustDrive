@@ -103,6 +103,99 @@ export function shell(
   });
 }
 
+// The canopy posts along the shopping street are aligned with the axes
+// of their concrete shoes. Model the folded faces, inspection cover and
+// anchor bolts in that frame. Do not rotate or widen the collision box.
+export function columnFinish(
+  b: Batch,
+  x: number,
+  z: number,
+  floor: number,
+  h: number,
+  nx: number,
+  nz: number,
+) {
+  const axisX = Math.abs(nx) > Math.abs(nz);
+  const c = axisX ? Math.sign(nx) : 0,
+    s = axisX ? 0 : Math.sign(nz);
+  const p = (u: number, y: number, d: number): V => [
+    x - s * u + c * d,
+    floor + y,
+    z + c * u + s * d,
+  ];
+  const panel = (
+    a: number,
+    l: number,
+    r: number,
+    d: number,
+    y: number,
+    Y: number,
+    color: number,
+  ) => b.quad(p(a, y, l), p(r, y, d), p(r, Y, d), p(a, Y, l), color);
+  // A 14 mm fold along the arris and a 10 mm return to the seam.
+  const extent = h - floor;
+  for (let j = 0; j < 4; j++) {
+    const side = (u: number, d: number) =>
+      j === 0 ? [u, d] : j === 1 ? [d, -u] : j === 2 ? [-u, -d] : [-d, u];
+    const rim = [
+      [-0.106, 0.12],
+      [-0.079, 0.12],
+      [-0.069, 0.114],
+      [-0.059, 0.12],
+      [0.106, 0.12],
+      [0.12, 0.106],
+    ];
+    const paint = [0x647378, 0x344348, 0x4d5c61, metal, 0x75868a];
+    for (let i = 0; i < rim.length - 1; i++) {
+      const a = side(rim[i][0], rim[i][1]),
+        d = side(rim[i + 1][0], rim[i + 1][1]);
+      panel(a[0], a[1], d[0], d[1], -0.42, extent, paint[i]);
+    }
+    const cap = side(0.106, 0.12),
+      tip = side(0.12, 0.106);
+    b.tri(
+      p(0, extent, 0),
+      p(cap[0], extent, cap[1]),
+      p(tip[0], extent, tip[1]),
+      metal,
+    );
+    const start = side(-0.106, 0.12);
+    b.tri(
+      p(0, extent, 0),
+      p(start[0], extent, start[1]),
+      p(cap[0], extent, cap[1]),
+      metal,
+    );
+  }
+  // The removable cover faces the pavement. Its shadow line and
+  // countersunk screw heads occupy different depths from the shaft.
+  const cover = (
+    a: number,
+    r: number,
+    y: number,
+    Y: number,
+    d: number,
+    col: number,
+  ) => panel(a, d, r, d, y, Y, col);
+  cover(-0.091, 0.091, 0.438, 0.798, 0.126, 0x26373d);
+  cover(-0.085, 0.085, 0.444, 0.792, 0.132, 0x6a787d);
+  for (const u of [-0.067, 0.067])
+    for (const y of [0.467, 0.769])
+      cover(u - 0.008, u + 0.008, y - 0.008, y + 0.008, 0.139, 0xb5b7ad);
+  for (let j = 0; j < 4; j++) {
+    const y = 0.645 + j * 0.024;
+    cover(-0.05, 0.05, y, y + 0.01, 0.138, 0x343d3d);
+  }
+  // Each anchor sits on the exposed 4 cm edge of the base plate.
+  for (const i of [-1, 1])
+    for (const j of [-1, 1]) {
+      const bolt = (y: number) => p(i * 0.153, y, j * 0.153);
+      b.post(bolt(0.228), bolt(0.251), 0.015, 0.015, 0x575955, 6);
+      const [u, Y, v] = bolt(0.251);
+      b.circle(u, Y, v, 0.015, 0xb7b8ad, undefined, 6);
+    }
+}
+
 export function entrance(
   b: Batch,
   net: Network,
@@ -183,14 +276,16 @@ export function entrance(
       fixture: "column",
     });
     const brace = Math.max(h - 1.6, floor + 2.33);
-    member(
-      b,
-      f(x, floor - 0.42, depth - 0.67),
-      f(x, h, depth - 0.67),
-      0.24,
-      0.24,
-      metal,
-    );
+    if (detail) columnFinish(b, cx, cz, floor, h, wall.nx, wall.nz);
+    else
+      member(
+        b,
+        f(x, floor - 0.42, depth - 0.67),
+        f(x, h, depth - 0.67),
+        0.24,
+        0.24,
+        metal,
+      );
     member(b, f(x, brace, depth - 0.67), f(x, h, depth), 0.13, 0.13, light);
     member(b, f(x, brace, depth - 0.67), f(x, h, 0.2), 0.13, 0.13, light);
     {

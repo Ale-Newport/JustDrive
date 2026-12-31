@@ -7,6 +7,7 @@ import plan from "../apps/web/mall.json";
 import { Batch } from "../apps/web/world.ts";
 import {
   shell,
+  columnFinish,
   curtain,
   entrance,
   shopDoors,
@@ -198,6 +199,44 @@ test("Alcorques · la tornillería sigue el plano inclinado sin ensanchar el mar
     assert.ok(level > 0.146 && level < 0.171);
   }
 });
+test("Pintor Felo · el perfil plegado, la tapa exterior y los cuatro pernos quedan dentro de la zapata", () => {
+  for (const [nx, nz] of [
+    [0.92, 0.24],
+    [-0.75, 0.41],
+    [0.24, -0.81],
+    [0, 1],
+  ]) {
+    const b = new Batch(),
+      x = 45200,
+      z = 12120,
+      y = 160;
+    columnFinish(b, x, z, y, y + 3.4, nx, nz);
+    const heads = new Set<string>();
+    let screws = 0,
+      vertices = b.xyz.length / 3;
+    for (let i = 0; i < b.xyz.length; i += 3) {
+      const dx = b.xyz[i] - x,
+        dz = b.xyz[i + 2] - z,
+        h = b.xyz[i + 1] - y;
+      const d =
+        Math.abs(nx) > Math.abs(nz) ? Math.sign(nx) * dx : Math.sign(nz) * dz;
+      const extent = Math.max(Math.abs(dx), Math.abs(dz));
+      assert.ok(extent <= 0.171);
+      if (
+        Math.abs(h - 0.251) < 1e-8 &&
+        Math.abs(Math.abs(dx) - 0.153) < 1e-7 &&
+        Math.abs(Math.abs(dz) - 0.153) < 1e-7
+      )
+        heads.add(Math.sign(dx) + "/" + Math.sign(dz));
+      if (Math.abs(d - 0.139) < 1e-7 && h > 0.4 && h < 0.8) screws++;
+      if (h >= 1) assert.ok(extent <= 0.12001);
+    }
+    assert.ok(vertices <= 450);
+    assert.equal(screws, 24);
+    assert.equal(heads.size, 4);
+  }
+});
+
 test("Pintor Felo · zapatas, colisiones y sombras se corresponden en ambas calidades", (t) => {
   let total = 0;
   for (const [index, plot] of plan.plots.entries()) {
