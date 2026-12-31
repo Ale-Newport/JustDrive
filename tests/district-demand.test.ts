@@ -7,7 +7,8 @@ import { activity, departures, footfall } from "../core/district-demand.ts";
 import { Fleet } from "../core/fleet.ts";
 import { Loops } from "../core/loops.ts";
 import { distance } from "../core/network.ts";
-import { followingPace, manner } from "../core/manners.ts";
+import { districtMergeGap, setback } from "../core/crossroads.ts";
+import { followingPace, manner, mergeReserve } from "../core/manners.ts";
 import { AvenueCrossings } from "../core/avenue-crossings.ts";
 import { paseoPoint } from "../core/paseo.ts";
 import { progress, traverse, feloWest } from "../core/lights.ts";
@@ -204,6 +205,70 @@ test("Guillermo · la flota anticipa la cola oculta tras la curva en mojado", ()
     braked && danger > 100 && closest > 0.6,
     JSON.stringify({ braked, danger, closest }),
   );
+});
+
+test("Escaleritas · en el ramal, cambia la espera con el perfil y la lluvia sin variar quién tiene preferencia", () => {
+  const into = 238419,
+    prior = 84821,
+    out = 84822;
+  const a = {
+    car: net.point(into, 0.05, true),
+    into,
+    out,
+    id: 0,
+    v: 2,
+    d: net.len(into) * 0.95,
+    held: 0,
+  };
+  const b = {
+    car: net.point(prior, 0.15, true),
+    into: prior,
+    out,
+    id: 1,
+    v: 6,
+    d: 0,
+    held: 0,
+  };
+  const approaches = new Map([[net.to(into), [a, b]]]);
+  const gap = (id: number, wet: boolean) =>
+    districtMergeGap(
+      net,
+      approaches,
+      a.car,
+      into,
+      mergeReserve(manner(id), wet),
+    );
+  const ids = [2, 1, 6, 8];
+  assert.deepEqual(
+    ids.map((i) => manner(i).profile),
+    ["decidido", "regular", "previsor", "prudente"],
+  );
+  const first = (id: number, wet: boolean) => {
+    for (let d = 15; d < net.len(prior); d += 0.05) {
+      b.d = d;
+      b.car = net.point(prior, 1 - d / net.len(prior), true);
+      if (gap(id, wet) === undefined) return d;
+    }
+    assert.fail("El ramal no se libera");
+  };
+  const dry = ids.map((id) => first(id, false)),
+    rain = ids.map((id) => first(id, true));
+  for (let i = 0; i < ids.length; i++) {
+    assert.ok(dry[i] > 25);
+    assert.ok(
+      Math.abs((rain[i] - dry[i]) / b.v - manner(ids[i]).rainGap) < 0.01,
+    );
+    if (i > 0) assert.ok(dry[i] > dry[i - 1] && rain[i] > rain[i - 1]);
+  }
+  b.d = dry[0];
+  b.car = net.point(prior, 1 - b.d / net.len(prior), true);
+  assert.equal(gap(8, true), a.d - setback(net, into));
+  // Once committed, finish the turn even if a more cautious driver
+  // would have waited at the line.
+  a.d = 3;
+  a.car = net.point(into, 1 - a.d / net.len(into), true);
+  assert.equal(gap(8, true), gap(2, false));
+  assert.equal(gap(8, true), undefined);
 });
 
 for (const [seed, priority, feeder, out, seconds] of [

@@ -410,6 +410,7 @@ export function districtMergeGap(
   approaches: Map<number, Approach[]>,
   car: Pose,
   into: number,
+  reserve = 0,
 ) {
   const node = net.to(into),
     all = approaches.get(node);
@@ -429,17 +430,16 @@ export function districtMergeGap(
   const other = arrivals[0] === into ? arrivals[1] : arrivals[0];
   if (!net.way(other)[4] || net.way(other)[9]) return;
   if (!all.some((a) => a.into === other && a.out === mine.out)) return;
-  const gap = crossroadsGap(net, mine, all);
+  const feeding =
+    net.way(other)[0] === net.way(mine.out)[0] &&
+    net.way(into)[0] !== net.way(mine.out)[0];
+  const gap = crossroadsGap(net, mine, all, feeding ? reserve : 0);
   // A turning feeder can begin to point along the receiving lane before
   // its nose is clear of the main road. Do not trade the yield line for
   // a moving gap while a priority car is still reaching that line.
   const stop = setback(net, into),
     room = mine.d - stop;
-  if (
-    room >= -1.1 &&
-    net.way(other)[0] === net.way(mine.out)[0] &&
-    net.way(into)[0] !== net.way(mine.out)[0]
-  ) {
+  if (room >= -1.1 && feeding) {
     for (const b of all) {
       if (
         b.into !== other ||
@@ -450,7 +450,7 @@ export function districtMergeGap(
       )
         continue;
       const arrival = b.d / b.v;
-      if (arrival < 3.2 && arrival + 1.5 >= travel(room, mine.v))
+      if (arrival < 3.2 + reserve && arrival + 1.5 >= travel(room, mine.v))
         return Math.min(gap ?? Infinity, room);
     }
   }
@@ -462,7 +462,12 @@ const travel = (metres: number, v: number, a = 1.8) =>
   (Math.sqrt(v * v + 2 * a * Math.max(0, metres)) - v) / a;
 // Metres that `a` can still travel before the line of the junction, or
 // nothing if the way is clear.
-export function crossroadsGap(net: Network, a: Approach, others: Approach[]) {
+export function crossroadsGap(
+  net: Network,
+  a: Approach,
+  others: Approach[],
+  mergeReserve = 0,
+) {
   const stop = setback(net, a.into);
   // It is already inside and has to finish. Two cars that join the same lane
   // at once go in through it one behind the other.
@@ -536,7 +541,10 @@ export function crossroadsGap(net: Network, a: Approach, others: Approach[]) {
     const arrival = b.d / Math.max(b.v, 2.4),
       // The faster one behind also needs time to slow down.
       closing = joins ? Math.max(0, b.v - Math.max(a.v, 6)) : 0,
-      margin = 1.2 + closing ** 2 / (4.4 * Math.max(b.v, 2.4));
+      margin =
+        1.2 +
+        closing ** 2 / (4.4 * Math.max(b.v, 2.4)) +
+        (b.out === a.out && !idle ? mergeReserve : 0);
     if (arrival < clear + margin && arrival > enter - 5)
       return Math.min(room, a.d - stop);
   }

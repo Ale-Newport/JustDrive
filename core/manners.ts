@@ -62,6 +62,16 @@ export function manner(id: number): Manner {
   }
   return m;
 }
+// Extra seconds a driver wants behind the rear bumper before merging.
+// The standard clearance already covers the shortest headway. Drivers
+// who coast early allow more time to build speed in the receiving lane.
+export function mergeReserve(driver: Manner, wet: boolean) {
+  return (
+    Math.max(0, driver.headway - 0.75) +
+    Math.max(0, 1.5 - driver.coast) +
+    (wet ? driver.rainGap : 0)
+  );
+}
 // Anticipate a slower leader before the common emergency/stop envelope
 // engages. Match its speed at the desired time gap and approach a standing
 // queue gradually. Never raise a crossing, turn or speed restriction.

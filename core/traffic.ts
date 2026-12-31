@@ -266,6 +266,7 @@ import {
   cruise,
   followingPace,
   manner,
+  mergeReserve,
   open,
   overtake,
   sameLane,
@@ -1451,7 +1452,13 @@ export class Traffic {
                 }
                 break;
               }
-              const room = districtMergeGap(net, crossroads, a, into);
+              const room = districtMergeGap(
+                net,
+                crossroads,
+                a,
+                into,
+                mergeReserve(districtDriver, this.wet),
+              );
               if (
                 room !== undefined &&
                 this.plain(a, i) &&
