@@ -23,8 +23,10 @@ export const step = 1 / 120;
 
 // Squared yaw radius of gyration. Both driving torque and contact
 // impulses act on the same body, about the same centre of mass.
-export const yawInertiaPerMass = (s: { base: number }) =>
-  0.225 * s.base * s.base;
+export const yawInertiaPerMass = (s: {
+  base: number;
+  laden?: { yawRadius2: number };
+}) => s.laden?.yawRadius2 ?? 0.225 * s.base * s.base;
 type Spec = [
   string,
   string,
@@ -236,7 +238,7 @@ const specs: Spec[] = [
     58,
   ],
 ];
-export const cars = specs.map(
+const emptyCars = specs.map(
   (
     [
       name,
@@ -287,6 +289,10 @@ export const cars = specs.map(
           : [0, 4.1, 2.43, 1.62, 1.13, 0.91, 0.72, 0.59],
   }),
 );
+export type CarSpec = (typeof emptyCars)[number] & {
+  laden?: { curbMass: number; curbFront: number; yawRadius2: number };
+};
+export const cars: CarSpec[] = emptyCars;
 export type Input = {
   gas: number;
   brake: number;
@@ -669,6 +675,7 @@ function suspension(
   a: number,
   b: number,
   mass: number,
+  unloaded: number,
   loadL: number,
   loadR: number,
   front: boolean,
@@ -683,7 +690,7 @@ function suspension(
     right.load = Math.max(0, loadR);
     return;
   }
-  const wheel = clamp(17 + mass * 0.065, 28, 62);
+  const wheel = clamp(17 + unloaded * 0.065, 28, 62);
   const body = mass - wheel;
   const rate = front ? 9.5 : 10.1;
   const stiffness = body * rate * rate * (front ? 0.26 : 0.17);
@@ -741,7 +748,7 @@ function brakeEquilibrium(
     const brake =
       service * brakeFactor(tyre.brakeTemp) +
       regen * m * axle * 0.5 +
-      (hand && !front ? 3 * m : 0);
+      (hand && !front ? 3 * (s.laden?.curbMass ?? m) : 0);
     const patch = patches?.[j];
     const ramp = tyre.load * (patch?.grade ?? 0);
     target += ramp;
@@ -850,6 +857,12 @@ export function advance(
     gravity = normal * grade,
     gravityRight = normal * bank;
   const { staticFront, track } = s;
+  // Payload changes the sprung body. Keep the original wheels, tyre
+  // reference patches, handbrake torque and brake thermal mass.
+  const curbMass = s.laden?.curbMass ?? m;
+  const curbFront = s.laden?.curbFront ?? staticFront;
+  const nominalFront = curbMass * g * curbFront * 0.5;
+  const nominalRear = curbMass * g * (1 - curbFront) * 0.5;
   // CdA is already an area. Estimate lateral projected area separately.
   // Reference pressure centre above the ground and ahead of the CG.
   const air = wind && (wind.x || wind.z) ? relativeAir(c, wind) : undefined;
@@ -1052,10 +1065,10 @@ export function advance(
     (pedal - c.pressure) *
     (1 - Math.exp(-dt / (pedal > c.pressure ? 0.048 : 0.031)));
   if (Math.abs(pedal - c.pressure) < 1e-6) c.pressure = pedal;
-  const brakeDemand =
-    c.pressure * s.brake + (s.ev && c.on && ratio ? 0.78 * (1 - u.gas) : 0);
+  const regen = s.ev && c.on && ratio ? (1 - u.gas) * 0.78 * (curbMass / m) : 0;
+  const brakeDemand = c.pressure * s.brake + regen;
   const brakeBias = clamp(0.2 * 0.68 + 0.8 * front, 0.52, 0.79);
-  const effectiveWheelMass = 15 + m * 0.0019;
+  const effectiveWheelMass = 15 + curbMass * 0.0019;
   // Blend the static capture and the moving contact model over the
   // same speed range as the lateral and yaw solvers.
   const mix = clamp((speed - 1) / 2.6, 0, 1);
@@ -1108,7 +1121,7 @@ export function advance(
     const transferred =
       m * normal * loadShare * (0.5 - sign * lateralShift) +
       (steering ? -sign : sign) * diagonal;
-    const nominal = m * g * (steering ? staticFront : 1 - staticFront) * 0.5;
+    const nominal = steering ? nominalFront : nominalRear;
     const patch = patches?.[j],
       rise = patch?.rise ?? 0;
     if (sign < 0) {
@@ -1126,6 +1139,7 @@ export function advance(
         other,
         rise,
         opposite,
+        (m * g * (steering ? staticFront : 1 - staticFront) * 0.5) / g,
         nominal / g,
         transferred,
         rightLoad,
@@ -1244,7 +1258,6 @@ export function advance(
     tyre.brakeTemp =
       20 + (tyre.brakeTemp - 20) * Math.exp(-dt * (0.0028 + 0.00032 * speed));
   }
-  const regen = s.ev && ratio && c.on ? (1 - u.gas) * 0.78 : 0;
   // Pedal pressure is only a request. At a standstill the available
   // torque still depends on rotor temperature and the normal load on
   // each tyre. Solve the same force and yaw balance as with the lever.
@@ -1277,7 +1290,7 @@ export function advance(
     }
     const dx = steering ? lf : -lr,
       dy = (j % 2 ? 0.5 : -0.5) * track;
-    const nominal = m * g * (steering ? staticFront : 1 - staticFront) * 0.5;
+    const nominal = steering ? nominalFront : nominalRear;
     const mu = tyre.grip,
       steer = tyre.steer;
     const a = Math.cos(steer),
@@ -1391,7 +1404,7 @@ export function advance(
       // Refill through the same bounded inlet as the slip controller.
       const demandBrake =
         (service + assistBrake) * brakeFactor(tyre.brakeTemp) + electric;
-      const nominal = m * g * (steering ? staticFront : 1 - staticFront) * 0.5;
+      const nominal = steering ? nominalFront : nominalRear;
       const bleed =
         sign === Math.sign(yawDemand * c.v)
           ? balance * (steering ? frontSplit : rearSplit)
@@ -1416,7 +1429,7 @@ export function advance(
         !parkingBrake && u.brake > 0.01,
       );
       if (tyre.valve) c.abs = true;
-      const brake = modulated + (parkingBrake ? m * 3 : 0);
+      const brake = modulated + (parkingBrake ? curbMass * 3 : 0);
       const demand = drive * axle * 0.5;
       const common = steering ? frontLimit : rearLimit;
       if (Math.abs(demand) > common && u.gas > 0.1) c.tc = true;
@@ -1518,7 +1531,7 @@ export function advance(
           : Math.abs(meanRim);
       const sliding = capture ? brake : reacted;
       const generator = Math.min(electric, sliding);
-      const effectiveMass = m * (steering ? 0.0065 : 0.0045);
+      const effectiveMass = curbMass * (steering ? 0.0065 : 0.0045);
       tyre.brakePower =
         (sliding - generator + tyre.tractionBrake / s.wheel) * speedAtRim;
       tyre.brakeTemp += (tyre.brakePower * dt) / (effectiveMass * 480);
