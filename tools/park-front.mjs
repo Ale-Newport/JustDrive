@@ -9,6 +9,9 @@ const browser = await chromium.launch({
 });
 const issues = [];
 try {
+  const beamGPU = process.argv
+    .find((s) => s.startsWith("--beam-gpu="))
+    ?.split("=")[1];
   const lightGPU = process.argv.includes("--light-gpu");
   const glassGPU = process.argv.includes("--glass-gpu");
   const shopGPU = process.argv
@@ -22,17 +25,19 @@ try {
         process.argv.slice(2).some((s) => !s.startsWith("--")),
       "Indica --mall --shop-gpu=.cache/directorio y una vista de la galería",
     );
-  if (glassGPU || lightGPU)
+  if (glassGPU || lightGPU || beamGPU !== undefined)
     assert.ok(
       !shopGPU &&
-        !(lightGPU && glassGPU) &&
+        [lightGPU, glassGPU, beamGPU !== undefined].filter(Boolean).length ===
+          1 &&
+        (beamGPU === undefined || ["identity", "off"].includes(beamGPU)) &&
         !process.argv.includes("--low") &&
         process.argv.slice(2).some((s) => !s.startsWith("--")),
       "Indica una vista en Alta y una sola prueba de GPU",
     );
   const page = await browser.newPage({
     viewport:
-      shopGPU || glassGPU || lightGPU
+      shopGPU || glassGPU || lightGPU || beamGPU
         ? { width: 1920, height: 1080 }
         : { width: 1360, height: 808 },
   });
@@ -74,6 +79,7 @@ try {
       shopGPU,
       glassGPU,
       lightGPU,
+      beamGPU,
     }) => {
       const { load } = await import("/core/network.ts");
       const { vehicle, cars, advance, gearRPM } =
@@ -3037,15 +3043,17 @@ try {
             await import("/tools/check-wall-light.mjs");
           walls = checkWallLight(view);
         }
-        const gpu = lightGPU
-          ? await (await import("/tools/light-cost.mjs")).lightCost(view)
-          : glassGPU
-            ? await (await import("/tools/glass-cost.mjs")).glassCost(view)
-            : shopGPU
-              ? await (
-                  await import("/tools/shop-cost.mjs")
-                ).shopCost(view, shopGPU)
-              : undefined;
+        const gpu = beamGPU
+          ? await (await import("/tools/beam-cost.mjs")).beamCost(view, beamGPU)
+          : lightGPU
+            ? await (await import("/tools/light-cost.mjs")).lightCost(view)
+            : glassGPU
+              ? await (await import("/tools/glass-cost.mjs")).glassCost(view)
+              : shopGPU
+                ? await (
+                    await import("/tools/shop-cost.mjs")
+                  ).shopCost(view, shopGPU)
+                : undefined;
         return {
           gpu,
           shops,
@@ -3094,6 +3102,7 @@ try {
       shopGPU,
       glassGPU,
       lightGPU,
+      beamGPU,
     },
   );
   for (const shot of school
@@ -5245,7 +5254,8 @@ try {
     assert.equal(row.light.spots.length, dusk || night ? (low ? 1 : 5) : 0);
     for (const power of row.light.spots)
       assert.ok(power >= 0 && power <= 33 * row.light.power);
-    if (lightGPU) assert.equal(row.gpu.scenes.length, 2);
+    if (beamGPU) assert.ok(row.gpu?.linked);
+    else if (lightGPU) assert.equal(row.gpu.scenes.length, 2);
     else if (glassGPU) assert.ok(row.gpu.versions[0] && !row.gpu.versions[1]);
     else if (shopGPU)
       assert.ok(

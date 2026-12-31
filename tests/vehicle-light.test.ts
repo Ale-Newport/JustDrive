@@ -1,7 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import { skipUnlitSpotlights, skipDarkSun } from "../apps/web/spotlight.ts";
+import {
+  skipUnlitSpotlights,
+  skipDarkSun,
+  skipDarkSpots,
+} from "../apps/web/spotlight.ts";
 import {
   prepareVehicleUniforms,
   trafficFinishes,
@@ -47,6 +51,47 @@ test("Iluminación de carrocerías · se limita la respuesta directa una sola ve
     assert.match(a.customProgramCacheKey(), /local-paint.*vehicle-light/);
   }
   reflection.dispose();
+});
+
+test("Faros · un foco apagado conserva la ranura sin leer el mapa ni la sombra", () => {
+  const stock = skipUnlitSpotlights(
+    skipDarkSun(T.ShaderChunk.lights_fragment_begin),
+  );
+  const result = skipDarkSpots(stock);
+  const guard = "if (any(notEqual(spotLight.color, vec3(0.0)))) {";
+  const start = result.indexOf(guard);
+  assert.ok(start > result.indexOf("spotLight = spotLights[ i ]"));
+  const body = result.slice(
+    start,
+    result.indexOf("#pragma unroll_loop_end", start),
+  );
+  const invoke = "if (directLight.visible) {RE_Direct(";
+  for (const key of [
+    "getSpotLightInfo(",
+    "texture2D( spotLightMap",
+    "getShadow( spotShadowMap",
+    invoke,
+  ])
+    assert.ok(body.includes(key));
+  assert.equal(
+    result
+      .replace(guard + "\n\t\t", "")
+      .replace(
+        /(if \(directLight.visible\) \{RE_Direct\( directLight,[^;\n]+\);\})\n\t\t\}/,
+        "$1",
+      ),
+    stock,
+  );
+  assert.equal(skipDarkSpots(result), result);
+  for (const bad of [
+    T.ShaderChunk.lights_fragment_begin,
+    stock.replace("getSpotLightInfo", "other"),
+    stock.replace("texture2D( spotLightMap", "other"),
+    stock.replace("getShadow( spotShadowMap", "other"),
+    stock.replaceAll("#pragma unroll_loop_end", ""),
+    stock + stock,
+  ])
+    assert.equal(skipDarkSpots(bad), bad);
 });
 
 test("Faros · sólo se omite la contribución nula, después de mapas y sombras", () => {
