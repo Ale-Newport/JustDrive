@@ -122,6 +122,7 @@ import {
 import { nearFeria, feriaPaint, feriaRamp, feriaArea } from "./feria.ts";
 import {
   boulevard,
+  boulevardWay,
   commercialLane,
   mallPaint,
   mallArea,
@@ -179,7 +180,7 @@ import {
 import { miniWay, nearMini, miniHeight, miniContact } from "./mini.ts";
 import { miniPose } from "./mini-lanes.ts";
 import { sackWay, sackLane, sackHeight, coverContact } from "./fondo-saco.ts";
-import { radialLane } from "./radiales.ts";
+import { radialLane, radialWay } from "./radiales.ts";
 import { ringHeight, ringLane, ringWays } from "./valeriano.ts";
 import { paseoHeight } from "./paseo.ts";
 import { forkMatch, forkHeight, forkPose, nearFork } from "./pirez-fork.ts";
@@ -1057,8 +1058,30 @@ export class Network {
     return res;
   }
   point(i: number, t = 0.5, lane = false, through = false): Pose {
-    const { a, b, yaw } = this.segment(i),
-      r = this.way(i);
+    return this.positionOn(this.segment(i), i, t, lane, through);
+  }
+  // Timetable cars usually stay on one link for hundreds of frames. Reuse
+  // its axis, but still evaluate the surveyed lane at the exact current t.
+  laneSampler(i: number) {
+    const axis = this.segment(i);
+    return (t: number, out: Pose) => {
+      const pose = this.positionOn(axis, i, t, true, false, out);
+      if (pose !== out) {
+        out.x = pose.x;
+        out.z = pose.z;
+        out.yaw = pose.yaw;
+      }
+    };
+  }
+  private positionOn(
+    { a, b, yaw }: ReturnType<Network["segment"]>,
+    i: number,
+    t: number,
+    lane: boolean,
+    through: boolean,
+    out?: Pose,
+  ): Pose {
+    const r = this.way(i);
     if (
       lane &&
       r[0] === diegoWay &&
@@ -1170,7 +1193,7 @@ export class Network {
     if (lane && i > 0 && profesorWays.has(r[0]))
       return profesorLanePoint(a, b, t);
     if (lane && i > 0 && ringWays.has(r[0])) return ringLane(a, b, t);
-    if (lane && i > 0) {
+    if (lane && i > 0 && radialWay(r[0])) {
       const fitted = radialLane(r[0], {
         x: a.x + (b.x - a.x) * t,
         z: a.z + (b.z - a.z) * t,
@@ -1183,6 +1206,7 @@ export class Network {
     const mall =
       lane &&
       i > 0 &&
+      boulevardWay(r[0]) &&
       boulevard(r[0], { x: (a.x + b.x) * 0.5, z: (a.z + b.z) * 0.5 });
     if (mall)
       return commercialLane(
@@ -1264,11 +1288,10 @@ export class Network {
           yaw: yaw - Math.atan(((slope / 2) * n) / this.len(i)),
         };
     }
-    const p = {
-      x: a.x + (b.x - a.x) * t - Math.sin(yaw) * off,
-      z: a.z + (b.z - a.z) * t + Math.cos(yaw) * off,
-      yaw,
-    };
+    const p = out ?? { x: 0, z: 0, yaw };
+    p.x = a.x + (b.x - a.x) * t - Math.sin(yaw) * off;
+    p.z = a.z + (b.z - a.z) * t + Math.cos(yaw) * off;
+    p.yaw = yaw;
     if (lane && (r[0] === hortensiaWay || r[0] === acaciaWay))
       return acaciaPose(
         i === 159651 || i === 159652 ? hortensiaPose(p, i) : p,

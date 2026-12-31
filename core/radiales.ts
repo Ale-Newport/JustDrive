@@ -66,6 +66,7 @@ const byWay = new Map(
   ),
 );
 export const radialNodes = new Set(survey.crossings.map((c) => c.node));
+export const radialWay = (id: number) => byWay.has(id);
 export function radialTrim(id: number, a: Point, b: Point, len: number) {
   const road = byWay.get(id);
   if (!road) return;

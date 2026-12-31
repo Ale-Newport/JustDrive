@@ -684,14 +684,22 @@ export class Traffic {
     this.populate(p, time);
   }
   // Cars of the fleet too far away to need the traffic model.
-  distant(p: Pose, time: number) {
-    if (!this.fleet) return [];
-    const active = new Set(this.agents.map((a) => a.slot)),
-      res: Ghost[] = [];
+  // A view can pass its own frame buffer. Without it, return independent
+  // snapshots, just as for cars about to enter the simulation.
+  distant(p: Pose, time: number, frame?: Ghost[]) {
+    const res = frame ?? [];
+    res.length = 0;
+    if (!this.fleet) return res;
+    const active = new Set(this.agents.map((a) => a.slot));
     for (const id of this.fleet.ids()) {
       if (active.has(id)) continue;
-      const g = this.fleet.pose(id, time);
-      if (distance(g, p) < visibleRange) res.push(g);
+      const g = this.fleet.pose(id, time, frame !== undefined);
+      if (
+        Math.abs(g.x - p.x) < visibleRange &&
+        Math.abs(g.z - p.z) < visibleRange &&
+        distance(g, p) < visibleRange
+      )
+        res.push(g);
     }
     return res;
   }

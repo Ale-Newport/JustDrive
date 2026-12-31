@@ -66,9 +66,11 @@ const roads = new Map(boulevards.map((r) => [r.way, r]));
 export const mallZebras = new Set(
   data.flatMap((r) => r.crossings.map((c) => c.node)),
 );
+// The southern crossing continues onto the next OSM way.
+export const boulevardWay = (way: number) =>
+  way === 183863634 ? boulevards[2] : roads.get(way);
 export function boulevard(way: number, p: Point, pad = 0) {
-  // The southern crossing continues onto the next OSM way.
-  const road = way === 183863634 ? boulevards[2] : roads.get(way);
+  const road = boulevardWay(way);
   if (!road) return;
   const { u, q } = frame(p, road);
   return u >= -pad && u <= road.length + pad && Math.abs(q) < 15

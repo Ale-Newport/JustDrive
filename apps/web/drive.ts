@@ -2657,7 +2657,7 @@ export async function drive(
     const wind =
       net.shelter?.wind(s.wind, s.seed, sceneTime, c, edge) ??
       windAt(s.wind, s.seed, sceneTime, c, net.way(edge)[8] < 0);
-    if (!review) view.distant = traffic.distant(c, t);
+    if (!review) traffic.distant(c, t, view.distant);
     stillActors = actors;
     stillTime = sceneTime;
     historyFrames.frame(now);

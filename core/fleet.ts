@@ -18,6 +18,7 @@ type Track = {
   target: number;
   // Position in the timetable at time zero.
   phase: number;
+  preview?: { car: Ghost; place: ReturnType<Network["laneSampler"]> };
 };
 export type Ghost = Pose & {
   slot: number;
@@ -91,8 +92,11 @@ export class Fleet {
   target(id: number) {
     return this.tracks.get(id)!.target;
   }
-  pose(id: number, time: number): Ghost {
-    const { edges, at, period, phase, target } = this.tracks.get(id)!;
+  // Only the renderer may borrow the preview until the next frame. Cars
+  // handed to the simulation and callers keeping a snapshot own their pose.
+  pose(id: number, time: number, borrow = false): Ghost {
+    const track = this.tracks.get(id)!;
+    const { edges, at, period, phase, target } = track;
     let s = (phase + time + (this.shift.get(id) ?? 0)) % period;
     if (s < 0) s += period;
     let lo = 0,
@@ -104,6 +108,28 @@ export class Fleet {
     }
     const t = (s - at[lo]) / ((at[lo + 1] ?? period) - at[lo]),
       edge = edges[lo];
+    if (borrow) {
+      if (!track.preview || track.preview.car.edge !== edge) {
+        track.preview = {
+          place: this.net.laneSampler(edge),
+          car: {
+            x: 0,
+            z: 0,
+            yaw: 0,
+            slot: id,
+            edge,
+            t,
+            v: cruise(this.net, edge) * target,
+            leg: lo,
+          },
+        };
+      }
+      const { car, place } = track.preview;
+      car.t = t;
+      car.leg = lo;
+      place(t, car);
+      return car;
+    }
     return {
       ...this.net.point(edge, t, true),
       slot: id,

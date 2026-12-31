@@ -136,6 +136,68 @@ test("un coche que deja la zona sigue su recorrido donde estaba", () => {
   assert.ok(same && distance(same, { x, z }) < 3);
 });
 
+test("la vista de tráfico usa las mismas posiciones en las vías rectas y las guías de los barrios", () => {
+  const out = { x: NaN, z: NaN, yaw: NaN };
+  const edges = new Set([
+    7892, 208466, 56649, 208467, 56600, -56601, -30839, 159652, 56859, -56862,
+    63206, 33841,
+  ]);
+  for (let i = 1; i <= net.edges.length / 3; i += 131) {
+    edges.add(i);
+    if (!net.way(i)[4]) edges.add(-i);
+  }
+  for (const i of edges) {
+    const sample = net.laneSampler(i);
+    for (const t of [0, 0.07, 0.5, 0.99, 1, 0.14]) {
+      sample(t, out);
+      const { x, z, yaw } = net.point(i, t, true);
+      assert.deepEqual(out, { x, z, yaw }, i + " · " + t);
+    }
+  }
+});
+
+test("la vista reutiliza coches entre imágenes sin tocar los de simulación, los guardados ni el orden de la flota", () => {
+  const { traffic, player } = drive({ x: 46250, z: 10600 }, 0);
+  const fleet = traffic.fleet!;
+  const frame: ReturnType<Traffic["distant"]> = [];
+  const snapshot = traffic.distant(player, 0);
+  assert.ok(snapshot.length > 10);
+  const copy = structuredClone(snapshot);
+  const id = snapshot[0].slot;
+  const assertFrame = (t: number) => {
+    const expected = [...fleet.ids()]
+      .filter((slot) => !traffic.agents.some((a) => a.slot === slot))
+      .map((slot) => fleet.pose(slot, t))
+      .filter((p) => distance(p, player) < 900);
+    assert.equal(traffic.distant(player, t, frame), frame);
+    assert.equal(frame.length, expected.length);
+    for (let i = 0; i < expected.length; i++) {
+      const { x, z, yaw, slot, edge, t, v, leg } = expected[i];
+      assert.deepEqual(frame[i], { x, z, yaw, slot, edge, t, v, leg });
+    }
+  };
+  assertFrame(0);
+  const first = frame[0];
+  assert.notEqual(first, snapshot[0]);
+  assertFrame(0);
+  assert.equal(first, frame[0]);
+  assertFrame(0.001);
+  assert.equal(first, frame[0]);
+  fleet.delay(id, -119.5);
+  for (const t of [1, 11, 45.1, 3600, -7200, 0]) assertFrame(t);
+  traffic.populate(player, 1);
+  assertFrame(1);
+  fleet.fill(0);
+  assertFrame(2);
+  assert.deepEqual(frame, []);
+  fleet.fill(1);
+  fleet.near(player, new Set());
+  assertFrame(3);
+  assert.deepEqual(snapshot, copy);
+  traffic.fleet = undefined;
+  assert.equal(traffic.distant(player, 3, frame).length, 0);
+});
+
 test("la densidad baja usa menos coches de la misma flota", () => {
   const low = new Fleet(net, loops, 1),
     high = new Fleet(net, loops, 3);
