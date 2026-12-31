@@ -94,7 +94,14 @@ import {
   type Point,
   type Pose,
 } from "./network.ts";
-import { cars, shift, step, type Vehicle, type Input } from "./vehicle.ts";
+import {
+  cars,
+  drivingSpec,
+  shift,
+  step,
+  type Vehicle,
+  type Input,
+} from "./vehicle.ts";
 
 export type Parked = Pose & { index: number };
 export type Bay = {
@@ -305,7 +312,7 @@ function straightCurb(
   centre?: (u: number) => number,
 ): Contact | undefined {
   const origin = local(c, base),
-    spec = cars[c.index];
+    spec = drivingSpec(c);
   if (
     origin.along < from - 3 ||
     origin.along > to + 3 ||
@@ -367,7 +374,7 @@ export function constrainCurb(c: Vehicle, bay: Bay) {
 }
 
 export function parkingPosition(c: Vehicle, bay: Bay) {
-  const spec = cars[c.index],
+  const spec = drivingSpec(c),
     body = bodyCenter(c, spec);
   const { along, right } = local(body, bay.center);
   const yaw = angle(body.yaw - bay.center.yaw),
@@ -449,7 +456,7 @@ export class ParkingDriver {
   target: Input = { gas: 0, brake: 1, hand: true, steer: 0, clutch: 0 };
   constructor(readonly bay: Bay) {}
   drive(c: Vehicle, u: Input, t: number) {
-    const spec = cars[c.index],
+    const spec = drivingSpec(c),
       v = Math.max(0, -c.v);
     const p = parkingPosition(c, this.bay);
     const limit = Math.min(spec.steer, Math.atan(spec.base / 4.15));
@@ -527,7 +534,7 @@ export class ParkingDriver {
 // Pose of the rear bumper along an arc for the current *road* wheel angle.
 // d is positive in reverse and measured at the centre of the rear axle.
 export function bumperAt(c: Vehicle, d: number) {
-  const s = cars[c.index],
+  const s = drivingSpec(c),
     k = Math.tan(c.wheel) / s.base,
     theta = -k * d;
   const axle = offset(c, -s.staticFront * s.base, 0);
@@ -775,7 +782,7 @@ export function avenueCurb(c: Vehicle, way: number): Contact | undefined {
   const s = escaleritasEast,
     p = local(c, s);
   if (p.along < -72 || p.along > 18 || p.right < 0.24 || p.right > 25) return;
-  const spec = cars[c.index],
+  const spec = drivingSpec(c),
     angle = c.yaw - s.yaw;
   let hit: Contact | undefined;
   for (let i = 0; i < 4; i++) {
@@ -934,7 +941,7 @@ function polylineCurb(
   c: Vehicle,
   segments: ((typeof kerbSegments)[number] & { backLimit?: number })[],
 ) {
-  const spec = cars[c.index];
+  const spec = drivingSpec(c);
   let deepest: Contact | undefined;
   const wheels = c.tyres.map((_, i) =>
     offset(

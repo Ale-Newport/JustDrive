@@ -1,4 +1,4 @@
-import { cars } from "./vehicle.ts";
+import { cabinPose, drivingSpec } from "./vehicle.ts";
 import { type Network, type Pose } from "./network.ts";
 
 // Original proportions in the unscaled loft. Local forward is negative Z.
@@ -61,16 +61,17 @@ export function windscreenPoint(
   car: Pose & { index: number },
   amount: number,
 ) {
-  const spec = cars[car.index];
+  const spec = drivingSpec(car),
+    anchor = cabinPose(car);
   const { front, foot, bottom, top } = windscreenProfile(car.index);
   const z = ((foot + (front - 0.1 - foot) * amount) * spec.length) / 4.27;
   const y = ((bottom + (top - bottom) * amount) * spec.height) / 1.46;
   const p = net.contactPlane(car, 0, spec);
   const v = bodyFrame(car.yaw, p.grade, p.bank)({ x: 0, y, z });
   return {
-    x: car.x + v.x,
-    y: net.roadHeight(car, 0) + 0.021 + v.y,
-    z: car.z + v.z,
+    x: anchor.x + v.x,
+    y: net.roadHeight(anchor, 0) + 0.021 + v.y,
+    z: anchor.z + v.z,
     yaw: car.yaw,
   };
 }

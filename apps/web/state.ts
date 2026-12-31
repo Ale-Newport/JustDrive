@@ -16,6 +16,7 @@ import type { ParkingAttempt } from "../../core/parking.ts";
 import type { Input } from "../../core/vehicle.ts";
 import type { Bindings } from "../../core/hardware.ts";
 import { type Vehicle } from "../../core/vehicle.ts";
+import { loadId } from "../../core/payload.ts";
 import { type Grade, type EventKind } from "../../core/exam.ts";
 import { type Pose } from "../../core/network.ts";
 export const weather = ["Despejado", "Nublado", "Lluvia", "Niebla", "Calima"];
@@ -76,6 +77,7 @@ const defaults = {
   profile: "Conductor",
   profiles: ["Conductor"],
   car: 0,
+  loadout: 0,
   hour: 12,
   solarDate: "",
   solarRate: 1,
@@ -151,6 +153,7 @@ export const settings: Settings = {
   vehicles: amount,
   walkers: amount,
   ...stored,
+  loadout: loadId(stored.loadout),
   mirrorPitchR:
     stored.mirrorPitchR ?? stored.mirrorPitch ?? defaults.mirrorPitchR,
 };

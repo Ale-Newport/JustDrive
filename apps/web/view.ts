@@ -90,7 +90,13 @@ import {
 } from "./car.ts";
 import { World } from "./world.ts";
 import { parkedVisibility } from "../../core/parked-neighborhood.ts";
-import { type Vehicle, type Input, cars } from "../../core/vehicle.ts";
+import {
+  type Vehicle,
+  type Input,
+  cars,
+  cabinPose,
+  drivingSpec,
+} from "../../core/vehicle.ts";
 import {
   Network,
   type Pose,
@@ -913,9 +919,10 @@ export class View {
     wind: ReturnType<typeof windAt>,
   ) {
     const { world, cam, root, model, s, mode, renderer } = this;
-    const { x, z, yaw } = car,
+    const anchor = cabinPose(car),
+      { x, z, yaw } = anchor,
       H = world.height,
-      h = world.net.roadHeight(car, this.edge),
+      h = world.net.roadHeight(anchor, this.edge),
       dx = Math.cos(yaw),
       dz = Math.sin(yaw);
     const eye = h + 1.24;
@@ -955,7 +962,8 @@ export class View {
     this.vegetation.update(car, this.renderer, world.sway.value);
     world.grove = this.vegetation.trunks;
     this.horizon?.update(car);
-    const plane = world.net.contactPlane(car, this.edge, cars[car.index]);
+    const spec = drivingSpec(car),
+      plane = world.net.contactPlane(car, this.edge, spec);
     const { grade, bank } = plane;
     const place = (
       g: T.Group,
@@ -970,8 +978,7 @@ export class View {
         "YXZ",
       );
     };
-    const spec = cars[car.index],
-      center = bodyCenter(car, spec);
+    const center = bodyCenter(car, spec);
     place(model, center, this.edge);
     const rise = car.bodyRise ?? 0,
       nose = car.bodyPitch ?? 0,
@@ -1428,7 +1435,7 @@ export class View {
       this.rain
         ? doorCover(
             this.rainCover.spans,
-            car,
+            anchor,
             dx,
             dz,
             h + cars[s.car].height * 0.78,

@@ -1,5 +1,5 @@
 import type { Network, Pose, RoadPlane } from "./network.ts";
-import { cars, tyreClearance, type Vehicle } from "./vehicle.ts";
+import { cars, drivingSpec, tyreClearance, type Vehicle } from "./vehicle.ts";
 import { bodyCenter, trafficModel } from "./contact.ts";
 import type { Participant } from "./traffic.ts";
 import { busBody } from "./bus-body.ts";
@@ -273,7 +273,8 @@ export class WheelWake {
     for (let i = 0; i < 4; i++) {
       const tyre = car?.tyres[i],
         patch = plane.patches?.[i];
-      const staticShare = i < 2 ? spec.staticFront : 1 - spec.staticFront;
+      const nominal = car ? cars[car.index] : spec;
+      const staticShare = i < 2 ? nominal.staticFront : 1 - nominal.staticFront;
       const load =
         car && tyre
           ? tyreClearance(tyre) > 0
@@ -315,7 +316,7 @@ export class WheelWake {
     time: number,
     actors?: readonly Participant[],
   ) {
-    const spec = cars[car.index];
+    const spec = drivingSpec(car);
     this.begin(time, car.x, car.z, net.roadHeight(car, edge));
     // Emit strips on traffic ticks only. Read the film on every 120 Hz
     // physics step. Camera refreshes and quality settings cannot change it.

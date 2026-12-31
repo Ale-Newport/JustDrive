@@ -12,6 +12,8 @@ import {
 } from "./electrics.ts";
 import { starterState, crank } from "./starter.ts";
 import { idleConverter } from "./converter.ts";
+import { wheelMass, rideRate, stopForce, radialRate } from "./spring.ts";
+import { loadedSpec, loadId, yawInertiaPerMass } from "./payload.ts";
 import { coldClutch, dryClutch, clutchPressure } from "./clutch.ts";
 import { relativeAir, sideLoad, type BodyWind } from "./wind.ts";
 import { footprintScale } from "./paint-area.ts";
@@ -21,12 +23,7 @@ import { surfaces, patchGrip } from "./surface.ts";
 import { clamp, type Pose, type RoadPlane } from "./network.ts";
 export const step = 1 / 120;
 
-// Squared yaw radius of gyration. Both driving torque and contact
-// impulses act on the same body, about the same centre of mass.
-export const yawInertiaPerMass = (s: {
-  base: number;
-  laden?: { yawRadius2: number };
-}) => s.laden?.yawRadius2 ?? 0.225 * s.base * s.base;
+export { yawInertiaPerMass } from "./payload.ts";
 type Spec = [
   string,
   string,
@@ -290,7 +287,15 @@ const emptyCars = specs.map(
   }),
 );
 export type CarSpec = (typeof emptyCars)[number] & {
-  laden?: { curbMass: number; curbFront: number; yawRadius2: number };
+  laden?: {
+    curbMass: number;
+    curbFront: number;
+    yawRadius2: number;
+    frontSpring: number;
+    rearSpring: number;
+    heave: number;
+    pitch: number;
+  };
 };
 export const cars: CarSpec[] = emptyCars;
 export type Input = {
@@ -301,10 +306,33 @@ export type Input = {
   direct?: boolean;
   hand: boolean;
 };
-export function vehicle(index: number, p: Pose) {
-  const s = cars[index];
+export function drivingSpec(c: { index: number; loadout?: number }) {
+  const base = cars[c.index];
+  return c.loadout ? loadedSpec(base, c.loadout) : base;
+}
+
+// All map spawn points and camera mounts use the original reference
+// vehicle. Only the physics pose moves with the mass centre.
+function shiftPose(p: Pose, distance: number): Pose {
   return {
-    ...p,
+    x: p.x + distance * Math.cos(p.yaw),
+    z: p.z + distance * Math.sin(p.yaw),
+    yaw: p.yaw,
+  };
+}
+export function cabinPose(c: Pose & { index: number; loadout?: number }) {
+  if (!c.loadout) return c;
+  const s = drivingSpec(c);
+  return shiftPose(c, (cars[c.index].staticFront - s.staticFront) * s.base);
+}
+export function vehicle(index: number, p: Pose, loadout = 0) {
+  const id = loadId(loadout);
+  const s = loadedSpec(cars[index], id);
+  return {
+    ...(id
+      ? shiftPose(p, (s.staticFront - cars[index].staticFront) * s.base)
+      : p),
+    ...(id ? { loadout: id } : {}),
     v: 0,
     side: 0,
     spin: 0,
@@ -368,8 +396,8 @@ export function vehicle(index: number, p: Pose) {
       thump: 0,
       rumble: 0,
     })),
-    bodyRise: 0,
-    bodyPitch: 0,
+    bodyRise: s.laden?.heave ?? 0,
+    bodyPitch: s.laden?.pitch ?? 0,
     bodyRoll: 0,
     roll: 0,
     pitch: 0,
@@ -490,7 +518,7 @@ export const brakeFactor = (temperature: number) =>
 // units. Direct load transfer is immediate. The remaining roll moment is
 // reacted by the spring and damper, not by the inertia of the body.
 export function rollTransfer(c: Vehicle, support: number, dt = step) {
-  const w = 10.1 * Math.sqrt(0.54 / cars[c.index].cg);
+  const w = 10.1 * Math.sqrt(0.54 / drivingSpec(c).cg);
   const damping = 0.76 * w;
   const direct = 0.28;
   if (!c.dist && !c.tyres[0].load) c.rollDemand = support;
@@ -585,7 +613,7 @@ type Corner = Vehicle["tyres"][number];
 const verticalStep = step / 4;
 // Load transfer changes how far the hub can rise before the tyre leaves
 // the road. Keep that distance alongside the instantaneous suspension state.
-export const radialRate = 580;
+export { radialRate };
 export function tyreClearance(
   t: Pick<Corner, "hub" | "roadRise" | "freeRise">,
 ) {
@@ -639,17 +667,19 @@ function corner(
   slope: number,
   body: number,
   wheel: number,
+  reference: number,
   rate: number,
+  preload: number,
   bar: number,
 ) {
   const travel = t.hub - t.sprung;
   const relative = t.hubSpeed - t.springSpeed;
-  const end = Math.sign(travel) * Math.max(0, Math.abs(travel) - 0.084);
+  // Dynamics are relative to the loaded rest position. The spring
+  // stop acts on total compression, with its static force removed.
+  const stop = stopForce(travel + preload) - stopForce(preload);
   const spring =
-    body *
-      (rate * rate * travel +
-        (relative > 0 ? 5.4 : 8.2) * relative +
-        1050 * end) +
+    (reference - wheel) *
+      (rate * rate * travel + (relative > 0 ? 5.4 : 8.2) * relative + stop) +
     bar;
   // Subtract the static support before multiplying by mass so a car
   // spawned on a raised platform remains exactly at equilibrium.
@@ -657,7 +687,7 @@ function corner(
     t.freeRise + (road - t.hub),
     slope - t.hubSpeed,
   );
-  const tyre = (body + wheel) * (reaction - radialRate * t.freeRise);
+  const tyre = reference * (reaction - radialRate * t.freeRise);
   t.vertical = spring / body;
   t.hubSpeed += (verticalStep * (tyre - spring)) / wheel;
   t.springSpeed += verticalStep * t.vertical;
@@ -679,9 +709,10 @@ function suspension(
   loadL: number,
   loadR: number,
   front: boolean,
+  preload: number,
 ) {
-  left.freeRise = loadL / (mass * radialRate);
-  right.freeRise = loadR / (mass * radialRate);
+  left.freeRise = loadL / (unloaded * radialRate);
+  right.freeRise = loadR / (unloaded * radialRate);
   left.thump *= 1 - 14 * step;
   right.thump *= 1 - 14 * step;
   if (settled(left, a) && settled(right, b)) {
@@ -690,10 +721,10 @@ function suspension(
     right.load = Math.max(0, loadR);
     return;
   }
-  const wheel = clamp(17 + unloaded * 0.065, 28, 62);
+  const wheel = wheelMass(unloaded);
   const body = mass - wheel;
-  const rate = front ? 9.5 : 10.1;
-  const stiffness = body * rate * rate * (front ? 0.26 : 0.17);
+  const rate = rideRate(front);
+  const stiffness = (unloaded - wheel) * rate * rate * (front ? 0.26 : 0.17);
   const slopeL = (a - left.roadRise) / step,
     slopeR = (b - right.roadRise) / step;
   let sumL = 0,
@@ -707,7 +738,9 @@ function suspension(
       slopeL,
       body,
       wheel,
+      unloaded,
       rate,
+      preload,
       bar,
     );
     sumR += corner(
@@ -716,7 +749,9 @@ function suspension(
       slopeR,
       body,
       wheel,
+      unloaded,
       rate,
+      preload,
       -bar,
     );
   }
@@ -738,7 +773,7 @@ function brakeEquilibrium(
   brakeBias: number,
   regen: number,
 ) {
-  const s = cars[c.index],
+  const s = drivingSpec(c),
     m = s.mass;
   const contacts = c.tyres.map((tyre, j) => {
     const front = j < 2;
@@ -831,7 +866,7 @@ export function advance(
   switches?: Switches,
   wake?: WheelWake,
 ) {
-  const s = cars[c.index],
+  const s = drivingSpec(c),
     dt = step,
     m = s.mass,
     g = 9.81,
@@ -1144,6 +1179,7 @@ export function advance(
         transferred,
         rightLoad,
         steering,
+        (steering ? s.laden?.frontSpring : s.laden?.rearSpring) ?? 0,
       );
     }
     const load = tyre.load;
@@ -1577,8 +1613,12 @@ export function advance(
       (mix * (c.ay - c.spin * c.v) + (1 - mix) * (lr * c.spin - c.side) * 22);
   }
   const [fl, fr, rl, rr] = c.tyres;
-  c.bodyRise = (fl.sprung + fr.sprung + rl.sprung + rr.sprung) * 0.25;
-  c.bodyPitch = (fl.sprung + fr.sprung - rl.sprung - rr.sprung) / (2 * s.base);
+  c.bodyRise =
+    (s.laden?.heave ?? 0) +
+    (fl.sprung + fr.sprung + rl.sprung + rr.sprung) * 0.25;
+  c.bodyPitch =
+    (s.laden?.pitch ?? 0) +
+    (fl.sprung + fr.sprung - rl.sprung - rr.sprung) / (2 * s.base);
   c.bodyRoll = (fr.sprung + rr.sprung - fl.sprung - rl.sprung) / (2 * track);
   const pitch =
     (fl.compression + fr.compression - rl.compression - rr.compression) /

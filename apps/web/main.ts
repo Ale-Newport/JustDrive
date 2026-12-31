@@ -98,6 +98,12 @@ import {
 } from "lucide";
 import { Network, load, nameOf, lanes, width } from "../../core/network.ts";
 import { cars } from "../../core/vehicle.ts";
+import {
+  loadId,
+  loadedSpec,
+  payloadLabels,
+  practiceLoad,
+} from "../../core/payload.ts";
 import { rules, result } from "../../core/exam.ts";
 import { Island } from "./map.ts";
 import {
@@ -246,6 +252,53 @@ const departure = () => sunlight(s.solarDate, s.hour, s.minute, origin());
 const hour = () => timeLabel(departure());
 const vehicle = (i: number) =>
   cars[i].box + " · " + Math.round(cars[i].kw * 1.35962) + " CV";
+const describeLoad = (model: number, loadout?: number) => {
+  const id = loadId(loadout);
+  return id
+    ? " · " +
+        payloadLabels[id] +
+        " · " +
+        loadedSpec(cars[model], id).mass +
+        " kg en total"
+    : "";
+};
+const garageDescription = (ref: (typeof cars)[number], i: number) =>
+  vehicle(i) +
+  " · " +
+  loadedSpec(ref, s.loadout).mass +
+  " kg · " +
+  ref.torque +
+  " Nm";
+function loadPreview() {
+  const ref = cars[s.car],
+    full = loadedSpec(ref, s.loadout);
+  const front = Math.round(full.staticFront * 1000) / 10;
+  const note =
+    practiceLoad(s) === loadId(s.loadout)
+      ? "Se conserva al cambiar de coche. Disponible en conducción libre, ruta personalizada y modo instructor."
+      : "Tu selección se guarda para conducción libre, ruta personalizada y modo instructor. Este modo usa el coche sin carga adicional.";
+  $("loadPreview").innerHTML =
+    "<div><b>" +
+    esc(ref.name) +
+    "</b><strong>" +
+    full.mass +
+    " kg</strong></div>" +
+    '<div class="axle"><i></i></div>' +
+    "<div><span>Delante " +
+    num(front) +
+    " %</span><span>Detrás " +
+    num(100 - front) +
+    " %</span></div>" +
+    "<p>" +
+    note +
+    "</p>";
+  $("loadPreview").querySelector("i")!.style.width = front + "%";
+  for (const [i, ref] of cars.entries()) {
+    const row = dlg.querySelector<HTMLElement>('[data-go="car:' + i + '"]')!;
+    if (i === s.car) row.setAttribute("aria-current", "true");
+    row.querySelector("span")!.textContent = garageDescription(ref, i);
+  }
+}
 let lastCar = -1;
 function update() {
   document.body.classList.toggle("light", s.light);
@@ -278,7 +331,11 @@ function update() {
   );
   icons();
   $("model").children[0].textContent = cars[s.car].name;
-  $("model").children[1].textContent = vehicle(s.car);
+  const load = practiceLoad(s);
+  $("model").children[1].textContent = load
+    ? cars[s.car].box + " · " + loadedSpec(cars[s.car], load).mass + " kg"
+    : vehicle(s.car);
+  $("model").title = cars[s.car].name + describeLoad(s.car, load);
   if (preview && lastCar !== s.car) {
     lastCar = s.car;
     preview(s.car);
@@ -919,18 +976,16 @@ async function menu(key: string) {
     case "garage":
       show(
         "Mis vehículos",
-        list(
-          cars
-            .map((c, i) =>
-              item(
-                "car:" + i,
-                c.name,
-                vehicle(i) + " · " + c.mass + " kg · " + c.torque + " Nm",
-              ),
-            )
-            .join(""),
-        ),
+        '<div class="cargo">' +
+          label("loadout", "Carga adicional", payloadLabels) +
+          '</div><div id="loadPreview" aria-live="polite"></div>' +
+          list(
+            cars
+              .map((c, i) => item("car:" + i, c.name, garageDescription(c, i)))
+              .join(""),
+          ),
       );
+      loadPreview();
       break;
     case "car":
       s.car = i;
@@ -2007,6 +2062,7 @@ async function menu(key: string) {
       if (report.fitting) return runFitting(false, report.config.car);
       Object.assign(s, {
         car: report.config.car,
+        loadout: loadId(report.config.loadout),
         assist: report.config.assist,
         weather: report.config.weather,
         water: report.config.water ?? 0,
@@ -2156,6 +2212,7 @@ function summary(r: Report) {
       esc(r.street) +
       " · " +
       esc(cars[r.config.car].name) +
+      esc(describeLoad(r.config.car, r.config.loadout)) +
       (validDate(r.config.solarDate)
         ? " · " +
           r.config.solarDate.split("-").reverse().join("/") +
@@ -3083,6 +3140,7 @@ dlg.onchange = (e) => {
     Object.assign(s, { [k]: el.type === "checkbox" ? el.checked : n });
     if (el.type === "number") el.value = String(n);
     if (k === "hour" || k === "minute") showSun();
+    if (k === "loadout") loadPreview();
     update();
   }
 };

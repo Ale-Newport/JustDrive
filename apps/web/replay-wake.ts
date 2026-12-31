@@ -1,5 +1,5 @@
 import type { Network } from "../../core/network.ts";
-import { cars, restoreVehicle } from "../../core/vehicle.ts";
+import { drivingSpec, restoreVehicle } from "../../core/vehicle.ts";
 import { WheelWake } from "../../core/wheel-wake.ts";
 import type { Incident } from "./state.ts";
 
@@ -35,7 +35,7 @@ export class ReplayWake {
         this.net,
         car,
         this.edge,
-        this.net.contactPlane(car, this.edge, cars[car.index]),
+        this.net.contactPlane(car, this.edge, drivingSpec(car)),
         f.time,
         f.actors,
       );

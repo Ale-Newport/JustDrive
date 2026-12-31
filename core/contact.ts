@@ -1,5 +1,11 @@
+import { loadedSpec } from "./payload.ts";
 import { clamp, type Network, type Pose } from "./network.ts";
-import { cars, type Vehicle, yawInertiaPerMass } from "./vehicle.ts";
+import {
+  cars,
+  drivingSpec,
+  type Vehicle,
+  yawInertiaPerMass,
+} from "./vehicle.ts";
 
 export type Extent = { length: number; width: number };
 export type Contact = { nx: number; nz: number; depth: number; lever: number };
@@ -8,7 +14,11 @@ export const trafficModel = (slot: number) =>
 
 // The solver integrates the centre of mass. The body and its collision box
 // share a centre midway between the axles, with equal front and rear overhang.
-export function bodyCenter(p: Pose, spec: (typeof cars)[number]): Pose {
+export function bodyCenter(
+  p: Pose & { loadout?: number },
+  spec: (typeof cars)[number],
+): Pose {
+  if (p.loadout && !spec.laden) spec = loadedSpec(spec, p.loadout);
   const offset = (0.5 - spec.staticFront) * spec.base;
   return {
     x: p.x + Math.cos(p.yaw) * offset,
@@ -18,7 +28,7 @@ export function bodyCenter(p: Pose, spec: (typeof cars)[number]): Pose {
 }
 
 export function vehicleContact(car: Vehicle, other: Pose, size: Extent) {
-  const spec = cars[car.index],
+  const spec = drivingSpec(car),
     center = bodyCenter(car, spec);
   const contact = hullContact(center, spec, other, size);
   if (contact)
@@ -166,7 +176,7 @@ export function resolveContact(
   car.x += nx * correction;
   car.z += nz * correction;
   if (relative >= 0) return 0;
-  const spec = cars[car.index],
+  const spec = drivingSpec(car),
     inertia = yawInertiaPerMass(spec);
   const target = -relative * (relative < -2 ? 1.06 : 1);
   const free = target / (1 + (lever * lever) / inertia);
@@ -212,7 +222,7 @@ export type Trunk = {
 // when the bumper just clips a tree. The lever is about the mass centre.
 export function trunkContact(c: Vehicle, tree: Trunk): Contact | undefined {
   if (Math.abs(tree.x - c.x) > 4 || Math.abs(tree.z - c.z) > 4) return;
-  const spec = cars[c.index],
+  const spec = drivingSpec(c),
     body = bodyCenter(c, spec);
   const x = tree.x - body.x,
     z = tree.z - body.z,

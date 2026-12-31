@@ -1,4 +1,12 @@
-import { type CarSpec, yawInertiaPerMass } from "./vehicle.ts";
+import { staticTravel } from "./spring.ts";
+import type { CarSpec } from "./vehicle.ts";
+
+// Squared yaw radius of gyration. Both driving torque and contact
+// impulses act on the same body, about the same centre of mass.
+export const yawInertiaPerMass = (s: {
+  base: number;
+  laden?: { yawRadius2: number };
+}) => s.laden?.yawRadius2 ?? 0.225 * s.base * s.base;
 
 // One item on the centreline or a symmetric pair. Distances are in
 // metres relative to the midpoint of the wheelbase, positive forward.
@@ -38,6 +46,16 @@ export function withPayload(spec: CarSpec, items: readonly Payload[]): CarSpec {
   let inertia = spec.mass * (yawInertiaPerMass(spec) + (x0 - x) ** 2);
   for (const item of items)
     inertia += item.mass * ((item.forward - x) ** 2 + (item.lateral ?? 0) ** 2);
+  const front = staticTravel(
+    spec.mass * spec.staticFront * 0.5,
+    mass * staticFront * 0.5,
+    true,
+  );
+  const rear = staticTravel(
+    spec.mass * (1 - spec.staticFront) * 0.5,
+    mass * (1 - staticFront) * 0.5,
+    false,
+  );
   return {
     ...spec,
     mass,
@@ -48,6 +66,63 @@ export function withPayload(spec: CarSpec, items: readonly Payload[]): CarSpec {
       curbMass: spec.mass,
       curbFront: spec.staticFront,
       yawRadius2: inertia / mass,
+      frontSpring: front.spring,
+      rearSpring: rear.spring,
+      heave: -(front.drop + rear.drop) * 0.5,
+      pitch: (rear.drop - front.drop) / spec.base,
     },
   };
+}
+
+// Numeric keys are saved in settings and incident frames. Keep the
+// catalogue immutable: two incidents and traffic can share a model.
+export const payloadLabels = [
+  "Sin carga adicional",
+  "Maletero · 75 kg",
+  "Plazas traseras · 150 kg",
+  "Maletero · 150 kg",
+  "Plazas traseras y maletero · 225 kg",
+];
+export function loadId(value: unknown) {
+  return typeof value === "number" &&
+    Number.isInteger(value) &&
+    value > 0 &&
+    value < payloadLabels.length
+    ? value
+    : 0;
+}
+export function practiceLoad(s: { mode: number; loadout?: number }) {
+  // Standardised lessons and assessments keep their reference vehicle.
+  return s.mode === 0 || s.mode === 1 || s.mode === 4 ? loadId(s.loadout) : 0;
+}
+
+const profiles = new WeakMap<CarSpec, CarSpec[]>();
+export function loadedSpec(base: CarSpec, value?: number) {
+  if (!value || base.laden) return base;
+  const id = loadId(value);
+  if (!id) return base;
+  let cache = profiles.get(base);
+  if (!cache) {
+    cache = [];
+    profiles.set(base, cache);
+  }
+  if (cache[id]) return cache[id];
+  // Scale the longitudinal stations of the 2.85 m reference saloon
+  // with wheelbase. A symmetric pair represents the occupied rear row.
+  const scale = base.base / 2.85;
+  const items: Payload[] = [];
+  if (id === 2 || id === 4)
+    items.push({
+      mass: 150,
+      forward: -0.73 * scale,
+      lateral: 0.37,
+      height: 0.79,
+    });
+  if (id !== 2)
+    items.push({
+      mass: id === 3 ? 150 : 75,
+      forward: -1.72 * scale,
+      height: 0.51,
+    });
+  return (cache[id] = withPayload(base, items));
 }

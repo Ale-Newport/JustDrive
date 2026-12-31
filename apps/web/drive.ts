@@ -121,6 +121,7 @@ import {
   trafficModel,
   overlapsLevel,
 } from "../../core/contact.ts";
+import { practiceLoad } from "../../core/payload.ts";
 import { wheelDegrees, steeringTorque } from "../../core/steering.ts";
 import {
   hShift,
@@ -140,6 +141,7 @@ import {
   advance,
   restoreVehicle,
   vehicle,
+  drivingSpec,
   cars,
   gearRPM,
   shift as shiftGear,
@@ -420,9 +422,10 @@ export async function drive(
       vehicle(
         s.car,
         back ? reversePose() : net.point(start.edge, start.t, true),
+        practiceLoad(s),
       ));
   const initialDistance = c.dist;
-  const spec = cars[c.index],
+  const spec = drivingSpec(c),
     view = new View(net, seated ? { ...s, parkingAid: false } : s, c);
   const entry = document.createElement("section");
   entry.id = "entry";
@@ -482,7 +485,7 @@ export async function drive(
     const candidate = [0.5, 0.25, 0.75, 0.1, 0.9].find(
       (v) =>
         !view.world.blocked(
-          bodyCenter(net.point(start.edge, v, true), spec),
+          bodyCenter(net.point(start.edge, v, true), cars[s.car]),
           spec.width,
           spec.length,
         ),
@@ -495,7 +498,7 @@ export async function drive(
       );
     }
     start = { ...start, t: candidate };
-    c = vehicle(s.car, net.point(start.edge, candidate, true));
+    c = vehicle(s.car, net.point(start.edge, candidate, true), practiceLoad(s));
   }
   let safe = { x: c.x, z: c.z, yaw: c.yaw };
   const station =
@@ -666,6 +669,7 @@ export async function drive(
     start,
     config: {
       ...s,
+      loadout: c.loadout ?? 0,
       examCabin: s.mode === 3 ? seated : s.examCabin,
       solarDate: view.solar.date,
       hour: view.solar.hour,

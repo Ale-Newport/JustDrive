@@ -768,6 +768,54 @@ textarea {
   width: 100%;
   max-width: 100%;
 }
+dialog .cargo label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  margin-top: 6px;
+}
+.cargo select {
+  max-width: 100%;
+  width: 100%;
+}
+#loadPreview {
+  margin: 14px 0 20px;
+  font-variant-numeric: tabular-nums;
+}
+#loadPreview > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+#loadPreview b {
+  font: 600 1.18rem/1.2 var(--head);
+}
+#loadPreview strong {
+  white-space: nowrap;
+}
+#loadPreview .axle {
+  height: 6px;
+  margin: 8px 0 5px;
+  background: var(--soft);
+}
+#loadPreview .axle i {
+  height: 100%;
+  background: var(--accent);
+  border-right: 2px solid var(--plate);
+}
+#loadPreview span,
+#loadPreview p {
+  font-size: 0.88rem;
+  color: var(--soft);
+}
+#loadPreview span:first-child {
+  color: var(--accent);
+}
+#loadPreview p {
+  margin-top: 8px;
+}
+
 .list {
   display: grid;
   gap: 2px;
@@ -780,6 +828,11 @@ textarea {
   background: var(--field);
   padding: 11px 14px;
 }
+#loadPreview + .list button[aria-current="true"] {
+  box-shadow: inset 4px 0 var(--amber);
+  background: color-mix(in srgb, var(--field) 93%, var(--amber));
+}
+
 .list button:hover,
 .zones button:hover {
   background: color-mix(in srgb, var(--field) 82%, var(--text));

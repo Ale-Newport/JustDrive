@@ -4,7 +4,7 @@ import { escaleritas as ring, upperWay } from "./escaleritas.ts";
 import { bodyCenter, type Contact } from "./contact.ts";
 import { edgeX, firstZ, lastZ, southbound } from "./gc23.ts";
 import type { Network } from "./network.ts";
-import { cars, type Vehicle } from "./vehicle.ts";
+import { drivingSpec, type Vehicle } from "./vehicle.ts";
 
 // Four corners against retaining walls. Use the actual wall tangent, including
 // the taper. Compute torque about the centre of mass, not the box centre.
@@ -14,7 +14,7 @@ export function wallContact(net: Network, c: Vehicle, edge: number) {
   const bends = net.bends.byEdge.has(Math.abs(edge));
   const access = net.bends.accessRoad(Math.abs(edge));
   if (!section && !ramp && !bends && !access) return;
-  const spec = cars[c.index],
+  const spec = drivingSpec(c),
     p = bodyCenter(c, spec),
     co = Math.cos(c.yaw),
     si = Math.sin(c.yaw);
@@ -79,7 +79,7 @@ export function escaleritasKerb(c: Vehicle, way: number): Contact | undefined {
     Math.abs(c.z - ring.z) > 35
   )
     return;
-  const spec = cars[c.index],
+  const spec = drivingSpec(c),
     p = bodyCenter(c, spec),
     co = Math.cos(c.yaw),
     si = Math.sin(c.yaw);

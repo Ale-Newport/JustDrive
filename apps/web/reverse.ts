@@ -2,7 +2,7 @@ import * as T from "three";
 import { type Network } from "../../core/network.ts";
 import { offset, bumperAt } from "../../core/parking.ts";
 import { type Scan } from "../../core/proximity.ts";
-import { type Vehicle, cars } from "../../core/vehicle.ts";
+import { type Vehicle, cabinPose, drivingSpec } from "../../core/vehicle.ts";
 import { feedMaterial, likeScreen } from "./mirror.ts";
 
 // The scene and the overlay share one projection. Mirroring both gives the
@@ -65,20 +65,21 @@ export class ReverseScreen {
       return;
     this.last = t;
     const eye = this.camera,
-      spec = cars[c.index],
+      spec = drivingSpec(c),
+      anchor = cabinPose(c),
       rear = bumperAt(c, 0);
-    const altitude = net.roadHeight(c, edge);
+    const altitude = net.roadHeight(anchor, edge);
     const { grade, bank } = net.contactPlane(c, edge, spec);
     const lift = c.bodyRise ?? 0,
       nose = c.bodyPitch ?? 0;
     eye.position.set(
-      rear.x - c.x,
+      rear.x - anchor.x,
       net.roadHeight(rear, edge) -
         altitude +
         spec.height * 0.47 +
         lift -
-        cars[c.index].length * 0.5 * (nose - c.pitch),
-      rear.z - c.z,
+        spec.length * 0.5 * (nose - c.pitch),
+      rear.z - anchor.z,
     );
     eye.lookAt(
       eye.position.x - Math.cos(c.yaw),
@@ -104,9 +105,9 @@ export class ReverseScreen {
     const marker = (d: number, q: number) => {
       const p = offset(bumperAt(c, d), 0, (q * spec.width) / 2);
       const v = new T.Vector3(
-        p.x - c.x,
+        p.x - anchor.x,
         net.roadHeight(p, edge) - altitude + 0.02,
-        p.z - c.z,
+        p.z - anchor.z,
       ).project(eye);
       g.lineTo((1 - v.x) * 256, (1 - v.y) * 150);
     };

@@ -96,6 +96,7 @@ export async function fit(
   car.rpm = 0;
   const config = {
     ...options,
+    loadout: 0,
     mode: 2,
     lesson: 1,
     weather: 0,
