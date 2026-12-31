@@ -35,6 +35,7 @@ import {
   bendRim,
   bendBack,
   bendInside,
+  innerPaving,
   bendPaint,
   parkingWalks,
   parkingRamps,
@@ -555,7 +556,12 @@ export function pilarScene(
     }
   }
   for (const bay of parkingPaving) surface(bay, road, -0.006);
+  const innerStart = b.xyz.length;
   surface(eastPaving, 0xaaa79f, bayLip);
+  for (let i = innerStart; i < b.xyz.length; i += 3) {
+    const [u, q] = innerPaving(b.xyz[i] - 46365.48, b.xyz[i + 2] - 10128.6);
+    b.pavement.add(i, i + 3, -2, u, q);
+  }
   // Keep the wear pattern continuous on the two lanes through the bend.
   let station = 0;
   for (const [j, { a, b: end }] of bendPaint.entries()) {

@@ -3146,6 +3146,22 @@ try {
           23,
         ],
         [
+          "diegoPilarPasilloInteriorCurva",
+          56621,
+          2,
+          [146.1, 108.8, 1.26],
+          [142.5, 118.6, 0.78],
+          23,
+        ],
+        [
+          "diegoPilarPasilloRetorno",
+          56621,
+          2,
+          [141.2, 102.2, 1.36],
+          [132.4, 94.6, 0.79],
+          23,
+        ],
+        [
           "diegoPilarPasilloPaseo",
           56621,
           2,

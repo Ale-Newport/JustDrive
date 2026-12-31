@@ -364,6 +364,43 @@ for (let i = 1; i < axis.length; i++) {
   }
 }
 
+// The return around the parking bays is an irregular polygon cut by
+// the sector grid. Its triangles cannot use the regular strip layout.
+// Interpolate along the normals of the inner kerb in local metres.
+const courses = (() => {
+  let station = 0;
+  return bendInside.map(([x, z], i) => {
+    const a = bendInside[Math.max(0, i - 1)],
+      b = bendInside[Math.min(i + 1, bendInside.length - 1)];
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    station += Math.hypot(x - a[0], z - a[1]);
+    return { x, z, station, dx: (b[0] - a[0]) / l, dz: (b[1] - a[1]) / l };
+  });
+})();
+export function innerPaving(x: number, z: number): Pair {
+  let i = 0,
+    j = courses.length - 1;
+  while (j - i > 1) {
+    const k = (i + j) >> 1,
+      p = courses[k];
+    if ((x - p.x) * p.dx + (z - p.z) * p.dz > 0) i = k;
+    else j = k;
+  }
+  const a = courses[i],
+    b = courses[j];
+  const u = (x - a.x) * a.dx + (z - a.z) * a.dz;
+  const v = (x - b.x) * b.dx + (z - b.z) * b.dz;
+  // Continue the tangent over both end caps. Do not stretch the
+  // final row by clamping all their vertices to a single station.
+  if (u <= 0) return [a.station + u, (x - a.x) * a.dz - (z - a.z) * a.dx];
+  if (v >= 0) return [b.station + v, (x - b.x) * b.dz - (z - b.z) * b.dx];
+  const t = u / (u - v);
+  const nx = blend(a.dz, b.dz, t),
+    nz = -blend(a.dx, b.dx, t);
+  const across = (x - blend(a.x, b.x, t)) * nx + (z - blend(a.z, b.z, t)) * nz;
+  return [blend(a.station, b.station, t), across];
+}
+
 // Return the pavement around the ends of the row. The western face is
 // the wheel stop. The eastern one follows the bend of Guillermo.
 const outline: Pair[] = [
