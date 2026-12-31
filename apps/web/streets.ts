@@ -419,6 +419,32 @@ function toned(
   }
 }
 
+// Use a single continuous volume across the stem and the fork. The
+// horizontal coordinates are relative to the district (gcStone) so the
+// fine cracks stay attached as the camera and its floating origin move.
+export const treeBark = `
+     if(vColor.b < 0.){
+       diffuseColor.b=-diffuseColor.b;
+       if(gcFootprint < .084){
+         vec3 trunkGC=vec3(gcStone.x,gcPosition.y,gcStone.y);
+         float patchGC=gcNoise(trunkGC*vec3(5.1,2.1,5.1));
+         float splitGC=gcNoise(trunkGC*vec3(14.,6.8,14.)+patchGC*.83);
+         float flakesGC=smoothstep(.53,.73,.43*patchGC+.42*splitGC+.15*grain);
+         vec3 woodGC=diffuseColor.rgb*(.61+.62*patchGC+.24*splitGC);
+         woodGC=mix(woodGC,diffuseColor.rgb*vec3(1.69,1.81,1.91),flakesGC);
+         if(gcFootprint<.031){
+           vec3 grainGC=trunkGC*vec3(44.,7.,44.)+patchGC*.93+splitGC*.53;
+           float ridgeGC=gcNoise(grainGC);
+           float crackGC=1.-smoothstep(.19,.41,ridgeGC);
+           float scalesGC=gcNoise(trunkGC*vec3(69.,41.,69.)+ridgeGC);
+           woodGC*=1.+(.55*(ridgeGC-.5)-.61*crackGC+.7*(scalesGC-.5))*
+             (1.-smoothstep(.007,.031,gcFootprint));
+         }
+         diffuseColor.rgb=mix(woodGC,diffuseColor.rgb,smoothstep(.029,.084,gcFootprint));
+       }
+     }
+`;
+
 export function treeStem(
   props: Batch,
   base: V,
@@ -427,6 +453,7 @@ export function treeStem(
   id: number,
   detail: boolean,
 ) {
+  const start = props.xyz.length;
   const rand = rng(id + 641);
   const sides = detail ? 13 : 9,
     phase = rand() * 6.28;
@@ -501,6 +528,7 @@ export function treeStem(
       toned(props, a[j], b[j], b[k], bark, lo, hi, end);
       toned(props, b[k], a[k], a[j], bark, end, foot, lo);
     }
+  props.bark.push(start, props.xyz.length);
 }
 
 export function datePalm(
@@ -630,6 +658,7 @@ export function datePalm(
 // Share each five-sided joint across consecutive lengths. With separate
 // end faces, the outside of a bent elbow can open up against the sky.
 export function branch(b: Batch, points: V[], radii: number[]) {
+  const start = b.xyz.length;
   let prev: V[] | undefined;
   const axis = new T.Vector3(),
     u = new T.Vector3(),
@@ -676,6 +705,7 @@ export function branch(b: Batch, points: V[], radii: number[]) {
     }
     prev = next;
   }
+  b.bark.push(start, b.xyz.length);
 }
 
 // Sample the measured green patches once, then use the same instanced
@@ -1425,19 +1455,28 @@ export function streets(
               ];
               const width = w * (j === 3 ? 0.79 : 0.54);
               if (full) {
-                // A short lateral growth before the limb turns towards
-                // the light. Use the same four lengths as the old fork.
-                const turn = 0.36 + 0.15 * Math.sin(2 * a - angle);
-                const spread = (0.24 + 0.22 * Math.sin(a + angle)) * forkScale;
+                // The thicker boughs bend gradually towards daylight.
+                // Keep both ends, four rings and the crown seed sequence.
+                // Offset the shoulder outward and ease the turn into the
+                // upper limb instead of making a pointed elbow at the fork.
+                const reach = 0.45 + 0.14 * Math.sin(2 * a - angle);
+                const extension =
+                  (0.26 + 0.21 * Math.sin(a + angle)) * forkScale;
                 const elbow: V = [
                   origin[0] +
-                    (mid[0] - origin[0]) * turn +
-                    spread * Math.cos(a),
-                  origin[1] + (mid[1] - origin[1]) * turn,
+                    (mid[0] - origin[0]) * reach +
+                    extension * Math.cos(a),
+                  origin[1] + (mid[1] - origin[1]) * reach,
                   origin[2] +
-                    (mid[2] - origin[2]) * turn +
-                    spread * Math.sin(a),
+                    (mid[2] - origin[2]) * reach +
+                    extension * Math.sin(a),
                 ];
+                for (const k of [0, 1, 2]) {
+                  const shoulder =
+                    0.24 * elbow[k] + 0.55 * mid[k] + 0.21 * top[k];
+                  elbow[k] = 0.19 * origin[k] + 0.62 * elbow[k] + 0.19 * mid[k];
+                  mid[k] = shoulder;
+                }
                 branch(
                   props,
                   [origin, elbow, mid, top],

@@ -117,6 +117,53 @@ test("Las ramas horizontales conservan el diámetro y comparten el codo al girar
   }
 });
 
+test("Hoya y Felo · el relieve de la corteza sigue el tronco y las ramas sin teñir el resto del mobiliario", async () => {
+  const { Batch } = await import("../apps/web/world.ts");
+  const { treeStem, branch } = await import("../apps/web/streets.ts");
+  const { ShaderLib, WebGLRenderer } = await import("three");
+  const b = new Batch();
+  b.architecture = true;
+  const sign = () => b.tri([0, 0, 0], [1, 0, 0], [1, 0, 1], 0x776451);
+  sign();
+  const empty = b.mesh();
+  treeStem(b, [0, -0.65, 0], [0, 3.8, 0], 0.21, 41, true);
+  branch(
+    b,
+    [
+      [0, 3.8, 0],
+      [1, 4, 0],
+      [1.75, 5, 0],
+    ],
+    [0.16, 0.11, 0.04],
+  );
+  sign();
+  const before = b.rgb.slice();
+  const mesh = b.mesh(),
+    colors = mesh.geometry.attributes.color.array;
+  assert.equal(
+    mesh.material.customProgramCacheKey(),
+    empty.material.customProgramCacheKey(),
+  );
+  assert.deepEqual(
+    Object.keys(mesh.geometry.attributes),
+    Object.keys(empty.geometry.attributes),
+  );
+  assert.deepEqual(b.rgb, before);
+  for (let i = 0; i < colors.length; i++) {
+    const tagged = i % 3 === 2 && i >= 9 && i < colors.length - 9;
+    assert.equal(colors[i], Math.fround(tagged ? -before[i] : before[i]));
+  }
+  for (const m of [mesh, empty]) {
+    const src = { ...ShaderLib.lambert, uniforms: {} } as unknown as Parameters<
+      typeof m.material.onBeforeCompile
+    >[0];
+    m.material.onBeforeCompile(src, {} as InstanceType<typeof WebGLRenderer>);
+    assert.match(src.fragmentShader, /diffuseColor.b=-diffuseColor.b/);
+    m.geometry.dispose();
+    m.material.dispose();
+  }
+});
+
 test("Las copas de Hoya atenúan la luz ambiental sin costura entre sectores y los troncos se anclan en el alcorque", async () => {
   const { canopyShade, treeStem } = await import("../apps/web/streets.ts");
   const { Batch } = await import("../apps/web/world.ts");

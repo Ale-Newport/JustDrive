@@ -26,7 +26,13 @@ try {
   );
   await page.goto(url);
   const opts = {
-    name: startName,
+    name:
+      startName ??
+      (process.argv.includes("--mall")
+        ? "Centro Comercial Siete Palmas"
+        : process.argv.includes("--tunnel")
+          ? "GC-23 · Paso inferior de Escaleritas"
+          : "Hoya del Enamorado · Frente al IES Los Tarahales"),
     night: process.argv.includes("--night"),
     rain: process.argv.includes("--rain"),
     low: process.argv.includes("--low"),
@@ -152,15 +158,50 @@ try {
       else if (o.geometry?.getAttribute("gcCrown")) categories.set(o, "crowns");
     });
     const cost = measure();
-    for (let i = 6; i < 12; i++) draw(i);
+    // Independently rebuild each local transform using Three.js, including
+    // hidden LOD children. Check every component against the fast path.
+    const layout = { sectors: 0, nodes: 0, copies: 0, checked: 0, wood: 0 };
+    const identity = view.root.matrix.clone().identity();
+    const local = identity.clone();
+    const result = identity.clone();
+    for (let i = 6; i < 12; i++) {
+      draw(i);
+      for (const sector of view.world.sectors.values()) {
+        if (!sector.visible) continue;
+        if (i === 6) layout.sectors++;
+        sector.traverse((node) => {
+          if (node === sector) return;
+          local.compose(node.position, node.quaternion, node.scale);
+          result.multiplyMatrices(node.parent.matrixWorld, local);
+          if (!result.equals(node.matrixWorld))
+            throw Error("Transformación distinta en " + node.name);
+          layout.checked++;
+          if (i !== 6) return;
+          layout.nodes++;
+          if (local.equals(identity)) layout.copies++;
+          if (node.geometry?.getAttribute("color")?.itemSize === 3) {
+            const colour = node.geometry.getAttribute("color");
+            for (let k = 0; k < colour.count; k++)
+              if (colour.getZ(k) < 0) {
+                layout.wood++;
+                break;
+              }
+          }
+        });
+      }
+    }
     return {
       name: venue.name,
       edge,
       parked: view.parked.size,
+      prepared: [...view.parked.values()].filter((g) =>
+        g.getObjectByName("Fila de aparcamiento"),
+      ).length,
       reduced: [...view.parked.values()].filter(
         (g) => g.getObjectByName("Fila de aparcamiento")?.visible,
       ).length,
       frames: 6,
+      layout,
       sun: view.light.intensity,
       ...cost,
     };
@@ -170,7 +211,16 @@ try {
   if (!data.sun) assert.equal(data.passes.sun, undefined);
   if (data.sun > 0 && !opts.low) assert.ok(data.passes.sun?.calls > 0);
   assert.ok(data.passes.main.calls > 0);
-  if (data.parked) assert.ok(data.total.parked.calls > 0);
+  assert.ok(data.layout.copies > 0 && data.layout.checked >= data.layout.nodes);
+  if (data.parked) {
+    assert.ok(data.total.parked.calls > 0);
+    assert.equal(data.prepared, data.parked);
+    assert.ok(
+      Math.abs(
+        data.total.parked.triangles - Math.round(data.total.parked.triangles),
+      ) < 1e-5,
+    );
+  }
   await page.screenshot({
     path:
       ".cache/cost-" +

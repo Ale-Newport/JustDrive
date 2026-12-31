@@ -290,6 +290,51 @@ test("Retrovisores y reflejos · comparten la ciudad del mismo instante y permit
   assert.equal(building.count, 4);
 });
 
+test("Sectores · las dos versiones de una fachada y las lámparas conservan las matrices de Three al cambiar de origen", () => {
+  function street() {
+    const scene = new T.Group(),
+      sector = new StreetSector(),
+      pole = new T.Group();
+    pole.position.set(45987, 143, 11357);
+    pole.rotation.set(0.16, 0.27, 0.15);
+    const bulb = new T.Mesh();
+    bulb.position.set(0, 2.4, 0.16);
+    pole.add(bulb);
+    const facade = new StreetDetail(
+      new T.Mesh(new T.BoxGeometry()),
+      new T.Mesh(new T.BoxGeometry()),
+    );
+    sector.add(pole, facade);
+    scene.add(sector);
+    return { scene, sector, bulb, facade };
+  }
+  const fast = street(),
+    reference = street();
+  fast.sector.freezeLayout();
+  let extra = 0;
+  fast.bulb.updateMatrix = () => {
+    extra++;
+  };
+  for (let i = 0; i < 16; i++) {
+    const matrices = (s: ReturnType<typeof street>) => {
+      s.scene.position.set(-45960 - i, -138 + i / 90, -11361 - i * 1.03);
+      s.scene.rotation.y = i / 50;
+      s.sector.visible = i % 4 !== 1;
+      s.bulb.visible = i % 2 === 0;
+      s.facade.full.visible = i % 3 === 0;
+      s.facade.compact.visible = !s.facade.full.visible;
+      s.scene.updateMatrixWorld(true);
+      const list: number[][] = [];
+      s.sector.traverse((n) => list.push(n.matrixWorld.toArray()));
+      return list;
+    };
+    const f = matrices(fast),
+      ref = matrices(reference);
+    if (fast.sector.visible) assert.deepEqual(f, ref);
+  }
+  assert.equal(extra, 0);
+});
+
 test("GC-23 · al activar una fila de reserva se recupera el origen de la primera vista, incluso sin mover la cámara", () => {
   const root = new FrameRoot(),
     sector = new StreetSector(),

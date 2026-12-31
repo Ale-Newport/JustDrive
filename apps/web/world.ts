@@ -108,7 +108,7 @@ import {
 } from "../../core/forecourt.ts";
 import { buildForecourt, padMaterial, padLight } from "./forecourt.ts";
 import { Skylight, nearAtlas, skyShade } from "./skylight.ts";
-import { canopyShade } from "./streets.ts";
+import { canopyShade, treeBark } from "./streets.ts";
 import {
   farinos,
   farinosClip,
@@ -444,6 +444,7 @@ export class Batch {
   walls = new StreetWalls();
   plaster = new Plaster();
   rgb: number[] = [];
+  bark: number[] = [];
   color = new T.Color();
   cuts?: Volume[];
   overlay?: Batch;
@@ -619,6 +620,15 @@ export class Batch {
     const paved = this.pavement.bind(g);
     const road =
       !this.architecture || !!(ortho || wet || paved || angled || oval);
+    // Wood only uses positive blue components. Carry its material tag
+    // in the sign bit on the GPU copy. The red lens tag, packed panels,
+    // attribute count and the program shared with treeless sectors stay intact.
+    if (!road && this.bark.length) {
+      const colors = g.attributes.color.array;
+      for (let j = 0; j < this.bark.length; j += 2)
+        for (let i = this.bark[j] + 2; i < this.bark[j + 1]; i += 3)
+          colors[i] = -colors[i];
+    }
     const glazed = this.glazing.bind(g);
     const fronts = this.walls.bind(g);
     const plastered = this.plaster.bind(g);
@@ -744,7 +754,7 @@ export class Batch {
       const grainAxes = road
         ? ""
         : `
-        if(abs(normal.y)<.707)
+        if(vColor.b>=0. && abs(normal.y)<.707)
           gcStone=vec2(abs(normal.x)>abs(normal.z)?gcStone.y:gcStone.x,position.y);
       `;
       shader.vertexShader =
@@ -807,6 +817,8 @@ export class Batch {
          ? "float grain=mix(hash2(floor(surface*42.)),.5,smoothstep(.017,.046,length(fwidth(surface))));"
          : `
      float gcFootprint=length(fwidth(gcStone));
+     float gcRisePixel=fwidth(gcPosition.y);
+     if(vColor.b<0.)gcFootprint=max(gcFootprint,gcRisePixel);
      float grain=.5;
      if(gcFootprint<.043){
        vec2 finish=mat2(.8,.6,-.6,.8)*gcStone;
@@ -814,6 +826,7 @@ export class Batch {
        if(gcFootprint<.016)grain+=.40*(gcNoise(gcStone*103.)-.5)*(1.-smoothstep(.002,.016,gcFootprint));
      }`
      }
+     ${road ? "" : treeBark}
      if(gcPaving.x< -9.5){
        vec2 p=gcPaving.yz;
        float closeUp=1.-smoothstep(.004,.023,length(fwidth(p)));
@@ -2316,6 +2329,7 @@ export class World {
                 this.lamps.delete(k);
                 return;
               }
+              g.freezeLayout();
               this.sectors.set(k, g);
               this.root.add(g);
             })

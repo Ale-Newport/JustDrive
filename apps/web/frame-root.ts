@@ -1,4 +1,4 @@
-import { Group, Matrix4, Vector3 } from "three";
+import { Group, Matrix4, type Object3D, Vector3 } from "three";
 
 // The driver, mirrors, puddles and environment probe see one physical
 // instant. Only the world subtree shares transforms. Cameras, lights,
@@ -47,13 +47,42 @@ export class FrameRoot extends Group {
 // before the first active view, even when the parent is now stationary.
 export class StreetSector extends Group {
   private sleeping = false;
+  private fixed?: { node: Object3D; identity: boolean }[];
+
+  // After construction a sector contains only fixed street furniture,
+  // buildings, terrain and signs. LODs and signals change visibility or
+  // materials, never their transforms. Both LODs must follow the origin.
+  // Traverse parent first so even signs on rotated poles keep the same
+  // order of operations and precision as the regular scene graph.
+  freezeLayout() {
+    const fixed: NonNullable<StreetSector["fixed"]> = [];
+    const identity = new Matrix4();
+    this.traverse((node) => {
+      if (node === this) return;
+      if (node.matrixAutoUpdate) node.updateMatrix();
+      node.matrixAutoUpdate = false;
+      fixed.push({ node, identity: node.matrix.equals(identity) });
+    });
+    this.fixed = fixed;
+    this.sleeping = true;
+  }
 
   override updateMatrixWorld(force?: boolean) {
     if (!this.visible) {
       this.sleeping = true;
       return;
     }
-    super.updateMatrixWorld(force || this.sleeping);
+    if (!this.fixed) super.updateMatrixWorld(force || this.sleeping);
+    else if (this.updateWorldMatrix(false, false, force || this.sleeping)) {
+      for (let i = 0; i < this.fixed.length; i++) {
+        const { node, identity } = this.fixed[i];
+        if (!node.matrixWorldAutoUpdate) continue;
+        const parent = node.parent!.matrixWorld;
+        if (identity) node.matrixWorld.copy(parent);
+        else node.matrixWorld.multiplyMatrices(parent, node.matrix);
+        node.matrixWorldNeedsUpdate = false;
+      }
+    }
     this.sleeping = false;
   }
 }
