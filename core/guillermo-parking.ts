@@ -268,6 +268,28 @@ export const eastDividers = east.map(([x, z, yaw, support]) => ({
 }));
 const endOfBay = 5.18;
 const eastLocal = (x: number, z: number): Pair => [x + 84.52, z + 41.4];
+// The last dividers end at a diagonal across the road skirt. Carry
+// the wearing course under the returns using the same PNOA frame as
+// the stalls. These are infills, not new links between the two aisles.
+export const southAprons = [
+  [
+    eastLocal(38.85, 100.96),
+    eastLocal(46.43, 104.18),
+    eastLocal(46.19, 105.9),
+    eastLocal(42.4, 104.64),
+    eastLocal(46.43, 110.26),
+    eastLocal(44.6, 111.12),
+    eastLocal(38.34, 105.76),
+  ],
+  [
+    eastLocal(30.36, 96.75),
+    eastLocal(38.89, 102.03),
+    eastLocal(38.13, 105.54),
+    eastLocal(41.45, 110.1),
+    eastLocal(29.42, 110.1),
+    eastLocal(27.1, 105.89),
+  ],
+];
 export const eastPaint: Mark[] = [];
 export const eastCars: Parked[] = [];
 const occupancy = [
@@ -405,9 +427,19 @@ export function innerPaving(x: number, z: number): Pair {
 // the wheel stop. The eastern one follows the bend of Guillermo.
 const outline: Pair[] = [
   ...eastDividers.map((p) => local(p, endOfBay)),
-  eastLocal(45.87, 104.97),
-  eastLocal(46.25, 105.31),
-  eastLocal(47.463, 104.823),
+  // Rounded nose at the south end of the last stall. Trace the
+  // exposed edges in guillermo-acceso, checked against the 2021 flight.
+  // Return under the pavement along Guillermo at the survey boundary.
+  eastLocal(45.31, 105.18),
+  eastLocal(42.26, 103.15),
+  eastLocal(41.84, 103.02),
+  eastLocal(41.45, 103.24),
+  eastLocal(41.32, 103.75),
+  eastLocal(41.41, 104.43),
+  eastLocal(41.79, 105.04),
+  eastLocal(45.72, 110.02),
+  eastLocal(46.65, 109.8),
+  eastLocal(48.58, 105.52),
   ...bendInside.slice().reverse(),
   eastLocal(42.62, 52.021),
   eastLocal(42.46, 53.35),

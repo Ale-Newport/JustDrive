@@ -1,3 +1,10 @@
+import {
+  curbCourses,
+  capWidth,
+  bevelWidth,
+  bevelDrop,
+  overlapStart,
+} from "./guillermo-kerb.ts";
 import { bendPoint, hillPoint } from "../../core/reina-talud.ts";
 import { straightPoint } from "../../core/reina-recta.ts";
 import type * as T from "three";
@@ -29,9 +36,9 @@ import { radaDivider, radaIslands } from "../../core/pablo-rada.ts";
 import { pilarCourt } from "./pilar-west.ts";
 import {
   bayFloors,
+  southAprons,
   bayKerbs,
   bayLip,
-  eastWalk,
   bendRim,
   bendBack,
   bendInside,
@@ -277,7 +284,8 @@ const cornerPaving = pave(reinaApron),
 const entrances = aisleEnds.map(pave);
 const deck = pave(pilarBoundary);
 const parkingPaving = bayFloors.map(pave);
-const eastPaving = pave(eastWalk.slice(0, -1));
+const southPaving = southAprons.map(pave);
+const eastPaving = pave(curbCourses[0].fill.slice(0, -1));
 // Close the wedge between the two kerb ribbons behind the landing.
 // Keep the fill below the lowered lip and the two sloped shoulders.
 const outerRamp = parkingRamps[0];
@@ -556,6 +564,7 @@ export function pilarScene(
     }
   }
   for (const bay of parkingPaving) surface(bay, road, -0.006);
+  for (const apron of southPaving) surface(apron, road, -0.012);
   const innerStart = b.xyz.length;
   surface(eastPaving, 0xaaa79f, bayLip);
   for (let i = innerStart; i < b.xyz.length; i += 3) {
@@ -621,8 +630,9 @@ export function pilarScene(
     };
     const d = -Math.hypot(h - a, l - c) / 10,
       D = -Math.hypot(u - x, v - z) / 10;
-    let p = rimTop(bendRim, i - 1),
-      q = rimTop(bendRim, i);
+    const startCourse = (j: number) => pos(...curbCourses[1].fill[j], bayLip);
+    let p = startCourse(i - 1),
+      q = startCourse(i);
     for (let k = 1; k <= 10; k++) {
       const r = tile(i - 1, k),
         s = tile(i, k);
@@ -634,8 +644,8 @@ export function pilarScene(
           -2,
           start,
           run,
-          (k - 1) * d,
-          (k - 1) * D,
+          k === 1 ? -overlapStart : (k - 1) * d,
+          k === 1 ? -overlapStart : (k - 1) * D,
           k * d,
           k * D,
         );
@@ -644,7 +654,7 @@ export function pilarScene(
     }
     b.quad(p, q, tile(i, 10, -0.72), tile(i - 1, 10, -0.72), 0x897d6d);
   }
-  for (const rim of [eastWalk, bendRim]) {
+  for (const { rim, offsets } of curbCourses) {
     let edgeStation = 0;
     for (let i = 1; i < rim.length; i++) {
       const [x, z] = rim[i - 1],
@@ -653,12 +663,25 @@ export function pilarScene(
       const length = Math.hypot(u - x, v - z);
       edgeStation += length;
       if (!own((x + u) * 0.5, (z + v) * 0.5)) continue;
+      const cap = (j: number, width: number) => {
+        if (width === 0) {
+          const edge = rimTop(rim, j);
+          edge[1] -= bevelDrop;
+          return edge;
+        }
+        const [dx, dz] = offsets[j];
+        return pos(
+          rim[j][0] + dx * width,
+          rim[j][1] + dz * width,
+          bayLip + (width === capWidth ? 0.002 : 0.01),
+        );
+      };
       const face = b.xyz.length;
       b.quad(
         pos(x, z, -0.06),
         pos(u, v, -0.06),
-        rimTop(rim, i),
-        rimTop(rim, i - 1),
+        cap(i, 0),
+        cap(i - 1, 0),
         0x897f71,
       );
       b.pavement.kerb(
@@ -666,36 +689,22 @@ export function pilarScene(
         b.xyz.length,
         start,
         edgeStation,
-        -bayLip - 0.06,
+        -bayLip - 0.06 + bevelDrop,
         0,
         true,
       );
-      const scale = 0.184 / length;
-      const dx = (v - z) * scale,
-        dz = (x - u) * scale;
-      // Sample the crossfall between the road shoulder and the footpath.
-      const cap = (j: number, t: number) =>
-        t === 0
-          ? rimTop(rim, j)
-          : pos(rim[j][0] + dx * t, rim[j][1] + dz * t, bayLip + 0.009 * t);
-      for (const k of [0, 0.5]) {
+      // Reuse the two top strips for a chamfer and the flat coping.
+      for (const k of [0, bevelWidth]) {
+        const finish = k === 0 ? bevelWidth : capWidth;
         const top = b.xyz.length;
         b.quad(
           cap(i - 1, k),
           cap(i, k),
-          cap(i, k + 0.5),
-          cap(i - 1, k + 0.5),
+          cap(i, finish),
+          cap(i - 1, finish),
           0xc9bea8,
         );
-        b.pavement.kerb(
-          top,
-          b.xyz.length,
-          start,
-          edgeStation,
-          k * 0.184,
-          (k + 0.5) * 0.184,
-          true,
-        );
+        b.pavement.kerb(top, b.xyz.length, start, edgeStation, k, finish, true);
       }
     }
   }

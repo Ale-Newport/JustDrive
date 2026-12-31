@@ -137,6 +137,21 @@ export function checkGuillermo(world, net) {
         );
       }
   }
+  // Fill the ends of the two rows all the way to the side streets.
+  // Samples run across the unpainted part of each turn, not down a
+  // centreline where the base road already hides the mesh boundary.
+  for (let i = 0; i < 60; i++) {
+    const t = (i + 0.5) / 60;
+    for (let j = 0; j < 20; j++) {
+      const d = (j + 0.5) * 0.05;
+      for (const [x, z, tag] of [
+        [41.12 + 0.05 * t - d, 102.95 + 2.3 * t, "eastApron"],
+        [31.5 + 3.45 * t, 99.85 + 2.27 * t + d, "centralApron"],
+      ]) {
+        hit({ x: 46450 + x, z: 10170 + z }, 0, tag, 0.025);
+      }
+    }
+  }
   // Probe the new curved pavement at two distances behind the kerb.
   // Leave the tapered landing to the dedicated check below.
   const lip = parkingRamps[1].rim;
