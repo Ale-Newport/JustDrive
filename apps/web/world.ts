@@ -145,6 +145,7 @@ import { buildPlot, buildUpperPlot, plotShader } from "./hoya-plot.ts";
 import { privateFrontage } from "./hoya-private.ts";
 import { serviceApron } from "./hoya-service.ts";
 import { hoyaAxis } from "./hoya-axis.ts";
+import { hoyaWalks } from "../../core/hoya-walk.ts";
 import { coversAxis } from "../../core/hoya-axis.ts";
 import { podium, upperFloors } from "./ballena.ts";
 import { alferezZebras, alferezClip } from "../../core/alferez.ts";
@@ -334,6 +335,7 @@ import parkStripe from "../../core/hoya-crossing.json";
 import { bindHomePanel } from "./home-mask.ts";
 import {
   entranceStations,
+  HoyaSlabs,
   sidewalk,
   signalWalk,
   frontage,
@@ -2390,7 +2392,11 @@ export class World {
       if (!travelling) packPanels(this.park.geometry);
       divideStreet(this.park, 90);
       this.root.add(this.park);
+      // A single owner for both sides, across the sector boundary.
+      if (this.districtHour !== undefined)
+        this.routes.set("hoya", hoyaWalks(this.districtHour));
     } else if (!parkLocal && this.park) {
+      this.routes.delete("hoya");
       this.root.remove(this.park);
       dispose(this.park);
       this.park = undefined;
@@ -3933,6 +3939,7 @@ export class World {
                   ramp(z) || (cutEnd && z === l - driveHalfWidth),
                   4.85,
                   crossing || homeSurface,
+                  byPark ? this.hoyaSlabs : undefined,
                 );
             }
           } else if (
@@ -4836,7 +4843,13 @@ export class World {
   private readonly crowd = new Crowd();
   // Heights of the routes, asked for once as people walk along them.
   private readonly levels = new WeakMap<Stroll, Float32Array>();
-  private pavementLevel({ path, from, to, blend }: Stroller) {
+  private readonly hoyaSlabs = new HoyaSlabs();
+  private pavementLevel(pos: Stroller) {
+    const { path, from, to, blend } = pos;
+    if (this.routes.get("hoya")?.includes(path)) {
+      const slab = this.hoyaSlabs.level(pos);
+      if (slab !== undefined) return slab - (pos.elevation ?? 0);
+    }
     let levels = this.levels.get(path);
     if (!levels)
       this.levels.set(

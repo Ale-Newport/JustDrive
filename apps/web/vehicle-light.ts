@@ -35,6 +35,17 @@ export function trafficFinishes() {
   for (const side of [T.FrontSide, T.DoubleSide] as const) {
     const trim = new T.Mesh(empty, new T.MeshStandardMaterial({ side }));
     trim.receiveShadow = true;
+    if (side === T.DoubleSide) {
+      // The first double-sided panel in a headlight can otherwise link a
+      // new depth program. Exercise the real shadow pass once during camera
+      // preparation, with zero vertices and a private depth material. The
+      // normal shared depth material may still be set up for a one-sided car.
+      const depth = new T.MeshDepthMaterial({ side });
+      trim.customDepthMaterial = depth;
+      trim.castShadow = true;
+      trim.frustumCulled = false;
+      trim.material.addEventListener("dispose", () => depth.dispose());
+    }
     finishes.add(trim);
   }
   vehicleLight(finishes);

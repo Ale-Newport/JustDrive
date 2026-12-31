@@ -79,6 +79,11 @@ test("La preparación del tráfico conserva cada matrícula, el interior y la pi
       part(a, "paint").material.color.getHex(),
       new Color(trafficPaint(slot)).getHex(),
     );
+    for (const body of [a, b, direct]) {
+      const decal = part(body, "registration");
+      assert.ok(decal.receiveShadow && !decal.castShadow);
+      assert.ok(part(body, "paint").castShadow);
+    }
     assert.notEqual(plate(a), plate(b));
     assert.deepEqual(
       (plate(a).image as { lines: string[] }).lines,

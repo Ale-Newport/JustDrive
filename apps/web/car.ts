@@ -853,7 +853,10 @@ function assemble(
       car.userData.projector = projectorOrigin(mesh.geometry, scale);
     if (m === reversing)
       car.userData.tail = projectorOrigin(mesh.geometry, scale, 0);
-    mesh.castShadow = m !== glass;
+    // The solid plate and its holder already cast the shadow. The lettering
+    // is an opaque decal right above them. Casting it again would compile a
+    // textured depth program when traffic first enters the headlamps.
+    mesh.castShadow = m !== glass && m.name !== "registration";
     mesh.receiveShadow = true;
     car.add(mesh);
   }

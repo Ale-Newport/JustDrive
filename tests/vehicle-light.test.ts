@@ -133,6 +133,22 @@ test("Tráfico · los dos acabados de carrocería conservan posición y normales
   assert.deepEqual(sides, [T.FrontSide, T.DoubleSide]);
 });
 
+test("Tráfico · la sombra de las dos caras se prepara sin cambiar la compartida y se libera con el acabado", () => {
+  const finishes = trafficFinishes();
+  const casters = finishes.children.filter((m) => m.castShadow);
+  assert.equal(casters.length, 1);
+  const panel = casters[0];
+  assert.ok(panel instanceof T.Mesh && !panel.frustumCulled);
+  const depth = panel.customDepthMaterial;
+  assert.ok(depth instanceof T.MeshDepthMaterial);
+  assert.equal(depth.side, T.DoubleSide);
+  assert.equal(depth.map, null);
+  let releases = 0;
+  depth.addEventListener("dispose", () => releases++);
+  panel.material.dispose();
+  assert.equal(releases, 1);
+});
+
 test("Tráfico · se consultan los dos acabados ocultos antes de su primer reflejo", () => {
   const shell = trafficFinishes();
   const seen: number[] = [];

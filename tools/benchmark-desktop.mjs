@@ -48,7 +48,8 @@ const tracePasses =
 const vary = process.argv.includes("--vary-programs");
 const traceDisplays = process.argv.includes("--trace-displays");
 const tracePlates = process.argv.includes("--trace-plates");
-const traceFlow = process.argv.includes("--trace-flow");
+const traceWalks = process.argv.includes("--trace-walks");
+const traceFlow = traceWalks || process.argv.includes("--trace-flow");
 if (tracePlates)
   assert.ok(
     !traceDisplays && !syncUploads,
@@ -184,6 +185,11 @@ assert.ok(
 // candidate bundles, without replacing the project's dist folder.
 const candidateArg = process.argv.indexOf("--candidate-dir");
 let candidate;
+if (traceWalks)
+  assert.ok(
+    crawl && !mall && !tunnel && !startName,
+    "Usa --trace-walks en Hoya con --moving y --crawl o --sunset",
+  );
 if (traceFlow)
   assert.ok(
     moving && !study && !menuStudy && !memoryStudy && candidateArg === -1,
@@ -835,6 +841,20 @@ for (const launch of study
       if (traceFlow) {
         const flow = await page.evaluate(() => window.flowTrace.report());
         console.log(JSON.stringify({ launch, flow }));
+        if (traceWalks) {
+          const walks = await page.evaluate(
+            (await import("./flow-trace.mjs")).checkHoyaWalks,
+          );
+          console.log(JSON.stringify({ launch, walks }));
+          assert.ok(walks.count > 0, "Faltan muestras de los paseos");
+          assert.deepEqual(walks.walls, [], "Obstáculos en el itinerario");
+          assert.deepEqual(walks.missing, [], "Faltan baldosas bajo los pies");
+          assert.deepEqual(
+            walks.errors,
+            [],
+            "Desnivel entre la suela y la acera",
+          );
+        }
         assert.ok(
           flow.frames && flow.checks,
           "Falta la circulación en la traza",

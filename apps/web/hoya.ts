@@ -196,6 +196,46 @@ export function wallGap(x: number, z: number) {
   return Math.sqrt(nearest);
 }
 
+// Preserve the two actual faces of the slabs under the residential walks.
+// The height grid alone doesn't reproduce the diagonal on a changing slope.
+// There are at most two strips per side of each three-metre panel. Updating
+// a streamed sector replaces its entries, independently of load order.
+export class HoyaSlabs {
+  private panels = new Map<number, [V, V, V, V][]>();
+  add(from: number, west: boolean, a: V, b: V, c: V, d: V) {
+    if (from < 12 || from > 186) return;
+    const k = Math.floor(from / 3) * 2 + Number(west);
+    const l = Math.abs(frame({ x: a[0], z: a[2] }, homeSite).q);
+    const h = Math.abs(frame({ x: b[0], z: b[2] }, homeSite).q);
+    if (h < 7.8 || l > 8.7) return;
+    let list = this.panels.get(k);
+    if (!list) this.panels.set(k, (list = []));
+    const i = list.findIndex(([p]) => p[0] === a[0] && p[2] === a[2]);
+    list[i < 0 ? list.length : i] = [a, b, c, d];
+  }
+  level(p: Point) {
+    const { u, q } = frame(p, homeSite);
+    const list = this.panels.get(Math.floor(u / 3) * 2 + Number(q > 0));
+    if (!list) return;
+    for (const [a, b, c, d] of list) {
+      // Only straight, constant-width slabs away from both ramps.
+      const x = p.x - a[0],
+        z = p.z - a[2],
+        dx = b[0] - a[0],
+        dz = b[2] - a[2],
+        ux = d[0] - a[0],
+        uz = d[2] - a[2];
+      const across = (x * dx + z * dz) / (dx * dx + dz * dz),
+        along = (x * ux + z * uz) / (ux * ux + uz * uz);
+      if (across < -0.001 || across > 1.001 || along < -0.001 || along > 1.001)
+        continue;
+      return across >= along
+        ? (1 - across) * a[1] + (across - along) * b[1] + along * c[1]
+        : (1 - along) * a[1] + (along - across) * d[1] + across * c[1];
+    }
+  }
+}
+
 export function sidewalk(
   b: Batch,
   frame: Frame,
@@ -206,6 +246,7 @@ export function sidewalk(
   lowEnd: boolean,
   depth = 4.85,
   flush = false,
+  slabs?: HoyaSlabs,
 ) {
   // Mirror the same construction details along the park frontage.
   const west = q > 0;
@@ -221,13 +262,12 @@ export function sidewalk(
     c: number,
   ) => {
     const start = b.xyz.length;
-    b.quad(
-      f(from, left, edge(from, h)),
-      f(from, right, edge(from, H)),
-      f(to, right, edge(to, H)),
-      f(to, left, edge(to, h)),
-      c,
-    );
+    const a = f(from, left, edge(from, h)),
+      outer = f(from, right, edge(from, H)),
+      far = f(to, right, edge(to, H)),
+      end = f(to, left, edge(to, h));
+    b.quad(a, outer, far, end, c);
+    if (slabs && q - left >= 1.08) slabs.add(from, west, a, outer, far, end);
     if (left === q && right === q)
       b.pavement.kerb(start, b.xyz.length, from, to, h - 0.101, H - 0.101);
     else if (right <= q && right >= q - 0.29)

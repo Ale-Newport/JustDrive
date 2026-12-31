@@ -163,6 +163,8 @@ export function save() {
 }
 export type Frame = {
   signalOffset?: number;
+  districtHour?: number;
+  crowdLevel?: number;
   time: number;
   car: Vehicle;
   actors: Participant[];

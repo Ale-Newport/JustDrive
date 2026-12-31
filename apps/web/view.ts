@@ -257,6 +257,7 @@ export class View {
   private actorShades: ContactShade[] = [];
   // Detailed cars in use, with the time when each one was last drawn.
   private shown = new Map<number, number>();
+  private readonly finishes = trafficFinishes();
   private traffic: TrafficCars;
   // Fleet cars that only need an outline. The rest of `actors` stay detailed.
   distant: Ghost[] = [];
@@ -305,7 +306,7 @@ export class View {
       this.reflections?.apply(car);
       vehicleLight(car);
     });
-    this.root.add(this.far.root, this.streetRows.root, trafficFinishes());
+    this.root.add(this.far.root, this.streetRows.root, this.finishes);
     // Always retain the full cars while fetching the optional indices.
     void loadDetail().then((detail) => {
       if (!detail || this.closed) return;
@@ -840,6 +841,7 @@ export class View {
         await new Promise<void>((resolve) =>
           requestAnimationFrame(() => setTimeout(resolve, 0)),
         );
+        this.finishes.visible = i === 0 && this.renderer.shadowMap.enabled;
         this.mode = camera;
         this.look = lever ? 0.91 : 0;
         this.tilt = lever ? -0.65 : 0;
@@ -867,6 +869,7 @@ export class View {
     } finally {
       trace?.start("ready");
       this.stage = undefined;
+      this.finishes.visible = false;
       pedestrian.prepare(false);
       for (const speck of specks) speck.visible = false;
       if (this.world.departure.alongMotorway) this.world.showWindow(car);

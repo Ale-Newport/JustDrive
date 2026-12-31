@@ -175,3 +175,74 @@ export function observeFlow(traffic, sameLevel, contact, body, clearance) {
     },
   };
 }
+
+// After the timing window, sample both directions on the surveyed slabs.
+// Query the rendered mesh against the same floating origin as the walkers.
+export function checkHoyaWalks() {
+  const w = window.studyView.world;
+  const routes = w.routes.get("hoya");
+  if (!routes?.length) throw Error("Faltan los itinerarios de Hoya");
+  const samples = [],
+    missing = [],
+    walls = [],
+    errors = [];
+  for (const [j, r] of routes.entries()) {
+    for (let i = 0; i < r.x.length; i += 2) {
+      const a = Math.max(0, i - 1),
+        b = Math.min(r.x.length - 1, i + 1);
+      const yaw = Math.atan2(r.z[b] - r.z[a], r.x[b] - r.x[a]);
+      for (const side of [-1, 1]) {
+        const p = {
+          x: r.x[i] - side * r.aside[i] * Math.sin(yaw),
+          z: r.z[i] + side * r.aside[i] * Math.cos(yaw),
+          yaw,
+          route: j,
+          station: i,
+          side,
+          path: r,
+          from: i,
+          to: i,
+          blend: 0,
+          elevation: r.height[i],
+        };
+        if (w.blocked(p, 0.46, 0.39)) walls.push([j, i, side]);
+        if (w.hoyaSlabs.level(p) === undefined) missing.push([j, i, side]);
+        samples.push({ ...p, sole: w.pavementLevel(p) + p.elevation + 0.018 });
+      }
+    }
+  }
+  const floor = w.surface(samples);
+  let min = Infinity,
+    max = -Infinity;
+  samples.forEach((p, i) => {
+    const delta = p.sole - floor[i];
+    min = Math.min(min, delta);
+    max = Math.max(max, delta);
+    if (!Number.isFinite(delta) || Math.abs(delta - 0.018) > 0.002)
+      errors.push([p.route, p.station, p.side, +delta.toFixed(3)]);
+  });
+  const opaqueMaps = {};
+  window.studyView.scene.traverse((o) => {
+    const m = o.material;
+    if (
+      o.castShadow &&
+      o.isMesh &&
+      !o.isInstancedMesh &&
+      m?.map &&
+      !m.alphaTest &&
+      m.side === 0
+    ) {
+      const key = m.name || o.name || "unnamed";
+      opaqueMaps[key] = (opaqueMaps[key] ?? 0) + 1;
+    }
+  });
+  return {
+    count: samples.length,
+    walls,
+    missing,
+    min,
+    max,
+    errors,
+    opaqueMaps,
+  };
+}

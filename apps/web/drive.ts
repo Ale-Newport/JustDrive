@@ -435,7 +435,10 @@ export async function drive(
     (s.mode === 0 || s.mode === 1 || s.mode === 4)
       ? view.solar.hour + view.solar.minute / 60
       : undefined;
-  view.world.districtHour = departureHour;
+  view.world.districtHour =
+    review && incident ? incident.frames[0].districtHour : departureHour;
+  if (review && incident)
+    view.world.crowdLevel = incident.frames[0].crowdLevel ?? 0;
   const entry = document.createElement("section");
   entry.id = "entry";
   entry.setAttribute("role", "status");
@@ -1008,6 +1011,8 @@ export async function drive(
       tyres: c.tyres.map((t) => ({ ...t })),
     },
     signalOffset: view.world.signalOffset || undefined,
+    districtHour: view.world.districtHour,
+    crowdLevel: view.world.crowdLevel,
     walker: view.world.parkWalker,
     junctionWalker: view.world.junctionWalker,
     riders: view.world.riders.length
@@ -2555,6 +2560,7 @@ export async function drive(
       playback?.show(frameIndex);
       actors = current.actors;
       view.world.riders = current.riders ?? [];
+      view.world.crowdLevel = current.crowdLevel ?? 0;
       view.world.arenaWalker = current.arenaWalker;
       view.world.avenueWalkers = current.avenueWalkers ?? [];
       view.world.parkWalker = current.walker;
