@@ -1039,6 +1039,7 @@ if(gcPane.z>.005){
   vec3 lamp=mix(vec3(1.,.72,.44),vec3(.77,.87,1.),smoothstep(.38,.86,v));
   vec2 plan=vec2(hit.x-mid,depth);
   float px=clamp(max(fwidth(p.x),fwidth(p.y)),.004,.24);
+  vec2 planWidth=fwidth(plan);
   float fixture=length(vec2(mod(plan.x+1.05,2.1)-1.05,mod(depth,1.9)-.95));
   float wash=.58+.42*exp(-fixture*1.93);
   float back=step(6.59,depth);
@@ -1052,9 +1053,33 @@ if(gcPane.z>.005){
     float rail=1.-smoothstep(.016,.038+px,abs(mod(plan.x+1.05,2.1)-1.05));
     room=lamp*(.132-.089*rail+3.44*spot+.42*exp(-fixture*6.));
   }else if(hit.y<.005){
-    vec2 grid=abs(fract(plan/.74)-.5);
-    float seam=1.-smoothstep(.001,.006+px,min(grid.x,grid.y));
-    room=lamp*(.126+.23*exp(-fixture*4.))*(1.-seam*.54);
+    // The projected floor foreshortens much faster than the pane.
+    // Filter the joints in tile coordinates and fade them to their
+    // average coverage instead of leaving a dotted line at a grazing angle.
+    vec2 grid=plan/.74;
+    vec2 grout=abs(fract(grid)-.5);
+    vec2 footprint=clamp(planWidth/.74,vec2(.002),vec2(.6));
+    vec2 seam=(1.-smoothstep(vec2(.003),.006+footprint*.66,grout))*
+      min(vec2(1.),.013/footprint);
+    float tile=hash2(floor(grid+.5)+vec2(shop,8.7));
+    float stone=.113+.018*tile;
+    float floorLight=.127*exp(-fixture*2.7);
+    // Two pairs of display stands leave a clear central aisle.
+    // Give each a contact shadow and a softer band beneath its ledges.
+    float wing=abs(plan.x);
+    vec2 frontDist=max(vec2(0.),abs(vec2(wing-2.41,depth-1.27))-vec2(1.45,.09));
+    vec2 rearDist=max(vec2(0.),abs(vec2(wing-2.565,depth-3.46))-vec2(1.395,.12));
+    float shadow=min(dot(frontDist,frontDist),dot(rearDist,rearDist));
+    float shade=1.-.52*exp(-shadow*62.)-.29*exp(-shadow*5.);
+    shade*=.64+.36*smoothstep(0.,.32,min(6.6-depth,width*.5-wing));
+    // Trace the mirrored ray to the ceiling. Reflections can only
+    // appear if they hit a downlight before reaching a partition.
+    float ceiling=depth+roof/max(.02,-ray.y);
+    float spotU=plan.x+(ceiling-depth)*ray.x;
+    float valid=(1.-smoothstep(6.43,6.6,ceiling))*(1.-smoothstep(4.05,4.25,abs(spotU)));
+    vec2 spotDelta=vec2(mod(spotU+1.05,2.1)-1.05,mod(ceiling,1.9)-.95);
+    float shine=valid*.25*exp(-dot(spotDelta,spotDelta)*11.);
+    room=lamp*(stone+floorLight+shine)*(1.-max(seam.x,seam.y)*.54)*shade;
   }
   // A second island stands behind the display. Its shelf edges, hanging
   // rail and the shop window slide past each other as the car goes by.
@@ -1131,10 +1156,46 @@ if(gcPane.z>.005){
       if(bay.y>2.03)rail=1.;
       float stile=1.-smoothstep(.012,.025+aa,abs(fract(offset-.96)-.5));
       room=mix(room,lamp*vec3(.41,.32,.217),max(rail,max(rack,stile)));
-      room+=lamp*(1.-smoothstep(.0,.051+aa,abs(st.y-.92)))*.32;
+      // The short warm strip under each ledge grazes the display.
+      // Keep shelf labels on the rail, separate from the merchandise.
+      float liner=1.-smoothstep(.0,.051+aa,abs(st.y-.92));
+      float tagU=abs(mod(offset-.96,.725)-.3625);
+      float tagGC=1.-smoothstep(.0,.01+aa,max(tagU-.072,abs(st.y-.036)*pitch-.016));
+      float codeGC=.3+.7*smoothstep(.32,.68,fract(tagU*62.));
+      float letteringGC=(1.-smoothstep(.0,.006+aa,abs(st.y-.036)*pitch-.006))*(1.-smoothstep(.005,.012,px));
+      room=mix(room,lamp*.66*(1.-codeGC*letteringGC),tagGC);
+      room+=lamp*liner*.32;
     }
     if(bay.y<.132)room=metalGC*(.22+.58*step(.048,bay.y));
     room*=.63+.37*smoothstep(.05,1.56,bay.y);
+  }
+  // A solid plinth in front of each rack. At an oblique angle the
+  // exposed end, counter and kick plate occupy different parts of the
+  // image. Cast against their real depths so the aisle remains open.
+  if(depth>1.18 && p.y+1.36*ray.y<.14 && ray.y<-.001){
+    float slopeX=abs(ray.x)<.00001?.00001:ray.x;
+    float toTop=(.132-p.y)/ray.y;
+    float toFloor=-p.y/ray.y;
+    for(int wingIndex=0;wingIndex<2;wingIndex++){
+      float centre=mid+(wingIndex==0?-2.41:2.41);
+      float sideDepth=(centre-p.x)/slopeX;
+      float halfSpan=1.45/abs(slopeX);
+      float entry=max(max(1.18,toTop),sideDepth-halfSpan);
+      float exitDepth=min(min(depth,1.36),min(toFloor,sideDepth+halfSpan));
+      if(entry<exitDepth){
+        vec2 posGC=p+ray*entry;
+        float capGC=step(entry,toTop);
+        float faceGC=step(entry,1.18);
+        float trim=1.-smoothstep(.0,.012+.35*px,abs(posGC.y-.116));
+        vec3 timber=mix(vec3(.24,.17,.109),vec3(.113,.157,.169),v);
+        float gapGC=smoothstep(.031,.041,posGC.y);
+        float bevelGC=1.-smoothstep(.0,.021,abs(entry-1.18));
+        float section=abs(fract((posGC.x-centre)*1.03448+.5)-.5);
+        float jointGC=(1.-smoothstep(.003,.006+px*.5,section))*faceGC;
+        vec3 apronGC=timber*(.12+.55*gapGC)*(.62+.38*faceGC)*(1.-.7*jointGC);
+        room=lamp*mix(apronGC+.082*trim,timber*(.83+.24*bevelGC),capGC);
+      }
+    }
   }
   // Three spun-metal pendants per fitted display. Intersect the actual
   // ceiling and partition before projecting each pair of shades. Keep

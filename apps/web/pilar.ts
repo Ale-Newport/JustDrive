@@ -596,38 +596,58 @@ export function pilarScene(
     const y = pos(blend(x, r, 0.002), blend(z, s, 0.002), bayLip)[1];
     return [46365.48 + x, y, 10128.6 + z];
   };
+  // Measure along the kerb, including spans owned by another sector.
+  // The promenade narrows at its northern end. Project real metres from
+  // the lip rather than squeezing the last few courses to fit the taper.
+  let run = 0;
   for (let i = 1; i < bendRim.length; i++) {
     const [a, c] = bendRim[i - 1],
+      [x, z] = bendRim[i],
+      [h, l] = bendBack[i - 1],
       [u, v] = bendBack[i];
+    const start = run;
+    run += Math.hypot(x - a, z - c);
     if (!own((a + u) / 2, (c + v) / 2)) continue;
     const tile = (j: number, k: number, h = bayLip) => {
       const [x, z] = bendRim[j],
         [r, s] = bendBack[j];
       return pos(blend(x, r, k / 10), blend(z, s, k / 10), h);
     };
+    const d = -Math.hypot(h - a, l - c) / 10,
+      D = -Math.hypot(u - x, v - z) / 10;
     let p = rimTop(bendRim, i - 1),
       q = rimTop(bendRim, i);
     for (let k = 1; k <= 10; k++) {
       const r = tile(i - 1, k),
         s = tile(i, k);
-      const stone =
-        k === 10
-          ? 0xbeb39f
-          : [0xb1aa9c, 0xafa899, 0xada798, 0xb4ad9e][
-              (i * 7 + k * 3 + i * k) % 4
-            ];
-      b.quad(p, q, s, r, stone);
+      const from = b.xyz.length;
+      b.quad(p, q, s, r, k === 10 ? 0xbeb39f : 0xada798);
+      if (b.xyz.length === from + 18)
+        b.pavement.panel(
+          b.xyz.length,
+          -2,
+          start,
+          run,
+          (k - 1) * d,
+          (k - 1) * D,
+          k * d,
+          k * D,
+        );
       p = r;
       q = s;
     }
     b.quad(p, q, tile(i, 10, -0.72), tile(i - 1, 10, -0.72), 0x897d6d);
   }
-  for (const rim of [eastWalk, bendRim])
+  for (const rim of [eastWalk, bendRim]) {
+    let edgeStation = 0;
     for (let i = 1; i < rim.length; i++) {
       const [x, z] = rim[i - 1],
         [u, v] = rim[i];
+      const start = edgeStation;
+      const length = Math.hypot(u - x, v - z);
+      edgeStation += length;
       if (!own((x + u) * 0.5, (z + v) * 0.5)) continue;
-      const tone = i % 3 === 0 ? 0xb7ac94 : 0xc9bea8;
+      const face = b.xyz.length;
       b.quad(
         pos(x, z, -0.06),
         pos(u, v, -0.06),
@@ -635,7 +655,16 @@ export function pilarScene(
         rimTop(rim, i - 1),
         0x897f71,
       );
-      const scale = 0.184 / Math.hypot(u - x, v - z);
+      b.pavement.kerb(
+        face,
+        b.xyz.length,
+        start,
+        edgeStation,
+        -bayLip - 0.06,
+        0,
+        true,
+      );
+      const scale = 0.184 / length;
       const dx = (v - z) * scale,
         dz = (x - u) * scale;
       // Sample the crossfall between the road shoulder and the footpath.
@@ -643,15 +672,27 @@ export function pilarScene(
         t === 0
           ? rimTop(rim, j)
           : pos(rim[j][0] + dx * t, rim[j][1] + dz * t, bayLip + 0.009 * t);
-      for (const k of [0, 0.5])
+      for (const k of [0, 0.5]) {
+        const top = b.xyz.length;
         b.quad(
           cap(i - 1, k),
           cap(i, k),
           cap(i, k + 0.5),
           cap(i - 1, k + 0.5),
-          tone,
+          0xc9bea8,
         );
+        b.pavement.kerb(
+          top,
+          b.xyz.length,
+          start,
+          edgeStation,
+          k * 0.184,
+          (k + 0.5) * 0.184,
+          true,
+        );
+      }
     }
+  }
   for (const loop of bayKerbs) {
     const n = loop.length - 1;
     for (let i = 0; i < n; i++) {

@@ -509,6 +509,158 @@ test("Guillermo · un coche en marcha alcanza el segundo paso mientras la person
   assert.equal(count, 144);
 });
 
+type ParkingWalk = (typeof parkingWalks)[number];
+type CarSpec = (typeof cars)[number];
+function approachControl(
+  second: ParkingWalk,
+  spec: CarSpec,
+  wet: boolean,
+  targetSpeed = 1.9,
+) {
+  const { axis } = second;
+  const inbound = net.point(axis.edge - 1, 1),
+    approach = net.point(axis.edge, 0),
+    begin = frame(inbound, axis).u;
+  return function approachStep(car: ReturnType<typeof vehicle>, brake: number) {
+    const station = frame(car, axis).u;
+    const edge = axis.edge - (station < begin ? 1 : 0);
+    const plane = net.contactPlane(car, edge, spec);
+    const rear = at(-spec.staticFront * spec.base, 0, car);
+    const ahead = frame(rear, inbound).u + 3.1;
+    const target = at(ahead, 0, ahead < 0 ? inbound : approach);
+    const d = frame(target, rear);
+    const steer = clamp(
+      Math.atan2(2 * spec.base * d.q, d.u * d.u + d.q * d.q) / spec.steer,
+      -1,
+      1,
+    );
+    const stop = brake > 0;
+    const drive = 1.6 * (targetSpeed - car.v) + plane.grade * 9.81;
+    advance(
+      car,
+      {
+        gas: stop ? 0 : clamp(0.05 + drive / 3.5, 0, 0.4),
+        brake: stop ? brake : clamp(-drive / 6, 0, 1),
+        steer,
+        clutch: 0,
+        hand: false,
+      },
+      plane,
+      wet,
+      true,
+      false,
+      undefined,
+      wet ? 3 : 0,
+    );
+
+    return edge;
+  };
+}
+function stopMargin(
+  start: ReturnType<typeof vehicle>,
+  second: ParkingWalk,
+  spec: CarSpec,
+  approachStep: ReturnType<typeof approachControl>,
+  tick: number,
+  pedal: number,
+) {
+  const { axis } = second;
+  const copy = structuredClone(start);
+  let distance = Infinity;
+  for (let j = 1; j <= 260; j++) {
+    const edge = approachStep(copy, j >= tick ? pedal : 0);
+    const centre = bodyCenter(copy, spec);
+    const yaw = centre.yaw - axis.yaw;
+    const nose =
+      frame(centre, axis).u +
+      0.5 *
+        (spec.length * Math.cos(yaw) + spec.width * Math.abs(Math.sin(yaw)));
+    distance = Math.min(distance, axis.bar[2] - axis.bar[3] / 2 - nose);
+    assert.equal(sackCurb(copy, net.way(edge)[0]), undefined);
+  }
+  assert.ok(Math.abs(copy.v) < 0.01);
+  return distance;
+}
+test("Guillermo · sensibilidad de la frenada en giro a velocidad y masa de la berlina", (t) => {
+  const second = parkingWalks.find((w) => w.axis.edge === 188703)!;
+  const { axis } = second;
+  const inbound = net.point(axis.edge - 1, 1);
+  const begin = frame(inbound, axis).u,
+    turn = inbound.yaw - axis.yaw;
+  const ref = cars[4];
+  const rows = [];
+  for (const extra of [0, 75, 225]) {
+    // Centre each synthetic load at the original CG. Hold total pedal
+    // force fixed, including for the baseline with no additional mass.
+    const mass = ref.mass + extra;
+    const spec = { ...ref, mass, brake: (ref.mass * ref.brake) / mass };
+    const index = cars.push(spec) - 1;
+    try {
+      for (const target of [1.65, 1.9, 2.2])
+        for (const wet of [false, true])
+          for (const offset of [-0.3, 0.3]) {
+            const u =
+              (-11.2 - begin + offset * Math.sin(turn)) / Math.cos(turn);
+            assert.ok(u < 0 && u >= -net.len(axis.edge - 1));
+            const car = vehicle(index, at(u, offset, inbound));
+            car.v = target - 0.05;
+            car.gear = 1;
+            car.rpm = gearRPM(car, 1);
+            for (const tyre of car.tyres) tyre.omega = car.v / spec.wheel;
+            const drive = approachControl(second, spec, wet, target);
+            for (let i = 0; i < 360 && frame(car, axis).u < -8.6; i++) {
+              const edge = drive(car, 0);
+              assert.equal(sackCurb(car, net.way(edge)[0]), undefined);
+            }
+            assert.ok(frame(car, axis).u >= -8.6);
+            const margin = (tick: number) =>
+              stopMargin(car, second, spec, drive, tick, 0.57);
+            // Bracket the change of sign to one physics tick. Sample
+            // either side independently, retaining the state at detection.
+            let earlier = 1,
+              later = 170;
+            assert.ok(margin(earlier) >= 0 && margin(later) < 0);
+            while (later - earlier > 1) {
+              const mid = (later + earlier) >> 1;
+              if (margin(mid) >= 0) earlier = mid;
+              else later = mid;
+            }
+            const prior = margin(earlier),
+              firstOver = margin(later);
+            assert.ok(prior >= 0 && firstOver < 0);
+            assert.ok(
+              margin(earlier - 1) > prior && margin(later + 1) < firstOver,
+            );
+            rows.push({
+              extra,
+              target,
+              wet,
+              offset,
+              speed: car.v,
+              first: later,
+              prior,
+              firstOver,
+            });
+          }
+    } finally {
+      assert.equal(cars.pop(), spec);
+    }
+  }
+  assert.equal(rows.length, 36);
+  for (const a of rows)
+    for (const b of rows) {
+      if (a.offset !== b.offset || a.wet !== b.wet) continue;
+      if (a.extra === b.extra && a.target < b.target) {
+        assert.ok(a.speed < b.speed && a.first > b.first);
+      }
+      if (a.target === b.target && a.extra < b.extra) {
+        assert.ok(a.first >= b.first);
+        if (a.extra === 0 && b.extra === 225) assert.ok(a.first > b.first);
+      }
+    }
+  t.diagnostic(JSON.stringify({ sensitivity: rows }));
+});
+
 // Enter on the preceding link, aiming the rear axle through the corner.
 // The driver sees the pedestrian on the first link and reacts with a delay.
 // No change of pose, tyre speed or steering angle after the start.
@@ -529,7 +681,6 @@ test("Guillermo · frenada con volante desde las curvas de los dos pasillos", (t
       const first = parkingWalks.find((w) => w !== second)!;
       const { axis } = second;
       const inbound = net.point(axis.edge - 1, 1);
-      const approach = net.point(axis.edge, 0);
       const observer = at(13, 0, first.axis);
       const begin = frame(inbound, axis).u;
       const turn = inbound.yaw - axis.yaw;
@@ -561,44 +712,7 @@ test("Guillermo · frenada con volante desde las curvas de los dos pasillos", (t
               reacted = 0,
               margin = Infinity,
               peak = 0;
-            function approachStep(
-              car: ReturnType<typeof vehicle>,
-              brake: number,
-            ) {
-              const station = frame(car, axis).u;
-              const edge = axis.edge - (station < begin ? 1 : 0);
-              const plane = net.contactPlane(car, edge, spec);
-              const rear = at(-spec.staticFront * spec.base, 0, car);
-              const ahead = frame(rear, inbound).u + 3.1;
-              const target = at(ahead, 0, ahead < 0 ? inbound : approach);
-              const d = frame(target, rear);
-              const steer = clamp(
-                Math.atan2(2 * spec.base * d.q, d.u * d.u + d.q * d.q) /
-                  spec.steer,
-                -1,
-                1,
-              );
-              const stop = brake > 0;
-              const drive = 1.6 * (1.9 - car.v) + plane.grade * 9.81;
-              advance(
-                car,
-                {
-                  gas: stop ? 0 : clamp(0.05 + drive / 3.5, 0, 0.4),
-                  brake: stop ? brake : clamp(-drive / 6, 0, 1),
-                  steer,
-                  clutch: 0,
-                  hand: false,
-                },
-                plane,
-                wet,
-                true,
-                false,
-                undefined,
-                wet ? 3 : 0,
-              );
-
-              return edge;
-            }
+            const approachStep = approachControl(second, spec, wet);
             // Branch off from the exact first state inside the reaction zone.
             // Retain every wheel's angular velocity and the entire drivetrain.
             function threshold() {
@@ -609,24 +723,14 @@ test("Guillermo · frenada con volante desde las curvas de los dos pasillos", (t
                   prior = Infinity,
                   firstOver = 0;
                 for (let tick = 72; tick <= 111; tick++) {
-                  const copy = structuredClone(start);
-                  let distance = Infinity;
-                  for (let j = 1; j <= 260; j++) {
-                    const edge = approachStep(copy, j >= tick ? pedal : 0);
-                    const centre = bodyCenter(copy, spec);
-                    const yaw = centre.yaw - axis.yaw;
-                    const nose =
-                      frame(centre, axis).u +
-                      0.5 *
-                        (spec.length * Math.cos(yaw) +
-                          spec.width * Math.abs(Math.sin(yaw)));
-                    distance = Math.min(
-                      distance,
-                      axis.bar[2] - axis.bar[3] / 2 - nose,
-                    );
-                    assert.equal(sackCurb(copy, net.way(edge)[0]), undefined);
-                  }
-                  assert.ok(Math.abs(copy.v) < 0.01);
+                  const distance = stopMargin(
+                    start,
+                    second,
+                    spec,
+                    approachStep,
+                    tick,
+                    pedal,
+                  );
                   assert.ok(
                     distance <= last + 0.0001,
                     JSON.stringify({ pedal, tick, distance, last }),

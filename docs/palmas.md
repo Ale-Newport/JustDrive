@@ -1116,6 +1116,18 @@ Se ha prolongado la acera interior junto a los tramos 188703 y 188704. Sus cuatr
 
 Los [ensayos de paso y apoyo](pruebas.md#peatón-y-rebajes-en-los-pasillos-de-guillermo) comprueban la marcha en los dos sentidos y la altura del pavimento. El desnivel de 1,68 m entre las dos posiciones de espera proviene del terreno del simulador. La ortofoto no permite confirmar la pendiente ni la presencia de escalones.
 
+### Paseo exterior de Guillermo y escaparates de Felo Monzón
+
+![Pavimento y juntas de los bordillos en la curva de Guillermo, visto desde el lado del talud](media/guillermo-acera-56.jpg)
+
+En la [curva del aparcamiento](#curva-de-guillermo-santana-rivero-desde-el-aparcamiento), las juntas de la acera del solar siguen el bordillo a lo largo de 71,36 m. El recorrido en el exterior es más largo que los 67,03 m del eje. En el modelo se usan losas de 40 cm y se recorta la última hilada cuando la acera se estrecha. Las 224 secciones guardan la distancia acumulada aunque cambie el sector que las dibuja. La cara vertical y las dos franjas superiores de cada bordillo comparten las juntas, el desgaste del canto y las manchas de humedad en ambas aceras. Las dimensiones de las piezas y los acabados son estimaciones visuales.
+
+| Entrada en Felo Monzón | Galería sur con lluvia |
+|---|---|
+| [![Puertas y expositor con el reflejo del arbolado](media/felo-entrada-56.jpg)](media/felo-entrada-56.jpg) | [![Librería de la galería sur por la noche](media/felo-sur-56.jpg)](media/felo-sur-56.jpg) |
+
+En Siete Palmas, los expositores delanteros de [la galería](../apps/web/mall.ts) tienen zócalos con frentes, tapas y laterales que se ven de forma distinta al pasar. El suelo recibe sombra bajo ambas filas, pierde luz junto a las divisiones y refleja los focos del techo según el ángulo de visión. El ancho de las juntas se filtra en el plano del suelo para reducir el punteado. Las baldas de libros y cerámica llevan etiquetas. Son interiores simulados a través del cristal. La distribución, las marcas y los materiales siguen pendientes de contraste local.
+
 ### Curva de Guillermo Santana Rivero desde el aparcamiento
 
 ![Curva en sentido al paso del parque, con la línea central entre las dos hileras de palmeras](media/guillermo-paseo-55.jpg)
