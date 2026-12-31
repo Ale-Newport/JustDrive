@@ -1523,7 +1523,12 @@ export class View {
       undefined,
       bank,
       limited,
-      world.reflection.lead(passInterval, probe, car.v, limited),
+      world.reflection.lead(
+        passInterval,
+        probe === false && !!this.reflections?.due(t + passInterval),
+        car.v,
+        limited,
+      ),
     );
     this.stage?.("mirrors");
     this.scan =
@@ -1559,7 +1564,13 @@ export class View {
         mode === 1 && this.focus === undefined
           ? (onScreen[s.mirrorHud] ?? [])
           : [],
-        world.reflection?.mirrorLead(t, passInterval, probe, limited),
+        world.reflection?.mirrorLead(
+          t,
+          passInterval,
+          probe,
+          limited,
+          !!this.reflections?.due(t + 2 * passInterval),
+        ),
       );
       const displays = this.instrumentsDue.due(t, this.lastMirror, !!this.scan);
       this.lastMirror = t;

@@ -534,21 +534,15 @@ export class WetReflection {
     return this.quality === 2 ? (limited ? 0.046 : 0.032) : 0.065;
   }
 
-  // At high refresh rates an environment face normally lands every
-  // second physics tick. Move the road reflection one tick earlier to
-  // split the pair, without relaxing any camera invalidation thresholds.
-  lead(
-    dt: number,
-    probe: boolean | undefined,
-    speed: number,
-    limited: boolean,
-  ) {
+  // Only anticipate a clash, never every empty slot. At 60 Hz
+  // this offsets the two 30 Hz cameras by a full display interval.
+  lead(dt: number, nextFace: boolean, speed: number, limited: boolean) {
     return this.quality === 2 &&
       !limited &&
       Math.abs(speed) >= 0.1 &&
-      probe === false &&
+      nextFace &&
       dt > 0 &&
-      dt <= 0.009
+      dt <= 0.018
       ? dt
       : 0;
   }
@@ -557,6 +551,7 @@ export class WetReflection {
     dt: number,
     probe: boolean | undefined,
     limited: boolean,
+    faceWithinTwo: boolean,
   ) {
     if (dt < 0 || dt > 0.018 || this.quality !== 2 || limited) return 0;
     // At 120 Hz the compositor can present the same physics tick twice
@@ -566,6 +561,10 @@ export class WetReflection {
     if (dt === 0)
       return t > 0 && this.updated >= 0 && probe === false ? 2 * step : 0;
     if (this.updated === t) return 0;
+    // At walking pace the next cube face is still four ticks away.
+    // Leave this one alone. The following two slots can cover a pane
+    // and a road update, in either order.
+    if (probe && !faceWithinTwo && dt <= 0.009) return 0;
     if (!probe && dt <= 0.009) return 2 * dt;
     // A missed tick can bring both the road and cube due together.
     // Anticipate one mirror only when the road is within that window.

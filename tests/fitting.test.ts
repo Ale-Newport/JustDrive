@@ -420,90 +420,161 @@ test("Retrovisores · alterna las pasadas manteniendo el período máximo y cubr
   }
 });
 
+test("Panorama · aceleración, marcha lenta, túnel y salto de posición descartan las caras incompatibles", () => {
+  const cube = new StreetReflections(2, true);
+  const faces: number[] = [];
+  const gl = {
+    shadowMap: { autoUpdate: true },
+    getRenderTarget: () => null,
+    setRenderTarget: (_target: unknown, index: number) => {
+      if (index !== undefined) faces.push(index);
+    },
+    render: () => {},
+  } as unknown as T.WebGLRenderer;
+  const scene = new T.Scene(),
+    root = new T.Group(),
+    body = new T.Group();
+  const take = (time: number, speed: number, covered = false) =>
+    cube.render(gl, scene, root, body, time, speed, covered);
+  for (let i = 0; i < 6; i++) assert.ok(take(0, 1));
+  assert.deepEqual(faces, [0, 1, 2, 3, 4, 5]);
+  assert.equal(take(0.017, 1.9), false);
+  assert.equal(take(0.018, 2.1), true);
+  assert.equal(take(0.035, 1.9), true);
+  assert.equal(take(0.052, 1.6), false);
+  assert.equal(take(0.067, 1.6), true);
+  assert.equal(take(0.068, 1.6, true), true);
+  assert.deepEqual(faces.slice(6), [0, 1, 2, 0]);
+  for (let i = 1; i < 6; i++) take(0.068, 1.6, true);
+  assert.equal(take(0.085, 1.6, true), true);
+  assert.equal(take(0.085, 1.6), true);
+  for (let i = 1; i < 6; i++) take(0.085, 1.6);
+  assert.equal(take(0.12, 1.6), true);
+  root.position.x = 80;
+  assert.equal(take(0.12, 1.6), true);
+  assert.equal(take(0.12, 1.6), true);
+  assert.equal(take(0.1, 1.6), true);
+  assert.deepEqual(faces.slice(-4), [0, 0, 1, 0]);
+  cube.dispose();
+});
+
 test("Al alternar calzada, carrocería y espejos se mantiene el plazo de cada imagen incluso al saltar fotogramas", (t) => {
   for (const hz of [60, 120, 90, 144, 30])
-    for (const cadence of ["regular", "stalls", "repeated"]) {
-      if (cadence === "repeated" && hz !== 120) continue;
-      const { cam, updates } = mirrorRig(),
-        wet = new WetReflection(2),
-        cube = new StreetReflections(2, true);
-      const gl = {
-        shadowMap: { autoUpdate: true },
-        getRenderTarget: () => null,
-        setRenderTarget: () => {},
-        render: () => {},
-      } as unknown as T.WebGLRenderer;
-      const scene = new T.Scene(),
-        root = new T.Group(),
-        body = new T.Group();
-      cam.position.y = 1.3;
-      cam.updateMatrixWorld();
-      let last = -1,
-        road = -1,
-        face = -1,
-        tick = 0,
-        overlap = 0,
-        heavy = 0;
-      const seen = new Map<number, number>();
-      const repeated = cadence === "repeated";
-      let paneDraws = 0;
-      for (let i = 0; i < hz * (repeated ? 10 : 5); i++) {
-        if (cadence === "stalls" && i % 37 === 0) tick += 3;
-        if (repeated) tick = (i * 37) % 201 < 15 ? -1 : 0;
-        const time = 1 + Math.floor((i * 120) / hz + tick) / 120;
-        const dt = time - last;
-        root.position.x = -time * 4;
-        const probe = cube.render(gl, scene, root, body, time, 4, false);
-        const roadDraw = wet.render(
-          gl,
-          scene,
-          root,
-          cam,
-          time,
-          1,
-          0,
-          0,
-          undefined,
-          0,
-          false,
-          wet.lead(dt, probe, 4, false),
-        );
-        const list = updates.due(
-          cam.projectionMatrix,
-          time,
-          last,
-          0.06,
-          mirrors,
-          wet.mirrorLead(time, dt, probe, false),
-        );
-        if (i > 10) {
-          if (probe && roadDraw) overlap++;
-          if (+probe + +roadDraw + list.length >= 3) heavy++;
+    for (const speed of [4, 1.3, -1.6])
+      for (const cadence of ["regular", "stalls", "repeated"]) {
+        if (cadence === "repeated" && hz !== 120) continue;
+        const { cam, updates } = mirrorRig(),
+          wet = new WetReflection(2),
+          cube = new StreetReflections(2, true);
+        const gl = {
+          shadowMap: { autoUpdate: true },
+          getRenderTarget: () => null,
+          setRenderTarget: () => {},
+          render: () => {},
+        } as unknown as T.WebGLRenderer;
+        const scene = new T.Scene(),
+          root = new T.Group(),
+          body = new T.Group();
+        cam.position.y = 1.3;
+        cam.updateMatrixWorld();
+        let last = -1,
+          road = -1,
+          face = -1,
+          tick = 0,
+          overlap = 0,
+          heavy = 0,
+          pairs = 0,
+          faces = 0,
+          roads = 0;
+        const seen = new Map<number, number>();
+        const repeated = cadence === "repeated";
+        let paneDraws = 0;
+        for (let i = 0; i < hz * (repeated ? 10 : 5); i++) {
+          if (cadence === "stalls" && i % 37 === 0) tick += 3;
+          if (repeated) tick = (i * 37) % 201 < 15 ? -1 : 0;
+          const time = 1 + Math.floor((i * 120) / hz + tick) / 120;
+          const dt = time - last;
+          root.position.x = -time * speed;
+          const probe = cube.render(gl, scene, root, body, time, speed, false);
+          const roadDraw = wet.render(
+            gl,
+            scene,
+            root,
+            cam,
+            time,
+            1,
+            0,
+            0,
+            undefined,
+            0,
+            false,
+            wet.lead(dt, !probe && cube.due(time + dt), speed, false),
+          );
+          const list = updates.due(
+            cam.projectionMatrix,
+            time,
+            last,
+            0.06,
+            mirrors,
+            wet.mirrorLead(time, dt, probe, false, cube.due(time + 2 * dt)),
+          );
+          if (i >= hz) {
+            faces += Number(probe);
+            roads += Number(roadDraw);
+            if (+probe + +roadDraw + list.length > 1) pairs++;
+          }
+          if (i > 10) {
+            if (probe && roadDraw) overlap++;
+            if (+probe + +roadDraw + list.length >= 3) heavy++;
+          }
+          paneDraws += list.length;
+          for (const side of list) {
+            assert.notEqual(seen.get(side), time);
+            seen.set(side, time);
+          }
+          for (const side of mirrors)
+            assert.ok(time - seen.get(side)! < 0.060001);
+          if (roadDraw) road = time;
+          if (probe) face = time;
+          assert.ok(
+            time - road < 0.032001 &&
+              time - face < (Math.abs(speed) < 2 ? 0.031001 : 0.015001),
+          );
+          assert.ok(gl.shadowMap.autoUpdate && body.visible);
+          last = time;
         }
-        paneDraws += list.length;
-        for (const side of list) {
-          assert.notEqual(seen.get(side), time);
-          seen.set(side, time);
+        if (hz === 120 || hz === 60)
+          t.diagnostic(
+            JSON.stringify({
+              hz,
+              speed,
+              cadence,
+              overlap,
+              heavy,
+              paneDraws,
+              faces,
+              roads,
+              pairs,
+            }),
+          );
+        if (cadence === "regular" && hz >= 60) {
+          assert.equal(faces, Math.abs(speed) < 2 ? 120 : 240);
+          assert.equal(roads, 120);
+          if (Math.abs(speed) < 2) {
+            assert.equal(overlap, 0);
+            assert.equal(heavy, 0);
+            if (hz >= 120) assert.equal(pairs, 0);
+          }
         }
-        for (const side of mirrors)
-          assert.ok(time - seen.get(side)! < 0.060001);
-        if (roadDraw) road = time;
-        if (probe) face = time;
-        assert.ok(time - road < 0.032001 && time - face < 0.015001);
-        assert.ok(gl.shadowMap.autoUpdate && body.visible);
-        last = time;
+        if (hz === 120 && cadence === "regular") {
+          assert.equal(overlap, 0);
+          assert.equal(heavy, 0);
+        }
+        if (repeated) {
+          assert.ok(heavy <= 3);
+          assert.ok(paneDraws <= 520);
+        }
+        cube.dispose();
+        wet.dispose();
       }
-      if (hz === 120)
-        t.diagnostic(JSON.stringify({ cadence, overlap, heavy, paneDraws }));
-      if (hz === 120 && cadence === "regular") {
-        assert.equal(overlap, 0);
-        assert.equal(heavy, 0);
-      }
-      if (repeated) {
-        assert.ok(heavy <= 3);
-        assert.ok(paneDraws <= 520);
-      }
-      cube.dispose();
-      wet.dispose();
-    }
 });

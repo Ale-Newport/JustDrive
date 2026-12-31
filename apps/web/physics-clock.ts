@@ -4,8 +4,10 @@
 // Keep the extra step in the accumulator if it has only just become
 // due. Never predict motion or change the duration of a physics step.
 export class PhysicsClock {
-  private remaining = 0;
-  constructor(private readonly step: number) {}
+  constructor(
+    private readonly step: number,
+    private remaining = 0,
+  ) {}
   take(dt: number) {
     if (!(dt > 0)) return 0;
     this.remaining += dt;
@@ -16,7 +18,10 @@ export class PhysicsClock {
     if (
       count > 1 &&
       Math.abs(dt - (count - 1) * h) < 0.5 * h &&
-      this.remaining - count * h < 0.0005
+      // A late 120 Hz presentation can be followed by an early one
+      // (10.4 and 6.3 ms). Keep the second step available for it.
+      // At slower cadences retain the tighter rounding tolerance.
+      this.remaining - count * h < (count === 2 ? 0.00225 : 0.0005)
     )
       count--;
     this.remaining -= count * h;

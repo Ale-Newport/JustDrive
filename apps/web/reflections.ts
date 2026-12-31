@@ -9,6 +9,15 @@ export class StreetReflections {
   private face = 0;
   private origin = new T.Vector3();
   private last = -1;
+  private period = 0;
+  private inTunnel = false;
+  private crawling = false;
+
+  // The wet-road camera can use an earlier slot if its next update
+  // would otherwise coincide with a face of the environment cube.
+  due(t: number) {
+    return t - this.last >= this.period;
+  }
   private street = new T.Uniform<T.CubeTexture | null>(null);
   private strength = new T.Uniform(0);
   private location = new T.Uniform(new T.Vector3());
@@ -94,21 +103,29 @@ export class StreetReflections {
     tunnel: boolean,
     limited = false,
   ) {
-    const interval =
-      Math.abs(speed) < 0.1
+    const v = Math.abs(speed);
+    // At walking pace the driver moves at most 40 cm during six
+    // faces at 30 Hz. Keep full resolution, and a hysteresis band
+    // around the change of cadence. Restore fast capture in tunnels.
+    this.crawling = v < (this.crawling ? 2 : 1.7);
+    this.period =
+      v < 0.1
         ? 0.085
-        : this.quality === 2 && !limited
+        : this.quality === 2 && !limited && (tunnel || !this.crawling)
           ? 0.015
           : 0.031;
-    if (this.strength.value && t >= this.last && t - this.last < interval)
-      return false;
+    // Invalidate before throttling. Otherwise a seek at constant time
+    // could expose the old cubemap, or mix indoor and outdoor faces.
     if (
       t < this.last ||
+      tunnel !== this.inTunnel ||
       root.position.distanceToSquared(this.origin) > 50 ** 2
     ) {
       this.face = 0;
       this.strength.value = this.display.value = 0;
     }
+    this.inTunnel = tunnel;
+    if (this.strength.value && !this.due(t)) return false;
     this.last = t;
     // The local origin follows the driver. Capture a coherent panorama around
     // the same world point across all six frames, including a change in grade.

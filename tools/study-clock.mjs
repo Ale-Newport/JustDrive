@@ -1,4 +1,4 @@
-// node --import tsx tools/study-clock.mjs [--replay] log1 log2 ...
+// node --import tsx tools/study-clock.mjs [--replay|--from-half-ms] log1 log2 ...
 // Only use --replay on the historical floor accumulator. Infer its
 // fractional step at the start of the trace from the complete sequence.
 // Reject ambiguous clocks unless the baseline can be reconstructed.
@@ -7,8 +7,16 @@ import { basename } from "node:path";
 import assert from "node:assert/strict";
 import { PhysicsClock } from "../apps/web/physics-clock.ts";
 import { step } from "../core/vehicle.ts";
-const replay = process.argv.includes("--replay");
-const files = process.argv.slice(2).filter((s) => s !== "--replay");
+const held = process.argv.includes("--from-half-ms");
+const replay = held || process.argv.includes("--replay");
+const files = process.argv
+  .slice(2)
+  .filter((s) => s !== "--replay" && s !== "--from-half-ms");
+function allowance(count, dt) {
+  return held && count > 1 && Math.abs(dt - (count - 1) * step) < step * 0.5
+    ? 0.0005
+    : 0;
+}
 assert.ok(files.length, "Faltan registros --trace-clock");
 function analyse(name, { launch, passes }) {
   const { timing, frames, wetAndProbe, threeOrMore } = passes;
@@ -16,7 +24,7 @@ function analyse(name, { launch, passes }) {
   const dt = [],
     ticks = [];
   let lo = 0,
-    hi = step,
+    hi = step + (held ? 0.0005 : 0),
     skew = 0;
   for (let i = 1; i < timing.length; i++) {
     const [t, n] = timing[i],
@@ -26,8 +34,10 @@ function analyse(name, { launch, passes }) {
     dt.push(delta);
     ticks.push(n - m);
     skew += delta - (n - m) * step;
-    lo = Math.max(lo, -skew);
-    hi = Math.min(hi, step - skew);
+    // Delaying the nth step shifts the lower bound. Delaying the
+    // (n+1)th step shifts the upper bound by the same rule.
+    lo = Math.max(lo, allowance(n - m, delta) - skew);
+    hi = Math.min(hi, step + allowance(n - m + 1, delta) - skew);
   }
   function report(steps) {
     let repeats = 0,
@@ -77,19 +87,19 @@ function analyse(name, { launch, passes }) {
     let acc = start;
     const baseline = dt.map((d) => {
       acc += d;
-      const n = Math.floor(acc / step);
+      let n = Math.floor(acc / step);
+      if (acc - n * step < allowance(n, d)) n--;
       acc -= n * step;
       return n;
     });
     assert.deepEqual(baseline, ticks);
-    const clock = new PhysicsClock(step);
-    clock.take(start);
+    const clock = new PhysicsClock(step, start);
     let elapsed = start,
       lagMax = 0;
     const next = dt.map((d) => {
       const n = clock.take(d);
       elapsed += d - n * step;
-      assert.ok(elapsed >= -1e-8 && elapsed < step + 0.000501);
+      assert.ok(elapsed >= -1e-8 && elapsed < step + 0.002251);
       lagMax = Math.max(lagMax, elapsed);
       return n;
     });

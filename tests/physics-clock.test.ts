@@ -43,10 +43,25 @@ test("Reloj de conducción · a distintas frecuencias y con pausas no adelanta e
       assert.ok(Number.isInteger(n) && n >= 0);
       steps += n;
       const lag = elapsed - steps * step;
-      assert.ok(lag >= -1e-8 && lag < step + 0.000501);
+      assert.ok(lag >= -1e-8 && lag < step + 0.002251);
       if (i % 71 === 0) assert.equal(clock.take(-0.01), 0);
     }
   }
+});
+
+test("Reloj de conducción · amortigua las parejas largas y cortas de 120 Hz sin recortar el tiempo", () => {
+  const clock = new PhysicsClock(step);
+  let count = 0;
+  // Summed over the triple, these are exactly 25 ms.
+  for (let i = 0; i < 2000; i++) {
+    for (const dt of [0.0063, 0.0104, 0.0083]) {
+      const ticks = clock.take(dt);
+      assert.equal(ticks, count === 0 && i === 0 && dt === 0.0063 ? 0 : 1);
+      count += ticks;
+    }
+  }
+  assert.equal(count, 5999);
+  assert.equal(count + clock.take(0.0255), 6003);
 });
 
 test("Reloj de conducción · recupera el paso pendiente tras una parada larga sin cambiar la física", () => {
