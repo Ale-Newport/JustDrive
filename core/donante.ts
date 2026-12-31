@@ -29,7 +29,10 @@ export function aisleTrim(i: number, l: number) {
   if (i === 76363 || i === 56631 || i === 56632 || i === 188711)
     return { start: 0, end: 0 };
   if (i === 76364 || i === 76365 || i === 224649) return { start: 0, end: 0 };
-  if (i === 76366) return { start: paseoEnd, end: l };
+  // The cut now joins the curved centreline and both palm walks.
+  if (i === 76366) return { start: paseoEnd, end: paseoEnd };
+  if (i >= 76367 && i <= 76371) return { start: 0, end: 0 };
+  if (i === 76372) return { start: 24, end: l };
   if (i === 224648) return { start: 0, end: accessEnd };
   if (aisleLink(i)) return { start: 0, end: 0 };
   if (i === 56668) return { start: 0, end: 34 };

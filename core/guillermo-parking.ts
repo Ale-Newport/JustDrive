@@ -1,5 +1,6 @@
 import east from "./guillermo-bays.json";
 import survey from "./guillermo-parking.json";
+import { paseoJoin } from "./guillermo.ts";
 import { at, frame } from "./light-frame.ts";
 import { blend, ease } from "./profile.ts";
 import type { Parked } from "./parking.ts";
@@ -296,28 +297,85 @@ for (const [i, p] of eastDividers.entries()) {
     index,
   });
 }
+// Guillermo, way 190433498. Interpolate the routing nodes with shared
+// tangents. Use one normal for both kerbs, the carriageway and the paint.
+// Keep the original tangents at each cut. The rear edge is estimated
+// under the palm crowns and tapers to 2.1 m past the last tree.
+const alongBend = (u: number): Pair => {
+  const p = at(u, 0, { x: 62.1, z: 85.1, yaw: Math.atan2(32.1, -14.5) });
+  return eastLocal(p.x, p.z);
+};
+const axis: Pair[] = [
+  paseoJoin(0),
+  eastLocal(52.5, 50.8),
+  eastLocal(57.7, 55.3),
+  eastLocal(62.1, 61.7),
+  eastLocal(64.1, 69.5),
+  eastLocal(64, 76.4),
+  eastLocal(62.1, 85.1),
+  alongBend(8),
+  alongBend(20.5),
+  alongBend(24),
+];
+const bearings = axis
+  .slice(1)
+  .map(([x, z], i) => Math.atan2(z - axis[i][1], x - axis[i][0]));
+const heading = (i: number) =>
+  ((bearings[i - 1] ?? bearings[i]) + (bearings[i] ?? bearings[i - 1])) * 0.5;
+export const bendRim: Pair[] = [],
+  bendBack: Pair[] = [],
+  bendInside: Pair[] = [];
+export const bendPaint: Mark[] = [];
+let prior: Pair | undefined;
+for (let i = 1; i < axis.length; i++) {
+  const [x, z] = axis[i - 1],
+    [u, v] = axis[i];
+  const l = Math.hypot(u - x, v - z),
+    n = Math.ceil(l / 0.305);
+  const a = heading(i - 1),
+    b = heading(i);
+  for (let j = i === 1 ? 0 : 1; j <= n; j++) {
+    const t = j / n;
+    const cubic = (from: number, to: number, da: number, db: number): Pair => {
+      const c = l * da,
+        d = 3 * (to - from) - 2 * c - l * db,
+        e = 2 * (from - to) + c + l * db;
+      return [from + t * (c + t * (d + t * e)), c + t * (2 * d + 3 * t * e)];
+    };
+    const [X, dx] = cubic(x, u, Math.cos(a), Math.cos(b)),
+      [Z, dz] = cubic(z, v, Math.sin(a), Math.sin(b));
+    const r = Math.hypot(dx, dz);
+    const edge = (q: number): Pair =>
+      j === 0 ? paseoJoin(q) : [X - (q * dz) / r, Z + (q * dx) / r];
+    bendRim.push(edge(-3.12));
+    bendInside.push(edge(3.12));
+    bendBack.push(
+      edge(
+        i === 1
+          ? -8.1 - 0.35 * t
+          : i === axis.length - 1
+            ? -8.45 + 3.23 * t
+            : -8.45,
+      ),
+    );
+    const mid: Pair = [X, Z];
+    if (prior) bendPaint.push({ a: prior, b: mid, width: 0.15 });
+    prior = mid;
+  }
+}
+
 // Return the pavement around the ends of the row. The western face is
 // the wheel stop. The eastern one follows the bend of Guillermo.
 const outline: Pair[] = [
   ...eastDividers.map((p) => local(p, endOfBay)),
-  ...[
-    [45.87, 104.97],
-    [46.25, 105.31],
-    [47.463, 104.823],
-    [49.377, 105.688],
-    // Offset of the centreline at way 190433498, ending at the island.
-    [59.122, 84.114],
-    [60.885, 76.041],
-    [60.974, 69.871],
-    [59.215, 63.011],
-    [55.356, 57.397],
-    [50.585, 53.269],
-    [47.09, 50.85],
-    [42.62, 52.021],
-    [42.46, 53.35],
-    [43.8, 58.19],
-    [48.17, 56.56],
-  ].map(([x, z]) => eastLocal(x, z)),
+  eastLocal(45.87, 104.97),
+  eastLocal(46.25, 105.31),
+  eastLocal(47.463, 104.823),
+  ...bendInside.slice().reverse(),
+  eastLocal(42.62, 52.021),
+  eastLocal(42.46, 53.35),
+  eastLocal(43.8, 58.19),
+  eastLocal(48.17, 56.56),
 ];
 export const eastWalk: Pair[] = [];
 for (let i = 0; i < outline.length; i++) {

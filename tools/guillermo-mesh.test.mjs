@@ -54,6 +54,9 @@ test("Guillermo · los centros y los dos bordes de cada franja, el paseo y los d
     assert.equal(samples.curve, 850);
     assert.equal(samples.eastTyres, 40);
     assert.equal(samples.bendTyres, 12);
+    assert.ok(samples.bendRim > 200 && samples.bendPaint > 1900);
+    assert.equal(samples.bendLanes, 4 * samples.bendRim);
+    assert.equal(samples.bendTiles, 2 * samples.bendRim);
     assert.ok(samples.eastPaint > 2300 && samples.eastWalk > 250);
     assert.ok(thresholds[0] > 0.03 && thresholds[1] < 0.08);
     t.diagnostic(

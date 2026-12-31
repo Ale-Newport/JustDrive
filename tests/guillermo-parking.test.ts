@@ -10,6 +10,10 @@ import {
   bayCars,
   bendCars,
   eastWalk,
+  bendRim,
+  bendBack,
+  bendInside,
+  bendPaint,
   eastCars,
   eastDividers,
   eastPaint,
@@ -22,6 +26,7 @@ import {
   pilarContact,
   pilarCars,
 } from "../core/pilar.ts";
+import { paseoJoin } from "../core/guillermo.ts";
 import { reinaSetback } from "../core/reina.ts";
 import { patchGrip, type Patch } from "../core/surface.ts";
 import { SchoolCrossings } from "../core/school-crossings.ts";
@@ -510,6 +515,15 @@ test("Guillermo · un coche en marcha alcanza el segundo paso mientras la person
 test("Guillermo · frenada con volante desde las curvas de los dos pasillos", (t) => {
   const reports = [];
   const neighbours = [...bayCars, ...bendCars, ...eastCars];
+  const failures = [];
+  const thresholds: {
+    wet: boolean;
+    offset: number;
+    pedal: number;
+    first: number;
+    prior: number;
+    firstOver: number;
+  }[] = [];
   for (const delay of [0.25, 0.78])
     for (const second of parkingWalks) {
       const first = parkingWalks.find((w) => w !== second)!;
@@ -524,6 +538,9 @@ test("Guillermo · frenada con volante desde las curvas de los dos pasillos", (t
         people = Infinity,
         parked = Infinity,
         over = 0,
+        exitGap = Infinity,
+        maxExit = 0,
+        maxReverse = 0,
         maxWheel = 0,
         minWheel = Infinity,
         slowest = Infinity;
@@ -544,6 +561,93 @@ test("Guillermo · frenada con volante desde las curvas de los dos pasillos", (t
               reacted = 0,
               margin = Infinity,
               peak = 0;
+            function approachStep(
+              car: ReturnType<typeof vehicle>,
+              brake: number,
+            ) {
+              const station = frame(car, axis).u;
+              const edge = axis.edge - (station < begin ? 1 : 0);
+              const plane = net.contactPlane(car, edge, spec);
+              const rear = at(-spec.staticFront * spec.base, 0, car);
+              const ahead = frame(rear, inbound).u + 3.1;
+              const target = at(ahead, 0, ahead < 0 ? inbound : approach);
+              const d = frame(target, rear);
+              const steer = clamp(
+                Math.atan2(2 * spec.base * d.q, d.u * d.u + d.q * d.q) /
+                  spec.steer,
+                -1,
+                1,
+              );
+              const stop = brake > 0;
+              const drive = 1.6 * (1.9 - car.v) + plane.grade * 9.81;
+              advance(
+                car,
+                {
+                  gas: stop ? 0 : clamp(0.05 + drive / 3.5, 0, 0.4),
+                  brake: stop ? brake : clamp(-drive / 6, 0, 1),
+                  steer,
+                  clutch: 0,
+                  hand: false,
+                },
+                plane,
+                wet,
+                true,
+                false,
+                undefined,
+                wet ? 3 : 0,
+              );
+
+              return edge;
+            }
+            // Branch off from the exact first state inside the reaction zone.
+            // Retain every wheel's angular velocity and the entire drivetrain.
+            function threshold() {
+              const start = structuredClone(car);
+              for (const pedal of [0.4, 0.57, 0.72]) {
+                let last = Infinity,
+                  first = -1,
+                  prior = Infinity,
+                  firstOver = 0;
+                for (let tick = 72; tick <= 111; tick++) {
+                  const copy = structuredClone(start);
+                  let distance = Infinity;
+                  for (let j = 1; j <= 260; j++) {
+                    const edge = approachStep(copy, j >= tick ? pedal : 0);
+                    const centre = bodyCenter(copy, spec);
+                    const yaw = centre.yaw - axis.yaw;
+                    const nose =
+                      frame(centre, axis).u +
+                      0.5 *
+                        (spec.length * Math.cos(yaw) +
+                          spec.width * Math.abs(Math.sin(yaw)));
+                    distance = Math.min(
+                      distance,
+                      axis.bar[2] - axis.bar[3] / 2 - nose,
+                    );
+                    assert.equal(sackCurb(copy, net.way(edge)[0]), undefined);
+                  }
+                  assert.ok(Math.abs(copy.v) < 0.01);
+                  assert.ok(
+                    distance <= last + 0.0001,
+                    JSON.stringify({ pedal, tick, distance, last }),
+                  );
+                  if (distance < 0 && first < 0) {
+                    prior = last;
+                    first = tick;
+                    firstOver = distance;
+                  }
+                  last = distance;
+                }
+                thresholds.push({
+                  wet,
+                  offset,
+                  pedal,
+                  first,
+                  prior,
+                  firstOver,
+                });
+              }
+            }
             for (let n = 0; n < 26 * 30; n++) {
               const centre = bodyCenter(car, spec);
               sim.tick(
@@ -607,38 +711,19 @@ test("Guillermo · frenada con volante desde las curvas de los dos pasillos", (t
               }
               for (let j = 0; j < 1 / (step * 30); j++) {
                 const station = frame(car, axis).u;
-                const edge = axis.edge - (station < begin ? 1 : 0);
-                const plane = net.contactPlane(car, edge, spec);
-                const rear = at(-spec.staticFront * spec.base, 0, car);
-                const ahead = frame(rear, inbound).u + 3.1;
-                const target = at(ahead, 0, ahead < 0 ? inbound : approach);
-                const d = frame(target, rear);
-                const steer = clamp(
-                  Math.atan2(2 * spec.base * d.q, d.u * d.u + d.q * d.q) /
-                    spec.steer,
-                  -1,
-                  1,
-                );
-                if (station >= -8.6) reacted += step;
+                if (station >= -8.6) {
+                  if (
+                    reacted === 0 &&
+                    delay === 0.78 &&
+                    axis.edge === 188703 &&
+                    index === 4
+                  )
+                    threshold();
+                  reacted += step;
+                }
                 const stop = reacted >= delay;
-                const drive = 1.6 * (1.9 - car.v) + plane.grade * 9.81;
                 if (!stop) slowest = Math.min(slowest, car.v);
-                advance(
-                  car,
-                  {
-                    gas: stop ? 0 : clamp(0.05 + drive / 3.5, 0, 0.4),
-                    brake: stop ? 0.57 : clamp(-drive / 6, 0, 1),
-                    steer,
-                    clutch: 0,
-                    hand: false,
-                  },
-                  plane,
-                  wet,
-                  true,
-                  false,
-                  undefined,
-                  wet ? 3 : 0,
-                );
+                const edge = approachStep(car, stop ? 0.57 : 0);
                 peak = Math.max(peak, Math.abs(car.wheel));
                 const hit = sackCurb(car, net.way(edge)[0]);
                 assert.equal(
@@ -662,7 +747,105 @@ test("Guillermo · frenada con volante desde las curvas de los dos pasillos", (t
             );
             minWheel = Math.min(peak, minWheel);
             maxWheel = Math.max(peak, maxWheel);
-            if (margin < 0) over++;
+            if (margin < 0) {
+              over++;
+              failures.push({ index, delay, wet, offset, margin });
+            }
+            // Resume on the same tyres after the person reaches the far kerb.
+            // Sample the next two bends in the order of the driving graph.
+            let exited = false,
+              reverse = 0;
+            const prev = axis.edge - 1;
+            const nearest = (p: { x: number; z: number }) => {
+              let edge = prev,
+                d = Infinity;
+              for (let i = prev; i <= axis.edge + 2; i++) {
+                const next = net.project(p, i).d;
+                if (next < d) {
+                  d = next;
+                  edge = i;
+                }
+              }
+              return edge;
+            };
+            for (let k = 0; k < 12 / step; k++) {
+              const rear = at(-spec.staticFront * spec.base, 0, car);
+              let guide = nearest(rear);
+              let dist = net.project(rear, guide).t * net.len(guide) + 3.1;
+              while (dist > net.len(guide) && guide < axis.edge + 3) {
+                dist -= net.len(guide++);
+              }
+              const d = frame(net.point(guide, dist / net.len(guide)), rear);
+              const steer = clamp(
+                Math.atan2(2 * spec.base * d.q, d.u * d.u + d.q * d.q) /
+                  spec.steer,
+                -1,
+                1,
+              );
+              const edge = nearest(car);
+              const plane = net.contactPlane(car, edge, spec);
+              const drive = 1.6 * (1.9 - car.v) + plane.grade * 9.81;
+              advance(
+                car,
+                {
+                  gas: clamp(0.05 + drive / 3.5, 0, 0.4),
+                  brake: clamp(-drive / 6, 0, 1),
+                  steer,
+                  clutch: 0,
+                  hand: false,
+                },
+                plane,
+                wet,
+                true,
+                false,
+                undefined,
+                wet ? 3 : 0,
+              );
+              if (car.v < 0) reverse -= car.v * step;
+              const hit = sackCurb(car, net.way(edge)[0]);
+              assert.equal(
+                hit,
+                undefined,
+                JSON.stringify({ index, wet, offset, delay, k, edge, hit }),
+              );
+              if (k % 4 === 0) {
+                const centre = bodyCenter(car, spec);
+                for (const other of neighbours) {
+                  if (
+                    Math.abs(other.x - car.x) > 9 ||
+                    Math.abs(other.z - car.z) > 9
+                  )
+                    continue;
+                  exitGap = Math.min(
+                    exitGap,
+                    hullDistance(centre, spec, other, cars[other.index]),
+                  );
+                }
+                const yaw = car.yaw - axis.yaw;
+                const tail =
+                  frame(centre, axis).u -
+                  0.5 *
+                    (spec.length * Math.cos(yaw) +
+                      spec.width * Math.abs(Math.sin(yaw)));
+                if (tail >= 3.3) {
+                  maxExit = Math.max((k + 1) * step, maxExit);
+                  maxReverse = Math.max(maxReverse, reverse);
+                  exited = true;
+                  break;
+                }
+              }
+            }
+            assert.ok(
+              exited,
+              JSON.stringify({
+                index,
+                wet,
+                offset,
+                delay,
+                v: car.v,
+                station: frame(car, axis),
+              }),
+            );
             line = Math.min(line, margin);
             count++;
           }
@@ -676,15 +859,35 @@ test("Guillermo · frenada con volante desde las curvas de los dos pasillos", (t
         parked,
         minWheel,
         maxWheel,
+        exitGap,
+        maxExit,
+        maxReverse,
         slowest,
       });
     }
+  t.diagnostic(JSON.stringify(thresholds));
+  t.diagnostic(JSON.stringify(failures));
+  assert.equal(thresholds.length, 12);
+  for (const { wet, offset, pedal, first, prior, firstOver } of thresholds) {
+    assert.ok(first > 72 && first <= 111 && prior >= 0 && firstOver < 0);
+    if (pedal !== 0.57) continue;
+    const cases = thresholds.filter(
+      (k) => k.wet === wet && k.offset === offset,
+    );
+    assert.deepEqual(
+      cases.map((k) => k.pedal),
+      [0.4, 0.57, 0.72],
+    );
+    assert.ok(cases[0].first < first && first < cases[2].first);
+  }
+  assert.ok(failures.every((f) => f.index === 4));
   t.diagnostic(JSON.stringify(reports));
   for (const r of reports) {
     assert.equal(r.count, 48);
     assert.ok(
       r.people > 3.5 && r.parked > 0.8 && r.minWheel > 0.1 && r.slowest > 1.5,
     );
+    assert.ok(r.exitGap > 0.95 && r.maxExit < 9.5 && r.maxReverse < 0.001);
     if (r.delay < 0.5) assert.ok(r.over === 0 && r.line > 0.8);
     else assert.ok(r.over <= 4 && r.line > -0.05);
   }
@@ -723,6 +926,63 @@ test("Guillermo · contacto del neumático en los separadores de las plazas bajo
       assert.ok(
         hit.nz * Math.cos(axis.yaw) - hit.nx * Math.sin(axis.yaw) > 0.99,
       );
+    }
+  }
+});
+
+test("Guillermo · los dos extremos del paseo exterior empalman sin cerrar la calle y el bordillo responde desde el carril", () => {
+  assert.equal(bendPaint.length, bendRim.length - 1);
+  assert.deepEqual(bendPaint[0].a, paseoJoin(0));
+  assert.deepEqual(bendInside[0], paseoJoin(3.12));
+  assert.deepEqual(bendRim[0], paseoJoin(-3.12));
+  assert.deepEqual(bendBack[0], paseoJoin(-8.1));
+  assert.equal(bendBack.length, bendRim.length);
+  for (const [rim, q] of [
+    [bendRim, -3.12],
+    [bendBack, -5.22],
+    [bendInside, 3.12],
+  ] as const) {
+    const end = pilarPoint(...rim.at(-1)!);
+    assert.ok(distance(end, at(24, q, net.point(76372, 0))) < 0.001);
+  }
+  for (let j = 1; j < bendRim.length; j++) {
+    const a = pilarPoint(...bendRim[j - 1]),
+      b = pilarPoint(...bendRim[j]);
+    const axis = {
+      x: (a.x + b.x) * 0.5,
+      z: (a.z + b.z) * 0.5,
+      yaw: Math.atan2(b.z - a.z, b.x - a.x),
+    };
+    assert.ok(distance(a, b) > 0.1 && distance(a, b) <= 0.401);
+    assert.ok(frame(pilarPoint(...bendBack[j]), axis).q < -2.09);
+    assert.ok(
+      Math.abs(distance(b, pilarPoint(...bendInside[j])) - 6.24) < 0.001,
+    );
+    const stroke = bendPaint[j - 1];
+    const p = pilarPoint(...stroke.a),
+      q = pilarPoint(...stroke.b);
+    const patch: Patch = { height: 0, material: "asphalt" };
+    pilarContact(
+      { x: (p.x + q.x) / 2, z: (p.z + q.z) / 2 },
+      Math.atan2(q.z - p.z, q.x - p.x),
+      patch,
+    );
+    assert.ok(Math.abs(patch.paintShare! - stroke.width / 0.196) < 0.001);
+    if (j % 9) continue;
+    for (const [index, spec] of cars.entries()) {
+      const pose = (q: number) =>
+        vehicle(index, at(-(1 - spec.staticFront) * spec.base, q, axis));
+      const hit = sackCurb(pose(spec.track / 2 + 0.03), 190433498);
+      assert.ok(hit && hit.depth > 0);
+      assert.ok(
+        hit.nz * Math.cos(axis.yaw) - hit.nx * Math.sin(axis.yaw) > 0.94,
+      );
+      // Centre the axles about the station for normal travel through the bend.
+      const centre = vehicle(
+        index,
+        at((spec.staticFront - 0.5) * spec.base, 1.56, axis),
+      );
+      assert.equal(sackCurb(centre, 190433498), undefined);
     }
   }
 });

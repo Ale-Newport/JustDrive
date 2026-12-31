@@ -32,6 +32,10 @@ import {
   bayKerbs,
   bayLip,
   eastWalk,
+  bendRim,
+  bendBack,
+  bendInside,
+  bendPaint,
   parkingWalks,
   parkingRamps,
   parkingDeck,
@@ -552,33 +556,102 @@ export function pilarScene(
   }
   for (const bay of parkingPaving) surface(bay, road, -0.006);
   surface(eastPaving, 0xaaa79f, bayLip);
-  for (let i = 1; i < eastWalk.length; i++) {
-    const [x, z] = eastWalk[i - 1],
-      [u, v] = eastWalk[i];
-    if (!own((x + u) * 0.5, (z + v) * 0.5)) continue;
-    const tone = i % 3 === 0 ? 0xb7ac94 : 0xc9bea8;
-    b.quad(
-      pos(x, z, -0.06),
-      pos(u, v, -0.06),
-      pos(u, v, bayLip),
-      pos(x, z, bayLip),
-      0x897f71,
-    );
-    const scale = 0.184 / Math.hypot(u - x, v - z);
-    const dx = (v - z) * scale,
-      dz = (x - u) * scale;
-    // Sample the crossfall between the road shoulder and the footpath.
-    const cap = (a: number, c: number, t: number) =>
-      pos(a + dx * t, c + dz * t, bayLip + 0.009 * t);
-    for (const k of [0, 0.5])
+  // Keep the wear pattern continuous on the two lanes through the bend.
+  let station = 0;
+  for (const [j, { a, b: end }] of bendPaint.entries()) {
+    const last = station;
+    station += Math.hypot(end[0] - a[0], end[1] - a[1]);
+    if (!own((a[0] + end[0]) * 0.5, (a[1] + end[1]) * 0.5)) continue;
+    const sample = (i: number, k: number) => {
+      const [x, z] = bendRim[i],
+        [u, v] = bendInside[i];
+      return pos(blend(x, u, k / 6), blend(z, v, k / 6));
+    };
+    for (let k = 0; k < 6; k++) {
       b.quad(
-        cap(x, z, k),
-        cap(u, v, k),
-        cap(u, v, k + 0.5),
-        cap(x, z, k + 0.5),
-        tone,
+        sample(j, k),
+        sample(j + 1, k),
+        sample(j + 1, k + 1),
+        sample(j, k + 1),
+        road,
       );
+      b.pavement.lane(
+        b.xyz.length,
+        3.12,
+        last,
+        station,
+        k * 1.04,
+        (k + 1) * 1.04,
+      );
+    }
   }
+  // Continue the park promenade across the sector seam. Sample the
+  // crossfall under each course of paving and close the bank behind it.
+  // At exactly 3.12 m an ulp can switch the height sampler from
+  // asphalt to verge. Take the slab height just inside the paving.
+  const rimTop = (rim: Pair[], j: number): V => {
+    const [x, z] = rim[j];
+    if (rim !== bendRim) return pos(x, z, bayLip);
+    const [r, s] = bendBack[j];
+    const y = pos(blend(x, r, 0.002), blend(z, s, 0.002), bayLip)[1];
+    return [46365.48 + x, y, 10128.6 + z];
+  };
+  for (let i = 1; i < bendRim.length; i++) {
+    const [a, c] = bendRim[i - 1],
+      [u, v] = bendBack[i];
+    if (!own((a + u) / 2, (c + v) / 2)) continue;
+    const tile = (j: number, k: number, h = bayLip) => {
+      const [x, z] = bendRim[j],
+        [r, s] = bendBack[j];
+      return pos(blend(x, r, k / 10), blend(z, s, k / 10), h);
+    };
+    let p = rimTop(bendRim, i - 1),
+      q = rimTop(bendRim, i);
+    for (let k = 1; k <= 10; k++) {
+      const r = tile(i - 1, k),
+        s = tile(i, k);
+      const stone =
+        k === 10
+          ? 0xbeb39f
+          : [0xb1aa9c, 0xafa899, 0xada798, 0xb4ad9e][
+              (i * 7 + k * 3 + i * k) % 4
+            ];
+      b.quad(p, q, s, r, stone);
+      p = r;
+      q = s;
+    }
+    b.quad(p, q, tile(i, 10, -0.72), tile(i - 1, 10, -0.72), 0x897d6d);
+  }
+  for (const rim of [eastWalk, bendRim])
+    for (let i = 1; i < rim.length; i++) {
+      const [x, z] = rim[i - 1],
+        [u, v] = rim[i];
+      if (!own((x + u) * 0.5, (z + v) * 0.5)) continue;
+      const tone = i % 3 === 0 ? 0xb7ac94 : 0xc9bea8;
+      b.quad(
+        pos(x, z, -0.06),
+        pos(u, v, -0.06),
+        rimTop(rim, i),
+        rimTop(rim, i - 1),
+        0x897f71,
+      );
+      const scale = 0.184 / Math.hypot(u - x, v - z);
+      const dx = (v - z) * scale,
+        dz = (x - u) * scale;
+      // Sample the crossfall between the road shoulder and the footpath.
+      const cap = (j: number, t: number) =>
+        t === 0
+          ? rimTop(rim, j)
+          : pos(rim[j][0] + dx * t, rim[j][1] + dz * t, bayLip + 0.009 * t);
+      for (const k of [0, 0.5])
+        b.quad(
+          cap(i - 1, k),
+          cap(i, k),
+          cap(i, k + 0.5),
+          cap(i - 1, k + 0.5),
+          tone,
+        );
+    }
   for (const loop of bayKerbs) {
     const n = loop.length - 1;
     for (let i = 0; i < n; i++) {
@@ -732,6 +805,13 @@ export function pilarScene(
       if (k === 0 && x < -109) depth = 1.82;
       if (k === 0 && x > 87 && z > 49) depth = 1.79;
       if (k === 2 && x < 7.6 && z > 10.23) depth = 1.36;
+      // Square the last slab to the new cross-section. Extending
+      // the incoming tangent would overlap the first row of tiles.
+      if (k === 1 && i === line.length - 1) {
+        const corner = (s: number, h = 0) =>
+          pos(...paseoJoin(-3.12 - s), bayLip + h);
+        return { corner, depth };
+      }
       const corner = (s: number, h = 0) =>
         pos(
           x + ((u + U) * s) / d,

@@ -71,9 +71,13 @@ export function pilarPalm(id: number) {
   }
   // Existing mapped trees along Guillermo beyond the crossing and in
   // the access island. Crown size and height are visual approximations.
-  if ((id >= 7395805635 && id <= 7395805638) || id === 11188997286) {
+  if ((id >= 7395805635 && id <= 7395805644) || id === 11188997286) {
     const radius =
-      id === 11188997286 ? 2.3 : [2.78, 3.02, 3.44, 2.91][id - 7395805635];
+      id === 11188997286
+        ? 2.3
+        : [2.78, 3.02, 3.44, 2.91, 3.37, 2.88, 2.61, 2.48, 3.21, 2.96][
+            id - 7395805635
+          ];
     return { height: 3.12 + radius, radius, ...palmShadow(radius) };
   }
   // Four crown silhouettes in the latest flight. The tree species,

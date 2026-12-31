@@ -11,6 +11,9 @@ import {
   bayPaint,
   eastPaint,
   eastWalk,
+  bendRim,
+  bendPaint,
+  bendBack,
   eastCars,
   bendCars,
   parkingLink,
@@ -26,7 +29,7 @@ export function checkGuillermo(world, net) {
   const { check, samples, gaps, errors } = meshProbe(
     world,
     46436,
-    46512,
+    46527,
     10170,
     10280,
     true,
@@ -46,6 +49,7 @@ export function checkGuillermo(world, net) {
     ...parkingStrokes,
     ...bayPaint,
     ...eastPaint,
+    ...bendPaint,
   ].entries()) {
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const n = Math.ceil(length / 0.13);
@@ -60,29 +64,65 @@ export function checkGuillermo(world, net) {
         hit(
           p,
           0.016,
-          j >= paseoMarks.length + parkingStrokes.length + bayPaint.length
-            ? "eastPaint"
-            : j >= paseoMarks.length + parkingStrokes.length
-              ? "stalls"
-              : j >= paseoMarks.length
-                ? "aisles"
-                : j < 7
-                  ? "bands"
-                  : "lines",
+          j >=
+            paseoMarks.length +
+              parkingStrokes.length +
+              bayPaint.length +
+              eastPaint.length
+            ? "bendPaint"
+            : j >= paseoMarks.length + parkingStrokes.length + bayPaint.length
+              ? "eastPaint"
+              : j >= paseoMarks.length + parkingStrokes.length
+                ? "stalls"
+                : j >= paseoMarks.length
+                  ? "aisles"
+                  : j < 7
+                    ? "bands"
+                    : "lines",
           0.006,
         );
       }
     }
   }
-  for (const [i, [x, z]] of eastWalk.entries()) {
-    if (!i) continue;
-    const [u, v] = eastWalk[i - 1];
+  for (const { a, b } of bendPaint) {
     const axis = {
-      ...pilarPoint((x + u) / 2, (z + v) / 2),
-      yaw: Math.atan2(z - v, x - u),
+      ...pilarPoint((a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5),
+      yaw: Math.atan2(b[1] - a[1], b[0] - a[0]),
     };
-    hit(at(0, -0.09, axis), bayLip + 0.0045, "eastWalk", 0.012);
+    const edge = net.nearest(axis, 10).edge;
+    for (const lane of [-1.56, 1.56])
+      for (const tyre of [-0.79, 0.79]) {
+        const p = at(0, lane + tyre, axis);
+        check(p, net.roadHeight(p, edge), "bendLanes", 0.024);
+      }
   }
+  for (const rim of [eastWalk, bendRim])
+    for (const [i, [x, z]] of rim.entries()) {
+      if (!i) continue;
+      const [u, v] = rim[i - 1];
+      const axis = {
+        ...pilarPoint((x + u) / 2, (z + v) / 2),
+        yaw: Math.atan2(z - v, x - u),
+      };
+      hit(
+        at(0, -0.09, axis),
+        bayLip + 0.0045,
+        rim === eastWalk ? "eastWalk" : "bendRim",
+        0.012,
+      );
+      if (rim === bendRim) {
+        const [a, b] = bendBack[i - 1],
+          [c, d] = bendBack[i];
+        for (const f of [0.34, 0.78]) {
+          const p = pilarPoint(
+            ((x + u) * (1 - f) + (a + c) * f) * 0.5,
+            ((z + v) * (1 - f) + (b + d) * f) * 0.5,
+          );
+          // The gratings are a separate batch in live sectors.
+          hit(p, bayLip, "bendTiles", world.quality > 0 ? 0.032 : 0.012);
+        }
+      }
+    }
   for (const car of [...eastCars, ...bendCars]) {
     const spec = cars[car.index];
     const edge = net.nearest(car, 14).edge;
