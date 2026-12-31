@@ -510,9 +510,7 @@ export class Network {
       return this.ramp.adjacent(p, this.height(p.x, p.z), Math.abs(i));
     if (this.ramp.north.has(Math.abs(i)))
       return this.ramp.northHeight(p, this.height(p.x, p.z));
-    const road = this.alignment?.road(p.x, p.z, Math.abs(i), () =>
-      this.surfaceHeight(p.x, p.z),
-    );
+    const road = this.alignment?.road(p.x, p.z, Math.abs(i));
     if (road !== undefined) return accessSurface(this, p.x, p.z, road);
     const deck = this.decks.get(Math.abs(i));
     if (!deck) {
@@ -1599,10 +1597,9 @@ export class Network {
           Math.imul((z * 64) | 0, 19349663)) &
           (recentSize - 1));
     if (list[k] === x && list[k + 1] === z) return list[k + 2];
-    const natural = () => this.surfaceHeight(x, z);
-    let h = this.alignment && levels.surface(x, z, natural);
+    let h = this.alignment && levels.surface(x, z);
     if (h === undefined) {
-      h = natural();
+      h = this.surfaceHeight(x, z);
       if (this.alignment || levels.touches(x, z)) h += levels.at(x, z, h);
     }
     if (this.alignment) h = accessSurface(this, x, z, h);

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { net } from "./network-fixture.ts";
-import { disc, radius, solarHorizon } from "../core/horizon.ts";
+import { disc, radius, solarHorizon, viewHorizon } from "../core/horizon.ts";
 import { sunlight } from "../core/daylight.ts";
 import { Ranges } from "../apps/web/horizon.ts";
 test("Ocaso geométrico del disco sobre el mar y en una cresta a 200 m", () => {
@@ -148,4 +148,32 @@ test("Siete Palmas · la sombra de las copas usa el mismo programa al entrar en 
   }
   atlas.dispose();
   shade.map.dispose();
+});
+
+test("Disco solar · se evita recorrer el terreno de noche y la consulta de la cresta conserva el origen", () => {
+  let reads = 0;
+  const groundHeight = (x: number) => {
+    reads++;
+    return x === 4900 ? 25 : 0;
+  };
+  const net = { groundHeight, residentHeight: groundHeight };
+  const p = { x: 5100, z: 1000 },
+    sun = { x: -1, z: 0, altitude: -13 };
+  const dark = viewHorizon(net, p, 5, sun);
+  assert.equal(dark.visible, 0);
+  assert.equal(reads, 0);
+  p.x += 50;
+  sun.x = 1;
+  assert.equal(dark.distance, 200);
+  assert.ok(reads > 0);
+  const once = reads;
+  assert.ok(dark.angle > 5.7);
+  assert.equal(reads, once);
+  for (const eye of [-5, 0, 1.3, 170, 1900])
+    for (const altitude of [-10, -1.3, -0.56, -radius, -0.2, 0, 3, 15]) {
+      const source = { ...sun, altitude };
+      const expected = solarHorizon(net, p, eye, source);
+      const actual = viewHorizon(net, p, eye, source);
+      assert.deepEqual({ ...actual }, expected);
+    }
 });

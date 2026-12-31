@@ -368,41 +368,37 @@ export class WheelWake {
       const id = this.other.keys().next().value!;
       split = (this.other.get(id)!.y + this.cells.get(id)!.y) * 0.5;
     }
-    const pack = (cells: Map<number, Cell>) => {
-      for (const p of cells.values()) {
-        if (
-          Math.abs(p.x - x) >= radius ||
-          Math.abs(p.z - z) >= radius ||
-          Math.abs(p.y - y) >= 8
-        )
-          continue;
-        const u = Math.floor((p.x - x + radius) * perMetre);
-        const v = Math.floor((p.z - z + radius) * perMetre);
-        const k = 4 * (v * gridSize + u);
-        const n = Math.round(255 * this.deficit(p));
-        let upper = p.y > split;
-        if (this.other.size) {
-          const id = key(
-            Math.floor(p.x * perMetre),
-            Math.floor(p.z * perMetre),
-          );
-          const peer = (cells === this.cells ? this.other : this.cells).get(id);
-          if (peer) {
-            // A second crossing can be at an entirely different elevation.
-            // Sort each pair even where both sides fall above the first split.
-            if (second) upper = p.y > peer.y;
-            else if (Math.abs(peer.y - y) < Math.abs(p.y - y)) continue;
-          }
+    // Use the original key at a stacked crossing. Traversing the wet map
+    // directly also avoids materialising an iterator result for each cell.
+    const pack = (p: Cell, id: number, cells: Map<number, Cell>) => {
+      if (
+        Math.abs(p.x - x) >= radius ||
+        Math.abs(p.z - z) >= radius ||
+        Math.abs(p.y - y) >= 8
+      )
+        return;
+      const u = Math.floor((p.x - x + radius) * perMetre);
+      const v = Math.floor((p.z - z + radius) * perMetre);
+      const k = 4 * (v * gridSize + u);
+      const n = Math.round(255 * this.deficit(p));
+      let upper = p.y > split;
+      if (this.other.size) {
+        const peer = (cells === this.cells ? this.other : this.cells).get(id);
+        if (peer) {
+          // A second crossing can be at an entirely different elevation.
+          // Sort each pair even where both sides fall above the first split.
+          if (second) upper = p.y > peer.y;
+          else if (Math.abs(peer.y - y) < Math.abs(p.y - y)) return;
         }
-        const out = upper ? second! : data;
-        out[k] = n;
-        out[k + 1] = Math.round(255 * (0.5 + (p.y - y) / 16));
-        out[k + 2] = 255;
-        count++;
       }
+      const out = upper ? second! : data;
+      out[k] = n;
+      out[k + 1] = Math.round(255 * (0.5 + (p.y - y) / 16));
+      out[k + 2] = 255;
+      count++;
     };
-    pack(this.cells);
-    if (this.other.size) pack(this.other);
+    this.cells.forEach(pack);
+    if (this.other.size) this.other.forEach(pack);
     return count;
   }
 }

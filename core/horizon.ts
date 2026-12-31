@@ -60,3 +60,31 @@ export function solarHorizon(
   const angle = Math.atan(slope) * degrees;
   return { angle, distance, visible: disc(sun.altitude - angle) };
 }
+// The maximum terrain angle includes the tangent to the open sea. Below
+// that lower bound even the top of the disc is hidden. In the night view
+// only a diagnostic reading of the crest needs to walk the entire raster.
+export function viewHorizon(
+  net: Model,
+  p: Point,
+  eye: number,
+  sun: Point & { altitude: number },
+) {
+  const tangent =
+    Math.atan((-2 * Math.sqrt(Math.max(0, eye) * diameter)) / diameter) *
+    degrees;
+  if (sun.altitude - tangent > -radius) return solarHorizon(net, p, eye, sun);
+  // A car moves between the draw and a later diagnostic inspection.
+  const origin = { x: p.x, z: p.z };
+  const light = { x: sun.x, z: sun.z, altitude: sun.altitude };
+  let crest: ReturnType<typeof solarHorizon> | undefined;
+  const sample = () => (crest ??= solarHorizon(net, origin, eye, light));
+  return {
+    visible: 0,
+    get angle() {
+      return sample().angle;
+    },
+    get distance() {
+      return sample().distance;
+    },
+  };
+}

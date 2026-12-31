@@ -972,10 +972,11 @@ export class Levels {
     return res;
   }
   // Height of the streets themselves, where nothing else has a say.
-  surface(x: number, z: number, natural: () => number) {
+  surface(x: number, z: number) {
     const list = this.lay(x, z);
-    if (!list?.length || list.some((p) => p.mouth)) return undefined;
-    return this.net.alignment!.road(x, z, 0, natural);
+    if (!list?.length) return undefined;
+    for (let j = 0; j < list.length; j++) if (list[j].mouth) return undefined;
+    return this.net.alignment!.road(x, z, 0);
   }
   // Change of the ground height at one point.
   at(x: number, z: number, ground = this.net.surfaceHeight(x, z)) {

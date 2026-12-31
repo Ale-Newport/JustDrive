@@ -65,7 +65,7 @@ import {
 import { StreetReflections } from "./reflections.ts";
 import { Skyline } from "./skyline.ts";
 import { trafficModel, bodyCenter } from "../../core/contact.ts";
-import { solarHorizon } from "../../core/horizon.ts";
+import { viewHorizon } from "../../core/horizon.ts";
 import { Horizon, Ranges } from "./horizon.ts";
 import { sea } from "./sea.ts";
 import { Vegetation } from "./vegetation.ts";
@@ -939,7 +939,7 @@ export class View {
     ) {
       this.solar = solarAt(timestamp, car);
       this.observer = { x, z, eye };
-      this.ridge = solarHorizon(world.net, car, eye, this.solar);
+      this.ridge = viewHorizon(world.net, anchor, eye, this.solar);
       this.applySun();
     }
     const focus = world.departure.focus(car);

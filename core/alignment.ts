@@ -212,12 +212,7 @@ export class Alignment {
   // Surface of the road under a car, shared with the others at its level.
   // Without an edge it is that of the streets that lie on the ground, and only
   // on their carriageways.
-  road(
-    x: number,
-    z: number,
-    i: number,
-    natural: () => number,
-  ): number | undefined {
+  road(x: number, z: number, i: number): number | undefined {
     const own = i ? this.strand(i) : null;
     if (i && (!own || own.hand)) return undefined;
     // Under a deck the ground of the next street does not count.
@@ -231,7 +226,10 @@ export class Alignment {
       nearest = Infinity,
       lowest = Infinity,
       highest = -Infinity;
-    for (const o of this.around(x, z)) {
+    const strands = this.around(x, z);
+    let ground: number | undefined;
+    for (let k = 0; k < strands.length; k++) {
+      const o = strands[k];
       const kin =
         !!own && (o.ends.includes(own.ends[0]) || o.ends.includes(own.ends[1]));
       if (!own && o.deck) continue;
@@ -244,7 +242,12 @@ export class Alignment {
         far = over ? Math.sqrt(over * over + q * q) : Math.abs(q),
         d = far - o.half;
       if (d > (own ? verge : beside)) continue;
-      const h = o === own ? base : o.hand ? natural() : curve(o, u, q);
+      const h =
+        o === own
+          ? base
+          : o.hand
+            ? (ground ??= this.net.surfaceHeight(x, z))
+            : curve(o, u, q);
       let w = fade((verge - d) / verge);
       if (!own) {
         // The ground belongs to the lower of two streets that overlap.
