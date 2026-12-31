@@ -1597,6 +1597,30 @@ El [conjunto de coches de tráfico](../apps/web/traffic-cars.ts) utiliza ocho mo
 
 Las matrículas y las pinturas se calculan con el número completo de cada coche. La geometría del interior se clona para que el rango de dibujo del cinturón pueda cambiar sin alterar otro vehículo y el descarte de una instancia respete las demás. La [prueba de identidad](../tests/traffic-cars.test.ts) compara posiciones, normales, colores y el texto de las placas con el constructor directo. También comprueba la independencia de los pilotos, la liberación de geometría y una segunda preparación sin trabajo adicional.
 
+### Encuentros al salir y cambios de distancia
+
+Al salir en Alta, [la conducción](../apps/web/drive.ts) consulta la flota lejana antes de preparar las cámaras. [La vista](../apps/web/view.ts) deja los coches detallados de la salida en su sitio. Para los demás se consulta la posición que les asigna su circuito a los 5, 10 y 15 segundos. Solo para ordenar la carga se supone que el jugador avanza recto a 5 m/s. Se conservan candidatos cuya separación mínima prevista sea de 230 m o menos. La puntuación suma a ese mínimo el 15 % de la distancia actual para dar preferencia a los más cercanos.
+
+Se preparan como máximo diez coches con su propia pintura, ocupantes y matrícula. La reserva queda fuera de la escena y comparte el límite de 36 coches retenidos con los ya vistos. Se descartan primero las reservas de menor prioridad. El radio de detalle en Alta sigue en 170 m con un 10 % adicional al alejarse tras aparecer. Un coche que se desvía o llega antes de lo esperado puede construirse al entrar en ese radio. La previsión carece de efecto sobre las decisiones de los conductores, las luces y el movimiento.
+
+Una actualización de la física puede sustituir la lista de vehículos próximos. Para dibujar, se consulta esa lista después del último paso de física del fotograma, como ya se hacía con las siluetas lejanas. Las repeticiones mantienen los participantes guardados. [El alumbrado nocturno](../apps/web/night.ts) conserva las fuentes más próximas y una más para graduar la última luz. La selección de la luz trasera se hace entre todos los vehículos a menos de 29 m, con prioridad para la marcha atrás, incluso si otros dos coches ocupan los proyectores delanteros.
+
+Para comprobar el relevo de modelos y las matrículas se usan ejecuciones independientes de las [ocho salidas de rendimiento](#repetir-las-ocho-mediciones-en-alta).
+
+```sh
+node tools/benchmark-desktop.mjs --gc23 --night --trace-flow --trace-plates --trace-programs
+node tools/benchmark-desktop.mjs --moving --night --crawl --trace-flow --trace-plates --trace-programs
+node tools/benchmark-desktop.mjs --mall --night --crawl --trace-flow --trace-plates --trace-programs
+```
+
+Con `--trace-flow`, la [copia temporal](../tools/scene-study.mjs) incorpora un [observador](../tools/flow-trace.mjs). Cuenta las altas en el tráfico simulado tras el primer fotograma y los retornos a silueta lejana. Registra aparte las bajas que ya no están en ninguno de los dos conjuntos. Contrasta los participantes de cada fotograma con la simulación y comprueba la unicidad de los identificadores. Comprueba contactos entre vehículos simulados a cada paso de tráfico y registra los contactos del jugador con ellos y con peatones en los puntos donde se resuelve la colisión. El seguimiento empieza al entrar en la conducción e incluye el tiempo anterior al comienzo de la traza de cadencia.
+
+Al atardecer se sustituye `--night --crawl` por `--sunset`. La sonda también mide la separación entre las carrocerías del jugador y los vehículos que le siguen. Cuenta los que circulan en la misma dirección a menos de 32 m por detrás y a menos de 1,70 m del eje lateral, con un coseno de la diferencia de rumbo superior a 0,94. Se excluyen otros niveles de carretera.
+
+Los peatones se toman de la lista real que alimenta la escena. Se conserva una muestra por cada paso de tráfico que llega a dibujarse. Se cuentan las personas en un radio de 170 m, también las situadas detrás del conductor, y se registra el máximo a 42 m. Frente a los vehículos simulados se usa la misma huella de 39 × 46 cm que con el jugador. La distancia mínima solo se estudia cuando ambos centros distan a lo sumo 10 m en cada eje horizontal y pasan la prueba de nivel. Un cruce a desnivel, un peatón en una escalera o una detección con separación nula requieren revisión de la geometría local.
+
+Con `--trace-plates`, [el observador de texturas](../tools/display-uploads.mjs) registra los envíos WebGL desde lienzos de 448 × 112 durante la traza de cadencia. Incluye los coches aparcados. Cada registro guarda la duración de la llamada en CPU, el intervalo entre fotogramas que la contiene y hasta dos posteriores. La coincidencia temporal por sí sola no determina la causa de un tirón. Para comparar con otro paquete de pruebas, usar `--candidate-dir` junto a `--gc23` o `--gc23-south` sin `--through`, `--trace-flow` ni trazas que requieran modificar el ejecutable.
+
 Para investigar los [tiempos de construcción](pruebas.md#activación-del-tráfico-en-pintor-felo-monzón) después de compilar, ejecutar en una sesión de escritorio con Electron.
 
 ```sh

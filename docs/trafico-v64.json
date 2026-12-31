@@ -1,0 +1,1483 @@
+{
+  "machine": "Apple M2 Max",
+  "date": "2026-12-31",
+  "electron": "45.8.2",
+  "quality": "alta",
+  "traffic": "alto",
+  "rainMm": 3,
+  "flow": {
+    "commit": "76a17d5",
+    "departure": "22:38",
+    "args": "--night --trace-flow --trace-plates --trace-programs",
+    "routes": {
+      "north": "--gc23",
+      "hoya": "--moving --crawl",
+      "felo": "--mall --crawl"
+    },
+    "runs": [
+      {
+        "test": "north",
+        "profile": "new",
+        "distanceM": 69,
+        "continuous": {
+          "worst": {
+            "startMs": 6723.9,
+            "endMs": 7725.8,
+            "frames": 119
+          },
+          "peaks": [
+            {
+              "startMs": 6899.4,
+              "ms": 17.7
+            },
+            {
+              "startMs": 11899.2,
+              "ms": 14.1
+            },
+            {
+              "startMs": 11924.5,
+              "ms": 13.4
+            },
+            {
+              "startMs": 5648.8,
+              "ms": 10.4
+            },
+            {
+              "startMs": 8973.8,
+              "ms": 10.4
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 1692,
+          "seconds": 14.112,
+          "rate": 119.89,
+          "minRate": 118.77,
+          "p95": 10.2,
+          "p99": 10.4,
+          "longest": 17.7,
+          "overBudget": 1,
+          "over33": 0,
+          "over50": 0
+        },
+        "plateUploads": [],
+        "flow": {
+          "frames": 1818,
+          "checks": 455,
+          "cars": 28,
+          "maxNear": 25,
+          "transfers": 10,
+          "leftBothRanges": 0,
+          "duplicates": 0,
+          "stale": 0,
+          "pairs": [],
+          "playerContacts": [],
+          "pedestrianContactSteps": 0
+        }
+      },
+      {
+        "test": "north",
+        "profile": "reuse",
+        "distanceM": 69,
+        "continuous": {
+          "worst": {
+            "startMs": 10578.6,
+            "endMs": 11584.7,
+            "frames": 120
+          },
+          "peaks": [
+            {
+              "startMs": 10780.8,
+              "ms": 11
+            },
+            {
+              "startMs": 5128.5,
+              "ms": 10.4
+            },
+            {
+              "startMs": 6328.5,
+              "ms": 10.4
+            },
+            {
+              "startMs": 13116,
+              "ms": 10.4
+            },
+            {
+              "startMs": 13441,
+              "ms": 10.4
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 1692,
+          "seconds": 14.093,
+          "rate": 120.06,
+          "minRate": 119.27,
+          "p95": 10.2,
+          "p99": 10.4,
+          "longest": 11,
+          "overBudget": 0,
+          "over33": 0,
+          "over50": 0
+        },
+        "plateUploads": [],
+        "flow": {
+          "frames": 1808,
+          "checks": 452,
+          "cars": 28,
+          "maxNear": 25,
+          "transfers": 10,
+          "leftBothRanges": 0,
+          "duplicates": 0,
+          "stale": 0,
+          "pairs": [],
+          "playerContacts": [],
+          "pedestrianContactSteps": 0
+        }
+      },
+      {
+        "test": "hoya",
+        "profile": "new",
+        "distanceM": 76,
+        "continuous": {
+          "worst": {
+            "startMs": 23199.9,
+            "endMs": 24203.2,
+            "frames": 98
+          },
+          "peaks": [
+            {
+              "startMs": 64221.9,
+              "ms": 25.6
+            },
+            {
+              "startMs": 34850,
+              "ms": 25.4
+            },
+            {
+              "startMs": 51529.1,
+              "ms": 25.1
+            },
+            {
+              "startMs": 1850.4,
+              "ms": 23.7
+            },
+            {
+              "startMs": 36079.4,
+              "ms": 23.1
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 8369,
+          "seconds": 74.366,
+          "rate": 112.54,
+          "minRate": 97.68,
+          "p95": 15.8,
+          "p99": 17.6,
+          "longest": 25.6,
+          "overBudget": 204,
+          "over33": 0,
+          "over50": 0
+        },
+        "plateUploads": [
+          {
+            "frame": 152,
+            "atMs": 1381,
+            "submitMs": 0.1,
+            "intervals": [
+              8.2,
+              7.2,
+              17.8
+            ]
+          },
+          {
+            "frame": 716,
+            "atMs": 6601,
+            "submitMs": 0.1,
+            "intervals": [
+              6.6,
+              8.6,
+              8.6
+            ]
+          },
+          {
+            "frame": 1230,
+            "atMs": 11422,
+            "submitMs": 0,
+            "intervals": [
+              8.3,
+              7,
+              10
+            ]
+          },
+          {
+            "frame": 1805,
+            "atMs": 16743,
+            "submitMs": 0.1,
+            "intervals": [
+              6.7,
+              10.3,
+              7.9
+            ]
+          },
+          {
+            "frame": 3446,
+            "atMs": 31664,
+            "submitMs": 0.1,
+            "intervals": [
+              8.2,
+              8.4,
+              6.9
+            ]
+          }
+        ],
+        "flow": {
+          "frames": 8496,
+          "checks": 2265,
+          "cars": 13,
+          "maxNear": 7,
+          "transfers": 15,
+          "leftBothRanges": 0,
+          "duplicates": 0,
+          "stale": 0,
+          "pairs": [],
+          "playerContacts": [],
+          "pedestrianContactSteps": 0
+        }
+      },
+      {
+        "test": "felo",
+        "profile": "new",
+        "distanceM": 88,
+        "continuous": {
+          "worst": {
+            "startMs": 63119.8,
+            "endMs": 64132.5,
+            "frames": 100
+          },
+          "peaks": [
+            {
+              "startMs": 1148.7,
+              "ms": 24.7
+            },
+            {
+              "startMs": 59270.4,
+              "ms": 24
+            },
+            {
+              "startMs": 45489.9,
+              "ms": 23.3
+            },
+            {
+              "startMs": 62736.2,
+              "ms": 21.9
+            },
+            {
+              "startMs": 65587.3,
+              "ms": 21.3
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 7541,
+          "seconds": 65.69,
+          "rate": 114.8,
+          "minRate": 98.75,
+          "p95": 10.8,
+          "p99": 17.3,
+          "longest": 24.7,
+          "overBudget": 129,
+          "over33": 0,
+          "over50": 0
+        },
+        "plateUploads": [
+          {
+            "frame": 188,
+            "atMs": 1744,
+            "submitMs": 0,
+            "intervals": [
+              10.3,
+              8,
+              8.3
+            ]
+          },
+          {
+            "frame": 195,
+            "atMs": 1812,
+            "submitMs": 0,
+            "intervals": [
+              7.4,
+              9.8,
+              8
+            ]
+          },
+          {
+            "frame": 200,
+            "atMs": 1851,
+            "submitMs": 0,
+            "intervals": [
+              8.2,
+              8.5,
+              16.7
+            ]
+          },
+          {
+            "frame": 668,
+            "atMs": 5762,
+            "submitMs": 0,
+            "intervals": [
+              7.2,
+              9.6,
+              6.6
+            ]
+          },
+          {
+            "frame": 693,
+            "atMs": 5974,
+            "submitMs": 0,
+            "intervals": [
+              9.4,
+              6.6,
+              10.2
+            ]
+          },
+          {
+            "frame": 706,
+            "atMs": 6081,
+            "submitMs": 0,
+            "intervals": [
+              8.3,
+              6.8,
+              10
+            ]
+          },
+          {
+            "frame": 1187,
+            "atMs": 10093,
+            "submitMs": 0.1,
+            "intervals": [
+              8.4,
+              8.4,
+              8
+            ]
+          },
+          {
+            "frame": 1198,
+            "atMs": 10186,
+            "submitMs": 0.1,
+            "intervals": [
+              8.3,
+              8.3,
+              8.3
+            ]
+          },
+          {
+            "frame": 1636,
+            "atMs": 13907,
+            "submitMs": 0,
+            "intervals": [
+              9.5,
+              8.4,
+              8.3
+            ]
+          },
+          {
+            "frame": 2057,
+            "atMs": 17543,
+            "submitMs": 0,
+            "intervals": [
+              8.4,
+              8.3,
+              8.3
+            ]
+          },
+          {
+            "frame": 2067,
+            "atMs": 17626,
+            "submitMs": 0.1,
+            "intervals": [
+              8.3,
+              7.9,
+              8.9
+            ]
+          },
+          {
+            "frame": 6199,
+            "atMs": 53236,
+            "submitMs": 0,
+            "intervals": [
+              9.2,
+              6.7,
+              10.2
+            ]
+          },
+          {
+            "frame": 6704,
+            "atMs": 57713,
+            "submitMs": 0.1,
+            "intervals": [
+              10.1,
+              8,
+              8.5
+            ]
+          }
+        ],
+        "flow": {
+          "frames": 7644,
+          "checks": 1998,
+          "cars": 12,
+          "maxNear": 10,
+          "transfers": 7,
+          "leftBothRanges": 0,
+          "duplicates": 0,
+          "stale": 0,
+          "pairs": [],
+          "playerContacts": [],
+          "pedestrianContactSteps": 0
+        }
+      }
+    ]
+  },
+  "sunset": {
+    "commit": "76a17d5",
+    "instrumentation": "c6d199e",
+    "departure": "17:40",
+    "dateGame": "2026-12-21",
+    "args": "--sunset --trace-flow --trace-plates --trace-programs",
+    "routes": {
+      "mallDusk": "--mall",
+      "hoyaDusk": "--moving"
+    },
+    "runs": [
+      {
+        "test": "mallDusk",
+        "profile": "new",
+        "distanceM": 90,
+        "continuous": {
+          "worst": {
+            "startMs": 2823,
+            "endMs": 3826.9,
+            "frames": 85
+          },
+          "peaks": [
+            {
+              "startMs": 3585,
+              "ms": 62.8
+            },
+            {
+              "startMs": 3647.8,
+              "ms": 40.7
+            },
+            {
+              "startMs": 3780.9,
+              "ms": 33.3
+            },
+            {
+              "startMs": 3714.5,
+              "ms": 33
+            },
+            {
+              "startMs": 3751.4,
+              "ms": 29.5
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 7590,
+          "seconds": 64.694,
+          "rate": 117.32,
+          "minRate": 84.67,
+          "p95": 10.3,
+          "p99": 16.7,
+          "longest": 62.8,
+          "overBudget": 68,
+          "over33": 2,
+          "over50": 1
+        },
+        "plateUploads": [
+          {
+            "frame": 189,
+            "atMs": 1752,
+            "submitMs": 0,
+            "intervals": [
+              17.1,
+              8.5,
+              8.7
+            ]
+          },
+          {
+            "frame": 196,
+            "atMs": 1812,
+            "submitMs": 0,
+            "intervals": [
+              9.5,
+              8,
+              8.1
+            ]
+          },
+          {
+            "frame": 200,
+            "atMs": 1851,
+            "submitMs": 0,
+            "intervals": [
+              8.2,
+              25,
+              8.3
+            ]
+          },
+          {
+            "frame": 576,
+            "atMs": 5462,
+            "submitMs": 0.1,
+            "intervals": [
+              8.4,
+              8.3,
+              8.4
+            ]
+          },
+          {
+            "frame": 598,
+            "atMs": 5644,
+            "submitMs": 0,
+            "intervals": [
+              7.8,
+              8,
+              7.8
+            ]
+          },
+          {
+            "frame": 609,
+            "atMs": 5734,
+            "submitMs": 0,
+            "intervals": [
+              8.4,
+              8.3,
+              8.4
+            ]
+          },
+          {
+            "frame": 1048,
+            "atMs": 9399,
+            "submitMs": 0,
+            "intervals": [
+              8.3,
+              8.4,
+              8.3
+            ]
+          },
+          {
+            "frame": 1058,
+            "atMs": 9482,
+            "submitMs": 0,
+            "intervals": [
+              8.3,
+              8.3,
+              8.4
+            ]
+          },
+          {
+            "frame": 1504,
+            "atMs": 13198,
+            "submitMs": 0.1,
+            "intervals": [
+              8.3,
+              8.3,
+              8.3
+            ]
+          },
+          {
+            "frame": 1940,
+            "atMs": 16831,
+            "submitMs": 0,
+            "intervals": [
+              8.3,
+              8.4,
+              8.2
+            ]
+          },
+          {
+            "frame": 1951,
+            "atMs": 16926,
+            "submitMs": 0.1,
+            "intervals": [
+              8.4,
+              8.3,
+              8.2
+            ]
+          },
+          {
+            "frame": 6066,
+            "atMs": 51199,
+            "submitMs": 0.1,
+            "intervals": [
+              8.3,
+              8.4,
+              8.3
+            ]
+          },
+          {
+            "frame": 6726,
+            "atMs": 56700,
+            "submitMs": 0,
+            "intervals": [
+              8.3,
+              8.3,
+              7.2
+            ]
+          }
+        ],
+        "flow": {
+          "frames": 7721,
+          "checks": 1974,
+          "cars": 16,
+          "maxNear": 14,
+          "transfers": 9,
+          "leftBothRanges": 0,
+          "duplicates": 0,
+          "stale": 0,
+          "pairs": [],
+          "playerContacts": [],
+          "pedestrianContactSteps": 0,
+          "following": {
+            "steps": 1785,
+            "closest": {
+              "id": 9628,
+              "gap": 2.008790745970659,
+              "step": 1974,
+              "playerMps": 0,
+              "followerMps": 0
+            }
+          },
+          "pedestrians": {
+            "samples": 1973,
+            "mean": 5.57,
+            "maxWalkers": 7,
+            "maxClose": 2,
+            "closest": {
+              "id": 1741,
+              "gap": 2.000796286029617,
+              "step": 1416,
+              "x": 45213.469366867845,
+              "z": 12016.145156610864
+            },
+            "overlaps": []
+          }
+        }
+      },
+      {
+        "test": "hoyaDusk",
+        "profile": "new",
+        "distanceM": 73,
+        "continuous": {
+          "worst": {
+            "startMs": 33425,
+            "endMs": 34432.3,
+            "frames": 68
+          },
+          "peaks": [
+            {
+              "startMs": 20736.1,
+              "ms": 34.8
+            },
+            {
+              "startMs": 25642.1,
+              "ms": 34.4
+            },
+            {
+              "startMs": 34382.5,
+              "ms": 34.1
+            },
+            {
+              "startMs": 33625.3,
+              "ms": 33.4
+            },
+            {
+              "startMs": 35432.5,
+              "ms": 33.3
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 8110,
+          "seconds": 73.237,
+          "rate": 110.74,
+          "minRate": 67.51,
+          "p95": 16.3,
+          "p99": 18.3,
+          "longest": 34.8,
+          "overBudget": 263,
+          "over33": 3,
+          "over50": 0
+        },
+        "plateUploads": [
+          {
+            "frame": 162,
+            "atMs": 1355,
+            "submitMs": 0.1,
+            "intervals": [
+              8.3,
+              8.4,
+              8.3
+            ]
+          },
+          {
+            "frame": 799,
+            "atMs": 6665,
+            "submitMs": 0.1,
+            "intervals": [
+              8.3,
+              8.5,
+              8.3
+            ]
+          },
+          {
+            "frame": 1494,
+            "atMs": 12456,
+            "submitMs": 0,
+            "intervals": [
+              8.3,
+              7.9,
+              8.9
+            ]
+          },
+          {
+            "frame": 2282,
+            "atMs": 19018,
+            "submitMs": 0.1,
+            "intervals": [
+              8.3,
+              8.4,
+              8.3
+            ]
+          }
+        ],
+        "flow": {
+          "frames": 8239,
+          "checks": 2229,
+          "cars": 18,
+          "maxNear": 12,
+          "transfers": 17,
+          "leftBothRanges": 0,
+          "duplicates": 0,
+          "stale": 0,
+          "pairs": [],
+          "playerContacts": [],
+          "pedestrianContactSteps": 0,
+          "following": {
+            "steps": 1902,
+            "closest": {
+              "id": 9622,
+              "gap": 2.0100654669397344,
+              "step": 2207,
+              "playerMps": 0,
+              "followerMps": 0
+            }
+          },
+          "pedestrians": {
+            "samples": 2229,
+            "mean": 1.63,
+            "maxWalkers": 2,
+            "maxClose": 0,
+            "closest": {
+              "id": 9622,
+              "gap": 3.3664474950963053,
+              "step": 4,
+              "x": 45831.59273113085,
+              "z": 11273.151904408067
+            },
+            "overlaps": []
+          }
+        }
+      }
+    ]
+  },
+  "north": {
+    "departure": "22:38",
+    "args": "--gc23 --night --trace-plates --trace-programs",
+    "baseline": {
+      "revision": "index-D3SoYIOt",
+      "runs": [
+        {
+          "test": "base",
+          "profile": "new",
+          "distanceM": 69,
+          "continuous": {
+            "worst": {
+              "startMs": 8357.6,
+              "endMs": 9359.1,
+              "frames": 114
+            },
+            "peaks": [
+              {
+                "startMs": 10616.2,
+                "ms": 17.5
+              },
+              {
+                "startMs": 267.5,
+                "ms": 17.1
+              },
+              {
+                "startMs": 13525.9,
+                "ms": 16.9
+              },
+              {
+                "startMs": 11736.6,
+                "ms": 16.9
+              },
+              {
+                "startMs": 12449.6,
+                "ms": 16.9
+              }
+            ],
+            "sizes": [
+              "1920x1080"
+            ],
+            "frames": 1658,
+            "seconds": 14.026,
+            "rate": 118.21,
+            "minRate": 113.83,
+            "p95": 10.3,
+            "p99": 16.2,
+            "longest": 17.5,
+            "overBudget": 6,
+            "over33": 0,
+            "over50": 0
+          },
+          "plateUploads": [
+            {
+              "frame": 144,
+              "atMs": 1238,
+              "submitMs": 0.1,
+              "intervals": [
+                6.8,
+                8,
+                10.3
+              ]
+            },
+            {
+              "frame": 336,
+              "atMs": 2859,
+              "submitMs": 0,
+              "intervals": [
+                8.3,
+                8.4,
+                8.3
+              ]
+            },
+            {
+              "frame": 903,
+              "atMs": 7579,
+              "submitMs": 0,
+              "intervals": [
+                7.7,
+                9.9,
+                7.6
+              ]
+            },
+            {
+              "frame": 1091,
+              "atMs": 9172,
+              "submitMs": 0.1,
+              "intervals": [
+                8.3,
+                7.9,
+                7.3
+              ]
+            },
+            {
+              "frame": 1317,
+              "atMs": 11120,
+              "submitMs": 0,
+              "intervals": [
+                8.4,
+                8.3,
+                8.3
+              ]
+            },
+            {
+              "frame": 1433,
+              "atMs": 12107,
+              "submitMs": 0.1,
+              "intervals": [
+                8.3,
+                8.4,
+                10.3
+              ]
+            },
+            {
+              "frame": 1651,
+              "atMs": 13972,
+              "submitMs": 0.1,
+              "intervals": [
+                8.6,
+                8.3,
+                8.3
+              ]
+            }
+          ]
+        },
+        {
+          "test": "base",
+          "profile": "reuse",
+          "distanceM": 66,
+          "continuous": {
+            "worst": {
+              "startMs": 9400.2,
+              "endMs": 10402,
+              "frames": 116
+            },
+            "peaks": [
+              {
+                "startMs": 11650.8,
+                "ms": 17.7
+              },
+              {
+                "startMs": 9643.3,
+                "ms": 17.1
+              },
+              {
+                "startMs": 12310,
+                "ms": 17
+              },
+              {
+                "startMs": 12910.1,
+                "ms": 16.9
+              },
+              {
+                "startMs": 10235,
+                "ms": 16.9
+              }
+            ],
+            "sizes": [
+              "1920x1080"
+            ],
+            "frames": 1639,
+            "seconds": 13.809,
+            "rate": 118.69,
+            "minRate": 115.79,
+            "p95": 10,
+            "p99": 15.1,
+            "longest": 17.7,
+            "overBudget": 5,
+            "over33": 0,
+            "over50": 0
+          },
+          "plateUploads": [
+            {
+              "frame": 150,
+              "atMs": 1257,
+              "submitMs": 0.1,
+              "intervals": [
+                8.2,
+                8.4,
+                8.4
+              ]
+            },
+            {
+              "frame": 343,
+              "atMs": 2863,
+              "submitMs": 0.1,
+              "intervals": [
+                8.2,
+                8.4,
+                8.3
+              ]
+            },
+            {
+              "frame": 915,
+              "atMs": 7660,
+              "submitMs": 0,
+              "intervals": [
+                9.5,
+                8,
+                8.4
+              ]
+            },
+            {
+              "frame": 1099,
+              "atMs": 9223,
+              "submitMs": 0,
+              "intervals": [
+                8.3,
+                8.3,
+                8.3
+              ]
+            },
+            {
+              "frame": 1310,
+              "atMs": 11029,
+              "submitMs": 0,
+              "intervals": [
+                8.3,
+                8.4,
+                8.3
+              ]
+            },
+            {
+              "frame": 1447,
+              "atMs": 12188,
+              "submitMs": 0,
+              "intervals": [
+                6.9,
+                10,
+                7.9
+              ]
+            }
+          ]
+        },
+        {
+          "test": "control",
+          "profile": "new",
+          "distanceM": 70,
+          "continuous": {
+            "worst": {
+              "startMs": 9719.4,
+              "endMs": 10722.8,
+              "frames": 94
+            },
+            "peaks": [
+              {
+                "startMs": 10239,
+                "ms": 26.2
+              },
+              {
+                "startMs": 7828.5,
+                "ms": 25
+              },
+              {
+                "startMs": 6445,
+                "ms": 23.8
+              },
+              {
+                "startMs": 11303.7,
+                "ms": 21.7
+              },
+              {
+                "startMs": 11282.2,
+                "ms": 21.5
+              }
+            ],
+            "sizes": [
+              "1920x1080"
+            ],
+            "frames": 1548,
+            "seconds": 14.267,
+            "rate": 108.5,
+            "minRate": 93.68,
+            "p95": 16.6,
+            "p99": 18.6,
+            "longest": 26.2,
+            "overBudget": 57,
+            "over33": 0,
+            "over50": 0
+          },
+          "plateUploads": [
+            {
+              "frame": 13,
+              "atMs": 115,
+              "submitMs": 0.3,
+              "intervals": [
+                8.4,
+                8.3,
+                8.3
+              ]
+            },
+            {
+              "frame": 169,
+              "atMs": 1415,
+              "submitMs": 0.1,
+              "intervals": [
+                7.8,
+                7.9,
+                8.2
+              ]
+            },
+            {
+              "frame": 360,
+              "atMs": 3014,
+              "submitMs": 0.1,
+              "intervals": [
+                8.4,
+                8.3,
+                8.4
+              ]
+            },
+            {
+              "frame": 900,
+              "atMs": 7798,
+              "submitMs": 0.1,
+              "intervals": [
+                16.6,
+                19.8,
+                16.7
+              ]
+            },
+            {
+              "frame": 1058,
+              "atMs": 9402,
+              "submitMs": 0,
+              "intervals": [
+                8,
+                8,
+                8.9
+              ]
+            },
+            {
+              "frame": 1268,
+              "atMs": 11559,
+              "submitMs": 0.1,
+              "intervals": [
+                16.3,
+                9.3,
+                7.9
+              ]
+            },
+            {
+              "frame": 1347,
+              "atMs": 12317,
+              "submitMs": 0.1,
+              "intervals": [
+                9.1,
+                8.2,
+                8.3
+              ]
+            },
+            {
+              "frame": 1538,
+              "atMs": 14187,
+              "submitMs": 0.2,
+              "intervals": [
+                8.3,
+                8.3,
+                8.5
+              ]
+            }
+          ]
+        },
+        {
+          "test": "control",
+          "profile": "reuse",
+          "distanceM": 70,
+          "continuous": {
+            "worst": {
+              "startMs": 8669.3,
+              "endMs": 9674,
+              "frames": 90
+            },
+            "peaks": [
+              {
+                "startMs": 8036.5,
+                "ms": 25.4
+              },
+              {
+                "startMs": 7936.7,
+                "ms": 23.7
+              },
+              {
+                "startMs": 12611.5,
+                "ms": 23.6
+              },
+              {
+                "startMs": 9581.9,
+                "ms": 21.9
+              },
+              {
+                "startMs": 8778.2,
+                "ms": 21.2
+              }
+            ],
+            "sizes": [
+              "1920x1080"
+            ],
+            "frames": 1503,
+            "seconds": 14.233,
+            "rate": 105.6,
+            "minRate": 89.58,
+            "p95": 16.7,
+            "p99": 18.1,
+            "longest": 25.4,
+            "overBudget": 63,
+            "over33": 0,
+            "over50": 0
+          },
+          "plateUploads": [
+            {
+              "frame": 146,
+              "atMs": 1224,
+              "submitMs": 0.1,
+              "intervals": [
+                9.5,
+                8.1,
+                8.1
+              ]
+            },
+            {
+              "frame": 339,
+              "atMs": 2855,
+              "submitMs": 0.2,
+              "intervals": [
+                8.3,
+                16.9,
+                16.5
+              ]
+            },
+            {
+              "frame": 853,
+              "atMs": 7563,
+              "submitMs": 0,
+              "intervals": [
+                16.6,
+                16.7,
+                8.3
+              ]
+            },
+            {
+              "frame": 1008,
+              "atMs": 9155,
+              "submitMs": 0.1,
+              "intervals": [
+                8.3,
+                16.8,
+                8.4
+              ]
+            },
+            {
+              "frame": 1200,
+              "atMs": 11095,
+              "submitMs": 0,
+              "intervals": [
+                16.7,
+                8.3,
+                8
+              ]
+            },
+            {
+              "frame": 1294,
+              "atMs": 12068,
+              "submitMs": 0.1,
+              "intervals": [
+                8.2,
+                7.1,
+                10
+              ]
+            },
+            {
+              "frame": 1468,
+              "atMs": 13879,
+              "submitMs": 0,
+              "intervals": [
+                18.1,
+                8,
+                14.6
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "current": {
+      "revision": "index-Bnfj8__x",
+      "runs": [
+        {
+          "test": "final1",
+          "profile": "new",
+          "distanceM": 67,
+          "continuous": {
+            "worst": {
+              "startMs": 12722.9,
+              "endMs": 13725,
+              "frames": 114
+            },
+            "peaks": [
+              {
+                "startMs": 13473.3,
+                "ms": 17.6
+              },
+              {
+                "startMs": 10616.3,
+                "ms": 16.7
+              },
+              {
+                "startMs": 13506.3,
+                "ms": 16.7
+              },
+              {
+                "startMs": 13549.8,
+                "ms": 16.7
+              },
+              {
+                "startMs": 10633,
+                "ms": 16.6
+              }
+            ],
+            "sizes": [
+              "1920x1080"
+            ],
+            "frames": 1648,
+            "seconds": 13.815,
+            "rate": 119.29,
+            "minRate": 113.76,
+            "p95": 10.2,
+            "p99": 10.4,
+            "longest": 17.6,
+            "overBudget": 1,
+            "over33": 0,
+            "over50": 0
+          },
+          "plateUploads": []
+        },
+        {
+          "test": "final1",
+          "profile": "reuse",
+          "distanceM": 66,
+          "continuous": {
+            "worst": {
+              "startMs": 3366.7,
+              "endMs": 4372.7,
+              "frames": 118
+            },
+            "peaks": [
+              {
+                "startMs": 3818.3,
+                "ms": 23.3
+              },
+              {
+                "startMs": 8554.1,
+                "ms": 10.4
+              },
+              {
+                "startMs": 8679.1,
+                "ms": 10.4
+              },
+              {
+                "startMs": 8879.1,
+                "ms": 10.4
+              },
+              {
+                "startMs": 174.9,
+                "ms": 10.4
+              }
+            ],
+            "sizes": [
+              "1920x1080"
+            ],
+            "frames": 1658,
+            "seconds": 13.837,
+            "rate": 119.82,
+            "minRate": 117.3,
+            "p95": 10.1,
+            "p99": 10.3,
+            "longest": 23.3,
+            "overBudget": 1,
+            "over33": 0,
+            "over50": 0
+          },
+          "plateUploads": []
+        },
+        {
+          "test": "final2",
+          "profile": "new",
+          "distanceM": 67,
+          "continuous": {
+            "worst": {
+              "startMs": 566,
+              "endMs": 1568.1,
+              "frames": 120
+            },
+            "peaks": [
+              {
+                "startMs": 349.4,
+                "ms": 10.4
+              },
+              {
+                "startMs": 566,
+                "ms": 10.4
+              },
+              {
+                "startMs": 1324.4,
+                "ms": 10.4
+              },
+              {
+                "startMs": 1557.7,
+                "ms": 10.4
+              },
+              {
+                "startMs": 1682.7,
+                "ms": 10.4
+              }
+            ],
+            "sizes": [
+              "1920x1080"
+            ],
+            "frames": 1660,
+            "seconds": 13.834,
+            "rate": 119.99,
+            "minRate": 119.75,
+            "p95": 10,
+            "p99": 10.3,
+            "longest": 10.4,
+            "overBudget": 0,
+            "over33": 0,
+            "over50": 0
+          },
+          "plateUploads": []
+        },
+        {
+          "test": "final2",
+          "profile": "reuse",
+          "distanceM": 67,
+          "continuous": {
+            "worst": {
+              "startMs": 4373.2,
+              "endMs": 5379.2,
+              "frames": 120
+            },
+            "peaks": [
+              {
+                "startMs": 4774.8,
+                "ms": 10.7
+              },
+              {
+                "startMs": 4800.9,
+                "ms": 10.5
+              },
+              {
+                "startMs": 9727.3,
+                "ms": 10.4
+              },
+              {
+                "startMs": 9777.3,
+                "ms": 10.4
+              },
+              {
+                "startMs": 3014.8,
+                "ms": 10.4
+              }
+            ],
+            "sizes": [
+              "1920x1080"
+            ],
+            "frames": 1659,
+            "seconds": 13.827,
+            "rate": 119.98,
+            "minRate": 119.28,
+            "p95": 9.9,
+            "p99": 10.3,
+            "longest": 10.7,
+            "overBudget": 0,
+            "over33": 0,
+            "over50": 0
+          },
+          "plateUploads": []
+        }
+      ]
+    }
+  }
+}

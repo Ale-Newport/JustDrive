@@ -26,6 +26,17 @@ Por longitud de ejes viales, el 21,13 % contiene una etiqueta numérica simple d
 
 ## Validación de la revisión
 
+### Tráfico al acercarse, peatones y luces de noche
+
+Web del 31 de diciembre de 2026 con `index-Bnfj8__x`. Las descargas de Windows y macOS siguen en la 0.5.0.
+
+- **Rendimiento en Alta.** Las [dieciséis salidas](docs/pruebas.md#alta-tras-preparar-los-encuentros-del-tráfico) en el M2 Max mantuvieron 1920 × 1080 con lluvia y tráfico alto. El peor segundo fue de **68,94 FPS** en Felo y el intervalo máximo de **32,5 ms** en Hoya. Hubo **1.117 excesos de 16,77 ms en 79.967 intervalos** frente a 5.242 en 71.034 en la versión anterior. Cambió la carga externa del equipo. Las dos series del mismo ejecutable dieron 1.019 y 98 excesos. Sigue pendiente mantener los 60 FPS sin tirones.
+- **Circulación.** La cámara y el sonido leen los participantes después de actualizar la física. Se corrige el riesgo de mostrar un coche dos veces o perderlo un fotograma al cambiar de distancia. Al salir en Alta se anticipan hasta diez encuentros según los circuitos. En [cuatro recorridos nocturnos](docs/pruebas.md#relevos-entre-coches-y-siluetas) se observaron 42 cambios de grupo en 19.766 fotogramas, sin duplicados, participantes atrasados ni contactos detectados.
+- **Alumbrado y cabina.** La selección de farolas y faros conserva los empates y la prioridad de las luces de marcha atrás. Se redujeron las escrituras repetidas de velocidad, marcha, calle y estado del trayecto. Se comprobaron los tres niveles gráficos con 6.000 situaciones sintéticas.
+- **Peatones y colas.** Al [atardecer](docs/pruebas.md#separación-en-las-colas-y-peatones-al-atardecer) se midieron 2,01 m de separación mínima al coche que seguía al jugador en cada calle. En otros 15.960 fotogramas no hubo contactos detectados. A 42 m se contaron como máximo dos peatones en Felo y ninguno en los 73 m recorridos en Hoya. Son recorridos cortos de una sola semilla.
+- **Verificación.** Pasaron 1.165 pruebas de JavaScript y cuatro de Python en la primera ejecución local. Se ejecutaron aparte las tres pruebas del observador de tráfico. En cuatro arranques de la GC-23 norte las llamadas de envío de matrículas durante la marcha pasaron de 28 en total a cero.
+- **Siguiente trabajo.** Comprobar los itinerarios a pie de Hoya, incorporar paseantes donde existan aceras continuas y repetir las mediciones de proximidad por horario. Comprobar la cola de Felo y los huecos en otras semillas. Medir los picos nocturnos en ambas calles con el equipo libre de otras cargas y contrastar el acceso norte durante la travesía completa.
+
 ### Tráfico por horario, cruces peatonales y arbolado urbano
 
 Web del 31 de diciembre de 2026 con `index-D3SoYIOt`. Las descargas de Windows y macOS siguen en la 0.5.0.
