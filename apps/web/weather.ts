@@ -534,18 +534,6 @@ export class WetReflection {
     return this.quality === 2 ? (limited ? 0.046 : 0.032) : 0.065;
   }
 
-  // Only anticipate a clash, never every empty slot. At 60 Hz
-  // this offsets the two 30 Hz cameras by a full display interval.
-  lead(dt: number, nextFace: boolean, speed: number, limited: boolean) {
-    return this.quality === 2 &&
-      !limited &&
-      Math.abs(speed) >= 0.1 &&
-      nextFace &&
-      dt > 0 &&
-      dt <= 0.018
-      ? dt
-      : 0;
-  }
   mirrorLead(
     t: number,
     dt: number,
@@ -565,7 +553,7 @@ export class WetReflection {
     // Leave this one alone. The following two slots can cover a pane
     // and a road update, in either order.
     if (probe && !faceWithinTwo && dt <= 0.009) return 0;
-    if (!probe && dt <= 0.009) return 2 * dt;
+    if (!probe && dt <= 0.009) return faceWithinTwo ? 2 * dt : dt;
     // A missed tick can bring both the road and cube due together.
     // Anticipate one mirror only when the road is within that window.
     if (dt <= 0.009 && t + 2 * dt - this.updated >= this.period(limited))

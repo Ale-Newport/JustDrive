@@ -18,6 +18,22 @@ export class StreetReflections {
   due(t: number) {
     return t - this.last >= this.period;
   }
+  // Separate the two 30 Hz views by two physics ticks at 120 Hz.
+  // If a grade or a head turn forces an early road update, recover
+  // the offset on the following cycle. Never delay a camera.
+  roadLead(t: number, dt: number, limited: boolean) {
+    if (
+      t === this.last ||
+      this.quality !== 2 ||
+      limited ||
+      this.period > 0.04 ||
+      dt <= 0 ||
+      dt > 0.018
+    )
+      return 0;
+    const lead = dt <= 0.009 && this.period > 0.02 ? 2 * dt : dt;
+    return this.due(t + lead) ? lead : 0;
+  }
   private street = new T.Uniform<T.CubeTexture | null>(null);
   private strength = new T.Uniform(0);
   private location = new T.Uniform(new T.Vector3());

@@ -458,6 +458,55 @@ test("Panorama · aceleración, marcha lenta, túnel y salto de posición descar
   cube.dispose();
 });
 
+test("Reflejos · después de un cambio de rasante vuelve a separar las vistas en marcha lenta", () => {
+  const wet = new WetReflection(2),
+    cube = new StreetReflections(2, true);
+  const gl = {
+    shadowMap: { autoUpdate: true },
+    getRenderTarget: () => null,
+    setRenderTarget: () => {},
+    render: () => {},
+  } as unknown as T.WebGLRenderer;
+  const scene = new T.Scene(),
+    root = new T.Group(),
+    body = new T.Group();
+  const cam = new T.PerspectiveCamera(66, 16 / 9, 0.04, 7500);
+  cam.position.y = 1.3;
+  cam.updateMatrixWorld();
+  const dt = 1 / 120;
+  let lastFace = -1,
+    lastRoad = -1;
+  // 41 is coprime with four, so the forced redraws cover every phase.
+  for (let i = 0; i < 41 * 8; i++) {
+    const time = 1 + i * dt;
+    root.position.x = -time;
+    const face = cube.render(gl, scene, root, body, time, 1, false);
+    const grade = (Math.floor(i / 41) % 2) * 0.025;
+    const road = wet.render(
+      gl,
+      scene,
+      root,
+      cam,
+      time,
+      1,
+      0,
+      grade,
+      undefined,
+      0,
+      false,
+      cube.roadLead(time, dt, false),
+    );
+    if (face) lastFace = i;
+    if (road) lastRoad = i;
+    if (i % 41 === 0) assert.ok(road);
+    if (i % 41 > 10 && (face || road))
+      assert.equal(Math.abs(lastFace - lastRoad), 2);
+    assert.ok(i - lastRoad < 4 && i - lastFace < 4);
+  }
+  cube.dispose();
+  wet.dispose();
+});
+
 test("Al alternar calzada, carrocería y espejos se mantiene el plazo de cada imagen incluso al saltar fotogramas", (t) => {
   for (const hz of [60, 120, 90, 144, 30])
     for (const speed of [4, 1.3, -1.6])
@@ -508,7 +557,7 @@ test("Al alternar calzada, carrocería y espejos se mantiene el plazo de cada im
             undefined,
             0,
             false,
-            wet.lead(dt, !probe && cube.due(time + dt), speed, false),
+            cube.roadLead(time, dt, false),
           );
           const list = updates.due(
             cam.projectionMatrix,

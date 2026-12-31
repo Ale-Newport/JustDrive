@@ -1523,12 +1523,7 @@ export class View {
       undefined,
       bank,
       limited,
-      world.reflection.lead(
-        passInterval,
-        probe === false && !!this.reflections?.due(t + passInterval),
-        car.v,
-        limited,
-      ),
+      this.reflections?.roadLead(t, passInterval, limited),
     );
     this.stage?.("mirrors");
     this.scan =
