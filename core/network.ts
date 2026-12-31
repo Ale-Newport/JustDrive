@@ -68,7 +68,13 @@ import {
   nearHarald,
   haraldWays,
 } from "./harald.ts";
-import { upperWay, roundWays, roundPose, circlePaint } from "./escaleritas.ts";
+import {
+  upperWay,
+  roundWays,
+  roundPose,
+  circlePaint,
+  circleArea,
+} from "./escaleritas.ts";
 import {
   GC23,
   exposure,
@@ -105,6 +111,7 @@ import {
   southLane,
 } from "./home.ts";
 import { axisMarked } from "./hoya-axis.ts";
+import { nearLanding } from "./hoya-landing.ts";
 import {
   upperLane,
   upperIndex,
@@ -606,6 +613,7 @@ export class Network {
     const bends = this.bends.byEdge.has(Math.abs(i));
     const ramp = this.ramp.byEdge.has(Math.abs(i));
     const upper = way && upperWay(way[0]);
+    const landing = way?.[0] === 40890551 ? nearLanding(this, p) : undefined;
     const oval = way && this.diaz.size && diazUpper(way[0], p);
     const service = way?.[0] === sackWay;
     const juan = way && juanSurface(way[0], p);
@@ -623,6 +631,7 @@ export class Network {
     const diego = way?.[0] === diegoWay && Math.abs(p.z - 10683) < 59;
     const mouth = !!way && this.portals.has(i);
     const patches: Patch[] | undefined =
+      landing ||
       juan ||
       mimosa ||
       ojeda ||
@@ -697,7 +706,23 @@ export class Network {
           (roundabout && localPaint(point))
             ? { material: "paint", height: 0.001 }
             : patchAt(concrete ? "concrete" : material, point, park);
-        if (s.tread && concrete) {
+        if (
+          s.tread &&
+          upper &&
+          material === "asphalt" &&
+          (patch.material === "asphalt" || patch.material === "paint")
+        ) {
+          const share = circleArea(
+            point,
+            p.yaw + (p.tyres?.[j]?.steer ?? 0),
+            s.tread,
+            scale,
+          );
+          if (share > 0) {
+            patch.paintShare = share;
+            patch.height = 0.001 * share;
+          }
+        } else if (s.tread && concrete) {
           const yaw = p.yaw + (p.tyres?.[patches.length]?.steer ?? 0);
           const fraction = padArea(point, yaw, s.tread, scale);
           if (fraction > 0) {
@@ -799,6 +824,15 @@ export class Network {
             scale,
           );
         const steer = p.tyres?.[patches.length]?.steer;
+        if (landing)
+          landing.support(
+            point,
+            p.yaw,
+            s.tread ?? 0.2,
+            steer ?? 0,
+            scale,
+            patch,
+          );
         if (circle) feriaRamp(point, p.yaw, patch, s.tread, steer, scale);
         if (junction)
           alferezContact(point, p.yaw, patch, s.tread, steer, scale);

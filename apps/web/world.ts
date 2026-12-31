@@ -366,6 +366,9 @@ import {
 import { diaz, diazPost } from "../../core/diaz.ts";
 import { buildDiaz, diazLights } from "./diaz.ts";
 import { buildEscaleritas } from "./escaleritas.ts";
+import { pavementJoint, jointStation } from "./pavement-joint.ts";
+import { hoyaLanding, approachSpan } from "../../core/hoya-landing.ts";
+import { landingPanels, landingZebra } from "./hoya-landing.ts";
 import rada from "../../core/pablo-rada.json";
 import { bankCover } from "./reina-bank.ts";
 import { countryRoad, pylons, terrace } from "./tamaraceite.ts";
@@ -3340,6 +3343,7 @@ export class World {
         gregorioWays.has(net.way(i)[0]) ||
         profesorWays.has(net.way(i)[0]) ||
         ringWays.has(net.way(i)[0]) ||
+        (i >= 19711 && i <= 19713) ||
         roundWays.has(net.way(i)[0])
       )
         continue;
@@ -3380,8 +3384,14 @@ export class World {
         return Math.abs(bend) < 0.35 ? -Math.tan(bend * 0.5) : 0;
       };
       const byPark = i === -(this.bay?.edge ?? 0);
-      const atStart = miter(-1),
-        atEnd = miter(1);
+      const startJoint = field ? undefined : pavementJoint(net, -i),
+        endJoint = field ? undefined : pavementJoint(net, i);
+      const atStart = startJoint === undefined ? miter(-1) : 0,
+        atEnd = endJoint === undefined ? miter(1) : 0;
+      const startRamp =
+        startJoint === undefined ? undefined : hoyaLanding(net, net.from(i));
+      const endRamp =
+        endJoint === undefined ? undefined : hoyaLanding(net, net.to(i));
       // The wheels follow the same curve as the mesh.
       const lifted =
           net.decks.has(i) || net.ramp.north.has(i) || net.ramp.approach(i),
@@ -3408,6 +3418,8 @@ export class World {
           q +=
             (westLip(d) - 5.33) *
             clamp(Math.min((q - 3.12) / 1.7, (10.18 - q) / 3.9), 0, 1);
+        if (startJoint !== undefined || endJoint !== undefined)
+          return groundPoint(jointStation(d, l, q, startJoint, endJoint), q, h);
         return groundPoint(
           d + q * (d === 0 ? atStart : d === l ? atEnd : 0),
           q,
@@ -3978,6 +3990,7 @@ export class World {
             !(upperWay(r[0]) && roundRadius(midPoint) < 43) &&
             (i === 56596 ||
               i === 20884 ||
+              startJoint !== undefined ||
               d >= 3 ||
               net.devices.nodes.has(net.from(i)) ||
               (Math.abs(a.x - diaz.x) < 52 &&
@@ -3986,6 +3999,7 @@ export class World {
             (i === 56595 ||
               i === 20883 ||
               i === 89702 ||
+              endJoint !== undefined ||
               end < l - 3 ||
               (pirezCut > 0 && d === pirezCut) ||
               net.devices.nodes.has(net.to(i)) ||
@@ -3993,6 +4007,15 @@ export class World {
                 Math.abs(midPoint.z - diaz.z) < 61 &&
                 net.choices(i).some((e) => net.diaz.has(e))))
           ) {
+            if (startRamp && d === 0) {
+              landingPanels(b, net, startRamp, 1, sign, end);
+              continue;
+            }
+            if (endRamp && end >= l - approachSpan) {
+              if (d < l - approachSpan)
+                landingPanels(b, net, endRamp, -1, sign, l - d);
+              continue;
+            }
             const outer = q + sign * (hoya ? 4.85 : 2.1);
             panel(d, end, q, outer, 0.122, stone);
             panel(d, end, q, q + sign * 0.22, 0.144, 0xd4cfc5);
@@ -4289,8 +4312,11 @@ export class World {
               node: control[0],
               edge: signed,
             });
-          if (
-            this.crossings.get(control[0])?.edge === signed &&
+          const firstEdge = this.crossings.get(control[0])?.edge === signed;
+          const landing = firstEdge && hoyaLanding(net, control[0]);
+          if (landing) landingZebra(b, net, landing, paint);
+          else if (
+            firstEdge &&
             !site &&
             !crossingAt(control[1]) &&
             !radialNodes.has(control[1]) &&
@@ -5099,7 +5125,9 @@ export class World {
           Math.abs((pos.progress - 0.5) * 12.8) -
           upperLip(upperZebra, (pos.progress - 0.5) * 12.8);
         pos.elevation = over > 0 ? pavingLevel(upperZebra, over) : 0;
-      } else pos.elevation ??= this.net.liftAt(pos, i);
+      } else
+        pos.elevation ??=
+          hoyaLanding(this.net, n)?.level(pos) ?? this.net.liftAt(pos, i);
       active.push(pos);
     }
     if (this.crowdLevel)

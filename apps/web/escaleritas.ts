@@ -1,4 +1,5 @@
 import { streetLens } from "./street-lighting.ts";
+import { buildGuillermoMouth } from "./guillermo-mouth.ts";
 import { escaleritas as site, outerLine } from "../../core/escaleritas.ts";
 import { rng, type Network } from "../../core/network.ts";
 import { member } from "./matias.ts";
@@ -26,6 +27,7 @@ export function buildEscaleritas(
     stone = 0xafaa9e,
     paint = 0xeeeae0,
     asphalt = wet ? 0x343b40 : 0x47494c;
+  buildGuillermoMouth(b, net, asphalt);
   for (let i = 0; i < n; i++) {
     const a = phase + (tau * (i - 2)) / n,
       d = a + tau / n;

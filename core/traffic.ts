@@ -244,7 +244,12 @@ import {
 } from "./crossroads.ts";
 import { exits } from "./exits.ts";
 import { firstMotion } from "./traffic-motion.ts";
-import type { Fleet, Ghost } from "./fleet.ts";
+import type { Driver, Fleet, Ghost } from "./fleet.ts";
+import {
+  guillermoExit,
+  approachLink,
+  guillermoEntry,
+} from "./guillermo-exit.ts";
 import {
   restingRide,
   trafficLimits,
@@ -652,7 +657,13 @@ export class Traffic {
     // At launch a circuit can already be in the outgoing half of a bend.
     // Test clearance on its actual approach, including every retry. Never
     // slide a car that has already appeared on the distant timetable.
-    if (g.t < 0.5 || !this.plain(g, g.edge)) return;
+    if (
+      (g.edge >= 19711 && g.edge <= 19713) ||
+      (g.edge === 228927 && this.fleet!.approach(g) === 19713)
+    )
+      return;
+    const branch = this.leavesForGuillermo(g);
+    if ((!branch && g.t < 0.5) || !this.plain(g, g.edge)) return;
     const next = this.fleet!.upcoming(g, 2)[1];
     if (
       !next ||
@@ -660,7 +671,9 @@ export class Traffic {
       !exits(this.net, g.edge).includes(next)
     )
       return;
-    const pose = onTurn(this.net, 0, g.edge, next, g.t);
+    const pose =
+      (branch ? guillermoExit(this.net, g.edge, g.t) : undefined) ??
+      onTurn(this.net, 0, g.edge, next, g.t);
     if (!pose) return;
     g.x = pose.x;
     g.z = pose.z;
@@ -725,6 +738,7 @@ export class Traffic {
         yaw: g.yaw,
         slot: g.slot,
         leg: g.leg,
+        from: fleet.approach(g),
         edge: g.edge,
         next: 0,
         indicator: 0,
@@ -873,8 +887,25 @@ export class Traffic {
       !inJunction(net.way(i)[0], a, 40)
     );
   }
+  private leavesForGuillermo(a: Driver, next = 0) {
+    const i = a.edge;
+    if (i >= -19713 && i <= -19711) return true;
+    if (i < 21756 || i > 21758 || !this.fleet || a.leg === undefined)
+      return false;
+    if (i === 21758 && next) return next === -19713;
+    const offset = 21759 - i;
+    return this.fleet.upcoming(a, offset + 1)[offset] === -19713;
+  }
   private bend(a: Agent) {
     const { edge: i, next } = a;
+    if (a.leg !== undefined && approachLink(i)) {
+      const entry = guillermoEntry(this.net, i, a.t, a.from);
+      if (entry) return entry;
+    }
+    if (a.leg !== undefined && this.leavesForGuillermo(a, next)) {
+      const branch = guillermoExit(this.net, i, a.t);
+      if (branch) return branch;
+    }
     return this.plain(a, i)
       ? onTurn(
           this.net,
@@ -1308,6 +1339,38 @@ export class Traffic {
       if (i === 224673 && a.next === 224653) a.indicator = 1;
       if (i === -224660 && a.next === -224670 && d < 16) a.indicator = -1;
       let target = cruise(net, i) * a.target;
+      if (
+        a.leg !== undefined &&
+        ((i >= 19711 && i <= 19713) || (i === 228927 && a.from === 19713))
+      ) {
+        const approach = i === 19711 ? d + net.len(19712) : i === 19712 ? d : 0;
+        const past = i === 228927 ? Math.max(0, net.len(i) - d - 4) : 0;
+        const corner = this.wet ? 3.5 : 4.15;
+        target = Math.min(
+          target,
+          Math.sqrt(corner * corner + 3.1 * approach + 1.6 * past),
+        );
+      }
+      if (a.leg !== undefined && this.leavesForGuillermo(a, a.next)) {
+        const toTurn =
+          i === 21756
+            ? d + net.len(21757) / 2
+            : i === 21757
+              ? Math.max(0, d - net.len(i) / 2)
+              : 0;
+        const past =
+          i === -19711
+            ? net.len(i) - d
+            : i === -19712
+              ? (net.len(i) - d) * 0.5
+              : 0;
+        const corner = this.wet ? 3.1 : 3.65;
+        target = Math.min(
+          target,
+          Math.sqrt(corner * corner + 3.1 * toTurn + 1.6 * past),
+        );
+        if (i === 21757 || i === 21758 || i === -19713) a.indicator = 1;
+      }
       if (aisleLink(Math.abs(i))) {
         const length = a.lane?.edges[a.lane.index].length ?? net.len(i);
         target = Math.min(target, aislePace(i, d, a.t * length, this.wet));

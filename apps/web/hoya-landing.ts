@@ -1,0 +1,106 @@
+import type { Network } from "../../core/network.ts";
+import {
+  footway,
+  lowEnd,
+  highEnd,
+  rampEdge,
+  dropLevel,
+  type HoyaLanding,
+} from "../../core/hoya-landing.ts";
+import type { Batch, V } from "./world.ts";
+
+export function landingZebra(
+  b: Batch,
+  net: Network,
+  r: HoyaLanding,
+  paint: number,
+) {
+  const corner = (u: number, q: number): V => {
+    const p = r.world(u, q);
+    return [p.x, net.height(p.x, p.z) + 0.047, p.z];
+  };
+  for (const {
+    a: [u, q],
+    b: [v, t],
+    width,
+  } of r.bands) {
+    const h = width / 2;
+    b.quad(
+      corner(u, q - h),
+      corner(v, t - h),
+      corner(v, t + h),
+      corner(u, q + h),
+      paint,
+    );
+  }
+}
+
+export function landingPanels(
+  b: Batch,
+  net: Network,
+  r: HoyaLanding,
+  dir: number,
+  side: number,
+  end: number,
+) {
+  // The two halves share the bisector of the bend. The terminal row
+  // joins the normal sidewalk perpendicular to its own edge.
+  const point = (d: number, over: number, h: number): V => {
+    const pos = r.point(dir * d, side, over);
+    return [pos.x, net.height(pos.x, pos.z) + h, pos.z];
+  };
+  const panel = (a: V, c: V, d: V, e: V, color: number) => {
+    if (dir * side > 0) b.quad(a, c, d, e, color);
+    else b.quad(e, d, c, a, color);
+  };
+  const rows = [0, lowEnd, highEnd, Infinity];
+  for (let i = 1; i < rows.length; i++) {
+    const at = (k: number, v: number, z?: number, lip = false) => {
+      const u = Number.isFinite(rows[k]) ? rows[k] : r.station(end, side, v);
+      return point(
+        u,
+        v,
+        z ??
+          dropLevel(
+            u,
+            lip ? Math.max(0.001, v) : Math.max(rampEdge + 0.001, v),
+          ),
+      );
+    };
+    const strip = (left: number, right: number, col: number, lip = false) => {
+      panel(
+        at(i - 1, left, undefined, lip),
+        at(i, left, undefined, lip),
+        at(i, right, undefined, lip),
+        at(i - 1, right, undefined, lip),
+        col,
+      );
+    };
+    strip(0, rampEdge, 0xcac7bf, true);
+    strip(rampEdge, 0.73, i === 1 ? 0xb27859 : 0xaba8a1);
+    strip(0.73, 1.56, 0xb7b4ab);
+    strip(1.56, footway, 0xaaa79f);
+    panel(
+      at(i - 1, 0, 0),
+      at(i, 0, 0),
+      at(i, 0, undefined, true),
+      at(i - 1, 0, undefined, true),
+      0xd3cfc5,
+    );
+    panel(
+      at(i - 1, footway),
+      at(i, footway),
+      at(i, footway, -0.72),
+      at(i - 1, footway, -0.72),
+      0x897d6d,
+    );
+    if (i > 1)
+      panel(
+        at(i - 1, rampEdge, undefined, true),
+        at(i, rampEdge, undefined, true),
+        at(i, rampEdge),
+        at(i - 1, rampEdge),
+        0xb3ada2,
+      );
+  }
+}

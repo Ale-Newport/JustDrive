@@ -1,5 +1,6 @@
 import type { Lane } from "./ring-lanes.ts";
 import { exits } from "./exits.ts";
+import { approachFrom, transferBend, scheduledBend } from "./transfer-bends.ts";
 import { Loops } from "./loops.ts";
 import { departures, type Departure } from "./district-demand.ts";
 import { cruise } from "./manners.ts";
@@ -44,6 +45,17 @@ export type Driver = {
 };
 const unit = (n: number) =>
   ((Math.imul(n + 1, 2654435761) ^ (n * 40503)) >>> 0) / 4294967296;
+
+function placeTransfer(net: Network, edges: number[], car: Ghost) {
+  if (!transferBend(car.edge)) return car;
+  const p = scheduledBend(net, edges, car.leg, car.t);
+  if (p) {
+    car.x = p.x;
+    car.z = p.z;
+    car.yaw = p.yaw;
+  }
+  return car;
+}
 
 // All the simulated cars of the island. Far from the player each one follows
 // the timetable of its circuit. The traffic model takes over nearby.
@@ -214,9 +226,9 @@ export class Fleet {
       out.t = t;
       out.leg = lo;
       place(t, out);
-      return out;
+      return placeTransfer(this.net, edges, out);
     }
-    return {
+    const out = {
       ...this.net.point(edge, t, true),
       slot: id,
       edge,
@@ -224,6 +236,7 @@ export class Fleet {
       v: cruise(this.net, edge) * target,
       leg: lo,
     };
+    return placeTransfer(this.net, edges, out);
   }
   // Move a car along its timetable, in seconds.
   delay(id: number, seconds: number) {
@@ -265,6 +278,14 @@ export class Fleet {
       k = 0;
     }
     return a.detour?.[k + 1] ?? 0;
+  }
+  approach(g: Ghost) {
+    if (!transferBend(g.edge)) return;
+    const { edges } = this.tracks.get(g.slot)!;
+    return approachFrom(
+      g.edge,
+      edges[(g.leg + edges.length - 1) % edges.length],
+    );
   }
   // Links from the current one onwards.
   upcoming(a: Driver, count = 11) {

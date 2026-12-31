@@ -37,6 +37,90 @@ function point(z) {
 }
 const hour = 22 + 38 / 60,
   foot = { length: 0.39, width: 0.46 };
+// Observe the physical positions on the surface roundabout, not the
+// player's underground position. Only report cars that actually turn off.
+function exitTrace(entry = false) {
+  const dt = 1 / 30;
+  const tracks = new Map();
+  return {
+    step(cars, k) {
+      for (const a of cars) {
+        const i = a.edge;
+        if (
+          entry
+            ? (i < 19711 || i > 19713) && (i !== 228927 || a.from !== 19713)
+            : i !== 21757 && i !== 21758 && (i < -19713 || i > -19711)
+        )
+          continue;
+        let last = tracks.get(a);
+        if (!last) {
+          last = {
+            start: k,
+            slot: a.slot,
+            secondsSignalling: 0,
+            waiting: 0,
+            turn: 0,
+            step: 0,
+            peakAcceleration: 0,
+            checks: 0,
+            min: Infinity,
+          };
+          tracks.set(a, last);
+        }
+        if (i === (entry ? 19713 : -19713)) last.left = true;
+        if (entry ? i === 228927 && a.t >= 0.95 : i === -19711 && a.t >= 0.5)
+          last.finished = true;
+        if (!last.left && a.indicator === 1) last.secondsSignalling += dt;
+        if (entry && i === 19713 && a.v === 0 && a.braking) last.waiting += dt;
+        if (last.k === k - 1) {
+          last.checks++;
+          const change = a.yaw - last.yaw;
+          const turn = Math.abs(Math.atan2(Math.sin(change), Math.cos(change)));
+          last.turn = Math.max(last.turn, turn);
+          const step = Math.hypot(a.x - last.x, a.z - last.z);
+          last.step = Math.max(last.step, step);
+          last.peakAcceleration = Math.max(
+            last.peakAcceleration,
+            (turn * (a.v + last.v) * 0.5) / dt,
+          );
+        }
+        for (const b of cars) {
+          if (a === b || !same(a, b)) continue;
+          last.min = Math.min(last.min, hullDistance(a, body(a), b, body(b)));
+        }
+        Object.assign(last, { k, x: a.x, z: a.z, yaw: a.yaw, v: a.v });
+      }
+    },
+    report() {
+      return [...tracks.values()]
+        .filter((r) => r.left)
+        .map(
+          ({
+            start,
+            slot,
+            turn,
+            checks,
+            step,
+            peakAcceleration,
+            secondsSignalling,
+            waiting,
+            min,
+            finished,
+          }) => ({
+            slot,
+            start,
+            checks,
+            finished: !!finished,
+            ...(entry ? { waiting } : { secondsSignalling }),
+            turnRad: turn,
+            stepM: step,
+            peakLateralMps2: peakAcceleration,
+            clearanceM: min,
+          }),
+        );
+    },
+  };
+}
 function drive(seed) {
   const traffic = new Traffic(net, 3, seed, true, hour);
   traffic.fleet = new Fleet(net, loops, 3, seed, hour);
@@ -45,6 +129,11 @@ function drive(seed) {
     ? betweenSteps(same, hullContact, body, hullDistance)
     : undefined;
   const player = vehicle(0, point(11128));
+  const exit =
+    process.argv.includes("--exit") || !process.argv.includes("--study")
+      ? exitTrace()
+      : undefined;
+  const entry = exit ? exitTrace(true) : undefined;
   traffic.populate(player);
   const ring = { closest: Infinity, held: 0, priority: 0, entry: 0 };
   const walk = { closest: Infinity, held: 0, crossed: 0, resumed: 0 };
@@ -72,6 +161,8 @@ function drive(seed) {
     obs.people(walkers(0));
     sub?.record(traffic.participants, center, cars[0], player.v, walkers);
     const agents = traffic.agents;
+    exit?.step(agents, k);
+    entry?.step(agents, k);
     const a = agents.find((a) => a.slot === 3002),
       b = agents.find((b) => b.slot === 2446),
       c = agents.find((c) => c.slot === 6662);
@@ -97,6 +188,7 @@ function drive(seed) {
     checks: r.checks,
     incidents: r.incidents,
     ...(sub ? { sub: sub.report() } : {}),
+    ...(exit ? { exit: exit.report(), entry: entry.report() } : {}),
     ...(seed === 42 ? { ring, walk } : {}),
   };
 }
@@ -107,9 +199,21 @@ if (process.argv.includes("--study")) {
     .map(Number);
   assert.ok(seeds.length && seeds.every(Number.isSafeInteger));
   for (const seed of seeds) console.log(JSON.stringify(drive(seed)));
-} else
+} else {
+  test("Escaleritas · la incorporación espera a los coches de la glorieta y vuelve a arrancar sin invadir el anillo", () => {
+    const { entry, incidents } = drive(809);
+    const joining = entry.find((r) => r.slot === 9496);
+    assert.deepEqual(incidents, []);
+    assert.ok(joining?.finished && joining.waiting > 8 && joining.waiting < 14);
+    assert.ok(joining.turnRad < 0.025 && joining.peakLateralMps2 < 3.2);
+    assert.ok(joining.clearanceM > 1.4);
+  });
   test("Escaleritas · el turismo cede ante el anillo y el de la avenida deja libre el paso y vuelve a arrancar", () => {
-    const { incidents, ring, walk } = drive(42);
+    const { incidents, ring, walk, exit } = drive(42);
+    const turning = exit.find((r) => r.slot === 5213);
+    assert.ok(turning?.finished && turning.secondsSignalling > 3);
+    assert.ok(turning.turnRad < 0.04 && turning.peakLateralMps2 < 3.2);
+    assert.ok(turning.clearanceM > 4);
     assert.deepEqual(incidents, []);
     assert.ok(
       ring.held > 0 &&
@@ -120,3 +224,4 @@ if (process.argv.includes("--study")) {
     assert.ok(walk.held > 30 && walk.closest > 1.5);
     assert.ok(walk.crossed > 0 && walk.resumed > walk.crossed);
   });
+}

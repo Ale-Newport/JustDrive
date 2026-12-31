@@ -1,5 +1,6 @@
 import type { Network, Point, Pose } from "../../core/network.ts";
 import type { Ghost } from "../../core/fleet.ts";
+import { transferBend } from "../../core/transfer-bends.ts";
 
 type Station = Pose & { height: number; grade: number };
 type Span = {
@@ -53,7 +54,11 @@ export class DistantRoad {
   place(p: Ghost, eye: Point, timetable: boolean) {
     const net = this.net!,
       edge = p.edge;
-    if (timetable && (p.x - eye.x) ** 2 + (p.z - eye.z) ** 2 > 190 ** 2) {
+    if (
+      timetable &&
+      (p.x - eye.x) ** 2 + (p.z - eye.z) ** 2 > 190 ** 2 &&
+      !transferBend(edge)
+    ) {
       const n = Math.max(1, Math.ceil(net.len(edge) / 0.48));
       const s = p.t * n,
         cell = Math.min(n - 1, Math.floor(s));
