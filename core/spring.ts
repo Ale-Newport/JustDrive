@@ -4,6 +4,7 @@ export const radialRate = 580;
 export const wheelMass = (curbCorner: number) =>
   Math.min(62, Math.max(28, 17 + 0.065 * curbCorner));
 export const rideRate = (front: boolean) => (front ? 9.5 : 10.1);
+export const barRatio = (front: boolean) => (front ? 0.26 : 0.17);
 const limit = 0.084;
 const secondary = 1050;
 export const stopForce = (travel: number) =>

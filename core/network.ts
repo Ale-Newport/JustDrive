@@ -554,6 +554,7 @@ export class Network {
       base: number;
       track: number;
       staticFront: number;
+      laden?: { balance?: { offset: number } };
       tread?: number;
       mass?: number;
     },
@@ -843,11 +844,12 @@ export class Network {
     };
     const front = (1 - s.staticFront) * s.base,
       rear = -s.staticFront * s.base,
-      half = s.track * 0.5;
-    const fl = wheel(front, -half),
-      fr = wheel(front, half),
-      rl = wheel(rear, -half),
-      rr = wheel(rear, half);
+      half = s.track * 0.5,
+      side = s.laden?.balance?.offset ?? 0;
+    const fl = wheel(front, -half - side),
+      fr = wheel(front, half - side),
+      rl = wheel(rear, -half - side),
+      rr = wheel(rear, half - side);
     // Bank is positive when the right wheel is higher. The remaining
     // diagonal displacement cannot be represented by a rigid plane.
     return {

@@ -330,7 +330,9 @@ function straightCurb(
     lever = 0;
   for (let i = 0; i < 4; i++) {
     const u = ((i < 2 ? 1 : 0) - spec.staticFront) * spec.base,
-      v = (i % 2 ? 1 : -1) * spec.track * 0.5;
+      v =
+        (i % 2 ? 1 : -1) * spec.track * 0.5 -
+        (spec.laden?.balance?.offset ?? 0);
     const arm = u * cos - v * sin,
       d = origin.along + arm;
     if (d < from || d > to) continue;
@@ -537,7 +539,11 @@ export function bumperAt(c: Vehicle, d: number) {
   const s = drivingSpec(c),
     k = Math.tan(c.wheel) / s.base,
     theta = -k * d;
-  const axle = offset(c, -s.staticFront * s.base, 0);
+  const axle = offset(
+    c,
+    -s.staticFront * s.base,
+    -(s.laden?.balance?.offset ?? 0),
+  );
   const at =
     Math.abs(k) < 1e-7
       ? offset(axle, -d, 0)
@@ -787,7 +793,9 @@ export function avenueCurb(c: Vehicle, way: number): Contact | undefined {
   let hit: Contact | undefined;
   for (let i = 0; i < 4; i++) {
     const u = ((i < 2 ? 1 : 0) - spec.staticFront) * spec.base,
-      v = (i % 2 ? 1 : -1) * spec.track * 0.5;
+      v =
+        (i % 2 ? 1 : -1) * spec.track * 0.5 -
+        (spec.laden?.balance?.offset ?? 0);
     const x = p.along + u * Math.cos(angle) - v * Math.sin(angle);
     const z = p.right + u * Math.sin(angle) + v * Math.cos(angle);
     let shortest = 0.5,
@@ -947,7 +955,7 @@ function polylineCurb(
     offset(
       c,
       ((i < 2 ? 1 : 0) - spec.staticFront) * spec.base,
-      (i % 2 ? 1 : -1) * spec.track * 0.5,
+      (i % 2 ? 1 : -1) * spec.track * 0.5 - (spec.laden?.balance?.offset ?? 0),
     ),
   );
   for (const { x, z, nx, nz, tx, tz, length, height, backLimit } of segments) {

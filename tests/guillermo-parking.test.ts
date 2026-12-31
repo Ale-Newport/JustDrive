@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { withPayload } from "../core/payload.ts";
+import { loadedSpec, withPayload } from "../core/payload.ts";
 import { net } from "./network-fixture.ts";
 import {
   parkingWalks,
@@ -525,12 +525,18 @@ function approachControl(
     begin = frame(inbound, axis).u;
   return function approachStep(car: ReturnType<typeof vehicle>, brake: number) {
     const station = frame(
-      stationShift ? at(-stationShift, 0, car) : car,
+      stationShift
+        ? at(-stationShift, -(spec.laden?.balance?.offset ?? 0), car)
+        : car,
       axis,
     ).u;
     const edge = axis.edge - (station < begin ? 1 : 0);
     const plane = net.contactPlane(car, edge, spec);
-    const rear = at(-spec.staticFront * spec.base, 0, car);
+    const rear = at(
+      -spec.staticFront * spec.base,
+      -(spec.laden?.balance?.offset ?? 0),
+      car,
+    );
     const ahead = frame(rear, inbound).u + 3.1;
     const target = at(ahead, 0, ahead < 0 ? inbound : approach);
     const d = frame(target, rear);
@@ -619,11 +625,17 @@ test("Guillermo · sensibilidad de la frenada en giro a velocidad y masa de la b
       ],
     },
   ];
-  for (const { place, items } of cases) {
-    const spec = withPayload(ref, items);
+  for (const { place, items } of [
+    ...cases,
+    { place: "left", items: [] },
+    { place: "right", items: [] },
+  ]) {
+    const loadout = place === "left" ? 5 : place === "right" ? 6 : 0;
+    const spec = loadout ? loadedSpec(ref, loadout) : withPayload(ref, items);
+    const side = spec.laden?.balance?.offset ?? 0;
     const extra = spec.mass - ref.mass;
     const shift = (spec.staticFront - ref.staticFront) * ref.base;
-    const index = cars.push(spec) - 1;
+    const index = loadout ? 4 : cars.push(spec) - 1;
     try {
       for (const target of [1.65, 1.9, 2.2])
         for (const wet of [false, true])
@@ -631,8 +643,10 @@ test("Guillermo · sensibilidad de la frenada en giro a velocidad y masa de la b
             const u =
               (-11.2 - begin + offset * Math.sin(turn)) / Math.cos(turn);
             assert.ok(u < 0 && u >= -net.len(axis.edge - 1));
-            const car = vehicle(index, at(u + shift, offset, inbound));
-            const station = () => frame(at(-shift, 0, car), axis).u;
+            const car = loadout
+              ? vehicle(index, at(u, offset, inbound), loadout)
+              : vehicle(index, at(u + shift, offset, inbound));
+            const station = () => frame(at(-shift, -side, car), axis).u;
             assert.ok(Math.abs(station() + 11.2) < 1e-8);
             car.v = target - 0.05;
             car.gear = 1;
@@ -675,13 +689,20 @@ test("Guillermo · sensibilidad de la frenada en giro a velocidad y masa de la b
               first: later,
               prior,
               firstOver,
+              ...(loadout
+                ? {
+                    side,
+                    roll: car.bodyRoll,
+                    loads: car.tyres.map((t) => t.load),
+                  }
+                : {}),
             });
           }
     } finally {
-      assert.equal(cars.pop(), spec);
+      if (!loadout) assert.equal(cars.pop(), spec);
     }
   }
-  assert.equal(rows.length, 84);
+  assert.equal(rows.length, 108);
   for (const a of rows)
     for (const b of rows) {
       if (a.offset !== b.offset || a.wet !== b.wet || a.place !== b.place)
@@ -694,7 +715,12 @@ test("Guillermo · sensibilidad de la frenada en giro a velocidad y masa de la b
         if (a.extra === 0 && b.extra === 225) assert.ok(a.first > b.first);
       }
     }
-  t.diagnostic(JSON.stringify({ sensitivity: rows }));
+  t.diagnostic(
+    JSON.stringify({
+      sensitivity: rows.slice(0, 84),
+      passengers: rows.slice(84),
+    }),
+  );
 });
 
 // Enter on the preceding link, aiming the rear axle through the corner.

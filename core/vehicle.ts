@@ -12,7 +12,13 @@ import {
 } from "./electrics.ts";
 import { starterState, crank } from "./starter.ts";
 import { idleConverter } from "./converter.ts";
-import { wheelMass, rideRate, stopForce, radialRate } from "./spring.ts";
+import {
+  barRatio,
+  wheelMass,
+  rideRate,
+  stopForce,
+  radialRate,
+} from "./spring.ts";
 import { loadedSpec, loadId, yawInertiaPerMass } from "./payload.ts";
 import { coldClutch, dryClutch, clutchPressure } from "./clutch.ts";
 import { relativeAir, sideLoad, type BodyWind } from "./wind.ts";
@@ -293,6 +299,12 @@ export type CarSpec = (typeof emptyCars)[number] & {
     yawRadius2: number;
     frontSpring: number;
     rearSpring: number;
+    balance?: {
+      offset: number;
+      roll: number;
+      front: { mass: number; spring: number };
+      rear: { mass: number; spring: number };
+    };
     heave: number;
     pitch: number;
   };
@@ -313,24 +325,32 @@ export function drivingSpec(c: { index: number; loadout?: number }) {
 
 // All map spawn points and camera mounts use the original reference
 // vehicle. Only the physics pose moves with the mass centre.
-function shiftPose(p: Pose, distance: number): Pose {
+function shiftPose(p: Pose, distance: number, offset = 0): Pose {
   return {
-    x: p.x + distance * Math.cos(p.yaw),
-    z: p.z + distance * Math.sin(p.yaw),
+    x: p.x + distance * Math.cos(p.yaw) - offset * Math.sin(p.yaw),
+    z: p.z + distance * Math.sin(p.yaw) + offset * Math.cos(p.yaw),
     yaw: p.yaw,
   };
 }
 export function cabinPose(c: Pose & { index: number; loadout?: number }) {
   if (!c.loadout) return c;
   const s = drivingSpec(c);
-  return shiftPose(c, (cars[c.index].staticFront - s.staticFront) * s.base);
+  return shiftPose(
+    c,
+    (cars[c.index].staticFront - s.staticFront) * s.base,
+    -(s.laden?.balance?.offset ?? 0),
+  );
 }
 export function vehicle(index: number, p: Pose, loadout = 0) {
   const id = loadId(loadout);
   const s = loadedSpec(cars[index], id);
   return {
     ...(id
-      ? shiftPose(p, (s.staticFront - cars[index].staticFront) * s.base)
+      ? shiftPose(
+          p,
+          (s.staticFront - cars[index].staticFront) * s.base,
+          s.laden?.balance?.offset,
+        )
       : p),
     ...(id ? { loadout: id } : {}),
     v: 0,
@@ -398,7 +418,7 @@ export function vehicle(index: number, p: Pose, loadout = 0) {
     })),
     bodyRise: s.laden?.heave ?? 0,
     bodyPitch: s.laden?.pitch ?? 0,
-    bodyRoll: 0,
+    bodyRoll: s.laden?.balance?.roll ?? 0,
     roll: 0,
     pitch: 0,
     rpm: s.ev ? 0 : 850,
@@ -710,6 +730,7 @@ function suspension(
   loadR: number,
   front: boolean,
   preload: number,
+  bias?: { mass: number; spring: number },
 ) {
   left.freeRise = loadL / (unloaded * radialRate);
   right.freeRise = loadR / (unloaded * radialRate);
@@ -724,7 +745,7 @@ function suspension(
   const wheel = wheelMass(unloaded);
   const body = mass - wheel;
   const rate = rideRate(front);
-  const stiffness = (unloaded - wheel) * rate * rate * (front ? 0.26 : 0.17);
+  const stiffness = (unloaded - wheel) * rate * rate * barRatio(front);
   const slopeL = (a - left.roadRise) / step,
     slopeR = (b - right.roadRise) / step;
   let sumL = 0,
@@ -736,22 +757,22 @@ function suspension(
       left,
       left.roadRise + slopeL * n * verticalStep,
       slopeL,
-      body,
+      body - (bias?.mass ?? 0),
       wheel,
       unloaded,
       rate,
-      preload,
+      preload - (bias?.spring ?? 0),
       bar,
     );
     sumR += corner(
       right,
       right.roadRise + slopeR * n * verticalStep,
       slopeR,
-      body,
+      body + (bias?.mass ?? 0),
       wheel,
       unloaded,
       rate,
-      preload,
+      preload + (bias?.spring ?? 0),
       -bar,
     );
   }
@@ -797,7 +818,7 @@ function brakeEquilibrium(
       cap: tyre.load * tyre.grip,
       drive: drive * axle * 0.5,
       brake,
-      arm: (j % 2 ? 0.5 : -0.5) * s.track,
+      arm: (j % 2 ? 0.5 : -0.5) * s.track - (s.laden?.balance?.offset ?? 0),
       low: 0,
       high: 0,
       x: 0,
@@ -892,6 +913,8 @@ export function advance(
     gravity = normal * grade,
     gravityRight = normal * bank;
   const { staticFront, track } = s;
+  const bias = s.laden?.balance,
+    offset = bias?.offset ?? 0;
   // Payload changes the sprung body. Keep the original wheels, tyre
   // reference patches, handbrake torque and brake thermal mass.
   const curbMass = s.laden?.curbMass ?? m;
@@ -928,6 +951,14 @@ export function advance(
     -0.46,
     0.46,
   );
+  // Positive offset moves the centre of mass to the right. Keep
+  // the static transfer in kg independent of fore/aft acceleration.
+  const shiftFront = bias
+    ? clamp(lateralShift - bias.front.mass / (m * front), -0.46, 0.46)
+    : lateralShift;
+  const shiftRear = bias
+    ? clamp(lateralShift - bias.rear.mass / (m * (1 - front)), -0.46, 0.46)
+    : lateralShift;
   // Equal and opposite transfer between diagonals leaves axle loads and
   // the total normal force unchanged even when one corner is nearly unloaded.
   const diagonalLimit =
@@ -935,7 +966,7 @@ export function advance(
     m *
     normal *
     Math.min(front, 1 - front) *
-    (0.5 - Math.abs(lateralShift));
+    (0.5 - Math.max(Math.abs(shiftFront), Math.abs(shiftRear)));
   const diagonal = clamp(m * 45 * twist, -diagonalLimit, diagonalLimit);
   c.abs = c.tc = c.esc = false;
   c.changeTime = Math.max(0, c.changeTime - dt);
@@ -1076,7 +1107,7 @@ export function advance(
   // Body coordinates are forward / right. Positive yaw turns clockwise.
   const lf = s.base * (1 - staticFront),
     lr = s.base * staticFront;
-  const desired = (c.v * Math.tan(c.wheel)) / s.base;
+  const desired = ((c.v + c.spin * offset) * Math.tan(c.wheel)) / s.base;
   // Normalized vacuum store. When the control valve returns, air in
   // the working chamber enters the low-pressure chamber. A held foot
   // therefore keeps its assistance even after the engine stops. Model
@@ -1151,10 +1182,11 @@ export function advance(
       steering = j < 2,
       sign = j % 2 ? 1 : -1;
     const dx = steering ? lf : -lr,
-      dy = sign * track * 0.5;
+      dy = sign * track * 0.5 - offset;
     const loadShare = steering ? front : 1 - front;
+    const shift = steering ? shiftFront : shiftRear;
     const transferred =
-      m * normal * loadShare * (0.5 - sign * lateralShift) +
+      m * normal * loadShare * (0.5 - sign * shift) +
       (steering ? -sign : sign) * diagonal;
     const nominal = steering ? nominalFront : nominalRear;
     const patch = patches?.[j],
@@ -1167,7 +1199,7 @@ export function advance(
         other.hub = other.sprung = other.roadRise = opposite;
       }
       const rightLoad =
-        m * normal * loadShare * (0.5 - lateralShift) +
+        m * normal * loadShare * (0.5 - shift) +
         (steering ? -diagonal : diagonal);
       suspension(
         tyre,
@@ -1180,6 +1212,7 @@ export function advance(
         rightLoad,
         steering,
         (steering ? s.laden?.frontSpring : s.laden?.rearSpring) ?? 0,
+        steering ? bias?.front : bias?.rear,
       );
     }
     const load = tyre.load;
@@ -1187,7 +1220,8 @@ export function advance(
     let mu = patchGrip(patch, wet, rough);
     const steer = steering
       ? Math.atan(
-          (s.base * Math.tan(c.wheel)) / (s.base - dy * Math.tan(c.wheel)),
+          (s.base * Math.tan(c.wheel)) /
+            (s.base - sign * track * 0.5 * Math.tan(c.wheel)),
         )
       : 0;
     tyre.film = tyre.waterLoad = tyre.waterDrag = 0;
@@ -1325,7 +1359,7 @@ export function advance(
       continue;
     }
     const dx = steering ? lf : -lr,
-      dy = (j % 2 ? 0.5 : -0.5) * track;
+      dy = (j % 2 ? 0.5 : -0.5) * track - offset;
     const nominal = steering ? nominalFront : nominalRear;
     const mu = tyre.grip,
       steer = tyre.steer;
@@ -1413,7 +1447,7 @@ export function advance(
         steering = j < 2,
         sign = j % 2 ? 1 : -1;
       const dx = steering ? lf : -lr,
-        dy = sign * track * 0.5;
+        dy = sign * track * 0.5 - offset;
       const a = Math.cos(tyre.steer),
         b = Math.sin(tyre.steer);
       const longitudinal = a * (c.v - c.spin * dy) + b * (c.side + c.spin * dx);
@@ -1619,7 +1653,9 @@ export function advance(
   c.bodyPitch =
     (s.laden?.pitch ?? 0) +
     (fl.sprung + fr.sprung - rl.sprung - rr.sprung) / (2 * s.base);
-  c.bodyRoll = (fr.sprung + rr.sprung - fl.sprung - rl.sprung) / (2 * track);
+  c.bodyRoll =
+    (bias?.roll ?? 0) +
+    (fr.sprung + rr.sprung - fl.sprung - rl.sprung) / (2 * track);
   const pitch =
     (fl.compression + fr.compression - rl.compression - rr.compression) /
     (2 * s.base);

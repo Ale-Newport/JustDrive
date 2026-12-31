@@ -20,9 +20,10 @@ export function bodyCenter(
 ): Pose {
   if (p.loadout && !spec.laden) spec = loadedSpec(spec, p.loadout);
   const offset = (0.5 - spec.staticFront) * spec.base;
+  const side = spec.laden?.balance?.offset ?? 0;
   return {
-    x: p.x + Math.cos(p.yaw) * offset,
-    z: p.z + Math.sin(p.yaw) * offset,
+    x: p.x + Math.cos(p.yaw) * offset + Math.sin(p.yaw) * side,
+    z: p.z + Math.sin(p.yaw) * offset - Math.cos(p.yaw) * side,
     yaw: p.yaw,
   };
 }
@@ -193,7 +194,9 @@ export function resolveContact(
   if (-relative > 1) {
     for (const [j, t] of car.tyres.entries()) {
       const dx = ((j < 2 ? 1 : 0) - spec.staticFront) * spec.base,
-        dy = (j % 2 ? 0.5 : -0.5) * spec.track;
+        dy =
+          (j % 2 ? 0.5 : -0.5) * spec.track -
+          (spec.laden?.balance?.offset ?? 0);
       const speed =
         (car.v - car.spin * dy) * Math.cos(t.steer) +
         (car.side + car.spin * dx) * Math.sin(t.steer);
@@ -257,6 +260,8 @@ export function trunkContact(c: Vehicle, tree: Trunk): Contact | undefined {
     nx: dx * forward - dz * right,
     nz: dz * forward + dx * right,
     depth,
-    lever: (a + (0.5 - spec.staticFront) * spec.base) * right - b * forward,
+    lever:
+      (a + (0.5 - spec.staticFront) * spec.base) * right -
+      (b - (spec.laden?.balance?.offset ?? 0)) * forward,
   };
 }

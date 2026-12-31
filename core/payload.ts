@@ -1,4 +1,10 @@
-import { staticTravel } from "./spring.ts";
+import {
+  barRatio,
+  radialRate,
+  rideRate,
+  staticTravel,
+  wheelMass,
+} from "./spring.ts";
 import type { CarSpec } from "./vehicle.ts";
 
 // Squared yaw radius of gyration. Both driving torque and contact
@@ -82,6 +88,8 @@ export const payloadLabels = [
   "Plazas traseras · 150 kg",
   "Maletero · 150 kg",
   "Plazas traseras y maletero · 225 kg",
+  "Plaza trasera izquierda · 75 kg",
+  "Plaza trasera derecha · 75 kg",
 ];
 export function loadId(value: unknown) {
   return typeof value === "number" &&
@@ -96,6 +104,51 @@ export function practiceLoad(s: { mode: number; loadout?: number }) {
   return s.mode === 0 || s.mode === 1 || s.mode === 4 ? loadId(s.loadout) : 0;
 }
 
+// The same 75 kg rear passenger may sit either side. Resolve the
+// static roll moment using the two axle roll rates, not a second
+// application of the dynamic lateral-acceleration filter.
+function sidePassenger(base: CarSpec, right: number) {
+  const spec = withPayload(base, [
+    {
+      mass: 75,
+      forward: (-0.73 * base.base) / 2.85,
+      height: 0.79,
+      lateral: Math.abs(right),
+    },
+  ]);
+  const state = spec.laden!;
+  // A pair split equally about the centreline has the same second
+  // moment about that line as a single mass at either endpoint.
+  const offset = (75 * right) / spec.mass;
+  state.yawRadius2 -= offset * offset;
+  const axle = (front: boolean) => {
+    const curb =
+      base.mass * (front ? base.staticFront : 1 - base.staticFront) * 0.5;
+    // The anti-roll bar links opposite deflections. The tyre is in
+    // series with that combination. These presets stay clear of stops.
+    const spring =
+      (curb - wheelMass(curb)) *
+      rideRate(front) ** 2 *
+      (1 + 2 * barRatio(front));
+    const radial = curb * radialRate;
+    return { spring, rate: 1 / (1 / spring + 1 / radial) };
+  };
+  const f = axle(true),
+    r = axle(false);
+  const drop = (75 * 9.81 * right) / (spec.track * (f.rate + r.rate));
+  const split = (a: typeof f) => ({
+    mass: (drop * a.rate) / 9.81,
+    spring: (drop * a.rate) / a.spring,
+  });
+  state.balance = {
+    offset,
+    roll: (-2 * drop) / spec.track,
+    front: split(f),
+    rear: split(r),
+  };
+  return spec;
+}
+
 const profiles = new WeakMap<CarSpec, CarSpec[]>();
 export function loadedSpec(base: CarSpec, value?: number) {
   if (!value || base.laden) return base;
@@ -107,6 +160,8 @@ export function loadedSpec(base: CarSpec, value?: number) {
     profiles.set(base, cache);
   }
   if (cache[id]) return cache[id];
+  if (id === 5 || id === 6)
+    return (cache[id] = sidePassenger(base, id === 5 ? -0.37 : 0.37));
   // Scale the longitudinal stations of the 2.85 m reference saloon
   // with wheelbase. A symmetric pair represents the occupied rear row.
   const scale = base.base / 2.85;

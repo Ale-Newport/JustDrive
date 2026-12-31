@@ -321,7 +321,15 @@ export class WheelWake {
     // Emit strips on traffic ticks only. Read the film on every 120 Hz
     // physics step. Camera refreshes and quality settings cannot change it.
     if (!actors) return;
-    this.mark(-1, bodyCenter(car, spec), spec, car.v, this.height, road, car);
+    this.mark(
+      -1,
+      bodyCenter(car, spec),
+      spec,
+      car.v + car.spin * (spec.laden?.balance?.offset ?? 0),
+      this.height,
+      road,
+      car,
+    );
     for (const [j, a] of actors.entries()) {
       if (
         !a.edge ||

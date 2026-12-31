@@ -273,6 +273,10 @@ function loadPreview() {
   const ref = cars[s.car],
     full = loadedSpec(ref, s.loadout);
   const front = Math.round(full.staticFront * 1000) / 10;
+  const bias = full.laden?.balance;
+  const right = bias
+    ? Math.round(1000 * (0.5 + bias.offset / full.track)) / 10
+    : 50;
   const note =
     practiceLoad(s) === loadId(s.loadout)
       ? "Se conserva al cambiar de coche. Disponible en conducción libre, ruta personalizada y modo instructor."
@@ -289,6 +293,13 @@ function loadPreview() {
     " %</span><span>Detrás " +
     num(100 - front) +
     " %</span></div>" +
+    (bias
+      ? "<div><span>Izquierda " +
+        num(100 - right) +
+        " %</span><span>Derecha " +
+        num(right) +
+        " %</span></div>"
+      : "") +
     "<p>" +
     note +
     "</p>";

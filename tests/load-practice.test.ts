@@ -29,7 +29,7 @@ function same(a: Pose, b: Pose) {
   close(a.yaw, b.yaw);
 }
 test("Carga · las opciones antiguas e inválidas y las lecciones conservan la ficha original", () => {
-  for (const bad of [false, null, undefined, "2", NaN, -1, 1.1, 5, Infinity])
+  for (const bad of [false, null, undefined, "2", NaN, -1, 1.1, 7, Infinity])
     assert.equal(loadId(bad), 0);
   for (let mode = 0; mode < 6; mode++)
     assert.equal(
@@ -117,4 +117,81 @@ test("Carga · una repetición desde un resalto conserva la dinámica sin despla
   assert.deepEqual(replay, car);
   assert.notEqual(saved.tyres[3].sprung, car.tyres[3].sprung);
   assert.ok(Math.abs(car.bodyRise - drivingSpec(car).laden!.heave) < 0.00001);
+});
+
+test("Carga lateral · el momento, los muelles y las cuatro huellas conservan la simetría en los doce modelos", () => {
+  for (const [index, base] of cars.entries()) {
+    const empty = vehicle(index, p),
+      centre = bodyCenter(empty, base);
+    const pair = [5, 6].map((id) => vehicle(index, p, id));
+    for (const [j, car] of pair.entries()) {
+      const spec = drivingSpec(car),
+        side = j ? 0.37 : -0.37,
+        bias = spec.laden!.balance!;
+      same(cabinPose(car), p);
+      same(bodyCenter(car, base), centre);
+      same(bumperAt(car, 2.1), bumperAt(empty, 2.1));
+      close(spec.mass, base.mass + 75);
+      close(bias.offset * spec.mass, 75 * side);
+      assert.ok(bias.roll * side < 0);
+      const x0 = base.base * (base.staticFront - 0.5),
+        x = spec.base * (spec.staticFront - 0.5);
+      const inertia =
+        base.mass *
+          (0.225 * base.base ** 2 + (x - x0) ** 2 + bias.offset ** 2) +
+        75 *
+          (((-0.73 * base.base) / 2.85 - x) ** 2 + (side - bias.offset) ** 2);
+      close(spec.laden!.yawRadius2 * spec.mass, inertia);
+      for (const front of [true, false]) {
+        const ref =
+          base.mass * (front ? base.staticFront : 1 - base.staticFront) * 0.5;
+        const split = front ? bias.front : bias.rear;
+        const nominal = front
+          ? spec.laden!.frontSpring
+          : spec.laden!.rearSpring;
+        const drop = split.spring + (split.mass * 9.81) / (ref * radialRate);
+        close((-2 * drop) / spec.track, bias.roll);
+        assert.equal(stopForce(Math.abs(nominal) + Math.abs(split.spring)), 0);
+      }
+      advance(car, idle, 0);
+      const [a, b, c, d] = car.tyres.map((t) => t.load);
+      close(a + b, spec.mass * 9.81 * spec.staticFront);
+      close(c + d, spec.mass * 9.81 * (1 - spec.staticFront));
+      close((b + d - a - c) * spec.track * 0.5, 75 * 9.81 * side);
+      close(car.bodyRoll, bias.roll);
+    }
+    for (let j = 0; j < 4; j++)
+      close(pair[0].tyres[j].load, pair[1].tyres[j ^ 1].load);
+    const left = pair[0],
+      right = pair[1];
+    const spec = drivingSpec(left);
+    for (const c of pair) {
+      c.v = 10;
+      c.gear = 1;
+      for (const t of c.tyres) t.omega = c.v / spec.wheel;
+    }
+    for (let k = 0; k < 110; k++) {
+      for (const [j, c] of pair.entries()) {
+        const sign = j ? 1 : -1;
+        const bumps = [0, 0, 0, 0].map((_, i) => ({
+          material: "asphalt" as const,
+          height: 0,
+          rise: k >= 20 && k < 32 && i === j ? 0.026 : 0,
+        }));
+        advance(
+          c,
+          { ...idle, hand: false, brake: k > 54 ? 0.4 : 0, steer: sign * 0.24 },
+          { grade: 0, bank: 0, twist: 0, patches: bumps },
+          false,
+        );
+      }
+      close(left.v, right.v);
+      close(left.spin, -right.spin);
+      close(left.side, -right.side);
+      close(left.bodyRoll, -right.bodyRoll);
+      for (let j = 0; j < 4; j++)
+        close(left.tyres[j].load, right.tyres[j ^ 1].load);
+    }
+    assert.ok(Math.abs(left.spin) > 0.01);
+  }
 });

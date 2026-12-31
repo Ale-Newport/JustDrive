@@ -6,6 +6,11 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { drivingSpec, vehicle } from "../core/vehicle.ts";
 import { bodyCenter } from "../core/contact.ts";
 
+const seat = process.argv.includes("--seat");
+const [url, build] = process.argv.slice(2).filter((s) => s !== "--seat");
+const load = seat ? 6 : 4,
+  mass = seat ? 1615 : 1765;
+const expected = new RegExp(mass + " kg");
 const browser = await chromium.launch({
   channel: "chrome",
   headless: true,
@@ -27,23 +32,25 @@ try {
       .locator('[data-go="' + k + '"]:visible')
       .first()
       .click();
-  await page.goto(process.argv[2] ?? "http://127.0.0.1:5173/");
+  await page.goto(url ?? "http://127.0.0.1:5173/");
   const ready = () => page.waitForSelector("#go:enabled");
   await ready();
-  if (process.argv[3])
-    assert.equal(
-      await page.locator('script[src*="' + process.argv[3] + '"]').count(),
-      1,
-    );
+  if (build)
+    assert.equal(await page.locator('script[src*="' + build + '"]').count(), 1);
   await page.click("#model");
   await click("car:4");
   await page.click("#model");
   const select = page.locator('select[data-key="loadout"]');
   assert.equal(await select.inputValue(), "0");
-  await select.selectOption("4");
   const preview = page.locator("#loadPreview");
-  assert.match(await preview.innerText(), /1765 kg/);
-  assert.match(await page.innerText('dialog [aria-current="true"]'), /1765 kg/);
+  if (seat) {
+    await select.selectOption("5");
+    assert.match(await preview.innerText(), /Izquierda 51,\d %/);
+  }
+  await select.selectOption(String(load));
+  if (seat) assert.match(await preview.innerText(), /Derecha 51,\d %/);
+  assert.match(await preview.innerText(), expected);
+  assert.match(await page.innerText('dialog [aria-current="true"]'), expected);
   await page.locator("dialog").screenshot({ path: ".cache/load-garage.png" });
   await page.setViewportSize({ width: 390, height: 780 });
   assert.ok(
@@ -55,11 +62,11 @@ try {
   await page.setViewportSize({ width: 1360, height: 808 });
   await page.keyboard.press("Escape");
   await page.click("#next");
-  assert.match(await page.innerText("#model"), /1685 kg/);
+  assert.match(await page.innerText("#model"), seat ? /1535 kg/ : /1685 kg/);
   await page.click("#prev");
   await page.reload();
   await ready();
-  assert.match(await page.innerText("#model"), /1765 kg/);
+  assert.match(await page.innerText("#model"), expected);
   await click("weather");
   await click("water");
   await click("waterSet:3");
@@ -72,7 +79,10 @@ try {
     await page.keyboard.press("Escape");
     await page.click("#finish");
     await page.waitForSelector("dialog[open]");
-    assert.match(await page.innerText("dialog"), /1765 kg en total/);
+    assert.match(
+      await page.innerText("dialog"),
+      new RegExp(mass + " kg en total"),
+    );
   };
   await page.click("#go");
   await driving();
@@ -93,22 +103,24 @@ try {
   const report = JSON.parse(
     readFileSync(await (await download).path(), "utf8"),
   );
-  assert.equal(report.config.loadout, 4);
+  assert.equal(report.config.loadout, load);
   assert.equal(report.config.car, 4);
   const i = report.events.findIndex((e) => e.kind === "belt");
   assert.ok(i >= 0);
   const frames = report.events[i].frames;
   assert.ok(frames.length > 4);
   for (const { car } of frames) {
-    assert.equal(car.loadout, 4);
+    assert.equal(car.loadout, load);
     const spec = drivingSpec(car);
-    assert.equal(spec.mass, 1765);
+    assert.equal(spec.mass, mass);
     assert.ok(Number.isFinite(bodyCenter(car, spec).x));
   }
-  const ref = vehicle(4, { x: 0, z: 0, yaw: 0 }, 4);
+  const ref = vehicle(4, { x: 0, z: 0, yaw: 0 }, load);
   const car = frames[0].car;
   assert.ok(Math.abs(car.bodyRise - ref.bodyRise) < 0.01);
+  if (seat) assert.ok(Math.abs(car.bodyRoll - ref.bodyRoll) < 0.005);
   console.log({
+    roll: car.bodyRoll,
     street: report.street,
     load: report.config.loadout,
     mass: drivingSpec(car).mass,
