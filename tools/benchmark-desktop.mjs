@@ -46,7 +46,14 @@ if (traceDisplays)
     crawl && !process.argv.includes("--low"),
     "Usa --trace-displays con --crawl o --sunset en Alta",
   );
+const tracePresentation = process.argv.includes("--trace-presentation");
+if (tracePresentation)
+  assert.ok(
+    !memoryStudy && !traceStartup && !vary,
+    "Usa otra ejecución para los perfiles de memoria, compilación y arranque",
+  );
 const traceFrames =
+  tracePresentation ||
   through ||
   vary ||
   minute ||
@@ -557,6 +564,9 @@ for (const launch of study
         window.programTrace.start = performance.now();
         window.programTrace.driving = true;
       });
+    const endPresentation = tracePresentation
+      ? await (await import("./presentation.mjs")).beginPresentation(page)
+      : null;
     if (traceFrames)
       await page.evaluate(() => {
         // Keep individual long frames, including a possible pause between
@@ -789,6 +799,10 @@ for (const launch of study
       const { times, sizes } = await page.evaluate(() => window.routeTrace());
       const continuous = measureFrames(times, sizes);
       console.log(JSON.stringify({ launch, continuous }));
+      if (endPresentation) {
+        const presentation = await endPresentation(times, sizes);
+        console.log(JSON.stringify({ launch, presentation }));
+      }
       if (recordMemory) {
         const changes = through
           ? await page.evaluate(() => window.corridor.changes)
