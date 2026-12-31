@@ -1929,8 +1929,8 @@ export function streets(
               vec3 albedoGC=diffuseColor.rgb;
               float neutralGC=dot(albedoGC,vec3(.22,.71,.07));
               albedoGC=mix(albedoGC,vec3(neutralGC),.19+.23*occludedGC);
-              diffuseColor.rgb=albedoGC*mix(vec3(.64,.83,1.02),vec3(1.11,1.06,.92),upperGC);
-              diffuseColor.rgb*=.86+.24*shellGC-.42*occludedGC;
+              diffuseColor.rgb=albedoGC*mix(vec3(.71,.91,1.04),vec3(1.11,1.06,.92),upperGC);
+              diffuseColor.rgb*=.86+.24*shellGC-.31*occludedGC;
               // Each shoot has its own age and place in the crown.
               vec3 cellGC=floor(gcTwig.xyz*3.1+37.);
               float shootGC=fract(sin(dot(cellGC,vec3(12.99,78.23,37.72)))*43758.55);
@@ -1943,8 +1943,13 @@ export function streets(
             `
           // A chase camera can pass into an overhanging crown. Open a
           // small aperture close to the eye without affecting the shadow.
-          float nearGC=smoothstep(.86,2.52,length(vViewPosition));
-          diffuseColor.a*=nearGC;
+          float distanceGC=length(vViewPosition);
+          float nearGC=smoothstep(.86,2.52,distanceGC);
+          // Near grazing incidence, projection compresses an entire
+          // twig into a straight blade. Fade before the tips merge,
+          // using the original normal before rounding crown lighting.
+          float incidenceGC=abs(dot(vNormal,vViewPosition))/max(distanceGC,.001);
+          diffuseColor.a*=nearGC*smoothstep(.083,.32,incidenceGC);
           #include <alphatest_fragment>
           `,
           )

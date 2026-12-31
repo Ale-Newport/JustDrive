@@ -1149,6 +1149,15 @@ if(gcPane.z>.005){
       float highlight=exp(-63.*abs(st.x-.38+.39*profile));
       if(!books)enamel*=mix(.48,1.,smoothstep(.0,.32,profile-(st.x-.5)));
       float band=books?(1.-smoothstep(.018,.04+aa,abs(z-.81))):0.;
+      // A printed title near the spine head, with rows of varying
+      // length. Fade before adjacent rows merge from across the road.
+      if(books && px<.016){
+        float title=abs(z-.642);
+        float line=abs(fract((z-.642)*18.+.5)-.5);
+        float ink=(1.-smoothstep(.13,.25+aa*14.,line))*(1.-smoothstep(.047,.081,title));
+        ink*=1.-smoothstep(.17+.08*tint,.29+.08*tint,abs(st.x-.5));
+        band=max(band,ink*(1.-smoothstep(.006,.016,px)));
+      }
       enamel=mix(enamel,vec3(.85,.76,.55),band);
       float falloff=books?.8+.15*sin(st.x*3.14):.92-.46*abs(st.x-.29)+.32*highlight;
       room=mix(room,enamel*lamp*falloff*mix(.45,1.12,st.y),gap*smoothstep(-aa,aa,dist));
@@ -1159,11 +1168,17 @@ if(gcPane.z>.005){
       // The short warm strip under each ledge grazes the display.
       // Keep shelf labels on the rail, separate from the merchandise.
       float liner=1.-smoothstep(.0,.051+aa,abs(st.y-.92));
-      float tagU=abs(mod(offset-.96,.725)-.3625);
-      float tagGC=1.-smoothstep(.0,.01+aa,max(tagU-.072,abs(st.y-.036)*pitch-.016));
-      float codeGC=.3+.7*smoothstep(.32,.68,fract(tagU*62.));
-      float letteringGC=(1.-smoothstep(.0,.006+aa,abs(st.y-.036)*pitch-.006))*(1.-smoothstep(.005,.012,px));
-      room=mix(room,lamp*.66*(1.-codeGC*letteringGC),tagGC);
+      // Paper tags are only 32 mm high. Integrate their colour
+      // into the shelf edge as they become smaller than one pixel.
+      if(px<.05){
+        float tagU=abs(mod(offset-.96,.725)-.3625);
+        float tagHeight=abs(st.y-.036)*pitch;
+        float tagGC=(1.-smoothstep(.0,.01+aa,max(tagU-.072,tagHeight-.016)))*
+          (1.-smoothstep(.018,.05,px));
+        float codeGC=.3+.7*smoothstep(.32,.68,fract(tagU*62.));
+        float letteringGC=(1.-smoothstep(.0,.006+aa,tagHeight-.006))*(1.-smoothstep(.005,.012,px));
+        room=mix(room,lamp*.66*(1.-codeGC*letteringGC),tagGC);
+      }
       room+=lamp*liner*.32;
     }
     if(bay.y<.132)room=metalGC*(.22+.58*step(.048,bay.y));
@@ -1176,25 +1191,26 @@ if(gcPane.z>.005){
     float slopeX=abs(ray.x)<.00001?.00001:ray.x;
     float toTop=(.132-p.y)/ray.y;
     float toFloor=-p.y/ray.y;
-    for(int wingIndex=0;wingIndex<2;wingIndex++){
-      float centre=mid+(wingIndex==0?-2.41:2.41);
-      float sideDepth=(centre-p.x)/slopeX;
-      float halfSpan=1.45/abs(slopeX);
-      float entry=max(max(1.18,toTop),sideDepth-halfSpan);
-      float exitDepth=min(min(depth,1.36),min(toFloor,sideDepth+halfSpan));
-      if(entry<exitDepth){
-        vec2 posGC=p+ray*entry;
-        float capGC=step(entry,toTop);
-        float faceGC=step(entry,1.18);
-        float trim=1.-smoothstep(.0,.012+.35*px,abs(posGC.y-.116));
-        vec3 timber=mix(vec3(.24,.17,.109),vec3(.113,.157,.169),v);
-        float gapGC=smoothstep(.031,.041,posGC.y);
-        float bevelGC=1.-smoothstep(.0,.021,abs(entry-1.18));
-        float section=abs(fract((posGC.x-centre)*1.03448+.5)-.5);
-        float jointGC=(1.-smoothstep(.003,.006+px*.5,section))*faceGC;
-        vec3 apronGC=timber*(.12+.55*gapGC)*(.62+.38*faceGC)*(1.-.7*jointGC);
-        room=lamp*mix(apronGC+.082*trim,timber*(.83+.24*bevelGC),capGC);
-      }
+    // At most .09 * 10 m of lateral travel either side of the
+    // midplane, less than the .96 m free half-width of the aisle.
+    // Only the plinth on that side can intersect this ray.
+    float centre=mid+(p.x+1.27*ray.x<mid?-2.41:2.41);
+    float sideDepth=(centre-p.x)/slopeX;
+    float halfSpan=1.45/abs(slopeX);
+    float entry=max(max(1.18,toTop),sideDepth-halfSpan);
+    float exitDepth=min(min(depth,1.36),min(toFloor,sideDepth+halfSpan));
+    if(entry<exitDepth){
+      vec2 posGC=p+ray*entry;
+      float capGC=step(entry,toTop);
+      float faceGC=step(entry,1.18);
+      float trim=1.-smoothstep(.0,.012+.35*px,abs(posGC.y-.116));
+      vec3 timber=mix(vec3(.24,.17,.109),vec3(.113,.157,.169),v);
+      float gapGC=smoothstep(.031,.041,posGC.y);
+      float bevelGC=1.-smoothstep(.0,.021,abs(entry-1.18));
+      float section=abs(fract((posGC.x-centre)*1.03448+.5)-.5);
+      float jointGC=(1.-smoothstep(.003,.006+px*.5,section))*faceGC;
+      vec3 apronGC=timber*(.12+.55*gapGC)*(.62+.38*faceGC)*(1.-.7*jointGC);
+      room=lamp*mix(apronGC+.082*trim,timber*(.83+.24*bevelGC),capGC);
     }
   }
   // Three spun-metal pendants per fitted display. Intersect the actual

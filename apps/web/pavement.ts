@@ -353,6 +353,17 @@ export const panelShader = `
    #endif
    diffuseColor.rgb=mix(diffuseColor.rgb,tint,enamel*(1.-.73*abrasion));
  }else `;
+// Project a narrow joint onto each pixel axis separately. Integrating
+// both edges avoids gaps along receding rows, while a distant groove
+// converges to its share of a complete tile.
+export const pavingFilter = `
+float gcTileJoint(vec2 edge,vec2 span){
+  vec2 width=clamp(span,vec2(.007),vec2(1.));
+  vec2 joint=clamp((.5*width+.012-edge)/width,vec2(0.),min(vec2(1.),.024/width));
+  joint=mix(joint,vec2(.024),smoothstep(vec2(.38),vec2(1.),width));
+  return joint.x+joint.y-joint.x*joint.y;
+}
+`;
 export const pavementShader = `
  if(gcPaving.x>19.5){
    // An ordinary lane. The asphalt itself reads its coordinates.
@@ -404,15 +415,15 @@ export const pavementShader = `
    }else{
      vec2 slab=uv*2.5;
      vec2 inner=abs(fract(slab)-.5);
-     float detail=1.-smoothstep(.086,.7,length(fwidth(slab)));
-     float joint=smoothstep(.448,.497,max(inner.x,inner.y));
+     vec2 span=fwidth(slab);
+     float detail=1.-smoothstep(.086,.7,length(span));
+     float joint=gcTileJoint(.5-inner,span);
      if(arcade){
         float px=clamp(.65*length(fwidth(uv)),.002,.08);
         // A low-contrast aggregate. The road's coarse hash would
         // otherwise project 24 mm square pixels on the concrete.
         grain=.5+.36*(gcNoise(uv*49.)-.5)*(1.-smoothstep(.004,.028,px));
         float edge=(.5-max(inner.x,inner.y))*.4;
-        joint=(1.-smoothstep(.002,.005+px,edge))*.006/(.006+px);
         // Dark recess at the shoe, broader indirect shade beneath the
         // arcade. Match the square steel footing, including its corners.
         vec2 post=abs(gcPaving.yz)-.18;
@@ -424,7 +435,8 @@ export const pavementShader = `
         diffuseColor.rgb*=baseShadow*soffit*(1.-stain*vec3(.11,.14,.18));
         diffuseColor.rgb*=1.+detail*.11*(1.-smoothstep(.003,.012+px,edge))*(1.-joint);
      }
-     diffuseColor.rgb*=.72+.21*hash2(floor(slab))+.27*mottling+.09*grain-.31*joint*detail;
+     float variation=mix(.5,hash2(floor(slab)),detail);
+     diffuseColor.rgb*=.72+.21*variation+.27*mottling+.09*grain-.37*joint;
      if(gcPaving.x< -2.5){
        vec2 button=fract(slab*6.)-.5;
        diffuseColor.rgb*=1.+(.73*button.y-.06)*(1.-smoothstep(.14,.37,length(button)))*detail;

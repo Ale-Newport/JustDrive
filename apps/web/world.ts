@@ -256,6 +256,7 @@ import {
   Pavement,
   pavementCode,
   pavementShader,
+  pavingFilter,
   panelShader,
 } from "./pavement.ts";
 import {
@@ -682,6 +683,7 @@ export class Batch {
           "uniform sampler2D gcWear; uniform bool gcHasWear; uniform vec3 gcWearBounds;\n" +
           shader.fragmentShader;
       }
+      if (road) shader.fragmentShader = pavingFilter + shader.fragmentShader;
       if (glazed) probe?.bindShop(shader);
       if (shade || sky) {
         // The first southern row of sectors blends the local sky atlas
@@ -1036,8 +1038,14 @@ export class Batch {
        bool onAlbahaca=walk.y> -6. && walk.y<144. && abs(walk.x)<12.;
        vec2 paving=(inFelo?felo:onFondos?avenue:onHoya ? street : onAlbahaca? walk : (sports.x>0. && sports.x<561. && abs(sports.y)<21.)?sports:gcPosition.xz)*2.5;
        vec2 grid=abs(fract(paving)-.5);
-       diffuseColor.rgb*=.71+.28*smoothstep(.008,.025+length(fwidth(surface)),min(grid.x,grid.y));
-       diffuseColor.rgb*=.91+.14*hash2(floor(paving+.5));
+       // The kerb-following strips already carry local joint coordinates.
+       // Do not project a second, differently oriented grid over them.
+       vec2 tileSpan=fwidth(paving);
+       if(abs(gcPaving.x+2.)>.1){
+         float joint=gcTileJoint(grid,tileSpan);
+         float detail=1.-smoothstep(.1,.77,length(tileSpan));
+         diffuseColor.rgb*=(.99-.34*joint)*(.98+.14*detail*(hash2(floor(paving+.5))-.5));
+       }
        // Cement tiles trodden for years, with the marks of the rain.
        float trodden=gcNoise(surface*.83)*.55+gcNoise(surface*3.7)*.45;
        diffuseColor.rgb*=(.66+.2*trodden)*vec3(1.,.985,.955);
