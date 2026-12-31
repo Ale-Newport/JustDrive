@@ -124,6 +124,102 @@ test("Felo · la acera llega hasta las puertas, alineadas con los pasillos y lib
   t.diagnostic(JSON.stringify({ totals, rays }));
 });
 
+test("Felo · la cota interior de cada local es continua hasta la siguiente partición y coincide con su puerta", (t) => {
+  const stats = [];
+  for (const detail of [true, false]) {
+    let panels = 0,
+      broken = 0,
+      windows = 0,
+      highest = 0,
+      split = 0,
+      shortest = Infinity,
+      worstDoor = 0,
+      doorsSeen = 0;
+    for (const [index, plot] of plan.plots.entries()) {
+      const south = index === 1;
+      const ground = south
+        ? net.height(45195.9, 12144.8)
+        : net.height(45255.1, 11999);
+      const low = ground - (south ? 6 : 3.1),
+        high = ground + (south ? plot.height - 11.7 : 4.86);
+      for (const wall of shell(new Batch(), plot.outline, low, high, 0, 0)) {
+        const { w, nx, f, dx, dz } = wall;
+        if (south ? w < 1.6 || nx <= 0.62 : w <= 2.7 || nx <= 0.25) continue;
+        const batch = new Batch();
+        curtain(batch, wall, low, high, detail, south, net);
+        const mesh = batch.mesh();
+        const pane = mesh.geometry.getAttribute("pane");
+        const doors = shopDoors(wall, net, low, high, south);
+        const floors = new Map<number, number>();
+        for (let j = 0; pane && j < pane.count; j += 6) {
+          if (pane.getZ(j) < 0.005) continue;
+          const heading = (Math.round(pane.getZ(j) * 32767) - 16000) / 4800;
+          const coord = (k: number) =>
+            (batch.xyz[k * 3] - 45200) * Math.cos(heading) +
+            (batch.xyz[k * 3 + 2] - 11920) * Math.sin(heading);
+          const start = coord(j),
+            end = coord(j + 1);
+          shortest = Math.min(shortest, end - start);
+          const key = Math.floor((start + end) / (2 * 8.5));
+          const floor =
+            batch.xyz[3 * j + 1] -
+            (Math.round(Math.abs(pane.getX(j)) * 32767) - 16385) / 100;
+          const top =
+            batch.xyz[3 * (j + 2) + 1] -
+            (Math.round(Math.abs(pane.getY(j)) * 32767) - 16385) / 100;
+          assert.ok(Math.abs(floor - top) < 0.010001);
+          if (
+            Math.floor((start + 0.0001) / 8.5) !==
+            Math.floor((end - 0.0001) / 8.5)
+          )
+            split++;
+          if (floors.has(key)) {
+            const gap = Math.abs(floor - floors.get(key)!);
+            highest = Math.max(highest, gap);
+            if (gap > 0.001) broken++;
+          } else floors.set(key, floor);
+          panels++;
+        }
+        for (const door of doors) {
+          const [x, , z] = f(door.u, 0, 0.071);
+          const heading = Math.round(Math.atan2(dz, dx) * 4800) / 4800;
+          const key = Math.floor(
+            ((x - 45200) * Math.cos(heading) +
+              (z - 11920) * Math.sin(heading)) /
+              8.5,
+          );
+          const floor = floors.get(key);
+          assert.ok(floor !== undefined);
+          worstDoor = Math.max(worstDoor, Math.abs(door.floor - floor));
+          doorsSeen++;
+        }
+        windows += floors.size;
+        mesh.geometry.dispose();
+        mesh.material.dispose();
+      }
+    }
+    stats.push({
+      detail,
+      panels,
+      windows,
+      split,
+      broken,
+      shortest,
+      highest,
+      worstDoor,
+      doorsSeen,
+    });
+  }
+  for (const row of stats) {
+    assert.equal(row.split, 0);
+    assert.equal(row.broken, 0);
+    assert.equal(row.highest, 0);
+    assert.ok(row.shortest > 0.015 && row.worstDoor <= 0.005);
+    assert.equal(row.doorsSeen, 13);
+  }
+  t.diagnostic(JSON.stringify(stats));
+});
+
 test("Hoya · las jardineras quedan dentro del balcón, sin cambiar al repetir la vista", () => {
   const sample = (side: number, seed: number) => {
     const b = new Batch();

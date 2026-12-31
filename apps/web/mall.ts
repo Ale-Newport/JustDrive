@@ -333,6 +333,22 @@ function dome(b: Batch, x: number, z: number, r: number, roof: number) {
 
 const shopPitch = 8.5;
 
+// Match the packed wall heading used by the fragment shader. Project
+// the face of the glass, including its 71 mm setback from the frame.
+function shopGrid(wall: ReturnType<typeof shell>[number]) {
+  const { f, dx, dz } = wall;
+  const heading = Math.round(Math.atan2(dz, dx) * 4800) / 4800;
+  const [a, , b] = f(0, 0, 0.071);
+  const c = Math.cos(heading),
+    s = Math.sin(heading);
+  const offset = (a - 45200) * c + (b - 11920) * s;
+  const stride = dx * c + dz * s;
+  return {
+    room: (u: number) => Math.floor((offset + stride * u) / shopPitch),
+    station: (id: number) => (id * shopPitch - offset) / stride,
+  };
+}
+
 // Intersect the actual façade with the same grid as the interior shader.
 // The packed heading has finite precision, visible on the longer walls.
 // Keep only complete openings with space above the walk and no masonry,
@@ -345,23 +361,14 @@ export function shopDoors(
   high: number,
   south: boolean,
 ) {
-  const { w, f, dx, dz } = wall;
+  const { w, f } = wall;
   if (!onShopWalk(south, wall.i)) return [];
-  const heading = Math.round(Math.atan2(dz, dx) * 4800) / 4800;
-  const [a, , b] = f(0, 0, 0.071);
-  const c = Math.cos(heading),
-    s = Math.sin(heading);
-  const offset = (a - 45200) * c + (b - 11920) * s;
-  const stride = dx * c + dz * s;
+  const grid = shopGrid(wall);
   const n = Math.max(1, Math.round(w / 2.16));
   const posts = !south || w < 30 ? canopyPosts(wall) : [];
   const doors: { u: number; floor: number }[] = [];
-  for (
-    let k = Math.floor(offset / shopPitch);
-    k <= (offset + w) / shopPitch;
-    k++
-  ) {
-    const u = ((k + 0.5) * shopPitch - offset) / stride;
+  for (let k = grid.room(0); k <= grid.room(w); k++) {
+    const u = grid.station(k + 0.5);
     if (u < 1.17 || u > w - 1.17) continue;
     const first = Math.floor(((u - 1.07) * n) / w),
       last = Math.floor(((u + 1.07) * n) / w);
@@ -606,21 +613,32 @@ export function curtain(
   // Along the sloping promenade, keep the same shop floor across a
   // group of adjacent lights. Upper galleries use the structural slab.
   const doors = net ? shopDoors(wall, net, low, high, south) : [];
-  const bays = Math.max(1, Math.round((shopPitch * n) / w));
-  let floor = low;
+  const grid = shopGrid(wall);
+  const levels = new Map<number, number>();
+  for (const d of doors) levels.set(grid.room(d.u), d.floor);
+  // A level belongs to a shop, not to an arbitrary run of mullions.
+  // Use the centre of the part of the room actually behind this wall
+  // when there isn't a measured door sill to carry across the display.
+  const level = (id: number) => {
+    if (!net) return low;
+    let h = levels.get(id);
+    if (h === undefined) {
+      const left = Math.max(0, grid.station(id)),
+        right = Math.min(w, grid.station(id + 1));
+      const [x, , z] = f((left + right) * 0.5, 0, 2.1);
+      h = Math.min(high - 3.54, Math.max(low, net.height(x, z) + 0.16));
+      levels.set(id, h);
+    }
+    return h;
+  };
   for (let j = 0; j < n; j++) {
     const u = (w * j) / n;
-    if (net && !(j % bays)) {
-      const [x, , z] = f(0.5 * (u + Math.min(w, u + (bays * w) / n)), 0, 2.1);
-      floor = Math.min(high - 3.54, Math.max(low, net.height(x, z) + 0.16));
-    }
     const end = (w * (j + 1)) / n;
     const door = doors.find((d) => d.u + 1.07 > u && d.u - 1.07 < end);
-    const base = door?.floor ?? floor;
     const dark = south && !door && j % 10 > 6;
     tile(j, low, high - 0.48, dark ? 0x746e63 : glass, 0.049);
-    const index = b.xyz.length;
     if (detail && dark && net && end - u > 1.3) {
+      const base = level(grid.room((u + end) / 2));
       // Only the blind lights of the lower south gallery. No doors,
       // display glazing or collision boundaries are moved.
       const back = (
@@ -658,8 +676,27 @@ export function curtain(
         }
       }
     } else if (!dark) {
-      tile(j, low + 0.24, high - 0.81, j % 4 ? 0x51707a : 0x405e6c, 0.071);
-      b.glazing.display(index, dx, dz, low + 0.24 - base, high - 0.81 - base);
+      // Where a room divider falls inside a pane, split only the display
+      // surface. The two sides of the divider can have different floor
+      // heights. The structural glass, mullions and shadow mesh stay put.
+      const display = (a: number, d: number, id: number) => {
+        const start = b.xyz.length;
+        b.quad(
+          f(a, low + 0.24, 0.071),
+          f(d, low + 0.24, 0.071),
+          f(d, high - 0.81, 0.071),
+          f(a, high - 0.81, 0.071),
+          j % 4 ? 0x51707a : 0x405e6c,
+        );
+        const base = level(id);
+        b.glazing.display(start, dx, dz, low + 0.24 - base, high - 0.81 - base);
+      };
+      const id = grid.room(u),
+        cut = grid.station(id + 1);
+      if (net && cut > u + 0.0001 && cut < end - 0.0001) {
+        display(u, cut, id);
+        display(cut, end, id + 1);
+      } else display(u, end, grid.room((u + end) / 2));
     }
     if (detail) {
       const start = doors.find((d) => Math.abs(u - d.u) < 1.17);
@@ -1175,6 +1212,42 @@ if(gcPane.z>.005){
     vec2 spotDelta=vec2(mod(spotU+1.05,2.1)-1.05,mod(ceiling,1.9)-.95);
     float shine=valid*.25*exp(-dot(spotDelta,spotDelta)*11.);
     room=lamp*(stone+floorLight+shine)*(1.-max(seam.x,seam.y)*.54)*shade;
+  }
+  // A second, narrower room opens off the central aisle. Intersect
+  // its four returns from the rear wall, not from the street pane.
+  // Shelving and the suspended lights are still nearer than this cut.
+  if(back>.5 && fitted && floors.x<=0. && abs(plan.x)<1.32 && hit.y<2.78){
+    float d=max(abs(plan.x)-1.09,hit.y-2.48);
+    float aa=clamp(px*1.35,.008,.14);
+    float frameGC=1.-smoothstep(.056,.076+aa,abs(d));
+    float glowGC=exp(-abs(hit.y-2.51)*7.);
+    vec3 profile=lamp*(.032+.13*glowGC+.14*(1.-smoothstep(.0,.017+aa,abs(d-.061))));
+    room=mix(room,profile,frameGC);
+    if(d<aa){
+      vec2 inset=vec2(plan.x,hit.y-1.24);
+      vec2 ends=(vec2(1.09,1.24)-inset*sign(ray))/max(vec2(.001),abs(ray));
+      float travelGC=clamp(min(ends.x,ends.y),0.,3.45);
+      vec2 pointGC=inset+ray*travelGC;
+      float shineGC=exp(-abs(travelGC-1.6)*1.62);
+      float yGC=pointGC.y+1.24;
+      float bandGC=1.-smoothstep(.054,.072+aa,abs(yGC-.89));
+      float kickGC=1.-smoothstep(.115,.126+aa,yGC);
+      vec3 revealGC=mix(vec3(.325,.303,.24),paint,bandGC)*(.62+shineGC*.51)*(1.-kickGC*.8);
+      if(ends.y<=min(3.45,ends.x)){
+        float spotGC=length(vec2(pointGC.x,travelGC-1.6));
+        revealGC=vec3(pointGC.y<0.?.125+.09*shineGC:
+           .26+.32*shineGC+2.4*(1.-smoothstep(.08,.11+aa,spotGC)));
+      }else if(travelGC>=3.45){
+        float panelGC=max(abs(pointGC.x)-.82,yGC-2.14);
+        float centreGC=smoothstep(.011,.024+aa,abs(pointGC.x));
+        vec3 doorGC=mix(paint*.48,vec3(.061,.074,.078),.53)*(.6+.4*centreGC);
+        float slotGC=abs(abs(pointGC.x)-.48);
+        float paneGC=max(slotGC-.14,abs(yGC-1.49)-.33);
+        doorGC+=vec3(.52,.63,.69)*(1.-smoothstep(-aa,aa,paneGC));
+        revealGC=mix(doorGC,revealGC,smoothstep(-aa,aa,panelGC));
+      }
+      room=mix(room,lamp*revealGC*(.68+.32*smoothstep(.0,.53,travelGC)),1.-smoothstep(-aa,aa,d));
+    }
   }
   // A second island stands behind the display. Its shelf edges, hanging
   // rail and the shop window slide past each other as the car goes by.
