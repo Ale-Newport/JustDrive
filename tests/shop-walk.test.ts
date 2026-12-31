@@ -22,6 +22,7 @@ import {
 import { frame, at } from "../core/light-frame.ts";
 import { boulevards } from "../core/mall.ts";
 import {
+  frontage,
   balconyTrim,
   railGarden,
   balconyScreen,
@@ -467,6 +468,56 @@ test("Hoya · la cara interior del bordillo enlaza con las losas en los dos sent
       return wallGap(a.x, a.z);
     };
     assert.ok(gap(station) > 1.15 && gap(station - 8) < 0.45);
+  }
+});
+
+test("Hoya · la piedra queda fuera del paso y se oscurece bajo el dintel en ambas orientaciones", () => {
+  const width = 12;
+  for (const sign of [-1, 1]) {
+    const site = at(entranceStations[1], -10, homeSite);
+    const base = net.height(site.x, site.z);
+    const local = (
+      u: number,
+      h: number,
+      d: number,
+    ): [number, number, number] => [site.x + u - width / 2, h, site.z + d];
+    for (const detail of [true, false]) {
+      const b = new Batch();
+      frontage(b, local, width, sign, base + 9.45, base, true, net, detail);
+      assert.equal(b.xyz.length, b.rgb.length);
+      const n = [0, 0],
+        top = [0, 0];
+      const jambs = [new Set<number>(), new Set<number>()];
+      for (let j = 0; j < b.xyz.length; j += 18) {
+        const a = b.xyz[j] - site.x,
+          c = b.xyz[j + 3] - site.x;
+        const h = b.xyz[j + 1],
+          y = b.xyz[j + 7];
+        if (
+          Math.abs(Math.abs(a) - 1.03) > 1e-6 ||
+          Math.abs(Math.abs(c) - 1.33) > 1e-6 ||
+          Math.abs((b.xyz[j + 2] - site.z) * sign - 0.17) > 1e-6 ||
+          y - h < 0.25 ||
+          y - h > 0.6
+        )
+          continue;
+        const k = a < 0 ? 0 : 1;
+        n[k]++;
+        assert.ok(a * c > 0);
+        jambs[k].add(b.rgb[j + 6]);
+        if (Math.abs(y - base - 2.541) < 1e-6) {
+          top[k]++;
+          assert.ok(b.rgb[j + 6] < 0.6 * b.rgb[j]);
+          assert.equal(b.rgb[j], b.rgb[j + 15]);
+          assert.equal(b.rgb[j + 6], b.rgb[j + 12]);
+        }
+      }
+      if (detail) {
+        assert.ok(n[0] >= 4 && n[0] === n[1]);
+        assert.deepEqual(top, [1, 1]);
+        assert.ok(jambs.every((tones) => tones.size >= 4));
+      } else assert.deepEqual(n, [0, 0]);
+    }
   }
 });
 

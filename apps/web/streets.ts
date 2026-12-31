@@ -629,7 +629,7 @@ export function datePalm(
 
 // Share each five-sided joint across consecutive lengths. With separate
 // end faces, the outside of a bent elbow can open up against the sky.
-function branch(b: Batch, points: V[], radii: number[]) {
+export function branch(b: Batch, points: V[], radii: number[]) {
   let prev: V[] | undefined;
   const axis = new T.Vector3(),
     u = new T.Vector3(),
@@ -641,7 +641,15 @@ function branch(b: Batch, points: V[], radii: number[]) {
     axis
       .set(after[0] - before[0], after[1] - before[1], after[2] - before[2])
       .normalize();
-    u.set(1, 0, 0).cross(axis).normalize();
+    // Transport the last section across the bend. A fixed world axis
+    // collapsed the pentagon on horizontal limbs and could flip its faces.
+    if (k) u.addScaledVector(axis, -axis.dot(u));
+    if (!k || u.lengthSq() < 0.0001) {
+      if (Math.abs(axis.x) > 0.9) u.set(0, 0, 1);
+      else u.set(1, 0, 0);
+      u.cross(axis);
+    }
+    u.normalize();
     v.copy(axis).cross(u);
     const next: V[] = [];
     for (let i = 0; i < 5; i++) {
@@ -654,12 +662,18 @@ function branch(b: Batch, points: V[], radii: number[]) {
         p[2] + x * u.z + z * v.z,
       ]);
     }
-    if (prev)
+    if (prev) {
+      // Occlusion at the fork, lighter wood on the shoulder and a
+      // transition back into the crown. Share the tint along each edge.
+      const low = k === 1 ? 0.52 : 1;
+      const high = k === points.length - 1 ? 0.68 : 1;
       for (let j = 0; j < 5; j++) {
         const n = (j + 1) % 5;
-        const colour = j === 2 ? 0x67533f : 0x604e3e;
-        b.quad(prev[j], next[j], next[n], prev[n], colour);
+        const colour = j === 2 ? 0x8c7661 : j % 2 ? 0x806c59 : 0x786653;
+        toned(b, prev[j], next[j], next[n], colour, low, high, high);
+        toned(b, next[n], prev[n], prev[j], colour, high, low, low);
       }
+    }
     prev = next;
   }
 }

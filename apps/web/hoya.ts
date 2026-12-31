@@ -1348,7 +1348,14 @@ export function frontage(
       0.143,
       0xb7ac9a,
     );
-    face(x + side * 1.03, x + side * 1.33, foot, base + 2.92, 0.17, 0xc8b59e);
+    face(
+      x + side * 1.03,
+      x + side * 1.33,
+      foot,
+      base + 2.92,
+      trim ? 0.162 : 0.17,
+      trim ? 0x867665 : 0xc8b59e,
+    );
   }
   face(x + 1.09, x + 1.26, floor + 1.19, floor + 1.55, 0.191, 0x242c34);
   for (let k = 0; k < 5; k++) {
@@ -1404,22 +1411,94 @@ export function frontage(
       const jamb = x + side * 0.883,
         stone = x + side * 1.03,
         outer = x + side * 1.33;
-      b.quad(
+      b.reveal(
         p(jamb, floor, 0.143),
-        p(stone, floor, 0.17),
-        p(stone, base + 2.55, 0.17),
         p(jamb, base + 2.55, 0.143),
-        0x897761,
+        p(stone, base + 2.55, 0.17),
+        p(stone, floor, 0.17),
+        0xb9a68c,
+        0.44,
+        0.85,
       );
-      b.quad(
+      b.reveal(
         p(outer, foot, 0.054),
-        p(outer, foot, 0.17),
-        p(outer, base + 2.82, 0.17),
         p(outer, base + 2.82, 0.054),
-        0x8e816e,
+        p(outer, base + 2.82, 0.17),
+        p(outer, foot, 0.17),
+        0xae9a80,
+        0.33,
+        0.91,
       );
-      for (let h = floor + 0.4; h < base + 2.52; h += 0.46)
-        face(stone, outer, h, h + 0.012, 0.174, 0x8d7d69);
+      // Cut limestone over a dark, continuous backing. Set the plinth
+      // from the actual tread, including on the downhill side of the block.
+      const toe = floor + 0.215,
+        lintel = base + 2.55;
+      const stoneFace = (
+        lo: number,
+        hi: number,
+        d: number,
+        color: number,
+        low: number,
+        high: number,
+      ) =>
+        b.reveal(
+          p(stone, lo, d),
+          p(outer, lo, d),
+          p(outer, hi, d),
+          p(stone, hi, d),
+          color,
+          low,
+          high,
+        );
+      stoneFace(foot, toe, 0.17, 0x918479, 0.41, 0.92);
+      stoneFace(toe, toe + 0.018, 0.17, 0xc3b7a3, 0.65, 1);
+      const n = Math.max(3, Math.round((lintel - toe) / 0.44));
+      const height = (lintel - toe - 0.018) / n;
+      const tones = [0xd4c0a7, 0xcfbda8, 0xc9b69f, 0xd1bea4, 0xcdbca6];
+      const key = Math.floor(Math.abs(X + 3 * Z)) + (side < 0 ? 2 : 0);
+      for (let k = 0; k < n; k++) {
+        const h = toe + 0.018 + k * height;
+        const c = tones[(key + 3 * k) % tones.length];
+        stoneFace(
+          h + 0.007,
+          h + height - 0.009,
+          0.17,
+          c,
+          k === 0 ? 0.73 : 0.96,
+          k === n - 1 ? 0.49 : 1,
+        );
+        // Return each bevel into the recessed mortar bed.
+        b.quad(
+          p(stone, h + height - 0.009, 0.17),
+          p(outer, h + height - 0.009, 0.17),
+          p(outer, h + height, 0.162),
+          p(stone, h + height, 0.162),
+          0xe5d6be,
+        );
+      }
+      // A weather seal, mechanical closer and brushed lower plate on
+      // each leaf. Keep the two central handles and the gap unobstructed.
+      const left = x + side * 0.035,
+        right = x + side * 0.795;
+      face(left, right, floor + 0.125, floor + 0.207, 0.143, 0x948977);
+      face(left, right, floor + 0.201, floor + 0.211, 0.147, 0xcfbfaa);
+      face(left, right, floor + 2.008, floor + 2.04, 0.145, 0x504a42);
+      const a = x + side * 0.485,
+        z = x + side * 0.764;
+      member(
+        b,
+        p(a, floor + 1.967, 0.163),
+        p(z, floor + 1.967, 0.163),
+        0.068,
+        0.075,
+        0x867969,
+      );
+      b.beam(
+        p(a, floor + 1.99, 0.202),
+        p(x + side * 0.331, floor + 2.056, 0.161),
+        0.015,
+        0x524f49,
+      );
     }
     b.quad(
       p(x - 0.882, base + 2.55, 0.123),
@@ -1494,7 +1573,23 @@ export function frontage(
       0xcaac87,
     );
   }
-  face(x - 1.66, x + 1.66, base + 2.82, base + 3.01, 0.92, 0xb89777);
-  ledge(x - 1.66, x + 1.66, base + 2.82, 0.92, 0x806854);
+  if (trim) {
+    // Folded bronze fascia with a drip edge. Recess it within the LOD outline.
+    face(x - 1.66, x + 1.66, base + 2.82, base + 3.01, 0.91, 0xad8a68);
+    face(x - 1.66, x + 1.66, base + 2.966, base + 3.01, 0.92, 0xdfbc8f);
+    face(x - 1.66, x + 1.66, base + 2.82, base + 2.851, 0.92, 0x695344);
+    b.reveal(
+      p(x - 1.66, base + 2.82, 0),
+      p(x + 1.66, base + 2.82, 0),
+      p(x + 1.66, base + 2.82, 0.92),
+      p(x - 1.66, base + 2.82, 0.92),
+      0xa48a70,
+      0.38,
+      0.92,
+    );
+  } else {
+    face(x - 1.66, x + 1.66, base + 2.82, base + 3.01, 0.92, 0xb89777);
+    ledge(x - 1.66, x + 1.66, base + 2.82, 0.92, 0x806854);
+  }
   ledge(x - 1.66, x + 1.66, base + 3.01, 0.92, 0xf7e4c5);
 }

@@ -508,6 +508,17 @@ export class Batch {
     this.tri(a, b, c, col);
     this.tri(c, d, a, col);
   }
+  // Static occlusion on architectural returns. The first edge faces the
+  // recess, the opposite edge opens to the sky. Do not shade light lenses.
+  reveal(a: V, b: V, c: V, d: V, col: number, inner: number, outer = 1) {
+    const start = this.rgb.length;
+    this.quad(a, b, c, d, col);
+    if (this.rgb.length !== start + 18) return;
+    for (let j = 0; j < 18; j++) {
+      // a b c, c d a
+      this.rgb[start + j] *= j < 6 || j >= 15 ? inner : outer;
+    }
+  }
   private inward: number[] = [];
   // The pane UVs and the compact wall attributes follow the direction
   // of the footprint. Preserve that order and orient only the normal
@@ -1926,12 +1937,13 @@ export function building(
             f(x - 0.78, y),
             0xebe2ce,
           );
-          b.quad(
+          b.reveal(
             f(x - 0.97, y - 0.19),
             f(x + 0.97, y - 0.19),
             f(x + 0.97, y - 0.19, sign * depth),
             f(x - 0.97, y - 0.19, sign * depth),
             0xb39d80,
+            0.46,
           );
         }
         railGarden(b, f, x, y, sign, houseKey, i, row, true);

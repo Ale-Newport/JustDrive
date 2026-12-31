@@ -87,6 +87,36 @@ test("desde la GC-23 cada tanda reparte la vista entre costa y cumbre y conserva
   layer.map.dispose();
 });
 
+test("Las ramas horizontales conservan el diámetro y comparten el codo al girar hacia el cielo", async () => {
+  const { branch } = await import("../apps/web/streets.ts");
+  const { Batch } = await import("../apps/web/world.ts");
+  const b = new Batch();
+  branch(
+    b,
+    [
+      [0, 0, 0],
+      [1, 0, 0],
+      [2, 1, 0],
+    ],
+    [0.15, 0.12, 0.06],
+  );
+  assert.equal(b.xyz.length, 20 * 9);
+  assert.equal(b.rgb.length, b.xyz.length);
+  for (let j = 0; j < 5; j++) {
+    const i = j * 18,
+      k = i + 90;
+    assert.ok(Math.abs(Math.hypot(b.xyz[i + 1], b.xyz[i + 2]) - 0.15) < 1e-8);
+    assert.deepEqual(b.xyz.slice(i + 3, i + 6), b.xyz.slice(k, k + 3));
+    assert.deepEqual(b.rgb.slice(i + 3, i + 6), b.rgb.slice(k, k + 3));
+    assert.ok(b.rgb[i] < b.rgb[i + 3] && b.rgb[k] > b.rgb[k + 3]);
+    const q = ((j + 1) % 5) * 18;
+    assert.ok(
+      Math.hypot(b.xyz[i + 1] - b.xyz[q + 1], b.xyz[i + 2] - b.xyz[q + 2]) >
+        0.15,
+    );
+  }
+});
+
 test("Las copas de Hoya atenúan la luz ambiental sin costura entre sectores y los troncos se anclan en el alcorque", async () => {
   const { canopyShade, treeStem } = await import("../apps/web/streets.ts");
   const { Batch } = await import("../apps/web/world.ts");
