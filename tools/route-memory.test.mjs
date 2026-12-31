@@ -1,0 +1,50 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { allocations, mainThread } from "./route-memory.mjs";
+
+test("Memoria · una llamada anidada no duplica las asignaciones del tráfico lejano", () => {
+  const frame = (functionName, selfSize = 10, ...children) => ({
+    callFrame: { functionName },
+    selfSize,
+    children,
+  });
+  let nested = frame("deep", 50);
+  for (let i = 0; i < 6; i++) nested = frame("stack", 1, nested);
+  const tree = frame(
+    "root",
+    0,
+    frame("distant", 1, nested, frame("distant", 2, frame("point", 4))),
+    frame("point", 8),
+  );
+  assert.deepEqual(allocations(tree), {
+    intervalBytes: 131072,
+    total: 71,
+    distant: 13,
+    largestSelf: [
+      ["deep", 50],
+      ["point", 12],
+      ["stack", 6],
+      ["distant", 3],
+    ],
+  });
+});
+
+test("Memoria · las pausas comparten el reloj de las imágenes y el proceso de la página", () => {
+  const marker = { pid: 4, tid: 2, ts: 12000, name: "justdrive-memory-start" };
+  const event = { ...marker, ts: 12125, dur: 1560, name: "MinorGC" };
+  const events = [
+    marker,
+    event,
+    { ...event, pid: 2 },
+    { ...event, tid: 3 },
+    { ...event, name: "FunctionCall", ts: 11500 },
+  ];
+  const summary = mainThread(events, 5000);
+  assert.deepEqual(summary.MinorGC, {
+    count: 1,
+    longest: [{ ms: 5000.125, durationMs: 1.56, type: "MinorGC" }],
+  });
+  assert.equal(summary.FunctionCall.longest[0].ms, 4999.5);
+  assert.equal(summary.MajorGC.count, 0);
+  assert.throws(() => mainThread([event], 0));
+});

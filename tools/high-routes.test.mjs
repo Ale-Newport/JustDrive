@@ -98,6 +98,7 @@ test("La serie normal excluye trazas internas, fuentes modificadas y salidas con
   for (const record of [
     { passes: {} },
     { displays: {} },
+    { memoryTrace: {} },
     { varied: { vertex: 69 } },
   ])
     assert.throws(() => readLaunches(log([...rows, record]), routes[0]));

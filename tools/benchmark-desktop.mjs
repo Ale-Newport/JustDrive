@@ -83,6 +83,22 @@ const feria = process.argv.includes("--feria");
 const short = oval || feria || school || avenue || mall || junction;
 const moving =
   tunnel || arena || short || slope || process.argv.includes("--moving");
+const memoryStudy = process.argv.includes("--trace-memory");
+if (memoryStudy)
+  assert.ok(
+    traceFrames &&
+      (crawl || tunnel) &&
+      !traceStartup &&
+      !tracePasses &&
+      !traceDisplays &&
+      !vary &&
+      !minute &&
+      !process.argv.includes("--study"),
+    "Usa --trace-memory con --trace-frames en la GC-23 o con --crawl o --sunset en Hoya y Felo.",
+  );
+const routeMemory = memoryStudy
+  ? (await import("./route-memory.mjs")).routeMemory
+  : null;
 if (crawl)
   assert.ok(
     !minute &&
@@ -713,6 +729,7 @@ for (const launch of study
     };
     await Promise.all([
       record(),
+      routeMemory?.(page, launch, crawl),
       meetingName &&
         passMeeting(page).finally(() => {
           passing = false;
