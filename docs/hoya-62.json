@@ -1,0 +1,2470 @@
+{
+  "runtime": "76e91fd",
+  "machine": "Apple M2 Max",
+  "date": "2026-12-31",
+  "dist": "index-nzhWvUtD",
+  "quality": "alta",
+  "traffic": "alto",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "rainMm": 3,
+  "previous": "9902701",
+  "route": "Hoya del Enamorado",
+  "runs": [
+    {
+      "candidate": "0.5.0-9902701",
+      "entry": "index-CIrFDA9G",
+      "sunset": false,
+      "quality": 2,
+      "activeSamples": 32,
+      "distance": 69,
+      "loadMs": 12010,
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 974.2,
+          "endMs": 1975.4,
+          "frames": 107
+        },
+        "peaks": [
+          {
+            "startMs": 55204.5,
+            "ms": 31.3
+          },
+          {
+            "startMs": 1690.3,
+            "ms": 18
+          },
+          {
+            "startMs": 1957.4,
+            "ms": 18
+          },
+          {
+            "startMs": 1207.9,
+            "ms": 17.5
+          },
+          {
+            "startMs": 483.1,
+            "ms": 17.1
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8653,
+        "seconds": 72.294,
+        "rate": 119.69,
+        "minRate": 106.87,
+        "p95": 10.2,
+        "p99": 10.4,
+        "longest": 31.3,
+        "overBudget": 6,
+        "over33": 0,
+        "over50": 0
+      }
+    },
+    {
+      "candidate": "0.5.0-76e91fd",
+      "entry": "index-nzhWvUtD",
+      "sunset": false,
+      "quality": 2,
+      "activeSamples": 33,
+      "distance": 69,
+      "loadMs": 11977,
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 55409.8,
+          "endMs": 56418.7,
+          "frames": 109
+        },
+        "peaks": [
+          {
+            "startMs": 31716.8,
+            "ms": 26.6
+          },
+          {
+            "startMs": 4510.1,
+            "ms": 25
+          },
+          {
+            "startMs": 53250.1,
+            "ms": 18.6
+          },
+          {
+            "startMs": 53400.1,
+            "ms": 18.3
+          },
+          {
+            "startMs": 52325.4,
+            "ms": 18
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8647,
+        "seconds": 72.434,
+        "rate": 119.38,
+        "minRate": 108.04,
+        "p95": 10.2,
+        "p99": 10.4,
+        "longest": 26.6,
+        "overBudget": 17,
+        "over33": 0,
+        "over50": 0
+      }
+    },
+    {
+      "candidate": "0.5.0-76e91fd",
+      "entry": "index-nzhWvUtD",
+      "sunset": false,
+      "quality": 2,
+      "activeSamples": 33,
+      "distance": 69,
+      "loadMs": 5384,
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 34606.6,
+          "endMs": 35608.7,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 16739.9,
+            "ms": 10.4
+          },
+          {
+            "startMs": 19089.9,
+            "ms": 10.4
+          },
+          {
+            "startMs": 22739.9,
+            "ms": 10.4
+          },
+          {
+            "startMs": 26223.3,
+            "ms": 10.4
+          },
+          {
+            "startMs": 27648.3,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8690,
+        "seconds": 72.416,
+        "rate": 120,
+        "minRate": 119.75,
+        "p95": 10.1,
+        "p99": 10.3,
+        "longest": 10.4,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      }
+    },
+    {
+      "candidate": "0.5.0-9902701",
+      "entry": "index-CIrFDA9G",
+      "sunset": false,
+      "quality": 2,
+      "activeSamples": 33,
+      "distance": 71,
+      "loadMs": 11815,
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 70806.9,
+          "endMs": 71808.6,
+          "frames": 113
+        },
+        "peaks": [
+          {
+            "startMs": 9533.4,
+            "ms": 25.2
+          },
+          {
+            "startMs": 71307.3,
+            "ms": 17.5
+          },
+          {
+            "startMs": 71474.8,
+            "ms": 17
+          },
+          {
+            "startMs": 72008.6,
+            "ms": 16.6
+          },
+          {
+            "startMs": 71700.5,
+            "ms": 16.1
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8663,
+        "seconds": 72.299,
+        "rate": 119.82,
+        "minRate": 112.81,
+        "p95": 10.1,
+        "p99": 10.3,
+        "longest": 25.2,
+        "overBudget": 3,
+        "over33": 0,
+        "over50": 0
+      }
+    },
+    {
+      "candidate": "0.5.0-76e91fd",
+      "entry": "index-nzhWvUtD",
+      "sunset": true,
+      "quality": 2,
+      "activeSamples": 32,
+      "distance": 69,
+      "loadMs": 11648,
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 36165.2,
+          "endMs": 37166.7,
+          "frames": 109
+        },
+        "peaks": [
+          {
+            "startMs": 4457.4,
+            "ms": 25.7
+          },
+          {
+            "startMs": 31641.8,
+            "ms": 25.1
+          },
+          {
+            "startMs": 23881.9,
+            "ms": 18.5
+          },
+          {
+            "startMs": 35715.8,
+            "ms": 18
+          },
+          {
+            "startMs": 39132.2,
+            "ms": 18
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8618,
+        "seconds": 72.424,
+        "rate": 118.99,
+        "minRate": 108.84,
+        "p95": 10.2,
+        "p99": 10.4,
+        "longest": 25.7,
+        "overBudget": 26,
+        "over33": 0,
+        "over50": 0
+      }
+    },
+    {
+      "candidate": "0.5.0-9902701",
+      "entry": "index-CIrFDA9G",
+      "sunset": true,
+      "quality": 2,
+      "activeSamples": 33,
+      "distance": 69,
+      "loadMs": 11046,
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 1048.1,
+          "endMs": 2050.2,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 5164.8,
+            "ms": 10.4
+          },
+          {
+            "startMs": 7114.8,
+            "ms": 10.4
+          },
+          {
+            "startMs": 12239.8,
+            "ms": 10.4
+          },
+          {
+            "startMs": 14014.8,
+            "ms": 10.4
+          },
+          {
+            "startMs": 21031.5,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8685,
+        "seconds": 72.373,
+        "rate": 120,
+        "minRate": 119.75,
+        "p95": 10.2,
+        "p99": 10.4,
+        "longest": 10.4,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      }
+    },
+    {
+      "candidate": "0.5.0-9902701",
+      "entry": "index-CIrFDA9G",
+      "sunset": true,
+      "quality": 2,
+      "activeSamples": 33,
+      "distance": 69,
+      "loadMs": 5407,
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 38221.7,
+          "endMs": 39237.5,
+          "frames": 108
+        },
+        "peaks": [
+          {
+            "startMs": 37831.8,
+            "ms": 18.5
+          },
+          {
+            "startMs": 37648.5,
+            "ms": 18.2
+          },
+          {
+            "startMs": 38719.7,
+            "ms": 18.2
+          },
+          {
+            "startMs": 39219.5,
+            "ms": 18
+          },
+          {
+            "startMs": 39553.2,
+            "ms": 18
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8652,
+        "seconds": 72.511,
+        "rate": 119.32,
+        "minRate": 106.32,
+        "p95": 10.2,
+        "p99": 10.4,
+        "longest": 18.5,
+        "overBudget": 12,
+        "over33": 0,
+        "over50": 0
+      }
+    },
+    {
+      "candidate": "0.5.0-76e91fd",
+      "entry": "index-nzhWvUtD",
+      "sunset": true,
+      "quality": 2,
+      "activeSamples": 33,
+      "distance": 72,
+      "loadMs": 11313,
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 4281.6,
+          "endMs": 5283.6,
+          "frames": 117
+        },
+        "peaks": [
+          {
+            "startMs": 31824.5,
+            "ms": 33.8
+          },
+          {
+            "startMs": 4491.2,
+            "ms": 32.1
+          },
+          {
+            "startMs": 56739.8,
+            "ms": 10.4
+          },
+          {
+            "startMs": 3123.2,
+            "ms": 10.4
+          },
+          {
+            "startMs": 4689.9,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8710,
+        "seconds": 72.632,
+        "rate": 119.92,
+        "minRate": 116.77,
+        "p95": 10.1,
+        "p99": 10.3,
+        "longest": 33.8,
+        "overBudget": 2,
+        "over33": 1,
+        "over50": 0
+      }
+    }
+  ],
+  "diagnostics": [
+    {
+      "candidate": "0.5.0-9902701",
+      "entry": "index-CIrFDA9G",
+      "sunset": false,
+      "columns": [
+        "startMs",
+        "intervalMs",
+        "cell",
+        "FunctionCall",
+        "MinorGC",
+        "MajorGC"
+      ],
+      "frames": 4319,
+      "overBudget": 0,
+      "windows": [
+        {
+          "startMs": 4000,
+          "endMs": 5500,
+          "frames": 179,
+          "peak": [
+            4041.4,
+            10.4,
+            null,
+            5.088,
+            0,
+            0
+          ],
+          "overBudget": 0,
+          "slow": []
+        },
+        {
+          "startMs": 31000,
+          "endMs": 33000,
+          "frames": 240,
+          "peak": [
+            31283.1,
+            10.3,
+            null,
+            5.381,
+            0,
+            0
+          ],
+          "overBudget": 0,
+          "slow": []
+        }
+      ],
+      "slowest": [
+        [
+          2683,
+          10.4,
+          null,
+          4.64,
+          0,
+          0
+        ],
+        [
+          4041.4,
+          10.4,
+          null,
+          5.088,
+          0,
+          0
+        ],
+        [
+          4383,
+          10.4,
+          null,
+          4.1,
+          0,
+          0
+        ],
+        [
+          4966.4,
+          10.4,
+          null,
+          6.211,
+          0,
+          0
+        ],
+        [
+          5491.4,
+          10.4,
+          null,
+          4.995,
+          0,
+          0
+        ],
+        [
+          5533,
+          10.4,
+          null,
+          6.206,
+          0,
+          0
+        ],
+        [
+          5591.4,
+          10.4,
+          null,
+          4.801,
+          0,
+          0
+        ],
+        [
+          5666.4,
+          10.4,
+          null,
+          5.893,
+          0,
+          0
+        ]
+      ],
+      "cleanup": {
+        "windows": [
+          {
+            "operation": "trace",
+            "from": 36334.2,
+            "to": 38889.99999995231
+          },
+          {
+            "operation": "heap",
+            "from": 38889.99999995231,
+            "to": 38965.2
+          },
+          {
+            "operation": "summary",
+            "from": 38965.2,
+            "to": 38974.99999995231
+          }
+        ],
+        "count": 313,
+        "longest": 42.3,
+        "slow": [
+          {
+            "startMs": 38892.7,
+            "duration": 42.3,
+            "overlapMs": {
+              "heap": 42.3
+            }
+          }
+        ]
+      },
+      "trace": {
+        "startMs": 331.2000000000007,
+        "endMs": 36334.2,
+        "allocations": {
+          "intervalBytes": 131072,
+          "total": 2646571956,
+          "distant": 285530760,
+          "largestSelf": [
+            [
+              "n1",
+              528113268
+            ],
+            [
+              "e1",
+              185350032
+            ],
+            [
+              "positionOn",
+              104355992
+            ],
+            [
+              "pedestrians",
+              103034244
+            ],
+            [
+              "height",
+              101323448
+            ],
+            [
+              "setValue",
+              85202336
+            ],
+            [
+              "update",
+              82585956
+            ],
+            [
+              "C_",
+              72617196
+            ],
+            [
+              "shapeRow",
+              59378340
+            ],
+            [
+              "surfaceHeight",
+              55709800
+            ],
+            [
+              "strand",
+              51908480
+            ],
+            [
+              "(anonymous)",
+              50995952
+            ],
+            [
+              "hypot",
+              50202864
+            ],
+            [
+              "pose",
+              47583168
+            ],
+            [
+              "refreshFogUniforms",
+              46925916
+            ],
+            [
+              "r",
+              42731412
+            ],
+            [
+              "groundHeight",
+              40765260
+            ],
+            [
+              "io",
+              39196540
+            ],
+            [
+              "road",
+              38405844
+            ],
+            [
+              "Yn",
+              37760452
+            ]
+          ]
+        },
+        "events": {
+          "MinorGC": {
+            "count": 92,
+            "longest": [
+              {
+                "ms": 3171.853,
+                "durationMs": 0.799,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 34849.306,
+                "durationMs": 0.793,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 7596.817,
+                "durationMs": 0.783,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 17439.904,
+                "durationMs": 0.781,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 34441.488,
+                "durationMs": 0.777,
+                "type": "MinorGC"
+              }
+            ]
+          },
+          "MajorGC": {
+            "count": 0,
+            "longest": []
+          },
+          "FunctionCall": {
+            "count": 12527,
+            "longest": [
+              {
+                "ms": 1976.841,
+                "durationMs": 8.962,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 31734.764,
+                "durationMs": 8.458,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 17025.11,
+                "durationMs": 7.724,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 14483.193,
+                "durationMs": 7.595,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 33668.151,
+                "durationMs": 7.556,
+                "type": "FunctionCall"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "candidate": "0.5.0-76e91fd",
+      "entry": "index-nzhWvUtD",
+      "sunset": false,
+      "columns": [
+        "startMs",
+        "intervalMs",
+        "cell",
+        "FunctionCall",
+        "MinorGC",
+        "MajorGC"
+      ],
+      "frames": 4294,
+      "overBudget": 11,
+      "windows": [
+        {
+          "startMs": 4000,
+          "endMs": 5500,
+          "frames": 179,
+          "peak": [
+            4615.1,
+            26.7,
+            null,
+            3.613,
+            0,
+            0
+          ],
+          "overBudget": 1,
+          "slow": [
+            [
+              4615.1,
+              26.7,
+              null,
+              3.613,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "startMs": 31000,
+          "endMs": 33000,
+          "frames": 236,
+          "peak": [
+            31765.1,
+            26.5,
+            null,
+            22.147,
+            0,
+            0
+          ],
+          "overBudget": 1,
+          "slow": [
+            [
+              31765.1,
+              26.5,
+              null,
+              22.147,
+              0,
+              0
+            ]
+          ]
+        }
+      ],
+      "slowest": [
+        [
+          4615.1,
+          26.7,
+          null,
+          3.613,
+          0,
+          0
+        ],
+        [
+          31765.1,
+          26.5,
+          null,
+          22.147,
+          0,
+          0
+        ],
+        [
+          1231.7,
+          18.7,
+          null,
+          3.811,
+          0.653,
+          0
+        ],
+        [
+          2431.8,
+          18.3,
+          null,
+          6.055,
+          0,
+          0
+        ],
+        [
+          632.6,
+          17.4,
+          null,
+          6.65,
+          0,
+          0
+        ],
+        [
+          1066.7,
+          17.1,
+          null,
+          7.818,
+          0,
+          0
+        ],
+        [
+          2190.2,
+          17,
+          null,
+          8.343,
+          0,
+          0
+        ],
+        [
+          2358.3,
+          17,
+          null,
+          6.131,
+          0,
+          0
+        ]
+      ],
+      "cleanup": {
+        "windows": [
+          {
+            "operation": "trace",
+            "from": 36348.50000004769,
+            "to": 38925.8
+          },
+          {
+            "operation": "heap",
+            "from": 38925.8,
+            "to": 39002.900000023845
+          },
+          {
+            "operation": "summary",
+            "from": 39002.900000023845,
+            "to": 39010.00000004769
+          }
+        ],
+        "count": 316,
+        "longest": 41.7,
+        "slow": [
+          {
+            "startMs": 38929.2,
+            "duration": 41.7,
+            "overlapMs": {
+              "heap": 41.7
+            }
+          }
+        ]
+      },
+      "trace": {
+        "startMs": 342.90000002384113,
+        "endMs": 36348.50000004769,
+        "allocations": {
+          "intervalBytes": 131072,
+          "total": 2627500052,
+          "distant": 269545048,
+          "largestSelf": [
+            [
+              "n1",
+              545677740
+            ],
+            [
+              "e1",
+              193077912
+            ],
+            [
+              "positionOn",
+              99243116
+            ],
+            [
+              "height",
+              96866900
+            ],
+            [
+              "pedestrians",
+              95562100
+            ],
+            [
+              "setValue",
+              83234532
+            ],
+            [
+              "update",
+              74735196
+            ],
+            [
+              "C_",
+              73403688
+            ],
+            [
+              "surfaceHeight",
+              61477476
+            ],
+            [
+              "strand",
+              54399020
+            ],
+            [
+              "shapeRow",
+              53217672
+            ],
+            [
+              "(anonymous)",
+              52438720
+            ],
+            [
+              "hypot",
+              49154220
+            ],
+            [
+              "pose",
+              46275212
+            ],
+            [
+              "refreshFogUniforms",
+              42862500
+            ],
+            [
+              "r",
+              40372020
+            ],
+            [
+              "groundHeight",
+              40109880
+            ],
+            [
+              "vo",
+              36705592
+            ],
+            [
+              "Zn",
+              36579784
+            ],
+            [
+              "exec",
+              35919644
+            ]
+          ]
+        },
+        "events": {
+          "MinorGC": {
+            "count": 91,
+            "longest": [
+              {
+                "ms": 1513.622,
+                "durationMs": 0.911,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 1806.006,
+                "durationMs": 0.789,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 4888.334,
+                "durationMs": 0.767,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 32292.452,
+                "durationMs": 0.763,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 5253.698,
+                "durationMs": 0.759,
+                "type": "MinorGC"
+              }
+            ]
+          },
+          "MajorGC": {
+            "count": 0,
+            "longest": []
+          },
+          "FunctionCall": {
+            "count": 12488,
+            "longest": [
+              {
+                "ms": 31769.453,
+                "durationMs": 24.781,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 962.407,
+                "durationMs": 10.361,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 4645.518,
+                "durationMs": 9.389,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 31802.334,
+                "durationMs": 9.206,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 1975.459,
+                "durationMs": 9.11,
+                "type": "FunctionCall"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "candidate": "0.5.0-76e91fd",
+      "entry": "index-nzhWvUtD",
+      "sunset": true,
+      "columns": [
+        "startMs",
+        "intervalMs",
+        "cell",
+        "FunctionCall",
+        "MinorGC",
+        "MajorGC"
+      ],
+      "frames": 4319,
+      "overBudget": 0,
+      "windows": [
+        {
+          "startMs": 4000,
+          "endMs": 5500,
+          "frames": 181,
+          "peak": [
+            4506.6,
+            10.4,
+            null,
+            6.498,
+            0,
+            0
+          ],
+          "overBudget": 0,
+          "slow": []
+        },
+        {
+          "startMs": 31000,
+          "endMs": 33000,
+          "frames": 241,
+          "peak": [
+            32181.6,
+            10.4,
+            null,
+            6.789,
+            0,
+            0
+          ],
+          "overBudget": 0,
+          "slow": []
+        }
+      ],
+      "slowest": [
+        [
+          2931.6,
+          10.4,
+          null,
+          5.126,
+          0,
+          0
+        ],
+        [
+          4506.6,
+          10.4,
+          null,
+          6.498,
+          0,
+          0
+        ],
+        [
+          4581.6,
+          10.4,
+          null,
+          4.657,
+          0,
+          0
+        ],
+        [
+          6123.3,
+          10.4,
+          null,
+          4.562,
+          0,
+          0
+        ],
+        [
+          8148.3,
+          10.4,
+          null,
+          6.252,
+          0,
+          0
+        ],
+        [
+          8406.6,
+          10.4,
+          null,
+          3.694,
+          0,
+          0
+        ],
+        [
+          8831.6,
+          10.4,
+          null,
+          5.821,
+          0,
+          0
+        ],
+        [
+          10115,
+          10.4,
+          null,
+          4.571,
+          0,
+          0
+        ]
+      ],
+      "cleanup": {
+        "windows": [
+          {
+            "operation": "trace",
+            "from": 36333.19999997616,
+            "to": 38846.60000007153
+          },
+          {
+            "operation": "heap",
+            "from": 38846.60000007153,
+            "to": 38929.900000023845
+          },
+          {
+            "operation": "summary",
+            "from": 38929.900000023845,
+            "to": 38938.10000007153
+          }
+        ],
+        "count": 309,
+        "longest": 50.1,
+        "slow": [
+          {
+            "startMs": 38848.3,
+            "duration": 50.1,
+            "overlapMs": {
+              "heap": 50.1
+            }
+          }
+        ]
+      },
+      "trace": {
+        "startMs": 332.0000000476839,
+        "endMs": 36333.19999997616,
+        "allocations": {
+          "intervalBytes": 131072,
+          "total": 3205163992,
+          "distant": 287372968,
+          "largestSelf": [
+            [
+              "n1",
+              628132812
+            ],
+            [
+              "cU",
+              416565964
+            ],
+            [
+              "e1",
+              192819704
+            ],
+            [
+              "positionOn",
+              107633528
+            ],
+            [
+              "height",
+              102896460
+            ],
+            [
+              "pedestrians",
+              97135532
+            ],
+            [
+              "update",
+              85993700
+            ],
+            [
+              "setValue",
+              85200708
+            ],
+            [
+              "surfaceHeight",
+              79440936
+            ],
+            [
+              "C_",
+              74714448
+            ],
+            [
+              "groundHeight",
+              73665828
+            ],
+            [
+              "strand",
+              54005740
+            ],
+            [
+              "shapeRow",
+              53741976
+            ],
+            [
+              "hypot",
+              50858220
+            ],
+            [
+              "pose",
+              48894048
+            ],
+            [
+              "(anonymous)",
+              48244004
+            ],
+            [
+              "refreshFogUniforms",
+              46665436
+            ],
+            [
+              "r",
+              39061260
+            ],
+            [
+              "Zn",
+              38678192
+            ],
+            [
+              "vo",
+              35919380
+            ]
+          ]
+        },
+        "events": {
+          "MinorGC": {
+            "count": 112,
+            "longest": [
+              {
+                "ms": 21380.329,
+                "durationMs": 0.719,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 31788.853,
+                "durationMs": 0.709,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 6855.267,
+                "durationMs": 0.708,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 5339.793,
+                "durationMs": 0.707,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 11487.916,
+                "durationMs": 0.688,
+                "type": "MinorGC"
+              }
+            ]
+          },
+          "MajorGC": {
+            "count": 0,
+            "longest": []
+          },
+          "FunctionCall": {
+            "count": 12529,
+            "longest": [
+              {
+                "ms": 13732.646,
+                "durationMs": 8.58,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 20040.579,
+                "durationMs": 8.402,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 1973.507,
+                "durationMs": 8.005,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 19300.141,
+                "durationMs": 7.734,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 16866.847,
+                "durationMs": 7.625,
+                "type": "FunctionCall"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "candidate": "0.5.0-9902701",
+      "entry": "index-CIrFDA9G",
+      "sunset": true,
+      "columns": [
+        "startMs",
+        "intervalMs",
+        "cell",
+        "FunctionCall",
+        "MinorGC",
+        "MajorGC"
+      ],
+      "frames": 4320,
+      "overBudget": 0,
+      "windows": [
+        {
+          "startMs": 4000,
+          "endMs": 5500,
+          "frames": 180,
+          "peak": [
+            4024.8,
+            10.2,
+            null,
+            5.114,
+            0,
+            0
+          ],
+          "overBudget": 0,
+          "slow": []
+        },
+        {
+          "startMs": 31000,
+          "endMs": 33000,
+          "frames": 240,
+          "peak": [
+            32116.3,
+            10.4,
+            null,
+            6.576,
+            0,
+            0
+          ],
+          "overBudget": 0,
+          "slow": []
+        }
+      ],
+      "slowest": [
+        [
+          1916.3,
+          10.4,
+          null,
+          5.738,
+          0,
+          0
+        ],
+        [
+          6149.6,
+          10.4,
+          null,
+          5.106,
+          0,
+          0
+        ],
+        [
+          6366.3,
+          10.4,
+          null,
+          3.313,
+          0,
+          0
+        ],
+        [
+          7474.6,
+          10.4,
+          null,
+          7.093,
+          0,
+          0
+        ],
+        [
+          8666.3,
+          10.4,
+          null,
+          3.82,
+          0,
+          0
+        ],
+        [
+          9766.3,
+          10.4,
+          null,
+          3.07,
+          0.557,
+          0
+        ],
+        [
+          10224.6,
+          10.4,
+          null,
+          5.723,
+          0,
+          0
+        ],
+        [
+          10974.6,
+          10.4,
+          null,
+          5.666,
+          0,
+          0
+        ]
+      ],
+      "cleanup": {
+        "windows": [
+          {
+            "operation": "trace",
+            "from": 36330.6,
+            "to": 38831.49999997616
+          },
+          {
+            "operation": "heap",
+            "from": 38831.49999997616,
+            "to": 38918.79999992847
+          },
+          {
+            "operation": "summary",
+            "from": 38918.79999992847,
+            "to": 38925.69999990463
+          }
+        ],
+        "count": 307,
+        "longest": 48.6,
+        "slow": [
+          {
+            "startMs": 38834.8,
+            "duration": 48.6,
+            "overlapMs": {
+              "heap": 48.6
+            }
+          }
+        ]
+      },
+      "trace": {
+        "startMs": 324.69999990463293,
+        "endMs": 36330.6,
+        "allocations": {
+          "intervalBytes": 131072,
+          "total": 3274862200,
+          "distant": 287374636,
+          "largestSelf": [
+            [
+              "n1",
+              608857312
+            ],
+            [
+              "aU",
+              428756180
+            ],
+            [
+              "height",
+              214181700
+            ],
+            [
+              "e1",
+              204612876
+            ],
+            [
+              "positionOn",
+              100029316
+            ],
+            [
+              "pedestrians",
+              95168532
+            ],
+            [
+              "update",
+              88615964
+            ],
+            [
+              "setValue",
+              87429036
+            ],
+            [
+              "C_",
+              79695432
+            ],
+            [
+              "(anonymous)",
+              59254392
+            ],
+            [
+              "surfaceHeight",
+              56758496
+            ],
+            [
+              "shapeRow",
+              56494620
+            ],
+            [
+              "pose",
+              52570488
+            ],
+            [
+              "strand",
+              49680020
+            ],
+            [
+              "refreshFogUniforms",
+              46925940
+            ],
+            [
+              "hypot",
+              45484056
+            ],
+            [
+              "r",
+              41682828
+            ],
+            [
+              "road",
+              40240932
+            ],
+            [
+              "exec",
+              36968200
+            ],
+            [
+              "io",
+              36575396
+            ]
+          ]
+        },
+        "events": {
+          "MinorGC": {
+            "count": 114,
+            "longest": [
+              {
+                "ms": 4922.981,
+                "durationMs": 1.429,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 6723.265,
+                "durationMs": 0.765,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 32397.556,
+                "durationMs": 0.75,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 11605.274,
+                "durationMs": 0.743,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 2354.507,
+                "durationMs": 0.711,
+                "type": "MinorGC"
+              }
+            ]
+          },
+          "MajorGC": {
+            "count": 0,
+            "longest": []
+          },
+          "FunctionCall": {
+            "count": 12527,
+            "longest": [
+              {
+                "ms": 1976.569,
+                "durationMs": 8.678,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 34974.855,
+                "durationMs": 8.594,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 17024.859,
+                "durationMs": 8.322,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 4443.183,
+                "durationMs": 8.231,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 31709.831,
+                "durationMs": 8.038,
+                "type": "FunctionCall"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "isolation": [
+    {
+      "candidate": "0.5.0-light",
+      "entry": "index-2R9P7wzj",
+      "sunset": true,
+      "quality": 2,
+      "activeSamples": 33,
+      "distance": 70,
+      "loadMs": 13391,
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 30766.3,
+          "endMs": 31768,
+          "frames": 116
+        },
+        "peaks": [
+          {
+            "startMs": 4499.6,
+            "ms": 26.7
+          },
+          {
+            "startMs": 31659.6,
+            "ms": 25
+          },
+          {
+            "startMs": 31716.4,
+            "ms": 18.2
+          },
+          {
+            "startMs": 31642.9,
+            "ms": 16.7
+          },
+          {
+            "startMs": 4526.3,
+            "ms": 16.7
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8708,
+        "seconds": 72.626,
+        "rate": 119.9,
+        "minRate": 115.8,
+        "p95": 10,
+        "p99": 10.3,
+        "longest": 26.7,
+        "overBudget": 3,
+        "over33": 0,
+        "over50": 0
+      }
+    },
+    {
+      "candidate": "0.5.0-geometry",
+      "entry": "index-BEARosHH",
+      "sunset": true,
+      "quality": 2,
+      "activeSamples": 33,
+      "distance": 70,
+      "loadMs": 13378,
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 42368.1,
+          "endMs": 43375,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 42387.4,
+            "ms": 14.9
+          },
+          {
+            "startMs": 22657.1,
+            "ms": 11.8
+          },
+          {
+            "startMs": 30323.7,
+            "ms": 11.6
+          },
+          {
+            "startMs": 40977.9,
+            "ms": 11.4
+          },
+          {
+            "startMs": 42368.1,
+            "ms": 11.3
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8700,
+        "seconds": 72.494,
+        "rate": 120.01,
+        "minRate": 119.18,
+        "p95": 10,
+        "p99": 10.3,
+        "longest": 14.9,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      }
+    },
+    {
+      "candidate": "0.5.0-geometry",
+      "entry": "index-BEARosHH",
+      "sunset": true,
+      "quality": 2,
+      "activeSamples": 33,
+      "distance": 69,
+      "loadMs": 5338,
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 54523.3,
+          "endMs": 55525.4,
+          "frames": 119
+        },
+        "peaks": [
+          {
+            "startMs": 24524.9,
+            "ms": 15
+          },
+          {
+            "startMs": 7.2,
+            "ms": 11.6
+          },
+          {
+            "startMs": 55402.4,
+            "ms": 11.5
+          },
+          {
+            "startMs": 24505.7,
+            "ms": 11.3
+          },
+          {
+            "startMs": 55391.3,
+            "ms": 11.1
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8715,
+        "seconds": 72.594,
+        "rate": 120.05,
+        "minRate": 118.75,
+        "p95": 10.1,
+        "p99": 10.3,
+        "longest": 15,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      }
+    },
+    {
+      "candidate": "0.5.0-light",
+      "entry": "index-2R9P7wzj",
+      "sunset": true,
+      "quality": 2,
+      "activeSamples": 33,
+      "distance": 71,
+      "loadMs": 11398,
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 31207,
+          "endMs": 32209,
+          "frames": 117
+        },
+        "peaks": [
+          {
+            "startMs": 31733.8,
+            "ms": 24.8
+          },
+          {
+            "startMs": 4507.8,
+            "ms": 24.2
+          },
+          {
+            "startMs": 31715.3,
+            "ms": 18.5
+          },
+          {
+            "startMs": 67473.5,
+            "ms": 10.5
+          },
+          {
+            "startMs": 5931.9,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8691,
+        "seconds": 72.467,
+        "rate": 119.93,
+        "minRate": 116.77,
+        "p95": 10,
+        "p99": 10.3,
+        "longest": 24.8,
+        "overBudget": 3,
+        "over33": 0,
+        "over50": 0
+      }
+    }
+  ],
+  "releaseDiagnostics": [
+    {
+      "entry": "index-BEARosHH",
+      "sunset": false,
+      "columns": [
+        "startMs",
+        "intervalMs",
+        "cell",
+        "FunctionCall",
+        "MinorGC",
+        "MajorGC"
+      ],
+      "frames": 4320,
+      "overBudget": 0,
+      "windows": [
+        {
+          "startMs": 4000,
+          "endMs": 5500,
+          "frames": 180,
+          "peak": [
+            4881.9,
+            10.3,
+            null,
+            4.175,
+            0,
+            0
+          ],
+          "overBudget": 0,
+          "slow": []
+        },
+        {
+          "startMs": 31000,
+          "endMs": 33000,
+          "frames": 240,
+          "peak": [
+            31365.2,
+            10.4,
+            null,
+            5.097,
+            0,
+            0
+          ],
+          "overBudget": 0,
+          "slow": []
+        }
+      ],
+      "slowest": [
+        [
+          6015.3,
+          10.4,
+          null,
+          4.319,
+          0,
+          0
+        ],
+        [
+          6581.9,
+          10.4,
+          null,
+          5.208,
+          0,
+          0
+        ],
+        [
+          6831.9,
+          10.4,
+          null,
+          4.699,
+          0,
+          0
+        ],
+        [
+          7223.6,
+          10.4,
+          null,
+          5.674,
+          0,
+          0
+        ],
+        [
+          8031.9,
+          10.4,
+          null,
+          4.556,
+          0,
+          0
+        ],
+        [
+          8506.9,
+          10.4,
+          null,
+          6.027,
+          0,
+          0
+        ],
+        [
+          9156.9,
+          10.4,
+          null,
+          5.926,
+          0,
+          0
+        ],
+        [
+          9365.3,
+          10.4,
+          null,
+          4.44,
+          0,
+          0
+        ]
+      ],
+      "cleanup": {
+        "windows": [
+          {
+            "operation": "trace",
+            "from": 36330.19999990463,
+            "to": 38811.69999990463
+          },
+          {
+            "operation": "heap",
+            "from": 38811.69999990463,
+            "to": 38887.1
+          },
+          {
+            "operation": "summary",
+            "from": 38887.1,
+            "to": 38898.1
+          }
+        ],
+        "count": 305,
+        "longest": 42.7,
+        "slow": [
+          {
+            "startMs": 38815.9,
+            "duration": 42.7,
+            "overlapMs": {
+              "heap": 42.7
+            }
+          }
+        ]
+      },
+      "trace": {
+        "startMs": 323.7999999284748,
+        "endMs": 36330.19999990463,
+        "allocations": {
+          "intervalBytes": 131072,
+          "total": 2683328860,
+          "distant": 273999688,
+          "largestSelf": [
+            [
+              "n1",
+              521703212
+            ],
+            [
+              "height",
+              193471292
+            ],
+            [
+              "e1",
+              189932028
+            ],
+            [
+              "positionOn",
+              101078488
+            ],
+            [
+              "pedestrians",
+              94120408
+            ],
+            [
+              "setValue",
+              81137304
+            ],
+            [
+              "update",
+              77997928
+            ],
+            [
+              "surfaceHeight",
+              76814076
+            ],
+            [
+              "C_",
+              74845560
+            ],
+            [
+              "shapeRow",
+              53086596
+            ],
+            [
+              "strand",
+              52301860
+            ],
+            [
+              "pose",
+              51908348
+            ],
+            [
+              "(anonymous)",
+              49561284
+            ],
+            [
+              "hypot",
+              48760980
+            ],
+            [
+              "r",
+              46926060
+            ],
+            [
+              "refreshFogUniforms",
+              41420640
+            ],
+            [
+              "road",
+              36570756
+            ],
+            [
+              "vo",
+              35001928
+            ],
+            [
+              "exec",
+              33428852
+            ],
+            [
+              "Zn",
+              33302364
+            ]
+          ]
+        },
+        "events": {
+          "MinorGC": {
+            "count": 95,
+            "longest": [
+              {
+                "ms": 1471.012,
+                "durationMs": 0.902,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 4996.692,
+                "durationMs": 0.766,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 32154.318,
+                "durationMs": 0.749,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 32538.408,
+                "durationMs": 0.743,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 30522.479,
+                "durationMs": 0.709,
+                "type": "MinorGC"
+              }
+            ]
+          },
+          "MajorGC": {
+            "count": 0,
+            "longest": []
+          },
+          "FunctionCall": {
+            "count": 12546,
+            "longest": [
+              {
+                "ms": 2058.771,
+                "durationMs": 7.487,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 35191.295,
+                "durationMs": 7.466,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 14707.459,
+                "durationMs": 7.392,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 31825.366,
+                "durationMs": 7.387,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 32190.793,
+                "durationMs": 7.298,
+                "type": "FunctionCall"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "entry": "index-BEARosHH",
+      "sunset": true,
+      "columns": [
+        "startMs",
+        "intervalMs",
+        "cell",
+        "FunctionCall",
+        "MinorGC",
+        "MajorGC"
+      ],
+      "frames": 4320,
+      "overBudget": 0,
+      "windows": [
+        {
+          "startMs": 4000,
+          "endMs": 5500,
+          "frames": 180,
+          "peak": [
+            4881.3,
+            10.4,
+            null,
+            5.618,
+            0,
+            0
+          ],
+          "overBudget": 0,
+          "slow": []
+        },
+        {
+          "startMs": 31000,
+          "endMs": 33000,
+          "frames": 240,
+          "peak": [
+            31097.9,
+            10.4,
+            null,
+            6.556,
+            0,
+            0
+          ],
+          "overBudget": 0,
+          "slow": []
+        }
+      ],
+      "slowest": [
+        [
+          1522.9,
+          10.4,
+          null,
+          4.168,
+          0,
+          0
+        ],
+        [
+          1581.3,
+          10.4,
+          null,
+          5.26,
+          0,
+          0
+        ],
+        [
+          3322.9,
+          10.4,
+          null,
+          2.232,
+          0,
+          0
+        ],
+        [
+          4881.3,
+          10.4,
+          null,
+          5.618,
+          0,
+          0
+        ],
+        [
+          4972.9,
+          10.4,
+          null,
+          5.148,
+          0,
+          0
+        ],
+        [
+          7072.9,
+          10.4,
+          null,
+          3.184,
+          0,
+          0
+        ],
+        [
+          7522.9,
+          10.4,
+          null,
+          3.622,
+          0,
+          0
+        ],
+        [
+          7839.6,
+          10.4,
+          null,
+          3.595,
+          0,
+          0
+        ]
+      ],
+      "cleanup": {
+        "windows": [
+          {
+            "operation": "trace",
+            "from": 36327.99999995231,
+            "to": 38772.39999992847
+          },
+          {
+            "operation": "heap",
+            "from": 38772.39999992847,
+            "to": 38849.7
+          },
+          {
+            "operation": "summary",
+            "from": 38849.7,
+            "to": 38863.49999995231
+          }
+        ],
+        "count": 300,
+        "longest": 42.8,
+        "slow": [
+          {
+            "startMs": 38773.4,
+            "duration": 42.8,
+            "overlapMs": {
+              "heap": 42.8
+            }
+          },
+          {
+            "startMs": 38816.2,
+            "duration": 17,
+            "overlapMs": {
+              "heap": 17
+            }
+          }
+        ]
+      },
+      "trace": {
+        "startMs": 321.59999997615796,
+        "endMs": 36327.99999995231,
+        "allocations": {
+          "intervalBytes": 131072,
+          "total": 3216075020,
+          "distant": 279241580,
+          "largestSelf": [
+            [
+              "n1",
+              623013756
+            ],
+            [
+              "oU",
+              433212904
+            ],
+            [
+              "e1",
+              196617024
+            ],
+            [
+              "height",
+              99230836
+            ],
+            [
+              "positionOn",
+              95441440
+            ],
+            [
+              "pedestrians",
+              92678580
+            ],
+            [
+              "update",
+              84560776
+            ],
+            [
+              "setValue",
+              84414240
+            ],
+            [
+              "C_",
+              81399444
+            ],
+            [
+              "surfaceHeight",
+              80615436
+            ],
+            [
+              "groundHeight",
+              74059056
+            ],
+            [
+              "shapeRow",
+              53873064
+            ],
+            [
+              "(anonymous)",
+              53619080
+            ],
+            [
+              "pose",
+              50991932
+            ],
+            [
+              "strand",
+              49811140
+            ],
+            [
+              "refreshFogUniforms",
+              48761028
+            ],
+            [
+              "hypot",
+              48629928
+            ],
+            [
+              "r",
+              40896372
+            ],
+            [
+              "vo",
+              39327644
+            ],
+            [
+              "Zn",
+              38022760
+            ]
+          ]
+        },
+        "events": {
+          "MinorGC": {
+            "count": 112,
+            "longest": [
+              {
+                "ms": 32170.278,
+                "durationMs": 0.85,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 34555.05,
+                "durationMs": 0.741,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 1430.464,
+                "durationMs": 0.735,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 21346.812,
+                "durationMs": 0.706,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 16956.379,
+                "durationMs": 0.704,
+                "type": "MinorGC"
+              }
+            ]
+          },
+          "MajorGC": {
+            "count": 0,
+            "longest": []
+          },
+          "FunctionCall": {
+            "count": 12546,
+            "longest": [
+              {
+                "ms": 35033.066,
+                "durationMs": 8.581,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 16883.059,
+                "durationMs": 7.842,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 24799.516,
+                "durationMs": 7.628,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 31699.67,
+                "durationMs": 7.603,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 31149.669,
+                "durationMs": 7.467,
+                "type": "FunctionCall"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

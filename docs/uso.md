@@ -22,6 +22,14 @@ Para notar la diferencia, repite la misma curva de Hoya del Enamorado con 150 kg
 
 La selección se guarda aunque cambies de coche. Se aplica en conducción libre, ruta personalizada y modo instructor. Los ejercicios con coche de referencia y el examen conservan su carga de origen. Cuando repites un incidente se recupera el reparto con el que conducías. Para vaciar el coche, elige **Sin carga adicional**. Los pesos sirven para practicar en el simulador y no indican la carga autorizada de un vehículo real.
 
+### Usar la ayuda de arranque en pendiente
+
+En **Configuración** puedes activar **Ayuda de arranque en pendiente**. Viene desactivada. Está disponible en conducción libre, ruta personalizada y modo instructor. La Academia, las demostraciones y la práctica de examen conservan los ejercicios sin esta ayuda. El cambio asistido se elige por separado.
+
+En el simulador, detén el coche con el pedal del freno en una subida y selecciona primera, D o marcha atrás según el sentido de la cuesta. Al levantar el pie verás **Freno en pendiente** mientras siga retenida la presión. Las luces de freno se mantienen encendidas. La retención puede durar hasta **1,5 segundos** y termina antes si hay suficiente fuerza para salir. Con poco agarre o poca presión de frenado el coche aún puede deslizarse. El informe indica cuántas veces intervino la ayuda y cuánto tiempo estuvo activa.
+
+![Compacto manual retenido durante una salida en Hoya del Enamorado](media/hoya-retencion-62.png)
+
 ### Conducir junto al parque y los escaparates
 
 En Hoya del Enamorado, elige la calle junto al parque y usa **C** para alternar entre cabina y exterior. En calidad alta se aprecian las barandillas, las jardineras y las seis entradas de los edificios. En Pintor Felo Monzón, fíjate en la inclinación del paseo junto a los escaparates. Puedes comparar las [vistas diurnas y nocturnas](palmas.md#acera-comercial-y-portales-de-hoya).

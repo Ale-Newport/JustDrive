@@ -1974,6 +1974,46 @@ En `passes.peakWindows` se guardan los cinco intervalos más largos de `requestA
 
 El tiempo entre inicios de dibujo incluye la actualización de la simulación y las esperas del navegador. La duración fuera de `render` no permite calcular la de la GPU. El diagnóstico puede alterar la cadencia y se mantiene separado de la [serie de producción](#repetir-las-ocho-mediciones-en-alta).
 
+## Memoria en los primeros segundos de Hoya
+
+El muestreo normal a baja velocidad empieza a los 44,5 s. Para estudiar una pausa anterior se puede añadir `--memory-early` al [banco de pruebas de Electron](../tools/benchmark-desktop.mjs). Transcurridos 250 ms se inicia el perfil y se toman 36 s desde la primera marca. Así se cubren los segundos 4 y 31 sin incluir las operaciones de cierre. Esta opción solo es válida con `--trace-memory` en la prueba de baja velocidad de Hoya o Felo. Los tiempos se comparan solo entre ventanas equivalentes. En la GC-23 se conservan la ventana de 7,3 s y el seguimiento hasta el final de la travesía completa.
+
+```sh
+node tools/benchmark-desktop.mjs --moving --night --crawl --trace-programs --trace-memory --memory-early
+node tools/benchmark-desktop.mjs --moving --sunset --trace-programs --trace-memory --memory-early
+```
+
+Para [comparar los paquetes](pruebas.md#comparación-de-las-dos-versiones-en-hoya) se usó `--candidate-dir` con un directorio distinto para cada versión. Cada uno contenía `dist`, el mismo lanzador `apps/desktop/main.cjs` y los metadatos de `justdrive-pruebas` con la versión identificada. Las pasadas de referencia se hicieron sin las dos opciones de memoria.
+
+## Luces sin potencia en la vista principal
+
+La [variante experimental](../tools/beam-source.ts) añade una comprobación uniforme del color de cada proyector antes de calcular la dirección, la atenuación, el mapa y la sombra. Three.js multiplica el color de la luz por la intensidad antes de enviarlo al programa. Si las tres componentes son cero, todos los fragmentos de la llamada pueden saltarse ese foco. Cuando se enciende, los mapas y las sombras siguen usando las derivadas implícitas en su posición original. La prueba por fragmento de `directLight.visible` queda al final. La [versión de juego](../apps/web/spotlight.ts) conserva la prueba por fragmento y prescinde de la nueva condición uniforme por las [pausas en Hoya](pruebas.md#comparación-de-las-dos-versiones-en-hoya). No cambia la cantidad de luces ni se compila otra variante al pisar el freno, cambiar las luces o entrar un coche en la zona.
+
+[La comparación de imágenes y tiempos](../tools/beam-cost.mjs) aplica la condición al código de producción solo durante el ensayo y comprueba que se ha encontrado el bloque de focos. Crea para cada material dos objetos con el mismo identificador y atributos, y distintos programas y oyentes de liberación. Congela los mapas de sombras. Lee el color HDR dos veces por versión y separa los píxeles inestables antes de medir. Los comandos se ejecutan en serie con Vite en el puerto 5173.
+
+```sh
+node tools/park-front.mjs --mall --rain --night --beam-gpu=identity facade mall
+node tools/park-front.mjs --mall --rain --night --beam-gpu=off facade mall southDoors
+node tools/park-front.mjs --rain --night --beam-gpu=off entradaHoya houses
+node tools/park-front.mjs --mall --rain --dusk --beam-gpu=off facade mall
+node tools/park-front.mjs --rain --beam-gpu=off entradaHoya houses
+node tools/park-front.mjs --rain --night --beam-gpu=identity entradaHoya houses
+```
+
+## Válvula de retención en pendiente
+
+[El controlador](../core/hill-assist.ts) se evalúa dentro del paso físico después de calcular las cuatro fuerzas normales. Suma a la pendiente longitudinal la contribución local de cada apoyo ponderada por su carga. Si se está subiendo en primera o marcha atrás, la componente que se opone al avance debe ser de al menos 0,245 m/s². Se requiere reposo longitudinal, lateral y de giro, motor encendido y una petición efectiva de pedal de al menos 0,15 durante la aplicación. La presión disponible incluye el estado del servofreno.
+
+Cuando decae la presión del circuito, la válvula puede conservar la alcanzada en el paso anterior un máximo de 1,5 s. Se abre si la tracción en el sentido elegido supera la componente de la pendiente en 0,13 m/s², si el coche se mueve o si deja de cumplir las condiciones. La descarga sigue la constante de tiempo hidráulica de 31 ms. El equilibrio con el agarre de cada rueda y la pérdida de eficacia por temperatura se siguen calculando. Se mantienen los movimientos del pedal del conductor, el embrague y la posibilidad de calar el motor. Los umbrales son parámetros de simulación pendientes de calibración física.
+
+```sh
+node --import tsx --test tests/hill-assist.test.ts tests/oblique-ramps.test.ts
+node tools/hill-assist.mjs
+node tools/hill.mjs
+```
+
+Para las dos últimas pruebas, iniciar Vite en el puerto 5173. [Resultados de los controles y las maniobras](pruebas.md#arranque-asistido-en-subida-y-salida-en-marcha-atrás).
+
 ## Parámetros de luz por cámara
 
 En Three.js r188, al volver a un programa se recorren otra vez todos los campos de los haces y sombras. [El control por pasada](../apps/web/light-blocks.ts) conserva la primera llamada a cada bloque de luces de ese programa. Evita las siguientes si se mantienen el contador de renderizado y la referencia a los datos. Así se conservan las comparaciones de Three.js antes de escribir en WebGL. Se mantiene la secuencia de dibujo original, incluidos los materiales transparentes.

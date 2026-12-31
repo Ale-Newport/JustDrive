@@ -1116,6 +1116,22 @@ Se ha prolongado la acera interior junto a los tramos 188703 y 188704. Sus cuatr
 
 Los [ensayos de paso y apoyo](pruebas.md#peatón-y-rebajes-en-los-pasillos-de-guillermo) comprueban la marcha en los dos sentidos y la altura del pavimento. El desnivel de 1,68 m entre las dos posiciones de espera proviene del terreno del simulador. La ortofoto no permite confirmar la pendiente ni la presencia de escalones.
 
+### Esquinas y portales iluminados de Guillermo
+
+Al girar junto al bloque de viviendas, el zócalo de piedra y la cornisa terminaban a distinta distancia del vértice en cada pared. Se midió en los 30 encuentros la separación entre los extremos generados a ambos lados de la esquina. Era de hasta 33,16 mm en el zócalo y 72,34 mm en la cornisa. En 23 y 26 uniones, respectivamente, excedía un milímetro. En las esquinas interiores las piezas podían solaparse.
+
+La [fachada](../apps/web/guillermo-front.ts) une ahora cada pareja de molduras en la intersección de sus dos rectas desplazadas. En ambas distancias de dibujo, los dos extremos de cada una de las 60 uniones medidas coinciden al convertirlos a la precisión de los vértices. En la vista cercana hay 194 piezas de piedra en dos hiladas con juntas alternas, remate inclinado y cantos biselados. Las tres bajantes llevan manguitos, sujeciones y tapa de registro. El recuento en los 31 lados, antes de empaquetar los paneles, pasó de 6.708 a 8.694 triángulos en detalle y de 952 a 1.088 en la versión simplificada.
+
+![Piedra junto a la acera, con el registro del desagüe y la vuelta de la moldura](media/guillermo-zocalo-62.jpg)
+
+Los tres portales tienen [tiradores con anclaje, bisagras, cerradura y junquillos](../apps/web/guillermo-door.ts) dentro del hueco de 36 cm. Se conservan las 102 ventanas, los 18 antepechos con reja, la huella y las colisiones. Las piezas y los acabados son estimaciones, pendientes de contrastar con fotografías a pie de calle.
+
+Al anochecer, la luz cálida del aplique alcanza el marco, el timbre, los herrajes y el umbral. La intensidad se calcula en los vértices del portal según la distancia y orientación respecto al foco, y se interpola usando el mismo canal que distingue las ópticas. No se añade una fuente de luz dinámica ni un mapa de sombras. Se verificaron [los extremos y los materiales](../tests/guillermo-front.test.ts) y trece vistas de la zona. Al comparar dos capturas JPEG antes y después de activar esta luz local, la toma diurna cambió en 24 de 1.098.880 píxeles y la diferencia máxima fue de un nivel sobre 255. En la toma nocturna cambiaron 599.822 píxeles.
+
+![El portal sin luz reflejada en el marco](media/guillermo-antes-62.jpg)
+
+![Mismo portal con luz local de noche y lluvia](media/guillermo-luz-62.jpg)
+
 ### Altura de los escaparates en las dos galerías de Felo
 
 La acera tiene pendiente. Las puertas y la distribución de los expositores usaban módulos de 8,5 m, pero el suelo interior cambiaba de altura al pasar cierto número de montantes. Una misma estantería podía quedar partida entre dos cristales. Se midió el defecto leyendo las cotas guardadas en los vértices antes y después de la corrección.

@@ -1,0 +1,735 @@
+{
+  "runtime": "29e2865",
+  "machine": "Apple M2 Max",
+  "date": "2026-12-31",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "rainMm": 3,
+  "quality": "alta",
+  "tool": "tools/park-front.mjs",
+  "runs": [
+    {
+      "view": "facade",
+      "hour": 22,
+      "altitude": -12.094728023788765,
+      "edge": 19416,
+      "mode": "identity",
+      "spots": 11,
+      "active": 8,
+      "projected": 4,
+      "linked": 444,
+      "calls": [
+        420,
+        420
+      ],
+      "changed": 1,
+      "unstable": 1,
+      "fixed": 0,
+      "delta": 0,
+      "peak": 0,
+      "current": {
+        "count": 96,
+        "median": 7.6435,
+        "p95": 10.84
+      },
+      "control": {
+        "count": 96,
+        "median": 7.6541,
+        "p95": 10.2878
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": 0.0347,
+        "p95": 3.7165
+      }
+    },
+    {
+      "view": "mall",
+      "hour": 22,
+      "altitude": -12.094797768528228,
+      "edge": 19417,
+      "mode": "identity",
+      "spots": 11,
+      "active": 8,
+      "projected": 4,
+      "linked": 386,
+      "calls": [
+        365,
+        365
+      ],
+      "changed": 0,
+      "unstable": 0,
+      "fixed": 0,
+      "delta": 0,
+      "peak": 0,
+      "current": {
+        "count": 96,
+        "median": 7.0848,
+        "p95": 10.1941
+      },
+      "control": {
+        "count": 96,
+        "median": 7.0735,
+        "p95": 10.1251
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": -0.0374,
+        "p95": 1.4087
+      }
+    },
+    {
+      "view": "southDoors",
+      "hour": 22,
+      "altitude": -12.095292720197957,
+      "edge": 230985,
+      "mode": "off",
+      "spots": 11,
+      "active": 8,
+      "projected": 4,
+      "linked": 252,
+      "calls": [
+        219,
+        219
+      ],
+      "changed": 0,
+      "unstable": 1,
+      "fixed": 0,
+      "delta": 0,
+      "peak": 0,
+      "current": {
+        "count": 96,
+        "median": 7.261,
+        "p95": 10.774
+      },
+      "control": {
+        "count": 96,
+        "median": 7.5104,
+        "p95": 10.5309
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": -0.0031,
+        "p95": 2.3096
+      }
+    },
+    {
+      "view": "facade",
+      "hour": 22,
+      "altitude": -12.094728023788765,
+      "edge": 19416,
+      "mode": "off",
+      "spots": 11,
+      "active": 8,
+      "projected": 4,
+      "linked": 446,
+      "calls": [
+        421,
+        421
+      ],
+      "changed": 5,
+      "unstable": 0,
+      "fixed": 5,
+      "delta": 0.000213623046875,
+      "peak": 14,
+      "current": {
+        "count": 96,
+        "median": 8.0325,
+        "p95": 10.4264
+      },
+      "control": {
+        "count": 96,
+        "median": 8.7857,
+        "p95": 11.8659
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": -0.3635,
+        "p95": 1.0973
+      }
+    },
+    {
+      "view": "mall",
+      "hour": 22,
+      "altitude": -12.094797768528228,
+      "edge": 19417,
+      "mode": "off",
+      "spots": 11,
+      "active": 8,
+      "projected": 4,
+      "linked": 388,
+      "calls": [
+        366,
+        366
+      ],
+      "changed": 0,
+      "unstable": 0,
+      "fixed": 0,
+      "delta": 0,
+      "peak": 0,
+      "current": {
+        "count": 96,
+        "median": 6.9055,
+        "p95": 10.1803
+      },
+      "control": {
+        "count": 96,
+        "median": 7.3258,
+        "p95": 11.8864
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": -0.2459,
+        "p95": 2.2776
+      }
+    },
+    {
+      "view": "entradaHoya",
+      "hour": 22,
+      "altitude": -12.096312063666097,
+      "edge": 20021,
+      "mode": "off",
+      "spots": 11,
+      "active": 8,
+      "projected": 4,
+      "linked": 150,
+      "calls": [
+        91,
+        91
+      ],
+      "changed": 0,
+      "unstable": 0,
+      "fixed": 0,
+      "delta": 0,
+      "peak": 0,
+      "current": {
+        "count": 96,
+        "median": 6.5558,
+        "p95": 9.6705
+      },
+      "control": {
+        "count": 96,
+        "median": 7.4559,
+        "p95": 10.7452
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": -0.5834,
+        "p95": 0.3238
+      }
+    },
+    {
+      "view": "houses",
+      "hour": 22,
+      "altitude": -12.096225291611185,
+      "edge": 20021,
+      "mode": "off",
+      "spots": 11,
+      "active": 8,
+      "projected": 4,
+      "linked": 360,
+      "calls": [
+        292,
+        292
+      ],
+      "changed": 0,
+      "unstable": 0,
+      "fixed": 0,
+      "delta": 0,
+      "peak": 0,
+      "current": {
+        "count": 96,
+        "median": 6.6416,
+        "p95": 10.4625
+      },
+      "control": {
+        "count": 96,
+        "median": 7.1174,
+        "p95": 11.2991
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": -0.414,
+        "p95": 1.1893
+      }
+    },
+    {
+      "view": "facade",
+      "hour": 20,
+      "altitude": 1.0360067688831662,
+      "edge": 19416,
+      "mode": "off",
+      "spots": 11,
+      "active": 8,
+      "projected": 4,
+      "linked": 444,
+      "calls": [
+        420,
+        420
+      ],
+      "changed": 5,
+      "unstable": 0,
+      "fixed": 5,
+      "delta": 0.00067138671875,
+      "peak": 11,
+      "current": {
+        "count": 96,
+        "median": 7.5742,
+        "p95": 12.8075
+      },
+      "control": {
+        "count": 96,
+        "median": 8.2213,
+        "p95": 12.26
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": -0.2542,
+        "p95": 2.3252
+      }
+    },
+    {
+      "view": "mall",
+      "hour": 20,
+      "altitude": 1.0359875043106408,
+      "edge": 19417,
+      "mode": "off",
+      "spots": 11,
+      "active": 8,
+      "projected": 4,
+      "linked": 386,
+      "calls": [
+        365,
+        365
+      ],
+      "changed": 0,
+      "unstable": 0,
+      "fixed": 0,
+      "delta": 0,
+      "peak": 0,
+      "current": {
+        "count": 96,
+        "median": 7.998,
+        "p95": 11.6869
+      },
+      "control": {
+        "count": 96,
+        "median": 8.0591,
+        "p95": 12.7025
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": -0.2988,
+        "p95": 2.1677
+      }
+    },
+    {
+      "view": "entradaHoya",
+      "hour": 14,
+      "altitude": 83.77305494578734,
+      "edge": 20021,
+      "mode": "off",
+      "spots": 11,
+      "active": 3,
+      "projected": 4,
+      "linked": 150,
+      "calls": [
+        91,
+        91
+      ],
+      "changed": 0,
+      "unstable": 0,
+      "fixed": 0,
+      "delta": 0,
+      "peak": 0,
+      "current": {
+        "count": 96,
+        "median": 6.2984,
+        "p95": 7.3902
+      },
+      "control": {
+        "count": 96,
+        "median": 7.2262,
+        "p95": 8.8365
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": -0.7458,
+        "p95": 0.1194
+      }
+    },
+    {
+      "view": "houses",
+      "hour": 14,
+      "altitude": 83.77285249065102,
+      "edge": 20021,
+      "mode": "off",
+      "spots": 11,
+      "active": 3,
+      "projected": 4,
+      "linked": 360,
+      "calls": [
+        292,
+        292
+      ],
+      "changed": 0,
+      "unstable": 0,
+      "fixed": 0,
+      "delta": 0,
+      "peak": 0,
+      "current": {
+        "count": 96,
+        "median": 6.0355,
+        "p95": 6.8529
+      },
+      "control": {
+        "count": 96,
+        "median": 6.5057,
+        "p95": 7.9643
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": -0.5082,
+        "p95": -0.1563
+      }
+    },
+    {
+      "view": "entradaHoya",
+      "hour": 22,
+      "altitude": -12.096312063666097,
+      "edge": 20021,
+      "mode": "identity",
+      "spots": 11,
+      "active": 8,
+      "projected": 4,
+      "linked": 150,
+      "calls": [
+        91,
+        91
+      ],
+      "changed": 0,
+      "unstable": 0,
+      "fixed": 0,
+      "delta": 0,
+      "peak": 0,
+      "current": {
+        "count": 96,
+        "median": 6.8434,
+        "p95": 9.3053
+      },
+      "control": {
+        "count": 96,
+        "median": 6.7293,
+        "p95": 9.4786
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": -0.0216,
+        "p95": 1.1894
+      }
+    },
+    {
+      "view": "houses",
+      "hour": 22,
+      "altitude": -12.096225291611185,
+      "edge": 20021,
+      "mode": "identity",
+      "spots": 11,
+      "active": 8,
+      "projected": 4,
+      "linked": 360,
+      "calls": [
+        292,
+        292
+      ],
+      "changed": 0,
+      "unstable": 0,
+      "fixed": 0,
+      "delta": 0,
+      "peak": 0,
+      "current": {
+        "count": 96,
+        "median": 8.0299,
+        "p95": 11.702
+      },
+      "control": {
+        "count": 96,
+        "median": 8.0896,
+        "p95": 12.6556
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": -0.0135,
+        "p95": 1.2465
+      }
+    }
+  ],
+  "pilots": [
+    {
+      "view": "facade",
+      "hour": 22,
+      "altitude": -12.094728023788765,
+      "edge": 19416,
+      "mode": "beam",
+      "spots": 11,
+      "active": 8,
+      "projected": 4,
+      "linked": 222,
+      "calls": [
+        420,
+        420
+      ],
+      "changed": 13,
+      "unstable": 0,
+      "fixed": 13,
+      "current": {
+        "count": 96,
+        "median": 8.4497,
+        "p95": 13.1664
+      },
+      "control": {
+        "count": 96,
+        "median": 7.459,
+        "p95": 12.0935
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": 0.5415,
+        "p95": 4.7903
+      }
+    },
+    {
+      "view": "mall",
+      "hour": 22,
+      "altitude": -12.094797768528228,
+      "edge": 19417,
+      "mode": "beam",
+      "spots": 11,
+      "active": 8,
+      "projected": 4,
+      "linked": 193,
+      "calls": [
+        365,
+        365
+      ],
+      "changed": 10,
+      "unstable": 0,
+      "fixed": 10,
+      "current": {
+        "count": 96,
+        "median": 8.3041,
+        "p95": 12.4124
+      },
+      "control": {
+        "count": 96,
+        "median": 7.6079,
+        "p95": 11.8722
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": 0.4324,
+        "p95": 3.2419
+      }
+    },
+    {
+      "view": "facade",
+      "hour": 22,
+      "altitude": -12.094728023788765,
+      "edge": 19416,
+      "mode": "front",
+      "spots": 11,
+      "active": 8,
+      "projected": 4,
+      "linked": 222,
+      "calls": [
+        420,
+        420
+      ],
+      "changed": 0,
+      "unstable": 0,
+      "fixed": 0,
+      "current": {
+        "count": 96,
+        "median": 9.6601,
+        "p95": 13.249
+      },
+      "control": {
+        "count": 96,
+        "median": 9.2946,
+        "p95": 12.7109
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": 0.0556,
+        "p95": 3.4378
+      }
+    },
+    {
+      "view": "mall",
+      "hour": 22,
+      "altitude": -12.094797768528228,
+      "edge": 19417,
+      "mode": "front",
+      "spots": 11,
+      "active": 8,
+      "projected": 4,
+      "linked": 193,
+      "calls": [
+        365,
+        365
+      ],
+      "changed": 0,
+      "unstable": 0,
+      "fixed": 0,
+      "current": {
+        "count": 96,
+        "median": 8.4129,
+        "p95": 12.6478
+      },
+      "control": {
+        "count": 96,
+        "median": 8.4221,
+        "p95": 13.4546
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": 0.0517,
+        "p95": 2.0485
+      }
+    },
+    {
+      "view": "facade",
+      "hour": 22,
+      "altitude": -12.094728023788765,
+      "edge": 19416,
+      "mode": "identity",
+      "spots": 11,
+      "active": 8,
+      "projected": 4,
+      "linked": 222,
+      "calls": [
+        420,
+        420
+      ],
+      "changed": 1,
+      "unstable": 1,
+      "fixed": 0,
+      "current": {
+        "count": 96,
+        "median": 10.3321,
+        "p95": 12.2642
+      },
+      "control": {
+        "count": 96,
+        "median": 10.2689,
+        "p95": 12.2707
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": -0.0481,
+        "p95": 2.7212
+      }
+    },
+    {
+      "view": "mall",
+      "hour": 22,
+      "altitude": -12.094797768528228,
+      "edge": 19417,
+      "mode": "identity",
+      "spots": 11,
+      "active": 8,
+      "projected": 4,
+      "linked": 193,
+      "calls": [
+        365,
+        365
+      ],
+      "changed": 0,
+      "unstable": 0,
+      "fixed": 0,
+      "current": {
+        "count": 96,
+        "median": 7.9407,
+        "p95": 12.1183
+      },
+      "control": {
+        "count": 96,
+        "median": 7.9757,
+        "p95": 13.3006
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": -0.025,
+        "p95": 2.2207
+      }
+    },
+    {
+      "view": "facade",
+      "hour": 22,
+      "altitude": -12.094728023788765,
+      "edge": 19416,
+      "mode": "off",
+      "spots": 11,
+      "active": 8,
+      "projected": 4,
+      "linked": 222,
+      "calls": [
+        420,
+        420
+      ],
+      "changed": 5,
+      "unstable": 0,
+      "fixed": 5,
+      "current": {
+        "count": 96,
+        "median": 7.3258,
+        "p95": 11.0118
+      },
+      "control": {
+        "count": 96,
+        "median": 7.9006,
+        "p95": 10.5091
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": -0.2517,
+        "p95": 3.1724
+      }
+    },
+    {
+      "view": "mall",
+      "hour": 22,
+      "altitude": -12.094797768528228,
+      "edge": 19417,
+      "mode": "off",
+      "spots": 11,
+      "active": 8,
+      "projected": 4,
+      "linked": 193,
+      "calls": [
+        365,
+        365
+      ],
+      "changed": 0,
+      "unstable": 0,
+      "fixed": 0,
+      "current": {
+        "count": 96,
+        "median": 7.6928,
+        "p95": 12.2055
+      },
+      "control": {
+        "count": 96,
+        "median": 8.5173,
+        "p95": 11.8923
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": -0.3778,
+        "p95": 2.6747
+      }
+    }
+  ]
+}

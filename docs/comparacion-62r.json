@@ -1,0 +1,433 @@
+{
+  "runtime": "e4dbcfa",
+  "machine": "Apple M2 Max",
+  "date": "2026-12-31",
+  "dist": "index-BEARosHH",
+  "quality": "alta",
+  "traffic": "alto",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "rainMm": 3,
+  "previous": "9902701",
+  "route": "Pintor Felo Monzón noche y Hoya del Enamorado atardecer",
+  "runs": [
+    {
+      "candidate": "0.5.0-9902701",
+      "entry": "index-CIrFDA9G",
+      "sunset": false,
+      "quality": 2,
+      "activeSamples": 34,
+      "distance": 87,
+      "loadMs": 5746,
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 46932.4,
+          "endMs": 47938.6,
+          "frames": 119
+        },
+        "peaks": [
+          {
+            "startMs": 47792.4,
+            "ms": 16.7
+          },
+          {
+            "startMs": 47816.8,
+            "ms": 11.4
+          },
+          {
+            "startMs": 59311.6,
+            "ms": 10.4
+          },
+          {
+            "startMs": 9032.5,
+            "ms": 10.4
+          },
+          {
+            "startMs": 19182.5,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 7650,
+        "seconds": 63.763,
+        "rate": 119.97,
+        "minRate": 118.27,
+        "p95": 10,
+        "p99": 10.3,
+        "longest": 16.7,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      }
+    },
+    {
+      "candidate": "0.5.0-geometry",
+      "entry": "index-BEARosHH",
+      "sunset": false,
+      "quality": 2,
+      "activeSamples": 34,
+      "distance": 87,
+      "loadMs": 5048,
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 62459,
+          "endMs": 63464.8,
+          "frames": 115
+        },
+        "peaks": [
+          {
+            "startMs": 62814.7,
+            "ms": 16.9
+          },
+          {
+            "startMs": 62989.7,
+            "ms": 16.7
+          },
+          {
+            "startMs": 62673,
+            "ms": 16.3
+          },
+          {
+            "startMs": 62939.1,
+            "ms": 16.2
+          },
+          {
+            "startMs": 63423.2,
+            "ms": 15.6
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 7646,
+        "seconds": 63.763,
+        "rate": 119.91,
+        "minRate": 114.34,
+        "p95": 9.8,
+        "p99": 10.3,
+        "longest": 16.9,
+        "overBudget": 1,
+        "over33": 0,
+        "over50": 0
+      }
+    },
+    {
+      "candidate": "0.5.0-geometry",
+      "entry": "index-BEARosHH",
+      "sunset": false,
+      "quality": 2,
+      "activeSamples": 34,
+      "distance": 87,
+      "loadMs": 4922,
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 40090,
+          "endMs": 41092.1,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 11723.4,
+            "ms": 10.4
+          },
+          {
+            "startMs": 13448.4,
+            "ms": 10.4
+          },
+          {
+            "startMs": 13573.4,
+            "ms": 10.4
+          },
+          {
+            "startMs": 16673.4,
+            "ms": 10.4
+          },
+          {
+            "startMs": 20423.4,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 7655,
+        "seconds": 63.79,
+        "rate": 120,
+        "minRate": 119.75,
+        "p95": 10.1,
+        "p99": 10.3,
+        "longest": 10.4,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      }
+    },
+    {
+      "candidate": "0.5.0-9902701",
+      "entry": "index-CIrFDA9G",
+      "sunset": false,
+      "quality": 2,
+      "activeSamples": 34,
+      "distance": 87,
+      "loadMs": 4926,
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 43341.1,
+          "endMs": 44343.2,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 59757.8,
+            "ms": 10.4
+          },
+          {
+            "startMs": 61407.8,
+            "ms": 10.4
+          },
+          {
+            "startMs": 63316.1,
+            "ms": 10.4
+          },
+          {
+            "startMs": 8941.2,
+            "ms": 10.4
+          },
+          {
+            "startMs": 9816.2,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 7652,
+        "seconds": 63.767,
+        "rate": 120,
+        "minRate": 119.75,
+        "p95": 10,
+        "p99": 10.3,
+        "longest": 10.4,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      }
+    },
+    {
+      "candidate": "0.5.0-geometry",
+      "entry": "index-BEARosHH",
+      "sunset": true,
+      "quality": 2,
+      "activeSamples": 33,
+      "distance": 70,
+      "loadMs": 6184,
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 72310.8,
+          "endMs": 73313,
+          "frames": 98
+        },
+        "peaks": [
+          {
+            "startMs": 73087.5,
+            "ms": 156.7
+          },
+          {
+            "startMs": 68749.4,
+            "ms": 125.6
+          },
+          {
+            "startMs": 71962.5,
+            "ms": 74.8
+          },
+          {
+            "startMs": 72037.3,
+            "ms": 31.8
+          },
+          {
+            "startMs": 72903.4,
+            "ms": 25.7
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8711,
+        "seconds": 73.313,
+        "rate": 118.82,
+        "minRate": 97.78,
+        "p95": 10.2,
+        "p99": 10.4,
+        "longest": 156.7,
+        "overBudget": 27,
+        "over33": 3,
+        "over50": 3
+      }
+    },
+    {
+      "candidate": "0.5.0-9902701",
+      "entry": "index-CIrFDA9G",
+      "sunset": true,
+      "quality": 2,
+      "activeSamples": 31,
+      "distance": 69,
+      "loadMs": 8524,
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 43712.1,
+          "endMs": 44721.5,
+          "frames": 58
+        },
+        "peaks": [
+          {
+            "startMs": 11976.1,
+            "ms": 83.5
+          },
+          {
+            "startMs": 18371,
+            "ms": 76.1
+          },
+          {
+            "startMs": 12671.7,
+            "ms": 58.5
+          },
+          {
+            "startMs": 12592.3,
+            "ms": 42.2
+          },
+          {
+            "startMs": 17234.5,
+            "ms": 41.6
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 7445,
+        "seconds": 74.179,
+        "rate": 100.37,
+        "minRate": 57.46,
+        "p95": 17.3,
+        "p99": 24.7,
+        "longest": 83.5,
+        "overBudget": 580,
+        "over33": 7,
+        "over50": 3
+      }
+    },
+    {
+      "candidate": "0.5.0-9902701",
+      "entry": "index-CIrFDA9G",
+      "sunset": true,
+      "quality": 2,
+      "activeSamples": 33,
+      "distance": 70,
+      "loadMs": 5341,
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 7306.3,
+          "endMs": 8308.4,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 59956.2,
+            "ms": 10.4
+          },
+          {
+            "startMs": 61206.2,
+            "ms": 10.4
+          },
+          {
+            "startMs": 66147.9,
+            "ms": 10.4
+          },
+          {
+            "startMs": 66731.2,
+            "ms": 10.4
+          },
+          {
+            "startMs": 67131.2,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8649,
+        "seconds": 72.073,
+        "rate": 120,
+        "minRate": 119.75,
+        "p95": 9.6,
+        "p99": 10.3,
+        "longest": 10.4,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      }
+    },
+    {
+      "candidate": "0.5.0-geometry",
+      "entry": "index-BEARosHH",
+      "sunset": true,
+      "quality": 2,
+      "activeSamples": 31,
+      "distance": 67,
+      "loadMs": 6686,
+      "afterStart": 0,
+      "continuous": {
+        "worst": {
+          "startMs": 54849.9,
+          "endMs": 55852,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 59516.6,
+            "ms": 10.4
+          },
+          {
+            "startMs": 62616.6,
+            "ms": 10.4
+          },
+          {
+            "startMs": 20849.9,
+            "ms": 10.4
+          },
+          {
+            "startMs": 22149.9,
+            "ms": 10.4
+          },
+          {
+            "startMs": 36441.6,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8705,
+        "seconds": 72.543,
+        "rate": 120,
+        "minRate": 119.75,
+        "p95": 9.8,
+        "p99": 10.3,
+        "longest": 10.4,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      }
+    }
+  ]
+}

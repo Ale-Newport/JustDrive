@@ -1,5 +1,237 @@
 # Validación de JustDrive
 
+## Alta con los portales de Guillermo y la ayuda de arranque disponible
+
+Se midió la [primera serie](alta-62r.json) y la [repetición](alta-62rb.json) de la compilación `index-BEARosHH` en el mismo Apple M2 Max el 31 de diciembre de 2026. Se usó el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, 1920 × 1080, tráfico alto y lluvia inicial de 3 mm. El turismo de referencia circuló sin pasajeros adicionales. En la primera se recorrió la tabla de arriba abajo. En la segunda se empezó por Hoya al atardecer, Felo de noche, Felo al atardecer y Hoya de noche. Se terminó con Doctor Juan Díaz Rodríguez y Escaleritas, ambas con dos arranques. La última columna compara la [primera serie previa](alta-61.json) y su [repetición](alta-61b.json) en los mismos órdenes.
+
+Cada celda indica la primera serie y la repetición. Se cuentan los intervalos mayores de 16,77 ms. El peor segundo es la menor tasa observada en una ventana de un segundo.
+
+| Salida | Media FPS | Peor segundo FPS | p99 en ms | Máximo en ms | Excesos | Excesos previos |
+|---|---:|---:|---:|---:|---:|---:|
+| Escaleritas · primer inicio | 120 / 120,1 | 119,75 / 119,88 | 10,3 / 9,3 | 10,4 / 9,4 | 0 / 0 | 0 / 0 |
+| Escaleritas · repetición | 120 / 120 | 118,92 / 119,88 | 10,3 / 9,3 | 16,6 / 9,4 | 0 / 0 | 0 / 0 |
+| Doctor Juan Díaz Rodríguez · primer inicio | 120 / 120,38 | 119,75 / 119,38 | 10,4 / 9,3 | 10,4 / 10,6 | 0 / 0 | 0 / 0 |
+| Doctor Juan Díaz Rodríguez · repetición | 120,02 / 120,94 | 119,75 / 119,88 | 10,3 / 9,3 | 10,4 / 9,4 | 0 / 0 | 0 / 0 |
+| Hoya del Enamorado · noche | 120 / 120,15 | 119,75 / 107,45 | 10,3 / 9,3 | 10,4 / 25,7 | 0 / 5 | 0 / 0 |
+| Pintor Felo Monzón · noche | 111,25 / 117,8 | 87,55 / 100,95 | 17,5 / 16,3 | 26,1 / 23 | 171 / 48 | 1 / 0 |
+| Hoya del Enamorado · atardecer | 104,11 / 116,87 | 83,51 / 92,6 | 17,9 / 16,7 | 25,1 / 20,4 | 298 / 61 | 0 / 0 |
+| Pintor Felo Monzón · atardecer | 120,02 / 115,85 | 117,91 / 92,61 | 10,3 / 16,8 | 16,8 / 25,7 | 1 / 87 | 2 / 0 |
+
+En la **primera serie**, durante 340,969 s se registraron 115,01 FPS de media y 83,51 en el peor segundo. De 39.216 intervalos, 470 superaron 16,77 ms, ninguno superó 33,43 ms y ninguno pasó de 50 ms. El máximo fue de 26,1 ms.
+
+En la **repetición**, durante 343,33 s se registraron 118,24 FPS de media y 92,6 en el peor segundo. De 40.594 intervalos, 201 superaron 16,77 ms, ninguno superó 33,43 ms y ninguno pasó de 50 ms. El máximo fue de 25,7 ms.
+
+Las dieciséis salidas conservaron la resolución y no hubo enlaces de programas WebGL después de iniciar la marcha.
+
+Las dos series sumaron **671 excesos en 79.810 intervalos** frente a los 3 en 81.819 de la web anterior. Los 359 de Hoya al atardecer y los 219 de Felo de noche representan el 86 % de los nuevos excesos. En las ocho salidas cortas de la GC-23 se mantuvo el presupuesto, con un máximo de 16,6 ms. Las medias y el peor segundo superaron 60 FPS en las dieciséis pruebas. **Sigue pendiente la continuidad de las imágenes**, con una regresión clara en el recuento de intervalos largos.
+
+Se descartó antes de publicar una [variante que aceleraba los focos en vistas fijas](#regresión-de-la-variante-experimental-de-los-focos). Al quitarla, los máximos de las dos series bajaron de 58,8 y 33,6 ms a 26,1 y 25,7 ms, pero el número de intervalos fuera de presupuesto subió de 103 a 671. En los dos perfiles iniciales de memoria de la compilación final en [Hoya](hoya-62.json) hubo 0 excesos en 4.320 intervalos de noche y 0 en 4.320 al atardecer. Los máximos de los segundos 4 a 5,5 y 31 a 33 fueron 10,3 y 10,4 ms de noche y 10,4 ms en ambas ventanas al atardecer. Se conservaron los portales, la retención opcional y las [ventanas de diagnóstico](ingenieria.md#memoria-en-los-primeros-segundos-de-hoya).
+
+### Comparación final en Felo de noche y Hoya al atardecer
+
+Se enfrentó `9902701` a la versión final `e4dbcfa`. Los archivos del juego utilizados en las cuatro salidas actuales coincidieron byte por byte con los de la compilación final. Para [comparar los dos paquetes](comparacion-62r.json) se mantuvo el mismo Electron, el mismo conductor automático, la calidad Alta a 1080p y la lluvia. Cada salida estrenó perfil. Se alternó el orden de las versiones entre las dos parejas de cada iluminación. Se muestran las ocho salidas en orden, sin combinarlas con la serie anterior. El tráfico y la duración exacta del recorrido pueden variar.
+
+| Salida | Versión | Distancia en m | Intervalos | p99 en ms | Máximo en ms | Excesos de 16,77 ms | Inicio del más largo en s |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 1 · Felo | Anterior | 87 | 7650 | 10,3 | 16,7 | 0 | 47,792 |
+| 2 · Felo | Actual | 87 | 7646 | 10,3 | 16,9 | 1 | 62,815 |
+| 3 · Felo | Actual | 87 | 7655 | 10,3 | 10,4 | 0 | 11,723 |
+| 4 · Felo | Anterior | 87 | 7652 | 10,3 | 10,4 | 0 | 59,758 |
+| 5 · Hoya | Actual | 70 | 8711 | 10,4 | 156,7 | 27 | 73,088 |
+| 6 · Hoya | Anterior | 69 | 7445 | 24,7 | 83,5 | 580 | 11,976 |
+| 7 · Hoya | Anterior | 70 | 8649 | 10,3 | 10,4 | 0 | 59,956 |
+| 8 · Hoya | Actual | 67 | 8705 | 10,3 | 10,4 | 0 | 59,517 |
+
+Las dos versiones tuvieron tirones en Hoya. En el primer intento de la actual se registraron 27 excesos y el peor intervalo alcanzó 156,7 ms a los 73,09 s, cerca del final del recorrido. La anterior dio 580 excesos a continuación, con un máximo de 83,5 ms y 57,46 FPS en su peor segundo. En la segunda pareja las dos quedaron en 10,4 ms de máximo. En Felo solo hubo un exceso de 16,9 ms en la versión actual. La variabilidad entre repeticiones impide atribuir los 671 excesos de las dos series principales a los cambios del juego. Tampoco se puede dar por resuelto el problema por las pasadas limpias.
+
+### Presentación en Hoya y Felo tras retirar el cambio de los focos
+
+En el [registro del compositor](presentacion-62r.json) se comparan los tiempos entre llamadas a `requestAnimationFrame` y entre marcas distintas de presentación de Chromium dentro de la misma salida. En la tabla se dan en ese orden. La columna de marcas repetidas cuenta las notificaciones que comparten hora con otra presentación. Se contabilizan una sola vez. Las travesías son las de 649 y 62r8 m. En la repetición nocturna se invirtió el orden de las dos calles.
+
+| Salida | Intervalos | Peor segundo FPS | Máximo en ms | Excesos de 16,77 ms | Marcas repetidas |
+|---|---:|---:|---:|---:|---:|
+| GC-23 norte | 6.432 / 6.430 | 119,87 / 120 | 9,4 / 8,34 | 0 / 0 | 0 |
+| GC-23 sur | 6.456 / 6.415 | 117,43 / 108,11 | 16,2 / 23,06 | 0 / 4 | 40 |
+| Hoya al atardecer | 8.700 / 8.696 | 119,28 / 115,58 | 10,6 / 41,66 | 0 / 1 | 1 |
+| Felo de noche | 7.713 / 7.465 | 118,77 / 101,31 | 14,5 / 18,78 | 0 / 2 | 246 |
+| Hoya de noche | 8.835 / 8.500 | 114,87 / 102,15 | 18,1 / 18,78 | 4 / 11 | 334 |
+| Felo al atardecer | 7.639 / 7.213 | 76,69 / 76,68 | 45,3 / 41,67 | 48 / 12 | 425 |
+| Hoya de noche, repetición | 8.690 / 8.686 | 117,28 / 115,04 | 24,9 / 25 | 1 / 2 | 3 |
+| Felo de noche, repetición | 7.672 / 7.464 | 119,75 / 106 | 10,5 / 16,67 | 0 / 0 | 207 |
+
+Hubo 53 excesos en 62.137 intervalos entre llamadas y 32 en 60.869 entre presentaciones. Son más que los [5 de 61.917 y 3 de 61.315 de la publicación anterior](presentacion-61.json). Las notificaciones del compositor no permiten comprobar la respuesta física del panel.
+
+- Al norte de la GC-23 no hubo excesos. Al sur, el compositor mostró cuatro, dos en torno a 1,98 s y dos hacia 11,41 s. El mayor duró 23,06 ms. Ninguno coincidió con un exceso entre llamadas.
+- En Hoya al atardecer la presentación tardó 41,66 ms a los 0,91 s. De noche alcanzó los 18,78 ms a los 25,38 s y los 25 ms a los 17,47 s al repetir. En el segundo 24 los tres máximos fueron inferiores a 16,77 ms.
+- Al atardecer en Felo, los cinco intervalos más largos de presentación empezaron entre los 43,11 y los 43,28 s. El mayor duró 41,67 ms. De noche los segundos 27, 39 y 40 quedaron dentro del presupuesto las dos veces. El peor segundo de todas estas salidas fue de 76,68 FPS al atardecer.
+
+### Perfil de dibujo y memoria con los portales de Guillermo
+
+Las trazas de [Doctor Juan Díaz Rodríguez](gc23-62r.json) y [de las dos calles](pausas-62r.json) se recogieron por separado. Se estiman los MB asignados por segundo durante el muestreo. Los intervalos que coinciden con la retirada del perfilador tienen su propia columna.
+
+| Trayecto | Ventana en s | MB/s | Recogidas menores | Mayor en ms | Mayor intervalo dentro en ms | Mayor durante el cierre en ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Doctor Juan Díaz, primer inicio | 7,306 | 96,376 | 24 | 1,003 | 10,4 | 32,6 |
+| Doctor Juan Díaz, perfil reutilizado | 7,305 | 93,695 | 24 | 1,267 | 10,4 | 41,4 |
+| Hoya de noche | 11,507 | 74,019 | 30 | 0,684 | 16,6 | 33,3 |
+| GC-23 norte completa | 51,388 | 85,748 | 154 | 1,461 | 10,6 | 58,5 |
+| GC-23 sur completa | 50,143 | 86,132 | 145 | 7,019 | 17,8 | 74,3 |
+
+No hubo recogidas mayores en estas ventanas. Al norte, la mayor pausa de recogida menor bajó de 2,423 a 1,461 ms. Al sur subió de 1,005 a 7,019 ms. Esta última empezó a los 35,307 s en `289_72` y se repartió entre dos intervalos de 8,3 ms. El único exceso de la ventana sur, de 17,8 ms a los 49,56 s en `289_73`, no coincidió con una recogida.
+
+En los perfiles cortos se repitieron los temporizadores en otro proceso. Cada pareja da el primer resultado y su repetición. La CPU recoge todo el renderizado. Las consultas de GPU miden una muestra de las pasadas principales, pueden incorporar esperas y terminar en otra imagen. Los tiempos se solapan con el intervalo entre callbacks.
+
+| Zona | p95 CPU en ms | p95 GPU en ms | Máximo GPU en ms | Segundo del máximo de GPU | Máximo entre callbacks en ms | Excesos de 16,77 ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Doctor Juan Díaz, primer inicio | 4,9 / 5 | 9,426 / 11,37 | 16,685 / 18,298 | 13 / 0 | 10,4 / 10,4 | 0 / 0 |
+| Doctor Juan Díaz, perfil reutilizado | 4,9 / 4,9 | 11,299 / 10,661 | 19,564 / 16,524 | 11 / 13 | 10,4 / 10,4 | 0 / 0 |
+| Felo al atardecer | 6,1 / 6,1 | 14,208 / 15,046 | 46,963 / 50,474 | 26 / 26 | 9,4 / 16,7 | 0 / 0 |
+| Hoya al atardecer | 5,4 / 5,1 | 12,817 / 13,702 | 21,249 / 27,052 | 58 / 42 | 9,4 / 10,4 | 0 / 0 |
+| Felo de noche | 5,8 / 8,8 | 12,121 / 18,479 | 37,011 / 65,821 | 50 / 39 | 9,5 / 166,4 | 0 / 162 |
+
+Frente a [la referencia de la GC-23](gc23-61.json) aumentó el p95 de GPU en tres de las cuatro salidas cortas. En las [dos calles](pausas-61.json), el p95 de GPU mejoró en el primer intento de Hoya al atardecer y de Felo de noche. Empeoró en las dos repeticiones y en ambos ensayos de Felo al atardecer. En estos últimos el máximo de GPU se localizó las dos veces en el segundo 26. En Hoya al atardecer el máximo del segundo 24 fue de 19,208 y 16,425 ms.
+
+**La repetición instrumentada de Felo de noche bajó a 50,68 FPS en su peor segundo.** A los 34,82 s hubo un intervalo de 149 ms. El hilo principal pasó 138,6 ms en el dibujo de la vista principal. A los 37,36 y 37,53 s hubo dos intervalos de 107,7 y 166,4 ms. El hilo dedicó 93,5 y 155,5 ms a la pasada de reflejos de la calzada. Los tres se localizaron en `283_74` entre 52,75 y 55,10 m. Estos tiempos incluyen posibles esperas. La consulta de GPU más larga de la vista principal se registró en el segundo 39. En el primer intento de la misma prueba no se superaron 9,5 ms entre llamadas. Los perfiles instrumentados se mantienen separados de las mediciones de la versión distribuida.
+
+En las [travesías completas](travesia-62r.json) se recorrieron 649 m al norte y 628 m al sur. Las desviaciones máximas respecto al recorrido de prueba fueron de 10,63 y 9,17 cm. El p95 de CPU fue de 5,3 y 5,2 ms. El de GPU principal pasó de [8,518 y 6,914 ms](travesia-61.json) a 7,870 y 7,875 ms. Se midieron máximos de GPU de 16,768 ms en el segundo 10 al norte y 29,487 ms en el segundo 27 al sur. Entre llamadas hubo un exceso de 17,4 ms a los 11,17 s al norte y al sur el máximo se quedó en 9,4 ms.
+
+## Arranque asistido en subida y salida en marcha atrás
+
+En una pendiente simulada del 16 % con el pasajero trasero derecho, se ensayó la salida de los doce coches en primera y marcha atrás. Se levantó el pie del freno durante 0,65 s antes de pedir el 68 % de acelerador con cambio asistido. En los 24 controles sin retención, hubo un desplazamiento involuntario de hasta 22,01 cm. Con [la ayuda de arranque](uso.md#usar-la-ayuda-de-arranque-en-pendiente), los 24 mantuvieron la posición y la válvula se abrió entre el primer paso con acelerador y 0,25 s después. Al restaurar el estado a mitad de la retención, los valores finales de las cuatro ruedas, el motor y la carrocería coincidieron con el ensayo continuo.
+
+También se comprobaron por separado la liberación al cumplir 1,5 s sin acelerar, una bajada, una pendiente suave, el punto muerto, la segunda marcha, el motor apagado y el freno de mano. Con barro mojado, firme irregular y pendiente del 21 %, hubo deslizamiento aun con la presión retenida. En el manual sin asistencia de embrague, al meter primera y acelerar con el pedal de embrague pisado se mantuvo el freno. Al levantarlo gradualmente se pudo iniciar la marcha. Al soltarlo del todo demasiado pronto se caló el motor.
+
+Se ampliaron las [maniobras en Guillermo Santana Rivero](#salida-en-marcha-atrás-de-los-dos-rebajes-de-guillermo) a 960 intentos en cinco grupos de 192. En la última fila se anuló únicamente la pendiente longitudinal de la vía para aislar su efecto. Se conservaron las pendientes locales bajo cada neumático, el peralte y la simulación de cargas.
+
+| Acelerador máximo y configuración | Alcanzaron 1,16 m y pararon | Usaron la retención | Con avance involuntario | Mayor avance en mm |
+|---|---:|---:|---:|---:|
+| 24 %, sin ayuda de pendiente | 136 | 0 | 40 | 40,95 |
+| 24 %, con ayuda de pendiente | 136 | 40 | 8 | 31,80 |
+| 52 %, sin ayuda de pendiente | 192 | 0 | 16 | 0,78 |
+| 52 %, con ayuda de pendiente | 192 | 40 | 0 | 0 |
+| 24 %, sin ayuda y con la pendiente de la vía anulada | 192 | 0 | 0 | 0 |
+
+Al 52 %, el último coche terminó de frenar en el paso 447 con ayuda frente al 441 sin ella. El mayor tiempo de retención fue de 26 pasos, unos 217 ms. Al 24 % se agotó el tiempo de 180 pasos en algunos intentos. **Los mismos 56 casos en el tramo 56623 no llegaron a la referencia en 4,5 s**. Al anular la pendiente de la vía sí llegaron todos. Esto muestra el efecto de la pendiente en el modelo, sin dar por buena su cota ni la respuesta del acelerador real.
+
+Se verificó en Chrome el control de Configuración a 390 px, su persistencia al recargar, la indicación en pantalla, las luces de freno y la exportación del informe en conducción libre. Se usó el compacto manual en el tramo 20021 de Hoya del Enamorado. El informe registró una retención de 180 pasos. [Prueba del navegador](../tools/hill-assist.mjs), [física](../tests/hill-assist.test.ts) y [dos rebajes](../tests/oblique-ramps.test.ts).
+
+## Regresión de la variante experimental de los focos
+
+Esta compilación se descartó antes de publicar. Se midió la [primera serie](alta-62.json) y la [repetición](alta-62b.json) de la compilación `index-nzhWvUtD` en el mismo Apple M2 Max el 31 de diciembre de 2026. Se usó el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, 1920 × 1080, tráfico alto y lluvia inicial de 3 mm. El turismo de referencia circuló sin pasajeros adicionales. En la primera se recorrió la tabla de arriba abajo. En la segunda se empezó por Hoya al atardecer, Felo de noche, Felo al atardecer y Hoya de noche. Se terminó con Doctor Juan Díaz Rodríguez y Escaleritas, ambas con dos arranques. La última columna compara la [primera serie previa](alta-61.json) y su [repetición](alta-61b.json) en los mismos órdenes.
+
+Cada celda indica la primera serie y la repetición. Se cuentan los intervalos mayores de 16,77 ms. El peor segundo es la menor tasa observada en una ventana de un segundo.
+
+| Salida | Media FPS | Peor segundo FPS | p99 en ms | Máximo en ms | Excesos | Excesos previos |
+|---|---:|---:|---:|---:|---:|---:|
+| Escaleritas · primer inicio | 120 / 120 | 119,87 / 119,75 | 9,3 / 10,3 | 9,4 / 10,4 | 0 / 0 | 0 / 0 |
+| Escaleritas · repetición | 119,95 / 120 | 118,88 / 119,75 | 9,4 / 10,4 | 17,5 / 10,4 | 1 / 0 | 0 / 0 |
+| Doctor Juan Díaz Rodríguez · primer inicio | 119,92 / 120,01 | 118,89 / 119,76 | 9,4 / 10,3 | 16,5 / 10,4 | 0 / 0 | 0 / 0 |
+| Doctor Juan Díaz Rodríguez · repetición | 120 / 120,01 | 119,87 / 119,75 | 9,3 / 10,3 | 9,4 / 10,4 | 0 / 0 | 0 / 0 |
+| Hoya del Enamorado · noche | 115,63 / 119,92 | 97,93 / 113,73 | 16,8 / 10,3 | 58,8 / 33,6 | 85 / 2 | 0 / 0 |
+| Pintor Felo Monzón · noche | 119,71 / 120,06 | 112,9 / 119,08 | 9,4 / 10,4 | 17,7 / 11,7 | 7 / 0 | 1 / 0 |
+| Hoya del Enamorado · atardecer | 119,91 / 119,91 | 115,88 / 116,8 | 9,9 / 10,3 | 24,9 / 25,6 | 3 / 3 | 0 / 0 |
+| Pintor Felo Monzón · atardecer | 120 / 119,89 | 119,25 / 115,7 | 10,3 / 10,4 | 11,2 / 17,7 | 0 / 2 | 2 / 0 |
+
+En la **primera serie**, durante 342,07 s se registraron 118,98 FPS de media y 97,93 en el peor segundo. De 40.701 intervalos, 96 superaron 16,77 ms, uno superó 33,43 ms y ese mismo pasó de 50 ms. El máximo fue de 58,8 ms.
+
+En la **repetición**, durante 340,482 s se registraron 119,95 FPS de media y 113,73 en el peor segundo. De 40.842 intervalos, 7 superaron 16,77 ms, uno superó 33,43 ms y ninguno pasó de 50 ms. El máximo fue de 33,6 ms.
+
+Las dieciséis salidas conservaron la resolución y no hubo enlaces de programas WebGL después de iniciar la marcha.
+
+**Empeoró la continuidad** frente a los 3 excesos en 81.819 intervalos de las dos series previas. En las nuevas hubo 103 de 81.543. Hoya concentró 93, con pausas de 58,8 ms a los 31,72 s y de 33,2 ms a los 4,50 s en el primer intento nocturno. En el segundo, las dos pausas se desplazaron a los 43,88 y 43,93 s. Al atardecer se repitieron alrededor de los segundos 4 a 5 y 31 a 32 en ambos intentos. En Felo hubo siete excesos de noche en la primera serie y dos al atardecer en la segunda. En la GC-23 hubo uno de 17,5 ms a los 10,47 s en la segunda salida de Escaleritas. **Sigue pendiente mantener todos los intervalos dentro de 16,77 ms**.
+
+### Comparación de las dos versiones en Hoya
+
+Se reconstruyó `9902701` con los mismos datos, dependencias y Vite que `76e91fd`. Los identificadores de los archivos de arranque y conducción de la anterior coinciden con los publicados en su día. Para [comparar los dos paquetes](hoya-62.json) se mantuvo el mismo Electron, el mismo conductor automático, la calidad Alta a 1080p y la lluvia. Cada salida estrenó perfil. Se alternó el orden de las versiones entre las dos parejas de cada iluminación. Se muestran las ocho salidas en orden, sin combinarlas con la serie anterior. El tráfico y la duración exacta del recorrido pueden variar.
+
+| Salida | Versión | Distancia en m | Intervalos | p99 en ms | Máximo en ms | Excesos de 16,77 ms | Inicio del más largo en s |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 1 · noche | Anterior | 69 | 8653 | 10,4 | 31,3 | 6 | 55,205 |
+| 2 · noche | Candidata | 69 | 8647 | 10,4 | 26,6 | 17 | 31,717 |
+| 3 · noche | Candidata | 69 | 8690 | 10,3 | 10,4 | 0 | 16,74 |
+| 4 · noche | Anterior | 71 | 8663 | 10,3 | 25,2 | 3 | 9,533 |
+| 5 · atardecer | Candidata | 69 | 8618 | 10,4 | 25,7 | 26 | 4,457 |
+| 6 · atardecer | Anterior | 69 | 8685 | 10,4 | 10,4 | 0 | 5,165 |
+| 7 · atardecer | Anterior | 69 | 8652 | 10,4 | 18,5 | 12 | 37,832 |
+| 8 · atardecer | Candidata | 72 | 8710 | 10,3 | 33,8 | 2 | 31,825 |
+
+La versión anterior acumuló 21 excesos en 34.653 intervalos y la candidata 45 en 34.665. De noche pasaron de 9 a 17 y al atardecer de 12 a 28. En tres de las cuatro salidas de la candidata, las dos pausas más largas se produjeron entre 4,45 y 4,52 s y entre 31,64 y 31,83 s.
+
+Se repitieron cuatro salidas con una [ventana inicial de memoria](ingenieria.md#memoria-en-los-primeros-segundos-de-hoya). En la candidata de noche se registraron 11 excesos de 4.294 intervalos completos. El de 26,7 ms a los 4,615 s incluía 3,613 ms de llamadas a funciones y el de 26,5 ms a los 31,765 s incluía 22,147 ms de llamadas. Ninguno coincidió con una recogida de memoria del hilo principal. En la candidata al atardecer y en las dos salidas anteriores se midieron máximos de 10,4 ms dentro de la ventana.
+
+Para aislar el cambio se hicieron cuatro salidas más al atardecer. Con solo la modificación de los focos sobre la versión anterior (`29e2865`, `index-2R9P7wzj`), la primera y la última dieron tres excesos cada una, a los 4,50 y 31,66–31,72 s y a los 4,51 y 31,72–31,74 s. Entre ellas se probaron los nuevos portales y la retención de freno con el programa de iluminación anterior (`index-BEARosHH`). **No hubo excesos entre los 17.415 intervalos de esas dos salidas**. Los máximos fueron 14,9 y 15 ms. Esto justifica retirar la condición adicional sobre los focos de la versión publicada aunque mejorase varias vistas fijas. Falta determinar qué operación concreta de la GPU o del controlador produjo la diferencia. Los archivos de la variante sin esa condición se compararon con los de la compilación final.
+
+### Presentación con la variante descartada
+
+En el [registro del compositor](presentacion-62.json) se comparan los tiempos entre llamadas a `requestAnimationFrame` y entre marcas distintas de presentación de Chromium dentro de la misma salida. En la tabla se dan en ese orden. La columna de marcas repetidas cuenta las notificaciones que comparten hora con otra presentación. Se contabilizan una sola vez. Las travesías son las de 649 y 628 m. En la repetición nocturna se invirtió el orden de las dos calles.
+
+| Salida | Intervalos | Peor segundo FPS | Máximo en ms | Excesos de 16,77 ms | Marcas repetidas |
+|---|---:|---:|---:|---:|---:|
+| GC-23 norte | 6.441 / 6.422 | 118,76 / 115 | 15 / 25 | 0 / 1 | 17 |
+| GC-23 sur | 6.435 / 6.406 | 119,75 / 114 | 10,4 / 33,33 | 0 / 1 | 28 |
+| Hoya al atardecer | 8.653 / 8.609 | 108,83 / 104,13 | 26,8 / 50 | 19 / 7 | 42 |
+| Felo de noche | 7.627 / 7.597 | 109,8 / 105 | 18,5 / 16,67 | 8 / 0 | 28 |
+| Hoya de noche | 8.661 / 8.620 | 112,82 / 105 | 24,8 / 41,67 | 10 / 3 | 39 |
+| Felo al atardecer | 7.663 / 7.651 | 119,74 / 116 | 10,4 / 16,67 | 0 / 0 | 11 |
+| Hoya de noche, repetición | 8.678 / 8.339 | 116,77 / 100,17 | 33,4 / 33,33 | 2 / 4 | 338 |
+| Felo de noche, repetición | 7.671 / 7.212 | 119,53 / 104 | 10,7 / 16,67 | 0 / 0 | 458 |
+
+En total, hubo 39 excesos de 61.829 intervalos entre llamadas y 16 de 60.856 en la presentación. [En la versión previa](presentacion-61.json) fueron 5 de 61.917 y 3 de 61.315. Las marcas de Chromium son una medida del compositor. No se midió el panel con una cámara externa.
+
+- En la GC-23, los dos intervalos largos de presentación empezaron a los 0,51 s al norte y 9,39 s al sur. En ninguna dirección hubo excesos entre llamadas.
+- En Hoya al atardecer se repitió la pausa de los 4,48 s y hubo dos intervalos de 50 ms a los 28,85 y 31,71 s. De noche hubo intervalos de 33,33 ms en torno al segundo 31 en ambos ensayos y uno de 41,67 ms a los 70,97 s en el primero. En el segundo 24 la presentación se mantuvo por debajo de 8,34 ms en las tres salidas.
+- En Felo de noche los ocho excesos entre llamadas de la primera salida se concentraron al final de la calle. La presentación llegó a 16,67 ms, también al repetir. En los segundos 27, 39 y 40 no se reprodujo el salto anterior. La segunda pareja nocturna tuvo muchas más notificaciones repetidas en ambas calles. Se conservan las mediciones de los dos órdenes por separado.
+
+### Memoria y dibujo de la variante descartada
+
+Las trazas de [Doctor Juan Díaz Rodríguez](gc23-62.json) y las de [Hoya y Felo](pausas-62.json) corresponden a procesos independientes de las series anteriores. Los perfiles de memoria estiman asignaciones por segundo durante la ventana del muestreador. La columna de cierre mide por separado los intervalos durante su retirada.
+
+| Trayecto | Ventana en s | MB/s | Recogidas menores | Mayor en ms | Mayor intervalo dentro en ms | Mayor durante el cierre en ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Doctor Juan Díaz, primer inicio | 7,306 | 92,927 | 47 | 1,160 | 9,4 | 41,7 |
+| Doctor Juan Díaz, perfil reutilizado | 7,302 | 94,096 | 24 | 0,941 | 9,4 | 40,6 |
+| Hoya de noche | 11,508 | 72,597 | 29 | 0,813 | 10,4 | 41,9 |
+| GC-23 norte completa | 51,338 | 86,985 | 154 | 0,957 | 16,8 | 66,4 |
+| GC-23 sur completa | 50,126 | 86,373 | 148 | 1,490 | 10,4 | 58,4 |
+
+No se detectaron recogidas mayores en estas ventanas. [En Doctor Juan Díaz](gc23-61.json), el primer inicio pasó de 24 a 47 recogidas menores. Con el perfil reutilizado hubo 24 en ambas versiones. En Hoya apenas cambió la tasa de asignaciones frente a los 72,621 MB/s anteriores. La ventana de memoria de Hoya comienza después de las pausas de los segundos 4 y 31.
+
+En los perfiles cortos se repitieron los temporizadores en otro proceso. Cada pareja da el primer resultado y su repetición. La CPU recoge todo el renderizado. Las consultas de GPU miden una muestra de las pasadas principales, pueden incorporar esperas y terminar en otra imagen. Los tiempos se solapan con el intervalo entre callbacks.
+
+| Zona | p95 CPU en ms | p95 GPU en ms | Máximo GPU en ms | Segundo del máximo de GPU | Máximo entre callbacks en ms | Excesos de 16,77 ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Doctor Juan Díaz, primer inicio | 6,1 / 5 | 15,679 / 10,773 | 28,048 / 21,052 | 10 / 10 | 16,8 / 10,4 | 1 / 0 |
+| Doctor Juan Díaz, perfil reutilizado | 5,2 / 5,3 | 12,37 / 13,485 | 24,525 / 21,118 | 13 / 8 | 9,4 / 10,4 | 0 / 0 |
+| Felo al atardecer | 6 / 5,9 | 13,78 / 16,089 | 41,75 / 39,476 | 27 / 49 | 24,6 / 12 | 2 / 0 |
+| Hoya al atardecer | 5,2 / 5,4 | 16,944 / 16,677 | 39,427 / 36,083 | 42 / 35 | 17,5 / 10,8 | 4 / 0 |
+| Felo de noche | 6 / 5,7 | 16,986 / 16,979 | 31,802 / 31,218 | 60 / 59 | 16,7 / 25,5 | 0 / 1 |
+
+El p95 de GPU empeoró en las diez comparaciones con los [tiempos anteriores de la GC-23](gc23-61.json) y los [de ambas calles](pausas-61.json). En el primer inicio de Doctor Juan Díaz subió desde 8,256 y 8,181 ms. El efecto de reutilizar el perfil cambió de signo entre intentos. En Hoya al atardecer, el máximo del segundo 24 fue de 25,942 y 25,333 ms. En Felo de noche, el del segundo 27 fue de 23,375 y 9,489 ms y el del 56 fue de 14,688 y 24,066 ms. Ninguna de estas muestras individuales permite adjudicar las pausas de otras salidas a una pasada concreta.
+
+En las [travesías completas con instrumentación](travesia-62.json) se recorrieron 649 m hacia el norte y 628 m hacia el sur. La desviación máxima respecto al recorrido de prueba fue de 10,63 y 9,17 cm. En el perfil de memoria hacia el norte, el intervalo de 16,8 ms a los 9,65 s en `290_72` incluyó 4,485 ms de ejecución de funciones y ninguna recogida. Al sur el mayor intervalo fue de 10,4 ms en `290_69`. La recogida menor más larga al norte bajó de 2,423 a 0,957 ms y al sur subió de 1,005 a 1,490 ms.
+
+En las salidas con temporizadores de dibujo, el p95 de CPU fue de 5,2 y 5,4 ms. El p95 de GPU principal pasó de [8,518 y 6,914 ms](travesia-61.json) a 11,475 y 8,545 ms. Los máximos de GPU fueron 29,858 ms en el segundo 12 al norte y 15,865 ms en el 29 al sur. Entre llamadas se midieron máximos de 9,4 y 10,4 ms. Los recorridos no garantizan la misma disposición del tráfico entre procesos.
+
+## Focos apagados en Hoya y Felo
+
+Se descartó la condición adicional de los focos en el juego por las [pausas en Hoya](#comparación-de-las-dos-versiones-en-hoya). Antes de cambiar los portales, se comparó una [pareja de programas de iluminación](focos-62.json) en la misma vista con lluvia, Alta y 1920 × 1080. Los dos usan la misma malla, los mismos mapas, el mismo orden y las mismas llamadas de dibujo. En cada pareja se intercambia qué programa se dibuja antes. Las mediciones se hicieron en Chrome en el M2 Max. La diferencia es la mediana de 96 diferencias de tiempo de GPU de la vista principal en cada posición. Los valores negativos indican que tardó menos la variante experimental. El p95 se calcula por separado en cada grupo de 96.
+
+| Vista | Focos activos de los presentes | Diferencia en ms | p95 anterior en ms | p95 experimental en ms | Píxeles HDR distintos |
+|---|---:|---:|---:|---:|---:|
+| Entrada sur, noche | 8 de 11 | −0,0031 | 10,531 | 10,774 | 0 |
+| Felo, fachada de noche | 8 de 11 | −0,3635 | 11,866 | 10,426 | 5 |
+| Felo, centro de noche | 8 de 11 | −0,2459 | 11,886 | 10,180 | 0 |
+| Entrada de Hoya, noche | 8 de 11 | −0,5834 | 10,745 | 9,671 | 0 |
+| Viviendas de Hoya, noche | 8 de 11 | −0,4140 | 11,299 | 10,463 | 0 |
+| Felo, fachada al anochecer | 8 de 11 | −0,2542 | 12,260 | 12,808 | 5 |
+| Felo, centro al anochecer | 8 de 11 | −0,2988 | 12,703 | 11,687 | 0 |
+| Entrada de Hoya, día | 3 de 3 | −0,7458 | 8,837 | 7,390 | 0 |
+| Viviendas de Hoya, día | 3 de 3 | −0,5082 | 7,964 | 6,853 | 0 |
+
+Al comparar dos copias del mismo programa de noche, las cuatro medianas de control quedaron entre −0,0374 y +0,0347 ms. La diferencia de la entrada sur queda dentro de ese margen y su p95 empeoró. **También subió el p95 de la fachada al anochecer**. En esa vista y su equivalente nocturna hubo cinco píxeles distintos en cada una de 2.073.600 posiciones. La mayor diferencia absoluta de un canal HDR fue de 0,000672. La comparación de día también mejoró con todos los focos encendidos. El ensayo mide el programa resultante completo. El número de focos que se salta la GPU por sí solo no explica la variación.
+
+En las pruebas exploratorias se descartó condicionar el muestreo del mapa al cono iluminado con nivel de textura explícito. La diferencia mediana fue de +0,5415 y +0,4324 ms en la fachada y en el centro de Felo. También se descartó excluir por orientación de la normal las caras opuestas al haz. Costó +0,0556 y +0,0517 ms. Estas pruebas usaban un solo material de sustitución frente al original. El [ensayo definitivo](ingenieria.md#luces-sin-potencia-en-la-vista-principal) usa dos sustituciones simétricas.
+
 ## Alta con los bloques de luces por cámara
 
 Se midió la [primera serie](alta-61.json) y la [repetición](alta-61b.json) de la compilación `index-CIrFDA9G` en el mismo Apple M2 Max el 31 de diciembre de 2026. Se usó el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, 1920 × 1080, tráfico alto y lluvia inicial de 3 mm. El turismo de referencia circuló sin pasajeros adicionales. En la primera se recorrió la tabla de arriba abajo. En la segunda se empezó por Hoya al atardecer, Felo de noche, Felo al atardecer y Hoya de noche. Se terminó con Doctor Juan Díaz Rodríguez y Escaleritas, ambas con dos arranques. La última columna compara la [primera serie previa](alta-60.json) y su [repetición](alta-60b.json) en los mismos órdenes.
