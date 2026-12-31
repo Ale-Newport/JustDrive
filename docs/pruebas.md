@@ -1,5 +1,52 @@
 # Validación de JustDrive
 
+## Alta tras anticipar las cesiones en Escaleritas
+
+El 31 de diciembre de 2026 se ejecutaron [ocho salidas](alta-v67.json) y [su repetición](alta-v67b.json) de `index-Booy4_wE` en el M2 Max. Se mantuvo el [protocolo anterior](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, 1920 × 1080 de salida, tráfico alto y lluvia inicial de 3 mm. Las cifras por pareja corresponden a las dos series en ese orden. Un exceso es un intervalo mayor de 16,77 ms. La última columna usa el mismo itinerario en la [primera serie previa](alta-v66.json) y la [repetición anterior](alta-v66b.json).
+
+| Salida | Media FPS | Peor segundo FPS | p99 en ms | Máximo en ms | Excesos | Excesos previos |
+|---|---:|---:|---:|---:|---:|---:|
+| Escaleritas · primer inicio | 119,32 / 119,96 | 113,46 / 118,77 | 10,4 / 10,4 | 19,2 / 14,8 | 5 / 0 | 7 / 0 |
+| Escaleritas · repetición | 119,95 / 120 | 118,76 / 119,75 | 10,4 / 10,3 | 15,2 / 10,4 | 0 / 0 | 10 / 0 |
+| Doctor Juan Díaz Rodríguez · primer inicio | 120 / 120,01 | 119,75 / 119,75 | 10,4 / 10,4 | 10,4 / 10,4 | 0 / 0 | 0 / 0 |
+| Doctor Juan Díaz Rodríguez · repetición | 119,82 / 120,01 | 118,01 / 119,75 | 10,3 / 10,3 | 15,8 / 10,4 | 0 / 0 | 0 / 0 |
+| Hoya del Enamorado · noche | 111,16 / 120,07 | 95,74 / 119,26 | 17,5 / 10,4 | 25 / 11,1 | 236 / 0 | 145 / 0 |
+| Pintor Felo Monzón · noche | 115,78 / 119,95 | 93,92 / 117,66 | 16,9 / 10,4 | 26 / 16,3 | 95 / 0 | 63 / 0 |
+| Hoya del Enamorado · atardecer | 114,31 / 119,72 | 97,86 / 108,92 | 17 / 10,4 | 35,3 / 18,5 | 136 / 8 | 336 / 0 |
+| Pintor Felo Monzón · atardecer | 119,99 / 119,19 | 116,79 / 109,42 | 10,3 / 11 | 22,6 / 19,8 | 2 / 16 | 5 / 4 |
+
+Las 16 salidas se mantuvieron a 1920 × 1080 y no enlazaron programas gráficos en movimiento. El peor segundo fue de **93,92 FPS** en Felo de noche. Hacia la GC-23 el mínimo fue de 113,46 FPS. De 81.518 intervalos en total, 498 excedieron los 16,77 ms (0,61 %). En la GC-23 se contaron cinco, todos en el primer arranque en Escaleritas, frente a los 17 previos.
+
+El intervalo máximo subió de 26,3 a **35,3 ms** en Hoya al atardecer, a los 25,3 s del inicio. Al repetir ese recorrido el máximo fue de 18,5 ms. Por la noche, los excesos en Hoya y Felo aumentaron de 208 a 331, todos en la primera serie. Durante cinco pruebas de la primera serie y una de la segunda había actividad externa de vídeo o Chrome al arrancar. La carga no fue uniforme y no se ha aislado cuánto aportó cada cambio. La segunda serie redujo los excesos a 24, todos al atardecer. Sigue pendiente alcanzar los 60 FPS sin tirones.
+
+### Tráfico en la rotonda y peatones de la avenida de Escaleritas
+
+El [ensayo a 30 Hz](ingenieria.md#cesiones-en-superficie-sobre-el-paso-inferior-de-escaleritas) reprodujo con la semilla 42 los contactos de la travesía de la GC-23. Los pasos de inicio y final, y la penetración máxima de las dos parejas, coinciden con los que se habían observado en Electron. En [24 semillas](escaleritas-v67.json), con 25.200 pasos por versión, se pasó de dos parejas con solape a cero. La repetición de las [48 salidas de Felo y Hoya](colas-v66.json) con las nuevas cesiones devolvió los mismos valores en los 48 registros.
+
+| Caso con la semilla 42 | Antes | Tras anticipar la maniobra |
+|---|---|---|
+| Incorporación de Escaleritas | El turismo 3002 entró en el anillo en el paso 419 y el 2446 llegó al mismo tramo en el 460. Sus carrocerías se solaparon hasta 1,529 m. | El 2446 pasó en el paso 429 y el 3002 se incorporó detrás en el 542. La separación mínima fue de 5,348 m. |
+| Paso de la avenida | La caja de la persona penetró 5 cm en la del turismo 6662. | El turismo mantuvo al menos 2,382 m de margen y esperó con el freno pisado durante 168 pasos de cruce. La persona terminó de atravesar la calzada antes de que el coche rebasara el paso. |
+
+Una primera variante reducía la velocidad de todos los que llegaban aunque tuviesen hueco para entrar. Otro turismo, el 2273, quedó detenido dentro de la trayectoria de la rotonda y el 2446 lo alcanzó. Se descartó esa variante. Ahora se comprueba la distancia para frenar antes de llegar al ceda y se deja terminar la maniobra a quien ya está entrando.
+
+Con los mandos de la aplicación y la sonda de circulación se repitieron las dos travesías completas a 1080p en Alta, de noche, con lluvia y tráfico alto. Hacia el sur se recorrieron 628 m y hacia el norte 649 m. Se observaron **13.083 fotogramas, 3.275 pasos y 100 cambios de distancia de simulación**. No se detectaron contactos entre vehículos, con las personas observadas o con el jugador. Tampoco se registraron duplicados, participantes desfasados ni enlaces de programas gráficos en movimiento. El menor margen entre cualquier vehículo y una persona fue de 1,420 m hacia el sur y 1,759 m hacia el norte.
+
+En el recorrido sur el peor segundo fue de 116,86 FPS y el intervalo máximo de 18,4 ms. En el recorrido norte fueron 103,92 FPS y 18,6 ms. Hubo tres y nueve intervalos mayores de 16,77 ms respectivamente. Estas mediciones incluyen la instrumentación de contactos y se mantienen separadas de las dos series habituales. No se ha comprobado el resto de combinaciones de hora, clima y trayectorias libres.
+
+### Arranques en cola de los cuatro perfiles
+
+El [ensayo ampliado](ingenieria.md#tiempo-hasta-que-el-seguidor-arranca) midió la salida del coche de detrás tras una detención completa. En [72 pruebas](reaccion-v67.json), 24 en Felo y 24 por sentido en Hoya, hubo **130 arranques medidos** y ninguno quedó sin seguimiento. La tabla muestra los segundos desde el primer movimiento del jugador hasta que el seguidor superó los 0,05 m/s.
+
+| Perfil | Conductores distintos | Arranques | Mínimo en s | Mediana en s | Máximo en s |
+|---|---:|---:|---:|---:|---:|
+| Decidido | 2 | 36 | 0,97 | 1,10 | 1,10 |
+| Regular | 2 | 13 | 1,10 | 1,10 | 1,17 |
+| Prudente | 4 | 53 | 1,33 | 1,37 | 1,73 |
+| Previsor | 1 | 28 | 1,43 | 1,43 | 1,43 |
+
+En la vuelta por Hoya hubo un seguidor cercano en 21 de 24 salidas. En 20 de ellas llegó un conductor decidido. En las semillas 251, 41 y 13 faltó seguidor a menos de 6 m. La separación mínima de los dos conductores decididos respecto al coche de delante fue de 2,187 m. En las 8.597 muestras de coche casi parado a menos de 3,5 m de un líder detenido en este sentido, las luces de freno permanecieron encendidas. En los 162.000 pasos del conjunto no se registraron solapes con el jugador, entre vehículos ni con las personas comprobadas. La muestra incluye un único conductor previsor y los dos decididos se observaron en el mismo sentido. Hace falta ampliar los itinerarios para separar el efecto de la calle del de cada perfil.
+
 ## Alta con las incorporaciones y el frenado en cola
 
 Se midió la [primera serie](alta-v66.json) y la [repetición](alta-v66b.json) de la compilación `index-Bb0zXjM3` en un Apple M2 Max el 31 de diciembre de 2026. Se usó el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, 1920 × 1080, tráfico alto y lluvia inicial de 3 mm. El turismo de referencia circuló sin pasajeros adicionales. En la primera se recorrió la tabla de arriba abajo. En la segunda se empezó por Hoya al atardecer, Felo de noche, Felo al atardecer y Hoya de noche. Se terminó con Doctor Juan Díaz Rodríguez y Escaleritas, ambas con dos arranques. La última columna compara la [primera serie previa](alta-v65.json) y su [repetición](alta-v65b.json) en los mismos órdenes.

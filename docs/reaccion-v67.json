@@ -1,0 +1,3195 @@
+{
+  "runtime": "a478eed",
+  "command": "node --import tsx tools/district-queues.mjs --starts --strict",
+  "hz": 30,
+  "hour": "17:40",
+  "traffic": 3,
+  "wet": true,
+  "summary": {
+    "decidido": {
+      "slots": [
+        9625,
+        9626
+      ],
+      "complete": 36,
+      "missing": 0,
+      "minS": 0.967,
+      "medianS": 1.1,
+      "maxS": 1.1
+    },
+    "previsor": {
+      "slots": [
+        9628
+      ],
+      "complete": 28,
+      "missing": 0,
+      "minS": 1.433,
+      "medianS": 1.433,
+      "maxS": 1.433
+    },
+    "prudente": {
+      "slots": [
+        1741,
+        6725,
+        6735,
+        9622
+      ],
+      "complete": 53,
+      "missing": 0,
+      "minS": 1.333,
+      "medianS": 1.367,
+      "maxS": 1.733
+    },
+    "regular": {
+      "slots": [
+        506,
+        9629
+      ],
+      "complete": 13,
+      "missing": 0,
+      "minS": 1.1,
+      "medianS": 1.1,
+      "maxS": 1.167
+    }
+  },
+  "runs": [
+    {
+      "site": "Felo",
+      "seed": 42,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 4.008413688495625,
+      "following": {
+        "steps": 2111,
+        "closest": {
+          "id": 9628,
+          "gap": 2.2414939471189506,
+          "step": 810,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 474,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 991,
+          "steps": 43
+        },
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 1741,
+          "steps": 43
+        }
+      ],
+      "followers": [
+        [
+          9628,
+          "previsor",
+          1694,
+          2.241
+        ]
+      ]
+    },
+    {
+      "site": "Hoya",
+      "seed": 42,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 4.897882008511043,
+      "following": {
+        "steps": 1999,
+        "closest": {
+          "id": 9622,
+          "gap": 2.2862819614966283,
+          "step": 880,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 361,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 991,
+          "steps": 41
+        },
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 41
+        }
+      ],
+      "followers": [
+        [
+          9622,
+          "prudente",
+          1160,
+          2.286
+        ]
+      ]
+    },
+    {
+      "site": "Hoya vuelta",
+      "seed": 42,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 5.083000665786466,
+      "following": {
+        "steps": 1658,
+        "closest": {
+          "id": 9625,
+          "gap": 2.366073321594289,
+          "step": 925,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 458,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9625,
+          "style": "decidido",
+          "start": 991,
+          "steps": 33
+        },
+        {
+          "slot": 9625,
+          "style": "decidido",
+          "start": 1741,
+          "steps": 33
+        }
+      ],
+      "followers": [
+        [
+          9625,
+          "decidido",
+          1520,
+          2.366
+        ]
+      ]
+    },
+    {
+      "site": "Felo",
+      "seed": 17,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 3.492079059875759,
+      "following": {
+        "steps": 1876,
+        "closest": {
+          "id": 1741,
+          "gap": 2.360558504674019,
+          "step": 885,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 357,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 1741,
+          "style": "prudente",
+          "start": 991,
+          "steps": 40
+        },
+        {
+          "slot": 1741,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 40
+        }
+      ],
+      "followers": [
+        [
+          1741,
+          "prudente",
+          1131,
+          2.361
+        ]
+      ]
+    },
+    {
+      "site": "Hoya",
+      "seed": 17,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 5.121097336265424,
+      "following": {
+        "steps": 2164,
+        "closest": {
+          "id": 9622,
+          "gap": 2.2867126717172845,
+          "step": 1598,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 392,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 991,
+          "steps": 41
+        },
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 41
+        }
+      ],
+      "followers": [
+        [
+          9622,
+          "prudente",
+          1191,
+          2.287
+        ]
+      ]
+    },
+    {
+      "site": "Hoya vuelta",
+      "seed": 17,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 4.832814927828407,
+      "following": {
+        "steps": 1651,
+        "closest": {
+          "id": 9626,
+          "gap": 2.187760864183733,
+          "step": 2245,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 475,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9626,
+          "style": "decidido",
+          "start": 991,
+          "steps": 29
+        },
+        {
+          "slot": 9626,
+          "style": "decidido",
+          "start": 1741,
+          "steps": 29
+        }
+      ],
+      "followers": [
+        [
+          9626,
+          "decidido",
+          1514,
+          2.188
+        ]
+      ]
+    },
+    {
+      "site": "Felo",
+      "seed": 251,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 3.751183938986549,
+      "following": {
+        "steps": 2070,
+        "closest": {
+          "id": 9628,
+          "gap": 2.2375211259581507,
+          "step": 819,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 466,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 991,
+          "steps": 43
+        },
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 1741,
+          "steps": 43
+        }
+      ],
+      "followers": [
+        [
+          9628,
+          "previsor",
+          1670,
+          2.238
+        ]
+      ]
+    },
+    {
+      "site": "Hoya",
+      "seed": 251,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 5.122875288529434,
+      "following": {
+        "steps": 993,
+        "closest": {
+          "id": 9622,
+          "gap": 2.2897460411082178,
+          "step": 1733,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 62,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 41
+        }
+      ],
+      "followers": [
+        [
+          9622,
+          "prudente",
+          539,
+          2.29
+        ]
+      ]
+    },
+    {
+      "site": "Hoya vuelta",
+      "seed": 251,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 4.832885696550662,
+      "following": {
+        "steps": 0,
+        "closest": null
+      },
+      "stops": 0,
+      "unlit": 0,
+      "joined": 0,
+      "pulses": 0,
+      "restarts": [],
+      "followers": []
+    },
+    {
+      "site": "Felo",
+      "seed": 27,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 3.6340531365525943,
+      "following": {
+        "steps": 2236,
+        "closest": {
+          "id": 1741,
+          "gap": 2.3609222618203765,
+          "step": 847,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 394,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 1741,
+          "style": "prudente",
+          "start": 991,
+          "steps": 40
+        },
+        {
+          "slot": 1741,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 40
+        }
+      ],
+      "followers": [
+        [
+          1741,
+          "prudente",
+          1356,
+          2.361
+        ]
+      ]
+    },
+    {
+      "site": "Hoya",
+      "seed": 27,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 4.897880061919473,
+      "following": {
+        "steps": 2075,
+        "closest": {
+          "id": 9622,
+          "gap": 2.2867130984767594,
+          "step": 1598,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 381,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 991,
+          "steps": 41
+        },
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 41
+        }
+      ],
+      "followers": [
+        [
+          9622,
+          "prudente",
+          1179,
+          2.287
+        ]
+      ]
+    },
+    {
+      "site": "Hoya vuelta",
+      "seed": 27,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 5.0532865978543855,
+      "following": {
+        "steps": 1562,
+        "closest": {
+          "id": 9626,
+          "gap": 2.187760864542629,
+          "step": 2245,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 386,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9626,
+          "style": "decidido",
+          "start": 991,
+          "steps": 29
+        },
+        {
+          "slot": 9626,
+          "style": "decidido",
+          "start": 1741,
+          "steps": 29
+        }
+      ],
+      "followers": [
+        [
+          9626,
+          "decidido",
+          1425,
+          2.188
+        ]
+      ]
+    },
+    {
+      "site": "Felo",
+      "seed": 73,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 3.936195537700699,
+      "following": {
+        "steps": 2072,
+        "closest": {
+          "id": 9628,
+          "gap": 2.239057704257447,
+          "step": 818,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 467,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 991,
+          "steps": 43
+        },
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 1741,
+          "steps": 43
+        }
+      ],
+      "followers": [
+        [
+          9628,
+          "previsor",
+          1671,
+          2.239
+        ]
+      ]
+    },
+    {
+      "site": "Hoya",
+      "seed": 73,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 4.890205501541078,
+      "following": {
+        "steps": 993,
+        "closest": {
+          "id": 9622,
+          "gap": 2.2897432079261457,
+          "step": 1733,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 62,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 41
+        }
+      ],
+      "followers": [
+        [
+          9622,
+          "prudente",
+          539,
+          2.29
+        ]
+      ]
+    },
+    {
+      "site": "Hoya vuelta",
+      "seed": 73,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 4.8328854499267955,
+      "following": {
+        "steps": 1576,
+        "closest": {
+          "id": 9625,
+          "gap": 2.36706717224148,
+          "step": 2250,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 377,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9625,
+          "style": "decidido",
+          "start": 991,
+          "steps": 33
+        },
+        {
+          "slot": 9625,
+          "style": "decidido",
+          "start": 1741,
+          "steps": 33
+        }
+      ],
+      "followers": [
+        [
+          9625,
+          "decidido",
+          1438,
+          2.367
+        ]
+      ]
+    },
+    {
+      "site": "Felo",
+      "seed": 809,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "following": {
+        "steps": 2104,
+        "closest": {
+          "id": 9628,
+          "gap": 2.2377301167236183,
+          "step": 813,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 472,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 991,
+          "steps": 43
+        },
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 1741,
+          "steps": 43
+        }
+      ],
+      "followers": [
+        [
+          9628,
+          "previsor",
+          1687,
+          2.238
+        ]
+      ]
+    },
+    {
+      "site": "Hoya",
+      "seed": 809,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 4.897911376845294,
+      "following": {
+        "steps": 1986,
+        "closest": {
+          "id": 9622,
+          "gap": 2.286726032750398,
+          "step": 1598,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 358,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 991,
+          "steps": 41
+        },
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 41
+        }
+      ],
+      "followers": [
+        [
+          9622,
+          "prudente",
+          1156,
+          2.287
+        ]
+      ]
+    },
+    {
+      "site": "Hoya vuelta",
+      "seed": 809,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 5.097881764602031,
+      "following": {
+        "steps": 1627,
+        "closest": {
+          "id": 9625,
+          "gap": 2.366465382511289,
+          "step": 956,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 427,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9625,
+          "style": "decidido",
+          "start": 991,
+          "steps": 33
+        },
+        {
+          "slot": 9625,
+          "style": "decidido",
+          "start": 1741,
+          "steps": 33
+        }
+      ],
+      "followers": [
+        [
+          9625,
+          "decidido",
+          1489,
+          2.366
+        ]
+      ]
+    },
+    {
+      "site": "Felo",
+      "seed": 1547,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 3.1942843723862127,
+      "following": {
+        "steps": 2143,
+        "closest": {
+          "id": 6735,
+          "gap": 2.2825181132922343,
+          "step": 1600,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 389,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 6735,
+          "style": "prudente",
+          "start": 991,
+          "steps": 52
+        },
+        {
+          "slot": 6735,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 52
+        }
+      ],
+      "followers": [
+        [
+          6735,
+          "prudente",
+          1091,
+          2.283
+        ]
+      ]
+    },
+    {
+      "site": "Hoya",
+      "seed": 1547,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 5.1229367417630485,
+      "following": {
+        "steps": 2016,
+        "closest": {
+          "id": 9622,
+          "gap": 2.286710815445851,
+          "step": 1598,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 367,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 991,
+          "steps": 41
+        },
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 41
+        }
+      ],
+      "followers": [
+        [
+          9622,
+          "prudente",
+          1165,
+          2.287
+        ]
+      ]
+    },
+    {
+      "site": "Hoya vuelta",
+      "seed": 1547,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 5.083002038769957,
+      "following": {
+        "steps": 1582,
+        "closest": {
+          "id": 9625,
+          "gap": 2.367067172517249,
+          "step": 2250,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 383,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9625,
+          "style": "decidido",
+          "start": 991,
+          "steps": 33
+        },
+        {
+          "slot": 9625,
+          "style": "decidido",
+          "start": 1741,
+          "steps": 33
+        }
+      ],
+      "followers": [
+        [
+          9625,
+          "decidido",
+          1444,
+          2.367
+        ]
+      ]
+    },
+    {
+      "site": "Felo",
+      "seed": 113,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "following": {
+        "steps": 2145,
+        "closest": {
+          "id": 9628,
+          "gap": 2.237911452140115,
+          "step": 808,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 477,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 991,
+          "steps": 43
+        },
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 1741,
+          "steps": 43
+        }
+      ],
+      "followers": [
+        [
+          9628,
+          "previsor",
+          1818,
+          2.238
+        ]
+      ]
+    },
+    {
+      "site": "Hoya",
+      "seed": 113,
+      "checks": 2250,
+      "merge": {
+        "through": 3002,
+        "turning": 3299,
+        "out": 84822,
+        "feed": [
+          238419
+        ],
+        "held": 118,
+        "min": 4.915295085512404,
+        "depth": 0,
+        "entered": true,
+        "mainFirst": true
+      },
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 4.897770142572866,
+      "following": {
+        "steps": 2037,
+        "closest": {
+          "id": 9622,
+          "gap": 2.286708884981326,
+          "step": 1598,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 372,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 991,
+          "steps": 41
+        },
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 41
+        }
+      ],
+      "followers": [
+        [
+          9622,
+          "prudente",
+          1171,
+          2.287
+        ]
+      ]
+    },
+    {
+      "site": "Hoya vuelta",
+      "seed": 113,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 5.082994983533521,
+      "following": {
+        "steps": 1713,
+        "closest": {
+          "id": 9625,
+          "gap": 2.3670671729481594,
+          "step": 2250,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 502,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9625,
+          "style": "decidido",
+          "start": 991,
+          "steps": 33
+        },
+        {
+          "slot": 9625,
+          "style": "decidido",
+          "start": 1741,
+          "steps": 33
+        }
+      ],
+      "followers": [
+        [
+          9625,
+          "decidido",
+          1563,
+          2.367
+        ]
+      ]
+    },
+    {
+      "site": "Felo",
+      "seed": 8,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 3.633954361196516,
+      "following": {
+        "steps": 2115,
+        "closest": {
+          "id": 9628,
+          "gap": 2.2388151513633154,
+          "step": 811,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 474,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 991,
+          "steps": 43
+        },
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 1741,
+          "steps": 43
+        }
+      ],
+      "followers": [
+        [
+          9628,
+          "previsor",
+          1698,
+          2.239
+        ]
+      ]
+    },
+    {
+      "site": "Hoya",
+      "seed": 8,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 4.897910106933658,
+      "following": {
+        "steps": 2004,
+        "closest": {
+          "id": 9622,
+          "gap": 2.2867276122071245,
+          "step": 1598,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 364,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 991,
+          "steps": 41
+        },
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 41
+        }
+      ],
+      "followers": [
+        [
+          9622,
+          "prudente",
+          1161,
+          2.287
+        ]
+      ]
+    },
+    {
+      "site": "Hoya vuelta",
+      "seed": 8,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 5.083002352530626,
+      "following": {
+        "steps": 1668,
+        "closest": {
+          "id": 9625,
+          "gap": 2.3663696469483817,
+          "step": 916,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 467,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9625,
+          "style": "decidido",
+          "start": 991,
+          "steps": 33
+        },
+        {
+          "slot": 9625,
+          "style": "decidido",
+          "start": 1741,
+          "steps": 33
+        }
+      ],
+      "followers": [
+        [
+          9625,
+          "decidido",
+          1529,
+          2.366
+        ]
+      ]
+    },
+    {
+      "site": "Felo",
+      "seed": 41,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 3.4931542990606985,
+      "following": {
+        "steps": 1597,
+        "closest": {
+          "id": 9629,
+          "gap": 2.2137144316349913,
+          "step": 991,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 355,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9629,
+          "style": "regular",
+          "start": 991,
+          "steps": 33
+        },
+        {
+          "slot": 9629,
+          "style": "regular",
+          "start": 1741,
+          "steps": 33
+        }
+      ],
+      "followers": [
+        [
+          9629,
+          "regular",
+          1457,
+          2.214
+        ]
+      ]
+    },
+    {
+      "site": "Hoya",
+      "seed": 41,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 2.702973124124557,
+      "following": {
+        "steps": 2225,
+        "closest": {
+          "id": 9622,
+          "gap": 2.2867118804609867,
+          "step": 1598,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 395,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 991,
+          "steps": 41
+        },
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 41
+        }
+      ],
+      "followers": [
+        [
+          9622,
+          "prudente",
+          1372,
+          2.287
+        ]
+      ]
+    },
+    {
+      "site": "Hoya vuelta",
+      "seed": 41,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 3.602702136472621,
+      "following": {
+        "steps": 0,
+        "closest": null
+      },
+      "stops": 0,
+      "unlit": 0,
+      "joined": 0,
+      "pulses": 0,
+      "restarts": [],
+      "followers": []
+    },
+    {
+      "site": "Felo",
+      "seed": 931,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 3.6338184018904456,
+      "following": {
+        "steps": 2167,
+        "closest": {
+          "id": 1741,
+          "gap": 2.3602150034737726,
+          "step": 850,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 392,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 1741,
+          "style": "prudente",
+          "start": 991,
+          "steps": 40
+        },
+        {
+          "slot": 1741,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 40
+        }
+      ],
+      "followers": [
+        [
+          1741,
+          "prudente",
+          1173,
+          2.36
+        ]
+      ]
+    },
+    {
+      "site": "Hoya",
+      "seed": 931,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 6.7873491442901095,
+      "following": {
+        "steps": 2207,
+        "closest": {
+          "id": 9622,
+          "gap": 2.286312074761429,
+          "step": 848,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 394,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 991,
+          "steps": 41
+        },
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 41
+        }
+      ],
+      "followers": [
+        [
+          9622,
+          "prudente",
+          1324,
+          2.286
+        ]
+      ]
+    },
+    {
+      "site": "Hoya vuelta",
+      "seed": 931,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 4.833240995504573,
+      "following": {
+        "steps": 1585,
+        "closest": {
+          "id": 9626,
+          "gap": 2.1877608599777747,
+          "step": 2245,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 408,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9626,
+          "style": "decidido",
+          "start": 991,
+          "steps": 29
+        },
+        {
+          "slot": 9626,
+          "style": "decidido",
+          "start": 1741,
+          "steps": 29
+        }
+      ],
+      "followers": [
+        [
+          9626,
+          "decidido",
+          1449,
+          2.188
+        ]
+      ]
+    },
+    {
+      "site": "Felo",
+      "seed": 1777,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 3.4936203499159975,
+      "following": {
+        "steps": 1634,
+        "closest": {
+          "id": 9629,
+          "gap": 2.216705197758569,
+          "step": 968,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 393,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9629,
+          "style": "regular",
+          "start": 991,
+          "steps": 33
+        },
+        {
+          "slot": 9629,
+          "style": "regular",
+          "start": 1741,
+          "steps": 33
+        }
+      ],
+      "followers": [
+        [
+          9629,
+          "regular",
+          1494,
+          2.217
+        ]
+      ]
+    },
+    {
+      "site": "Hoya",
+      "seed": 1777,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 5.170926846660391,
+      "following": {
+        "steps": 2250,
+        "closest": {
+          "id": 9622,
+          "gap": 2.2867135204299394,
+          "step": 1598,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 396,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 991,
+          "steps": 41
+        },
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 41
+        }
+      ],
+      "followers": [
+        [
+          9622,
+          "prudente",
+          1437,
+          2.287
+        ]
+      ]
+    },
+    {
+      "site": "Hoya vuelta",
+      "seed": 1777,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 4.832810644077895,
+      "following": {
+        "steps": 1536,
+        "closest": {
+          "id": 9625,
+          "gap": 2.3670713074880485,
+          "step": 2250,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 338,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9625,
+          "style": "decidido",
+          "start": 1741,
+          "steps": 33
+        }
+      ],
+      "followers": [
+        [
+          9625,
+          "decidido",
+          1398,
+          2.367
+        ]
+      ]
+    },
+    {
+      "site": "Felo",
+      "seed": 225,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "following": {
+        "steps": 2086,
+        "closest": {
+          "id": 9628,
+          "gap": 2.241352771309211,
+          "step": 814,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 470,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 991,
+          "steps": 43
+        },
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 1741,
+          "steps": 43
+        }
+      ],
+      "followers": [
+        [
+          9628,
+          "previsor",
+          1678,
+          2.241
+        ]
+      ]
+    },
+    {
+      "site": "Hoya",
+      "seed": 225,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 3.589891419581554,
+      "following": {
+        "steps": 2187,
+        "closest": {
+          "id": 506,
+          "gap": 2.5264144590808457,
+          "step": 1556,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 478,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 506,
+          "style": "regular",
+          "start": 991,
+          "steps": 35
+        },
+        {
+          "slot": 506,
+          "style": "regular",
+          "start": 1741,
+          "steps": 35
+        }
+      ],
+      "followers": [
+        [
+          506,
+          "regular",
+          1571,
+          2.526
+        ]
+      ]
+    },
+    {
+      "site": "Hoya vuelta",
+      "seed": 225,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 5.082999881065275,
+      "following": {
+        "steps": 1596,
+        "closest": {
+          "id": 9625,
+          "gap": 2.3661465168998737,
+          "step": 987,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 396,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9625,
+          "style": "decidido",
+          "start": 991,
+          "steps": 33
+        },
+        {
+          "slot": 9625,
+          "style": "decidido",
+          "start": 1741,
+          "steps": 33
+        }
+      ],
+      "followers": [
+        [
+          9625,
+          "decidido",
+          1458,
+          2.366
+        ]
+      ]
+    },
+    {
+      "site": "Felo",
+      "seed": 3141,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 3.496316953609422,
+      "following": {
+        "steps": 1634,
+        "closest": {
+          "id": 9629,
+          "gap": 2.214122223812538,
+          "step": 969,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 393,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9629,
+          "style": "regular",
+          "start": 991,
+          "steps": 33
+        },
+        {
+          "slot": 9629,
+          "style": "regular",
+          "start": 1741,
+          "steps": 33
+        }
+      ],
+      "followers": [
+        [
+          9629,
+          "regular",
+          1494,
+          2.214
+        ]
+      ]
+    },
+    {
+      "site": "Hoya",
+      "seed": 3141,
+      "checks": 2250,
+      "merge": {
+        "through": 4832,
+        "turning": 9019,
+        "out": 26576,
+        "feed": [
+          33906,
+          33907,
+          33908
+        ],
+        "held": 8,
+        "min": 2.79053469443846,
+        "depth": 0,
+        "entered": true,
+        "mainFirst": true
+      },
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 5.177638294717799,
+      "following": {
+        "steps": 2250,
+        "closest": {
+          "id": 9622,
+          "gap": 2.28671323992014,
+          "step": 1598,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 396,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 991,
+          "steps": 41
+        },
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 41
+        }
+      ],
+      "followers": [
+        [
+          9622,
+          "prudente",
+          1439,
+          2.287
+        ]
+      ]
+    },
+    {
+      "site": "Hoya vuelta",
+      "seed": 3141,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 4.833222563342773,
+      "following": {
+        "steps": 1537,
+        "closest": {
+          "id": 9625,
+          "gap": 2.3670713073713925,
+          "step": 2250,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 339,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9625,
+          "style": "decidido",
+          "start": 1741,
+          "steps": 33
+        }
+      ],
+      "followers": [
+        [
+          9625,
+          "decidido",
+          1399,
+          2.367
+        ]
+      ]
+    },
+    {
+      "site": "Felo",
+      "seed": 190,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 3.4944035197970797,
+      "following": {
+        "steps": 1591,
+        "closest": {
+          "id": 9629,
+          "gap": 2.2140974917009046,
+          "step": 991,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 349,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9629,
+          "style": "regular",
+          "start": 991,
+          "steps": 33
+        },
+        {
+          "slot": 9629,
+          "style": "regular",
+          "start": 1741,
+          "steps": 33
+        }
+      ],
+      "followers": [
+        [
+          9629,
+          "regular",
+          1451,
+          2.214
+        ]
+      ]
+    },
+    {
+      "site": "Hoya",
+      "seed": 190,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 6.787243571476181,
+      "following": {
+        "steps": 2194,
+        "closest": {
+          "id": 9622,
+          "gap": 2.2865352840823205,
+          "step": 848,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 393,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 991,
+          "steps": 41
+        },
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 41
+        }
+      ],
+      "followers": [
+        [
+          9622,
+          "prudente",
+          1275,
+          2.287
+        ]
+      ]
+    },
+    {
+      "site": "Hoya vuelta",
+      "seed": 190,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 4.832995194819208,
+      "following": {
+        "steps": 1512,
+        "closest": {
+          "id": 9625,
+          "gap": 2.3670713570661706,
+          "step": 2250,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 338,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9625,
+          "style": "decidido",
+          "start": 1741,
+          "steps": 33
+        }
+      ],
+      "followers": [
+        [
+          9625,
+          "decidido",
+          1374,
+          2.367
+        ]
+      ]
+    },
+    {
+      "site": "Felo",
+      "seed": 999,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 3.4945799644378766,
+      "following": {
+        "steps": 1591,
+        "closest": {
+          "id": 9629,
+          "gap": 2.2140356105287218,
+          "step": 991,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 349,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9629,
+          "style": "regular",
+          "start": 991,
+          "steps": 33
+        },
+        {
+          "slot": 9629,
+          "style": "regular",
+          "start": 1741,
+          "steps": 33
+        }
+      ],
+      "followers": [
+        [
+          9629,
+          "regular",
+          1451,
+          2.214
+        ]
+      ]
+    },
+    {
+      "site": "Hoya",
+      "seed": 999,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 6.787209298099662,
+      "following": {
+        "steps": 2197,
+        "closest": {
+          "id": 9622,
+          "gap": 2.286714092061047,
+          "step": 1598,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 394,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 991,
+          "steps": 41
+        },
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 41
+        }
+      ],
+      "followers": [
+        [
+          9622,
+          "prudente",
+          1291,
+          2.287
+        ]
+      ]
+    },
+    {
+      "site": "Hoya vuelta",
+      "seed": 999,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 4.832784754173087,
+      "following": {
+        "steps": 1593,
+        "closest": {
+          "id": 9626,
+          "gap": 2.1876759767708145,
+          "step": 991,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 416,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9626,
+          "style": "decidido",
+          "start": 991,
+          "steps": 29
+        },
+        {
+          "slot": 9626,
+          "style": "decidido",
+          "start": 1741,
+          "steps": 29
+        }
+      ],
+      "followers": [
+        [
+          9626,
+          "decidido",
+          1456,
+          2.188
+        ]
+      ]
+    },
+    {
+      "site": "Felo",
+      "seed": 1,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 3.633897354600099,
+      "following": {
+        "steps": 2212,
+        "closest": {
+          "id": 9628,
+          "gap": 2.2379661430290216,
+          "step": 804,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 481,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 991,
+          "steps": 43
+        },
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 1741,
+          "steps": 43
+        }
+      ],
+      "followers": [
+        [
+          9628,
+          "previsor",
+          2041,
+          2.238
+        ]
+      ]
+    },
+    {
+      "site": "Hoya",
+      "seed": 1,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 5.120340735057579,
+      "following": {
+        "steps": 2099,
+        "closest": {
+          "id": 9622,
+          "gap": 2.286714874560817,
+          "step": 1598,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 385,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 991,
+          "steps": 41
+        },
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 41
+        }
+      ],
+      "followers": [
+        [
+          9622,
+          "prudente",
+          1183,
+          2.287
+        ]
+      ]
+    },
+    {
+      "site": "Hoya vuelta",
+      "seed": 1,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 4.864953685435281,
+      "following": {
+        "steps": 1603,
+        "closest": {
+          "id": 9626,
+          "gap": 2.1871508583702224,
+          "step": 981,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 426,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9626,
+          "style": "decidido",
+          "start": 991,
+          "steps": 29
+        },
+        {
+          "slot": 9626,
+          "style": "decidido",
+          "start": 1741,
+          "steps": 29
+        }
+      ],
+      "followers": [
+        [
+          9626,
+          "decidido",
+          1466,
+          2.187
+        ]
+      ]
+    },
+    {
+      "site": "Felo",
+      "seed": 207,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 3.482920478892652,
+      "following": {
+        "steps": 2237,
+        "closest": {
+          "id": 9628,
+          "gap": 2.238442765089191,
+          "step": 803,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 481,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 991,
+          "steps": 43
+        },
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 1741,
+          "steps": 43
+        }
+      ],
+      "followers": [
+        [
+          9628,
+          "previsor",
+          2058,
+          2.238
+        ]
+      ]
+    },
+    {
+      "site": "Hoya",
+      "seed": 207,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 4.897891778012446,
+      "following": {
+        "steps": 2009,
+        "closest": {
+          "id": 9622,
+          "gap": 2.286681271101299,
+          "step": 877,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 364,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 991,
+          "steps": 41
+        },
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 41
+        }
+      ],
+      "followers": [
+        [
+          9622,
+          "prudente",
+          1163,
+          2.287
+        ]
+      ]
+    },
+    {
+      "site": "Hoya vuelta",
+      "seed": 207,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 5.082998276901524,
+      "following": {
+        "steps": 1675,
+        "closest": {
+          "id": 9625,
+          "gap": 2.3670671729834742,
+          "step": 2250,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 474,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9625,
+          "style": "decidido",
+          "start": 991,
+          "steps": 33
+        },
+        {
+          "slot": 9625,
+          "style": "decidido",
+          "start": 1741,
+          "steps": 33
+        }
+      ],
+      "followers": [
+        [
+          9625,
+          "decidido",
+          1535,
+          2.367
+        ]
+      ]
+    },
+    {
+      "site": "Felo",
+      "seed": 907,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 3.6342356017016644,
+      "following": {
+        "steps": 2237,
+        "closest": {
+          "id": 9628,
+          "gap": 2.238392114505597,
+          "step": 803,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 481,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 991,
+          "steps": 43
+        },
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 1741,
+          "steps": 43
+        }
+      ],
+      "followers": [
+        [
+          9628,
+          "previsor",
+          2059,
+          2.238
+        ]
+      ]
+    },
+    {
+      "site": "Hoya",
+      "seed": 907,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 5.120342081073007,
+      "following": {
+        "steps": 2121,
+        "closest": {
+          "id": 9622,
+          "gap": 2.286714685449653,
+          "step": 1598,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 388,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 991,
+          "steps": 41
+        },
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 41
+        }
+      ],
+      "followers": [
+        [
+          9622,
+          "prudente",
+          1186,
+          2.287
+        ]
+      ]
+    },
+    {
+      "site": "Hoya vuelta",
+      "seed": 907,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 4.833060852684104,
+      "following": {
+        "steps": 1711,
+        "closest": {
+          "id": 9626,
+          "gap": 2.1877608643674455,
+          "step": 2245,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 524,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9626,
+          "style": "decidido",
+          "start": 991,
+          "steps": 29
+        },
+        {
+          "slot": 9626,
+          "style": "decidido",
+          "start": 1741,
+          "steps": 29
+        }
+      ],
+      "followers": [
+        [
+          9626,
+          "decidido",
+          1563,
+          2.188
+        ]
+      ]
+    },
+    {
+      "site": "Felo",
+      "seed": 13,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 3.492487977773782,
+      "following": {
+        "steps": 2092,
+        "closest": {
+          "id": 9628,
+          "gap": 2.241408796820096,
+          "step": 813,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 471,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 991,
+          "steps": 43
+        },
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 1741,
+          "steps": 43
+        }
+      ],
+      "followers": [
+        [
+          9628,
+          "previsor",
+          1681,
+          2.241
+        ]
+      ]
+    },
+    {
+      "site": "Hoya",
+      "seed": 13,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 3.5898914341946266,
+      "following": {
+        "steps": 2035,
+        "closest": {
+          "id": 9622,
+          "gap": 2.2867085753734435,
+          "step": 1598,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 372,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 991,
+          "steps": 41
+        },
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 41
+        }
+      ],
+      "followers": [
+        [
+          9622,
+          "prudente",
+          1170,
+          2.287
+        ]
+      ]
+    },
+    {
+      "site": "Hoya vuelta",
+      "seed": 13,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 3.5898914341946266,
+      "following": {
+        "steps": 0,
+        "closest": null
+      },
+      "stops": 0,
+      "unlit": 0,
+      "joined": 0,
+      "pulses": 0,
+      "restarts": [],
+      "followers": []
+    },
+    {
+      "site": "Felo",
+      "seed": 436,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 3.4927720307390153,
+      "following": {
+        "steps": 1582,
+        "closest": {
+          "id": 9629,
+          "gap": 2.214033571458989,
+          "step": 991,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 340,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9629,
+          "style": "regular",
+          "start": 1741,
+          "steps": 33
+        }
+      ],
+      "followers": [
+        [
+          9629,
+          "regular",
+          1442,
+          2.214
+        ]
+      ]
+    },
+    {
+      "site": "Hoya",
+      "seed": 436,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 5.120199660897446,
+      "following": {
+        "steps": 2180,
+        "closest": {
+          "id": 9622,
+          "gap": 2.2867120832095726,
+          "step": 1598,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 393,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 991,
+          "steps": 41
+        },
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 41
+        }
+      ],
+      "followers": [
+        [
+          9622,
+          "prudente",
+          1192,
+          2.287
+        ]
+      ]
+    },
+    {
+      "site": "Hoya vuelta",
+      "seed": 436,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 4.832806399174427,
+      "following": {
+        "steps": 1506,
+        "closest": {
+          "id": 9625,
+          "gap": 2.3670713768569875,
+          "step": 2250,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 338,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9625,
+          "style": "decidido",
+          "start": 1741,
+          "steps": 33
+        }
+      ],
+      "followers": [
+        [
+          9625,
+          "decidido",
+          1368,
+          2.367
+        ]
+      ]
+    },
+    {
+      "site": "Felo",
+      "seed": 629,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 3.6348374037942555,
+      "following": {
+        "steps": 2173,
+        "closest": {
+          "id": 9628,
+          "gap": 2.2415561604858327,
+          "step": 804,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 480,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 991,
+          "steps": 43
+        },
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 1741,
+          "steps": 43
+        }
+      ],
+      "followers": [
+        [
+          9628,
+          "previsor",
+          2003,
+          2.242
+        ]
+      ]
+    },
+    {
+      "site": "Hoya",
+      "seed": 629,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 4.897786282356808,
+      "following": {
+        "steps": 2057,
+        "closest": {
+          "id": 9622,
+          "gap": 2.2867272920704607,
+          "step": 1598,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 378,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 991,
+          "steps": 41
+        },
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 41
+        }
+      ],
+      "followers": [
+        [
+          9622,
+          "prudente",
+          1175,
+          2.287
+        ]
+      ]
+    },
+    {
+      "site": "Hoya vuelta",
+      "seed": 629,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 5.083003198254868,
+      "following": {
+        "steps": 1715,
+        "closest": {
+          "id": 9625,
+          "gap": 2.3670671674839854,
+          "step": 2250,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 503,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9625,
+          "style": "decidido",
+          "start": 991,
+          "steps": 33
+        },
+        {
+          "slot": 9625,
+          "style": "decidido",
+          "start": 1741,
+          "steps": 33
+        }
+      ],
+      "followers": [
+        [
+          9625,
+          "decidido",
+          1564,
+          2.367
+        ]
+      ]
+    },
+    {
+      "site": "Felo",
+      "seed": 0,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 7.939992220412921,
+      "following": {
+        "steps": 2100,
+        "closest": {
+          "id": 9628,
+          "gap": 2.238942567410035,
+          "step": 813,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 472,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 991,
+          "steps": 43
+        },
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 1741,
+          "steps": 43
+        }
+      ],
+      "followers": [
+        [
+          9628,
+          "previsor",
+          1685,
+          2.239
+        ]
+      ]
+    },
+    {
+      "site": "Hoya",
+      "seed": 0,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 4.898709351336315,
+      "following": {
+        "steps": 2039,
+        "closest": {
+          "id": 9622,
+          "gap": 2.286475531174499,
+          "step": 869,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 373,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 991,
+          "steps": 41
+        },
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 41
+        }
+      ],
+      "followers": [
+        [
+          9622,
+          "prudente",
+          1171,
+          2.286
+        ]
+      ]
+    },
+    {
+      "site": "Hoya vuelta",
+      "seed": 0,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 5.082996876634661,
+      "following": {
+        "steps": 1620,
+        "closest": {
+          "id": 9625,
+          "gap": 2.3670671677280115,
+          "step": 2250,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 420,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9625,
+          "style": "decidido",
+          "start": 991,
+          "steps": 33
+        },
+        {
+          "slot": 9625,
+          "style": "decidido",
+          "start": 1741,
+          "steps": 33
+        }
+      ],
+      "followers": [
+        [
+          9625,
+          "decidido",
+          1482,
+          2.367
+        ]
+      ]
+    },
+    {
+      "site": "Felo",
+      "seed": 3912,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "following": {
+        "steps": 2172,
+        "closest": {
+          "id": 9628,
+          "gap": 2.2375815596552346,
+          "step": 806,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 479,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 991,
+          "steps": 43
+        },
+        {
+          "slot": 9628,
+          "style": "previsor",
+          "start": 1741,
+          "steps": 43
+        }
+      ],
+      "followers": [
+        [
+          9628,
+          "previsor",
+          2000,
+          2.238
+        ]
+      ]
+    },
+    {
+      "site": "Hoya",
+      "seed": 3912,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 3.589891416444165,
+      "following": {
+        "steps": 2055,
+        "closest": {
+          "id": 9622,
+          "gap": 2.2867132286578946,
+          "step": 1598,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 377,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 991,
+          "steps": 41
+        },
+        {
+          "slot": 9622,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 41
+        }
+      ],
+      "followers": [
+        [
+          9622,
+          "prudente",
+          1175,
+          2.287
+        ]
+      ]
+    },
+    {
+      "site": "Hoya vuelta",
+      "seed": 3912,
+      "checks": 2250,
+      "pairs": [],
+      "playerContacts": [],
+      "walkers": [],
+      "closest": 4.924058777241272,
+      "following": {
+        "steps": 1628,
+        "closest": {
+          "id": 6725,
+          "gap": 2.322254254421992,
+          "step": 1593,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "stops": 202,
+      "unlit": 0,
+      "joined": 1,
+      "pulses": 0,
+      "restarts": [
+        {
+          "slot": 6725,
+          "style": "prudente",
+          "start": 1741,
+          "steps": 48
+        }
+      ],
+      "followers": [
+        [
+          6725,
+          "prudente",
+          1000,
+          2.322
+        ]
+      ]
+    }
+  ]
+}

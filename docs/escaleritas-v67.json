@@ -1,0 +1,651 @@
+{
+  "commit": "a478eed",
+  "command": "node --import tsx tools/escaleritas-flow.test.mjs --study 42 17 251 27 73 809 1547 113 8 41 931 1777 225 3141 190 999 1 207 907 13 436 629 0 3912",
+  "hour": "22:38",
+  "wet": true,
+  "traffic": 3,
+  "hz": 30,
+  "seconds": 35,
+  "coordinates": "GC-23 sur",
+  "queues": "Resultados de las 48 salidas de district-queues.mjs --strict idénticos al apartado after de colas-v66.json",
+  "flow": [
+    {
+      "commit": "5066cf1",
+      "runs": [
+        {
+          "seed": 42,
+          "checks": 1050,
+          "incidents": [
+            {
+              "key": "2446/3002",
+              "start": 413,
+              "count": 30,
+              "depth": 1.5294056576963118,
+              "end": 442,
+              "step": 431,
+              "poses": [
+                {
+                  "slot": 3002,
+                  "x": 46451.83023293648,
+                  "z": 11310.200779123918,
+                  "yaw": 4.29104057593299,
+                  "v": 5.5,
+                  "edge": 21747,
+                  "next": 21748,
+                  "t": 0.25668841130039405,
+                  "from": 64191,
+                  "braking": false
+                },
+                {
+                  "slot": 2446,
+                  "x": 46452.18855969702,
+                  "z": 11313.435063659055,
+                  "yaw": -1.706515979940207,
+                  "v": 2.3333333333333326,
+                  "edge": 228435,
+                  "next": 21747,
+                  "t": 0.8934094673923292,
+                  "from": 228434,
+                  "braking": true
+                }
+              ]
+            },
+            {
+              "key": "6662/walker-376",
+              "start": 602,
+              "count": 113,
+              "depth": 0.04963733525221725,
+              "end": 714,
+              "step": 696,
+              "poses": [
+                {
+                  "slot": 6662,
+                  "x": 46327.15564617716,
+                  "z": 11369.583992906992,
+                  "yaw": -0.246270714640002,
+                  "v": 0,
+                  "edge": 60339,
+                  "next": 60340,
+                  "t": 0.9424759884484468,
+                  "from": 60338,
+                  "braking": true
+                },
+                {
+                  "x": 46329.5139685956,
+                  "z": 11368.189552481503,
+                  "yaw": 4.456287894569842,
+                  "walking": true,
+                  "progress": 0.6199999999953434,
+                  "style": 376
+                }
+              ]
+            }
+          ],
+          "ring": {
+            "closest": 0,
+            "held": 0,
+            "priority": 460,
+            "entry": 419
+          },
+          "walk": {
+            "closest": 0,
+            "held": 245,
+            "crossed": 809,
+            "resumed": 873
+          }
+        },
+        {
+          "seed": 17,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 251,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 27,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 73,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 809,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 1547,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 113,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 8,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 41,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 931,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 1777,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 225,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 3141,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 190,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 999,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 1,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 207,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 907,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 13,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 436,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 629,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 0,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 3912,
+          "checks": 1050,
+          "incidents": []
+        }
+      ],
+      "checks": 25200,
+      "incidents": 2
+    },
+    {
+      "commit": "a478eed",
+      "runs": [
+        {
+          "seed": 42,
+          "checks": 1050,
+          "incidents": [],
+          "ring": {
+            "closest": 5.348112883427733,
+            "held": 2,
+            "priority": 429,
+            "entry": 542
+          },
+          "walk": {
+            "closest": 2.381615879781104,
+            "held": 168,
+            "crossed": 809,
+            "resumed": 892
+          }
+        },
+        {
+          "seed": 17,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 251,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 27,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 73,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 809,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 1547,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 113,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 8,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 41,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 931,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 1777,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 225,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 3141,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 190,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 999,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 1,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 207,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 907,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 13,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 436,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 629,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 0,
+          "checks": 1050,
+          "incidents": []
+        },
+        {
+          "seed": 3912,
+          "checks": 1050,
+          "incidents": []
+        }
+      ],
+      "checks": 25200,
+      "incidents": 0
+    }
+  ],
+  "electron": [
+    {
+      "name": "south",
+      "flags": "--gc23-south --through --night --trace-flow --trace-programs",
+      "distance": 628,
+      "continuous": {
+        "worst": {
+          "startMs": 11385.9,
+          "endMs": 12387.1,
+          "frames": 117
+        },
+        "peaks": [
+          {
+            "startMs": 12169.2,
+            "ms": 18.4
+          },
+          {
+            "startMs": 12219.6,
+            "ms": 17.8
+          },
+          {
+            "startMs": 12319.2,
+            "ms": 16.8
+          },
+          {
+            "startMs": 13774.4,
+            "ms": 15.6
+          },
+          {
+            "startMs": 40750.1,
+            "ms": 11.1
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 6312,
+        "seconds": 52.62,
+        "rate": 119.96,
+        "minRate": 116.86,
+        "p95": 10.3,
+        "p99": 10.4,
+        "longest": 18.4,
+        "overBudget": 3,
+        "over33": 0,
+        "over50": 0
+      },
+      "afterStart": 0,
+      "flow": {
+        "frames": 6433,
+        "checks": 1608,
+        "cars": 41,
+        "maxNear": 25,
+        "transfers": 45,
+        "leftBothRanges": 0,
+        "duplicates": 0,
+        "stale": 0,
+        "pairs": [],
+        "incidents": [],
+        "playerContacts": [],
+        "pedestrianContactSteps": 0,
+        "following": {
+          "steps": 51,
+          "closest": {
+            "id": 7922,
+            "gap": 19.297530481673366,
+            "step": 1608,
+            "playerMps": 0,
+            "followerMps": 4.343515871474467
+          }
+        },
+        "pedestrians": {
+          "samples": 1608,
+          "mean": 2.54,
+          "maxWalkers": 5,
+          "maxClose": 0,
+          "closest": {
+            "id": 2273,
+            "gap": 1.4202042495912437,
+            "step": 228,
+            "x": 46476.15148414039,
+            "z": 11312.43534058106
+          },
+          "overlaps": []
+        }
+      },
+      "corridor": {
+        "covered": [
+          7892,
+          208466
+        ],
+        "edges": [
+          56649,
+          7892,
+          208467,
+          208466,
+          208462
+        ],
+        "changes": [
+          {
+            "at": 10216.900000095367,
+            "cell": "290_69",
+            "time": 2,
+            "z": 11128
+          },
+          {
+            "at": 18431.400000095367,
+            "cell": "290_70",
+            "time": 8217,
+            "z": 11200
+          },
+          {
+            "at": 29921.800000071526,
+            "cell": "290_71",
+            "time": 19707,
+            "z": 11360
+          },
+          {
+            "at": 41496.60000002384,
+            "cell": "290_72",
+            "time": 31282,
+            "z": 11520
+          },
+          {
+            "at": 42588,
+            "cell": "289_72",
+            "time": 32374,
+            "z": 11534.8
+          },
+          {
+            "at": 53229.10000002384,
+            "cell": "289_73",
+            "time": 43015,
+            "z": 11680.1
+          }
+        ],
+        "slow": [],
+        "work": [
+          {
+            "time": 2437,
+            "label": "animate",
+            "ms": 7,
+            "z": 11135.2
+          }
+        ],
+        "maxError": 0.09172233369463356,
+        "speed": 0,
+        "done": true
+      }
+    },
+    {
+      "name": "north",
+      "flags": "--gc23 --through --night --trace-flow --trace-programs",
+      "distance": 649,
+      "continuous": {
+        "worst": {
+          "startMs": 10659.1,
+          "endMs": 11659.9,
+          "frames": 104
+        },
+        "peaks": [
+          {
+            "startMs": 11332.9,
+            "ms": 18.6
+          },
+          {
+            "startMs": 44349.5,
+            "ms": 18.3
+          },
+          {
+            "startMs": 11216.8,
+            "ms": 18.1
+          },
+          {
+            "startMs": 11582.9,
+            "ms": 17.1
+          },
+          {
+            "startMs": 10934.6,
+            "ms": 17
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 6529,
+        "seconds": 54.575,
+        "rate": 119.63,
+        "minRate": 103.92,
+        "p95": 10.2,
+        "p99": 10.4,
+        "longest": 18.6,
+        "overBudget": 9,
+        "over33": 0,
+        "over50": 0
+      },
+      "afterStart": 0,
+      "flow": {
+        "frames": 6650,
+        "checks": 1667,
+        "cars": 48,
+        "maxNear": 28,
+        "transfers": 55,
+        "leftBothRanges": 0,
+        "duplicates": 0,
+        "stale": 0,
+        "pairs": [],
+        "incidents": [],
+        "playerContacts": [],
+        "pedestrianContactSteps": 0,
+        "following": {
+          "steps": 58,
+          "closest": {
+            "id": 5824,
+            "gap": 18.17754620174529,
+            "step": 1667,
+            "playerMps": 0,
+            "followerMps": 4.256164949286992
+          }
+        },
+        "pedestrians": {
+          "samples": 1667,
+          "mean": 2.56,
+          "maxWalkers": 5,
+          "maxClose": 1,
+          "closest": {
+            "id": 6612,
+            "gap": 1.7586255442013945,
+            "step": 359,
+            "x": 46556.28733092702,
+            "z": 11639.843438831418
+          },
+          "overlaps": []
+        }
+      },
+      "corridor": {
+        "covered": [
+          208423,
+          208422
+        ],
+        "edges": [
+          208424,
+          208423,
+          84871,
+          208421,
+          208422,
+          22162
+        ],
+        "changes": [
+          {
+            "at": 10874.900000095367,
+            "cell": "290_73",
+            "time": 1,
+            "z": 11765
+          },
+          {
+            "at": 19383.600000023842,
+            "cell": "290_72",
+            "time": 8510,
+            "z": 11679.9
+          },
+          {
+            "at": 31037,
+            "cell": "290_71",
+            "time": 20163,
+            "z": 11519.9
+          },
+          {
+            "at": 42770.5,
+            "cell": "290_70",
+            "time": 31897,
+            "z": 11360
+          },
+          {
+            "at": 54649.10000002384,
+            "cell": "290_69",
+            "time": 43775,
+            "z": 11199.9
+          }
+        ],
+        "slow": [],
+        "work": [
+          {
+            "time": 44328,
+            "label": "far",
+            "ms": 6.3,
+            "z": 11192.5
+          }
+        ],
+        "maxError": 0.10632922926015453,
+        "speed": 0,
+        "done": true
+      }
+    }
+  ]
+}

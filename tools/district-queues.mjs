@@ -59,12 +59,15 @@ if (!seeds.length)
     3912,
   );
 assert.ok(seeds.every(Number.isSafeInteger));
-const trace = process.argv.includes("--trace"),
+const starts = process.argv.includes("--starts"),
+  trace = process.argv.includes("--trace"),
   strict = process.argv.includes("--strict");
 let failures = 0;
 const sites = {
   Felo: approach(net, "Centro Comercial Siete Palmas"),
   Hoya: { edge: 20021, t: 0.23 },
+  // The return timetable includes two of the more assertive drivers.
+  ...(starts ? { "Hoya vuelta": { edge: -20021, t: 0.18 } } : {}),
 };
 for (const seed of seeds)
   for (const [site, start] of Object.entries(sites)) {
@@ -74,7 +77,8 @@ for (const seed of seeds)
     let { edge, t } = start;
     const player = vehicle(0, net.point(edge, t, true));
     driver.populate(player);
-    const followers = new Map();
+    const followers = new Map(),
+      restarts = [];
     let stops = 0,
       unlit = 0,
       joined = 0,
@@ -190,6 +194,33 @@ for (const seed of seeds)
         }
         prev.min = Math.min(prev.min, gap);
         prev.steps++;
+        if (starts) {
+          // Require a continuous stop by both cars. Count a missing
+          // observation as incomplete, never as a successful restart.
+          if (prev.last !== k - 1) {
+            prev.wait = 0;
+            prev.pending = undefined;
+          }
+          if (player.v === 0) {
+            prev.wait = a.v === 0 && gap < 3.5 ? prev.wait + 1 : 0;
+            prev.pending = undefined;
+          } else {
+            if (prev.wait * dt >= 0.8) {
+              prev.pending = {
+                slot: a.slot,
+                style: prev.style,
+                start: k,
+                steps: null,
+              };
+              restarts.push(prev.pending);
+            }
+            prev.wait = 0;
+            if (prev.pending && a.v > 0.05) {
+              prev.pending.steps = k - prev.pending.start;
+              prev.pending = undefined;
+            }
+          }
+        }
         if (a.v < 0.05 && player.v === 0 && gap < 3.5) {
           stops++;
           if (!a.braking) unlit++;
@@ -248,6 +279,7 @@ for (const seed of seeds)
         unlit,
         joined,
         pulses,
+        ...(starts ? { restarts } : {}),
         followers: [...followers].map(([id, f]) => [
           id,
           f.style,

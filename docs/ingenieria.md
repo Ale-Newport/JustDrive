@@ -1591,6 +1591,19 @@ done
 
 Para comparar el mismo control de velocidad conviene ejecutar las dos pasadas con el mismo código del comprobador. Conserva el orden de las pruebas, el tiempo de carga, las velocidades muestreadas y la distancia. El perfil es nuevo en cada lanzamiento pero los controladores y el sistema pueden reutilizar cachés.
 
+## Cesiones en superficie sobre el paso inferior de Escaleritas
+
+El mapa sitúa el ceda de la avenida en el extremo de un tramo previo a la entrada en la [rotonda](../core/escaleritas.ts). En el acceso este, del ceda al nodo del anillo solo hay 5,59 m. El conductor comprueba si el tramo que une ambos acaba en ese anillo y si su anterior está señalizado. Se reutiliza el recorrido que consulta para seguir a la cola. Se reservan media longitud del coche y otros 80 cm hasta el ceda, y se amplía en 4 m la distancia de comprobación del tráfico que circula por la rotonda. Si ya no es posible detenerse con una deceleración de 4,5 m/s² se termina la maniobra. Se mantiene la comprobación de vehículos delante.
+
+Para los pasos de la avenida con personas que regresan a la acera, [el cálculo de frenado](../core/traffic.ts) usa el reloj del itinerario en curso. Reconoce la aproximación al bordillo durante los últimos 2,6 s antes de iniciar el cruce si el coche no puede dejar atrás el paso con su parte trasera. La previsión se aplica en el último tramo y desde el anterior. Se restringe a pasos sin semáforo de los accesos superiores. Los márgenes son parámetros de simulación.
+
+```sh
+node --import tsx --test tools/escaleritas-flow.test.mjs
+node --import tsx tools/escaleritas-flow.test.mjs --study 42 17 251 27 73 809 1547 113 8 41 931 1777 225 3141 190 999 1 207 907 13 436 629 0 3912
+```
+
+[El ensayo](../tools/escaleritas-flow.test.mjs) sitúa al jugador en la GC-23 hacia el sur a las 22:38. Se recorren 448 m en 35 s a 30 Hz, con aceleración constante durante los primeros 6 s hasta los 14 m/s. La posición del jugador está prescrita. Se comprueba el contacto de los participantes simulados entre sí y con las personas mientras atraviesan los pasos de los tramos 60339 y 64188 dentro de 170 m. No incluye los paseos sobre aceras ni evalúa la física del jugador. La [travesía instrumentada](#localizar-contactos-en-la-travesía) comprueba por separado la conducción con los mandos y la escena completa.
+
 ## Localizar contactos en la travesía
 
 ```sh
@@ -1617,6 +1630,14 @@ La medida del seguidor se limita a menos de 6 m de separación, un desplazamient
 En [la circulación del barrio](../core/traffic.ts) se consulta la lista de tramos que ya se usa para seguir al coche de delante. Se comprueban los enlaces cortos, de hasta 18 m, dentro de los próximos 45 m. La [regla de incorporación](../core/crossroads.ts) busca dos entradas y una única salida de sentido único sin semáforo, señal de prioridad ni glorieta. Los cruces con trayectoria guiada conservan su propio control. En los accesos con giro, la orientación del coche puede coincidir con la de la vía principal antes de tener espacio para incorporarse. Durante la aproximación de un vehículo prioritario se conserva la línea de espera.
 
 Al acercarse a una cola, el [modelo de seguimiento](../core/manners.ts) interpola la distancia de cada conductor hacia un mínimo de 2,08 m mientras la velocidad del líder baja de 2 m/s a cero. Se evitan órdenes alternas de acelerar y frenar frente al límite común de parada de 2,02 m. Los tiempos de reacción y márgenes son parámetros de simulación pendientes de contrastar con observaciones.
+
+### Tiempo hasta que el seguidor arranca
+
+```sh
+node --import tsx tools/district-queues.mjs --starts --strict
+```
+
+La opción `--starts` añade el sentido de vuelta en Hoya (tramo −20021, fracción 0,18). Conserva los conductores y salidas del horario, sin reasignar perfiles. Registra cada arranque tras al menos 0,8 s consecutivos en que ambos coches están completamente parados a menos de 3,5 m de separación. Empieza a contar cuando el líder inicia la marcha y termina en el primer paso en que el seguidor supera los 0,05 m/s. La unidad de `steps` es 1/30 de segundo. Si se pierde el seguimiento o el líder vuelve a detenerse antes, queda el valor nulo. Se mide el retardo conjunto de la situación, la decisión del conductor y el movimiento del coche. Los resultados dependen del itinerario y de los conductores que llegan a colocarse detrás del jugador.
 
 ## Apoyo de los paseantes de Hoya del Enamorado
 

@@ -26,6 +26,16 @@ Por longitud de ejes viales, el 21,13 % contiene una etiqueta numérica simple d
 
 ## Validación de la revisión
 
+### Cesiones en Escaleritas y reacción de los conductores en cola
+
+Web del 31 de diciembre de 2026 con `index-Booy4_wE`. Las descargas de Windows y macOS permanecen en la 0.5.0.
+
+- **GC-23.** Se corrigieron los dos contactos de la sección anterior. Los coches anticipan el ceda de la rotonda Fernando Giménez Navarro y la vuelta del peatón al bordillo en Escaleritas. En [24 salidas simuladas y dos travesías completas](docs/pruebas.md#tráfico-en-la-rotonda-y-peatones-de-la-avenida-de-escaleritas) no se detectaron solapes. La separación mínima de las dos parejas que antes chocaban fue de 5,35 m entre coches y 2,38 m ante el peatón.
+- **Alta con lluvia y tráfico alto.** En el M2 Max las [16 salidas a 1080p](docs/pruebas.md#alta-tras-anticipar-las-cesiones-en-escaleritas) alcanzaron al menos 93,92 FPS en cada ventana de un segundo. Hubo 498 intervalos por encima de 16,77 ms de 81.518 (0,61 %), cinco de ellos en los arranques de la GC-23. **Quedan tirones.** El máximo pasó de 26,3 a 35,3 ms en Hoya al atardecer. Los excesos aumentaron por la noche en Hoya y Felo en la primera serie y desaparecieron al repetir.
+- **Conductores.** El [ensayo en ambos sentidos de Hoya y en Felo](docs/pruebas.md#arranques-en-cola-de-los-cuatro-perfiles) registró 130 arranques de nueve conductores de los cuatro perfiles, incluidos dos decididos. No se detectaron contactos en las 72 pruebas.
+- **Verificación.** Compilación local y 1.178 pruebas de JavaScript y TypeScript superadas, además de cuatro de Python en el entorno del proyecto. Se incluyen las comprobaciones del nuevo registro de contactos y de la prioridad en la rotonda.
+- **Siguiente trabajo.** Investigar la cadencia con carga variable en Hoya, especialmente a los 25 s del recorrido al atardecer, y repetir trayectos más largos de noche. Comprobar el tiempo de respuesta con más conductores en ambos sentidos, las colas con guaguas y los cruces al salir de la rotonda. Continúan pendientes el detalle de las fachadas y aceras, la calibración de la conducción y las demás condiciones de entrega.
+
 ### Incorporaciones, colas e iluminación en Siete Palmas y Hoya
 
 Compilación web `index-Bb0zXjM3` del 31 de diciembre de 2026. Las aplicaciones de escritorio publicadas siguen en la 0.5.0.
