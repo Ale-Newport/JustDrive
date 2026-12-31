@@ -19,6 +19,19 @@ En 343,452 s se registraron **120 FPS de media y 117,81 en el peor segundo**. So
 
 La GC-23 en los dos sentidos, Felo en ambas condiciones y Hoya al atardecer cumplieron el presupuesto en esta tanda. En Hoya de noche hubo una regresión. El intervalo de 26,9 ms empezó a los 18,965 s y superó también el máximo de 26,3 ms de toda la serie anterior. En Hoya al atardecer se alcanzaron 16,5 ms a los 19,93 s, cerca del límite. **Sigue pendiente mantener todos los intervalos dentro del presupuesto de 60 FPS.**
 
+La [segunda serie con el mismo código](alta-56b.json) dio **116,19 FPS de media y 84,35 en el peor segundo**. Hubo 407 excesos en 39.945 intervalos (1,019 %), ninguno superior a 33,43 ms. Se mantuvieron los 1920 × 1080 y no hubo enlaces de programas en marcha. Los recorridos se ejecutaron en el siguiente orden, a diferencia de la primera serie.
+
+| Salida | Peor segundo FPS | Intervalos > 16,77 ms | Máximo |
+|---|---:|---:|---:|
+| Hoya al atardecer | 116,77 | 2 | 25,3 ms |
+| Felo de noche | 118,77 | 0 | 12,1 ms |
+| Felo al atardecer | 96,40 | 130 | 18,7 ms |
+| Hoya de noche | 84,35 | 275 | 26,6 ms |
+| Doctor Juan Díaz Rodríguez, primer inicio y repetición | 119,68 | 0 | 10,4 ms |
+| Escaleritas, primer inicio y repetición | 119,71 | 0 | 10,4 ms |
+
+La caída en Hoya de noche volvió a concentrarse en la primera mitad, con el peor segundo a partir de los 14,831 s y el pico a los 25,024 s. En Felo al atardecer el peor segundo empezó a los 35,193 s y el intervalo máximo a los 54,812 s. Frente a la confirmación de la web anterior, con el mismo orden, los excesos subieron de 3 a 407. En las dos series de esta versión hubo **408 excesos en 81.159 intervalos**, frente a 316 en 81.170 en la anterior. La corrección del reloj redujo los saltos de la simulación con intervalos regulares. El coste gráfico y la variación de los intervalos largos siguen pendientes.
+
 Como referencia de variabilidad, la serie de confirmación de `index-DLxBSIJp` empezó por Hoya al atardecer y terminó por la GC-23. Hubo tres excesos en 40.951 intervalos, frente a los 313 de la [serie original](alta-55.json) con el mismo código. Los tres se concentraron en Felo de noche entre los 60,02 y los 60,38 s, con un máximo de 22,9 ms. La media fue de 119,99 FPS y el peor segundo de 113,76 FPS. El orden, la temperatura y la carga del equipo pueden influir en estas cifras.
 
 Se completaron la compilación, 1.108 pruebas de Node, cuatro de Python y la verificación de las divisiones del aparcamiento con `geo/guillermo_bays.py --check`. Vite mantiene el aviso por el tamaño de los módulos. En Chrome se comprobaron 14 vistas de los [escaparates de Felo y 18 de la curva de Guillermo](palmas.md#paseo-exterior-de-guillermo-y-escaparates-de-felo-monzón) con cinco sesiones sin errores de página ni de consola.
