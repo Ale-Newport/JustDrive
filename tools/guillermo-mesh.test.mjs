@@ -52,15 +52,18 @@ test("Guillermo · los centros y los dos bordes de cada franja, el paseo y los d
     );
     assert.equal(samples.door, 45);
     assert.equal(samples.curve, 850);
+    assert.equal(samples.eastTyres, 40);
+    assert.equal(samples.bendTyres, 12);
+    assert.ok(samples.eastPaint > 2300 && samples.eastWalk > 250);
     assert.ok(thresholds[0] > 0.03 && thresholds[1] < 0.08);
     t.diagnostic(
       JSON.stringify({ quality, samples, errors, gaps: gaps.slice(0, 3) }),
     );
     assert.equal(gaps.length, 0);
     assert.equal(samples.aisles, 834);
-    assert.equal(samples.divider, 80);
+    assert.equal(samples.divider, 100);
     assert.equal(samples.link, 495);
     assert.equal(samples.aisleSurface, 798);
-    assert.ok(samples.stalls > 2600);
+    assert.ok(samples.stalls > 3300);
   }
 });

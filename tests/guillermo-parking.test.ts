@@ -8,6 +8,11 @@ import {
   linkLift,
   parkingStrokes,
   bayCars,
+  bendCars,
+  eastWalk,
+  eastCars,
+  eastDividers,
+  eastPaint,
   bayKerbs,
   bayPaint,
 } from "../core/guillermo-parking.ts";
@@ -499,8 +504,272 @@ test("Guillermo · un coche en marcha alcanza el segundo paso mientras la person
   assert.equal(count, 144);
 });
 
+// Enter on the preceding link, aiming the rear axle through the corner.
+// The driver sees the pedestrian on the first link and reacts with a delay.
+// No change of pose, tyre speed or steering angle after the start.
+test("Guillermo · frenada con volante desde las curvas de los dos pasillos", (t) => {
+  const reports = [];
+  const neighbours = [...bayCars, ...bendCars, ...eastCars];
+  for (const delay of [0.25, 0.78])
+    for (const second of parkingWalks) {
+      const first = parkingWalks.find((w) => w !== second)!;
+      const { axis } = second;
+      const inbound = net.point(axis.edge - 1, 1);
+      const approach = net.point(axis.edge, 0);
+      const observer = at(13, 0, first.axis);
+      const begin = frame(inbound, axis).u;
+      const turn = inbound.yaw - axis.yaw;
+      let count = 0,
+        line = Infinity,
+        people = Infinity,
+        parked = Infinity,
+        over = 0,
+        maxWheel = 0,
+        minWheel = Infinity,
+        slowest = Infinity;
+      for (const [index, spec] of cars.entries())
+        for (const wet of [false, true])
+          for (const offset of [-0.3, 0.3]) {
+            const u =
+              (-11.2 - begin + offset * Math.sin(turn)) / Math.cos(turn);
+            assert.ok(u < 0 && u >= -net.len(axis.edge - 1));
+            const car = vehicle(index, at(u, offset, inbound));
+            const sim = new SchoolCrossings();
+            car.v = 1.85;
+            car.gear = 1;
+            car.rpm = gearRPM(car, 1);
+            for (const tyre of car.tyres) tyre.omega = car.v / spec.wheel;
+            let active = false,
+              done = false,
+              reacted = 0,
+              margin = Infinity,
+              peak = 0;
+            for (let n = 0; n < 26 * 30; n++) {
+              const centre = bodyCenter(car, spec);
+              sim.tick(
+                n / 30,
+                observer,
+                active ? [{ ...centre, v: car.v }] : [],
+                [],
+              );
+              const person = sim.walkers.find((p) =>
+                parkingWalk(p.crossingNode ?? p.leg?.footway),
+              );
+              if (!person) continue;
+              if (person.leg?.footway && person.progress > 0.05) active = true;
+              if (!active) continue;
+              people = Math.min(
+                people,
+                hullDistance(
+                  person,
+                  { length: 0.52, width: 0.55 },
+                  centre,
+                  spec,
+                ),
+              );
+              for (const other of neighbours) {
+                if (
+                  Math.abs(other.x - car.x) > 9 ||
+                  Math.abs(other.z - car.z) > 9
+                )
+                  continue;
+                parked = Math.min(
+                  parked,
+                  hullDistance(centre, spec, other, cars[other.index]),
+                );
+              }
+              const yaw = centre.yaw - axis.yaw;
+              const nose =
+                frame(centre, axis).u +
+                spec.length * 0.5 * Math.cos(yaw) +
+                spec.width * 0.5 * Math.abs(Math.sin(yaw));
+              margin = Math.min(margin, axis.bar[2] - axis.bar[3] / 2 - nose);
+              if (person.crossingNode === second.node && person.walking) {
+                assert.ok(sim.reinaOccupied.has(second.node));
+                assert.ok(
+                  Math.abs(car.v) < 0.01,
+                  JSON.stringify({
+                    index,
+                    delay,
+                    offset,
+                    wet,
+                    v: car.v,
+                    station: frame(car, axis).u,
+                  }),
+                );
+              }
+              if (
+                person.crossingNode === second.node &&
+                person.progress === 1
+              ) {
+                done = true;
+                break;
+              }
+              for (let j = 0; j < 1 / (step * 30); j++) {
+                const station = frame(car, axis).u;
+                const edge = axis.edge - (station < begin ? 1 : 0);
+                const plane = net.contactPlane(car, edge, spec);
+                const rear = at(-spec.staticFront * spec.base, 0, car);
+                const ahead = frame(rear, inbound).u + 3.1;
+                const target = at(ahead, 0, ahead < 0 ? inbound : approach);
+                const d = frame(target, rear);
+                const steer = clamp(
+                  Math.atan2(2 * spec.base * d.q, d.u * d.u + d.q * d.q) /
+                    spec.steer,
+                  -1,
+                  1,
+                );
+                if (station >= -8.6) reacted += step;
+                const stop = reacted >= delay;
+                const drive = 1.6 * (1.9 - car.v) + plane.grade * 9.81;
+                if (!stop) slowest = Math.min(slowest, car.v);
+                advance(
+                  car,
+                  {
+                    gas: stop ? 0 : clamp(0.05 + drive / 3.5, 0, 0.4),
+                    brake: stop ? 0.57 : clamp(-drive / 6, 0, 1),
+                    steer,
+                    clutch: 0,
+                    hand: false,
+                  },
+                  plane,
+                  wet,
+                  true,
+                  false,
+                  undefined,
+                  wet ? 3 : 0,
+                );
+                peak = Math.max(peak, Math.abs(car.wheel));
+                const hit = sackCurb(car, net.way(edge)[0]);
+                assert.equal(
+                  hit,
+                  undefined,
+                  JSON.stringify({
+                    index,
+                    wet,
+                    offset,
+                    edge,
+                    delay,
+                    station,
+                    hit,
+                  }),
+                );
+              }
+            }
+            assert.ok(
+              done && reacted > delay,
+              JSON.stringify({ index, delay, wet, offset, done, reacted }),
+            );
+            minWheel = Math.min(peak, minWheel);
+            maxWheel = Math.max(peak, maxWheel);
+            if (margin < 0) over++;
+            line = Math.min(line, margin);
+            count++;
+          }
+      reports.push({
+        edge: axis.edge - 1,
+        delay,
+        count,
+        over,
+        line,
+        people,
+        parked,
+        minWheel,
+        maxWheel,
+        slowest,
+      });
+    }
+  t.diagnostic(JSON.stringify(reports));
+  for (const r of reports) {
+    assert.equal(r.count, 48);
+    assert.ok(
+      r.people > 3.5 && r.parked > 0.8 && r.minWheel > 0.1 && r.slowest > 1.5,
+    );
+    if (r.delay < 0.5) assert.ok(r.over === 0 && r.line > 0.8);
+    else assert.ok(r.over <= 4 && r.line > -0.05);
+  }
+});
+
+test("Guillermo · contacto del neumático en los separadores de las plazas bajo las palmeras", () => {
+  assert.equal(eastDividers.length, 20);
+  assert.equal(eastDividers.filter((p) => p.support >= 10).length, 13);
+  assert.equal(eastPaint.length, 40);
+  for (const p of eastDividers) {
+    const patch: Patch = { height: 0, material: "asphalt" };
+    const clean: Patch = { height: 0, material: "asphalt" };
+    pilarContact(at(2.6, 0, p), p.yaw, patch);
+    pilarContact(at(2.6, 0.24, p), p.yaw, clean);
+    assert.ok(Math.abs(patch.paintShare! - 0.11 / 0.196) < 0.001);
+    assert.equal(clean.paintShare, undefined);
+    assert.ok(patchGrip(patch, true) < patchGrip(clean, true));
+    assert.ok(patchGrip(patch, true) < patchGrip(patch, false));
+  }
+  assert.deepEqual(eastWalk.at(-1), eastWalk[0]);
+  for (const j of [9, 40, 75, 97]) {
+    const a = pilarPoint(...eastWalk[j]),
+      b = pilarPoint(...eastWalk[j + 1]);
+    const axis = {
+      x: (a.x + b.x) / 2,
+      z: (a.z + b.z) / 2,
+      yaw: Math.atan2(b.z - a.z, b.x - a.x),
+    };
+    for (const [index, spec] of cars.entries()) {
+      const car = vehicle(
+        index,
+        at(-(1 - spec.staticFront) * spec.base, spec.track / 2 + 0.03, axis),
+      );
+      const hit = sackCurb(car, net.way(56621)[0]);
+      assert.ok(hit && hit.depth > 0);
+      assert.ok(
+        hit.nz * Math.cos(axis.yaw) - hit.nx * Math.sin(axis.yaw) > 0.99,
+      );
+    }
+  }
+});
+
+test("Guillermo · el final de la fila central y la fila exterior dejan libres las dos curvas y la calle", (t) => {
+  assert.equal(eastCars.length, 10);
+  assert.equal(bendCars.length, 3);
+  const links = [
+    188698, 188699, 188700, 188701, 188702, 56618, 56619, 56620, 56621, 56622,
+    56623, 76367, 76368, 76369, 76370, 76371, 76372,
+  ];
+  let gap = Infinity,
+    lane = Infinity,
+    checks = 0;
+  for (const v of [...bendCars, ...eastCars]) {
+    assert.ok(pilarCars.includes(v));
+    for (const other of pilarCars)
+      if (other !== v)
+        gap = Math.min(
+          gap,
+          hullDistance(v, cars[v.index], other, cars[other.index]),
+        );
+    for (const i of links)
+      lane = Math.min(
+        lane,
+        hullDistance(v, cars[v.index], net.point(i, 0.5), {
+          length: net.len(i),
+          width: width(net.way(i)),
+        }),
+      );
+  }
+  for (const i of links) {
+    const n = Math.ceil(net.len(i) / 0.3);
+    for (let j = 0; j <= n; j++)
+      for (const [index] of cars.entries()) {
+        const car = vehicle(index, net.point(i, j / n));
+        const hit = sackCurb(car, net.way(i)[0]);
+        assert.equal(hit, undefined, JSON.stringify({ i, j, index, hit }));
+        checks++;
+      }
+  }
+  t.diagnostic(JSON.stringify({ gap, lane, checks }));
+  assert.ok(lane > 0.4 && gap > 0.6);
+});
+
 test("Guillermo · los coches respetan ambos pasillos y las dos caras de cada bordillo tienen contacto", (t) => {
-  assert.equal(bayPaint.length, 44);
+  assert.equal(bayPaint.length, 54);
   assert.equal(bayCars.length, 14);
   let gap = Infinity,
     lane = Infinity;

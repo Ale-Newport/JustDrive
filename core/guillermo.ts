@@ -90,7 +90,7 @@ export function accessSurface(
   z: number,
   base: number,
 ) {
-  if (x <= 46457 || x >= 46515 || z <= 10198 || z >= 10270) return base;
+  if (x <= 46457 || x >= 46515 || z <= 10198 || z >= 10282) return base;
   // At the outer aisle the alignment cuts through the row of cars.
   // Keep the 5 m DEM grade across both parking rows, including the
   // pedestrian link. Fade before the footway on the main street.
@@ -108,7 +108,27 @@ export function accessSurface(
     ease(x, 46486, 46481) *
     ease(z, 10207, 10213) *
     ease(z, 10232, 10225);
-  const parking = Math.max(south, north);
+  // Follow the curved heads of the east bays. At the two ends the road
+  // alignment crosses the dividers and otherwise lifts the paint and one
+  // wheel. Ease back to the main carriageway behind the raised pavement.
+  const eastOffset = x - 46497.2 + 0.0104 * (z - 10247) ** 2;
+  const eastRow =
+    ease(z, 10221, 10226) *
+    ease(z, 10282, 10275) *
+    ease(eastOffset, -6, -2) *
+    ease(eastOffset, 8.4, 5.9);
+  const bend =
+    ease(z, 10244, 10251) *
+    ease(z, 10282, 10273) *
+    ease(x, 46473, 46478) *
+    ease(x, 46497, 46492);
+  // Smooth the corner where the two different road profiles meet.
+  const island =
+    ease(along, -14, -8) *
+    ease(along, 4, 0) *
+    ease(across, 1, 3) *
+    ease(across, 9, 6.8);
+  const parking = Math.max(south, north, eastRow, bend, island);
   const dx = x - 46472.1,
     dz = z - 10199.8;
   const u = c * dx + s * dz,

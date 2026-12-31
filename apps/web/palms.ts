@@ -49,6 +49,11 @@ export const parkPalms = [
 const ramblasHeights = new Map(lasRamblas.trees.map(([node, h]) => [node, h]));
 export const ramblasTree = (node: number) => ramblasHeights.has(node);
 export function pilarPalm(id: number) {
+  // The PBF locates these three trunks on the outer parking pavement.
+  if (id >= 7395805632 && id <= 7395805634) {
+    const radius = [3.15, 2.77, 3.54][id - 7395805632];
+    return { radius, height: 3.18 + radius, ...palmShadow(radius) };
+  }
   // Maximum vegetation height in a 3 m disk in the first LiDAR coverage.
   // Palms seen in later flights may postdate those returns. Keep a visual
   // minimum for small or absent returns and allow for the crown above.

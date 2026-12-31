@@ -1,4 +1,5 @@
 import { parkPalms } from "../apps/web/palms.ts";
+import { cars } from "../core/vehicle.ts";
 import survey from "../core/guillermo-roof.json";
 import { corners, meshProbe } from "./check-hill.mjs";
 import { pilarPoint, pilarRamps } from "../core/pilar.ts";
@@ -8,6 +9,10 @@ import {
   bayKerbs,
   bayLip,
   bayPaint,
+  eastPaint,
+  eastWalk,
+  eastCars,
+  bendCars,
   parkingLink,
   parkingWalk,
   parkingLevel,
@@ -21,9 +26,9 @@ export function checkGuillermo(world, net) {
   const { check, samples, gaps, errors } = meshProbe(
     world,
     46436,
-    46506,
+    46512,
     10170,
-    10269,
+    10280,
     true,
   );
   // Three more tree wells are built by streets() from the PBF, outside
@@ -40,6 +45,7 @@ export function checkGuillermo(world, net) {
     ...paseoMarks,
     ...parkingStrokes,
     ...bayPaint,
+    ...eastPaint,
   ].entries()) {
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const n = Math.ceil(length / 0.13);
@@ -54,17 +60,42 @@ export function checkGuillermo(world, net) {
         hit(
           p,
           0.016,
-          j >= paseoMarks.length + parkingStrokes.length
-            ? "stalls"
-            : j >= paseoMarks.length
-              ? "aisles"
-              : j < 7
-                ? "bands"
-                : "lines",
+          j >= paseoMarks.length + parkingStrokes.length + bayPaint.length
+            ? "eastPaint"
+            : j >= paseoMarks.length + parkingStrokes.length
+              ? "stalls"
+              : j >= paseoMarks.length
+                ? "aisles"
+                : j < 7
+                  ? "bands"
+                  : "lines",
           0.006,
         );
       }
     }
+  }
+  for (const [i, [x, z]] of eastWalk.entries()) {
+    if (!i) continue;
+    const [u, v] = eastWalk[i - 1];
+    const axis = {
+      ...pilarPoint((x + u) / 2, (z + v) / 2),
+      yaw: Math.atan2(z - v, x - u),
+    };
+    hit(at(0, -0.09, axis), bayLip + 0.0045, "eastWalk", 0.012);
+  }
+  for (const car of [...eastCars, ...bendCars]) {
+    const spec = cars[car.index];
+    const edge = net.nearest(car, 14).edge;
+    for (const axle of [-1, 1])
+      for (const side of [-1, 1]) {
+        const p = at((axle * spec.base) / 2, (side * spec.track) / 2, car);
+        check(
+          p,
+          net.roadHeight(p, edge),
+          bendCars.includes(car) ? "bendTyres" : "eastTyres",
+          0.024,
+        );
+      }
   }
   // Probe the new curved pavement at two distances behind the kerb.
   // Leave the tapered landing to the dedicated check below.

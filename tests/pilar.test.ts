@@ -206,8 +206,8 @@ test("Diego hacia Guillermo · completa el giro con otro vehículo esperando en 
     assert.ok(Number.isFinite(margin) && margin > 1.7);
   }
 });
-test("Las cuarenta y seis carrocerías aparcadas quedan fuera de los bordillos modelados", () => {
-  assert.equal(pilarCars.length, 46);
+test("Las cincuenta y nueve carrocerías aparcadas quedan fuera de los bordillos modelados", () => {
+  assert.equal(pilarCars.length, 59);
   for (const a of pilarCars)
     for (const k of pilarKerbs) {
       const center = {

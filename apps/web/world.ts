@@ -3920,6 +3920,8 @@ export class World {
             }
           } else if (
             urban &&
+            // The palm walk meets the 2.1 m standard paving at station 24.
+            !(i === 76372 && sign > 0 && d < 24) &&
             !(upperWay(r[0]) && roundRadius(midPoint) < 43) &&
             (i === 56596 ||
               i === 20884 ||

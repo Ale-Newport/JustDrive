@@ -1,3 +1,4 @@
+import east from "./guillermo-bays.json";
 import survey from "./guillermo-parking.json";
 import { at, frame } from "./light-frame.ts";
 import { blend, ease } from "./profile.ts";
@@ -32,7 +33,7 @@ export const parkingWalks = survey.map((axis, i) => {
 const nodes = new Map(parkingWalks.map((w) => [w.node, w]));
 export const parkingWalk = (id?: number) =>
   id === undefined ? undefined : nodes.get(id);
-const local = (axis: Pose, u: number, q: number): Pair => {
+const local = (axis: Pose, u: number, q = 0): Pair => {
   const p = at(u, q, axis);
   return [p.x - 46365.48, p.z - 10128.6];
 };
@@ -182,6 +183,7 @@ export function parkingLevel(p: Point) {
 // obscure most dividers, so space those within each arc by interpolation.
 export const bayFloors: Pair[][] = [];
 export const bayCars: Parked[] = [];
+export const bendCars: Parked[] = [];
 export const bayPaint: Mark[] = [];
 // The back of each row separates moving vehicles on both sides.
 // Keep both faces and the short returned ends in the wheel solver.
@@ -196,37 +198,41 @@ function bays(
   a: number,
   b: number,
   slots: number[],
+  extension: number[] = [],
 ) {
   const origin = { x: 46450 + x, z: 10170 + z, yaw: a };
   const step = (b - a) / slots.length;
+  const count = slots.length + extension.length;
   const side = (i: number, d: number, q = 0) =>
     local({ ...origin, yaw: a + step * i }, r + d, q);
   const front: Pair[] = [],
     rear: Pair[] = [];
-  for (let j = 0; j <= 4 * slots.length; j++) {
+  for (let j = 0; j <= 4 * count; j++) {
     front.push(side(j / 4, radius));
     rear.push(side(j / 4, radius + bayKerbWidth));
   }
   bayKerbs.push([...front, ...rear.reverse(), front[0]]);
-  for (let i = 0; i <= slots.length; i++) {
+  for (let i = 0; i <= count; i++) {
     const tip = i === 0 && a > -1 ? 0.52 : 0;
     bayPaint.push(
       { a: side(i, tip), b: side(i, 4.92), width: 0.11 },
       { a: side(i, tip, -0.25), b: side(i, tip, 0.25), width: 0.11 },
     );
-    if (i === slots.length) break;
+    if (i === count) break;
     bayFloors.push([
       side(i, -1.98),
       side(i, 7.42),
       side(i + 1, 7.42),
       side(i + 1, -1.98),
     ]);
-    if (slots[i] < 0) continue;
+    const original = i < slots.length;
+    const index = original ? slots[i] : extension[i - slots.length];
+    if (index < 0) continue;
     const yaw = a + (i + 0.5) * step;
-    const p = at(r + 2.52, 0, { ...origin, yaw });
-    bayCars.push({
+    const p = at(r + (original ? 2.52 : 2.7), 0, { ...origin, yaw });
+    (original ? bayCars : bendCars).push({
       ...p,
-      index: slots[i],
+      index,
       yaw: yaw + (i % 3 === 0 ? Math.PI : 0),
     });
   }
@@ -239,5 +245,93 @@ function bays(
     local(inner.axis, inner.u + sign * 1.42, inner.right),
   ]);
 }
-bays(1.8, 78.5, 34.9, -0.57, 0.222, [-1, 3, 8, 2, -1, 1, 5, -1, 8, 2, 0]);
+bays(
+  1.8,
+  78.5,
+  34.9,
+  -0.57,
+  0.222,
+  [-1, 3, 8, 2, -1, 1, 5, -1, 8, 2, 0],
+  [8, 3, 2, -1, -1],
+);
 bays(4, 76.5, 33.2, -1.468, -0.79, [0, 3, -1, 1, 2, -1, 3, 8, -1]);
+
+// East row below the three mapped trees. The flight gives the divider
+// heads in metres east and south of (46450,10170). An occluded divider
+// keeps its fitted neighbour spacing. Depth and occupancy are estimates.
+export const eastDividers = east.map(([x, z, yaw, support]) => ({
+  x: 46450 + x,
+  z: 10170 + z,
+  yaw,
+  support,
+}));
+const endOfBay = 5.18;
+const eastLocal = (x: number, z: number): Pair => [x + 84.52, z + 41.4];
+export const eastPaint: Mark[] = [];
+export const eastCars: Parked[] = [];
+const occupancy = [
+  2, -1, 3, -1, 0, 8, -1, 2, -1, -1, 3, -1, -1, 8, -1, 2, 0, -1, 3,
+];
+for (const [i, p] of eastDividers.entries()) {
+  eastPaint.push(
+    { a: local(p, 0), b: local(p, 4.92), width: 0.11 },
+    { a: local(p, 0, -0.23), b: local(p, 0, 0.23), width: 0.11 },
+  );
+  if (i === 0) continue;
+  const prior = eastDividers[i - 1];
+  bayFloors.push([
+    local(prior, -1.92),
+    local(prior, 5.3),
+    local(p, 5.3),
+    local(p, -1.92),
+  ]);
+  const index = occupancy[i - 1];
+  if (index < 0) continue;
+  const a = at(2.6, 0, prior),
+    b = at(2.6, 0, p);
+  eastCars.push({
+    x: (a.x + b.x) / 2,
+    z: (a.z + b.z) / 2,
+    yaw: (p.yaw + prior.yaw) * 0.5 + (i % 3 === 0 ? 0 : Math.PI),
+    index,
+  });
+}
+// Return the pavement around the ends of the row. The western face is
+// the wheel stop. The eastern one follows the bend of Guillermo.
+const outline: Pair[] = [
+  ...eastDividers.map((p) => local(p, endOfBay)),
+  ...[
+    [45.87, 104.97],
+    [46.25, 105.31],
+    [47.463, 104.823],
+    [49.377, 105.688],
+    // Offset of the centreline at way 190433498, ending at the island.
+    [59.122, 84.114],
+    [60.885, 76.041],
+    [60.974, 69.871],
+    [59.215, 63.011],
+    [55.356, 57.397],
+    [50.585, 53.269],
+    [47.09, 50.85],
+    [42.62, 52.021],
+    [42.46, 53.35],
+    [43.8, 58.19],
+    [48.17, 56.56],
+  ].map(([x, z]) => eastLocal(x, z)),
+];
+export const eastWalk: Pair[] = [];
+for (let i = 0; i < outline.length; i++) {
+  const [x, z] = outline[i],
+    [u, v] = outline[(i + 1) % outline.length];
+  const n = Math.ceil(Math.hypot(u - x, v - z) / 0.42);
+  for (let j = 0; j < n; j++)
+    eastWalk.push([blend(x, u, j / n), blend(z, v, j / n)]);
+}
+eastWalk.push(eastWalk[0]);
+bayFloors.push([
+  eastLocal(39.1, 54.9),
+  eastLocal(42.5, 53.24),
+  eastLocal(43.5, 58.8),
+  eastLocal(42.25, 61.1),
+  eastLocal(39.1, 58.5),
+]);

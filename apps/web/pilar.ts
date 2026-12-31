@@ -31,6 +31,7 @@ import {
   bayFloors,
   bayKerbs,
   bayLip,
+  eastWalk,
   parkingWalks,
   parkingRamps,
   parkingDeck,
@@ -271,6 +272,7 @@ const cornerPaving = pave(reinaApron),
 const entrances = aisleEnds.map(pave);
 const deck = pave(pilarBoundary);
 const parkingPaving = bayFloors.map(pave);
+const eastPaving = pave(eastWalk.slice(0, -1));
 // Close the wedge between the two kerb ribbons behind the landing.
 // Keep the fill below the lowered lip and the two sloped shoulders.
 const outerRamp = parkingRamps[0];
@@ -549,6 +551,34 @@ export function pilarScene(
     }
   }
   for (const bay of parkingPaving) surface(bay, road, -0.006);
+  surface(eastPaving, 0xaaa79f, bayLip);
+  for (let i = 1; i < eastWalk.length; i++) {
+    const [x, z] = eastWalk[i - 1],
+      [u, v] = eastWalk[i];
+    if (!own((x + u) * 0.5, (z + v) * 0.5)) continue;
+    const tone = i % 3 === 0 ? 0xb7ac94 : 0xc9bea8;
+    b.quad(
+      pos(x, z, -0.06),
+      pos(u, v, -0.06),
+      pos(u, v, bayLip),
+      pos(x, z, bayLip),
+      0x897f71,
+    );
+    const scale = 0.184 / Math.hypot(u - x, v - z);
+    const dx = (v - z) * scale,
+      dz = (x - u) * scale;
+    // Sample the crossfall between the road shoulder and the footpath.
+    const cap = (a: number, c: number, t: number) =>
+      pos(a + dx * t, c + dz * t, bayLip + 0.009 * t);
+    for (const k of [0, 0.5])
+      b.quad(
+        cap(x, z, k),
+        cap(u, v, k),
+        cap(u, v, k + 0.5),
+        cap(x, z, k + 0.5),
+        tone,
+      );
+  }
   for (const loop of bayKerbs) {
     const n = loop.length - 1;
     for (let i = 0; i < n; i++) {

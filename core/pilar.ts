@@ -65,6 +65,10 @@ import {
   bayKerbWidth,
   bayLip,
   bayPaint,
+  eastPaint,
+  eastWalk,
+  eastCars,
+  bendCars,
   parkingStrokes,
   parkingRamps,
   parkingTrim,
@@ -96,7 +100,8 @@ export const pilarWay = (id: number) =>
   reinaWay(id) ||
   survey.ways.includes(id);
 export const nearPilar = (p: Point) =>
-  (p.x > 46312 && p.x < 46510 && p.z > 10081 && p.z < 10269) ||
+  (p.x > 46312 && p.x < 46515 && p.z > 10081 && p.z < 10269) ||
+  (p.x > 46485 && p.x < 46512 && p.z >= 10269 && p.z < 10280) ||
   (p.x > 46196 && p.x <= 46312 && Math.abs(p.z - 10078) < 60) ||
   (p.x > 46046 && p.x < 46209 && p.z > 10036 && p.z < 10312) ||
   (p.x > 45921 && p.x < 46129 && p.z > 10253 && p.z < 10472);
@@ -323,26 +328,30 @@ export function pilarSlab(
     ? reinaSlab(pilarLanding(x, z), depth)
     : westSlab(x, depth);
 }
-export const pilarKerbs = [...pilarRims, ...bayKerbs].flatMap((line, i) =>
-  line.slice(1).map(([X, Z], j) => {
-    const [x, z] = line[j],
-      length = Math.hypot(X - x, Z - z),
-      tx = (X - x) / length,
-      tz = (Z - z) / length;
-    return {
-      ...pilarPoint(x, z),
-      tx,
-      tz,
-      nx: -tz,
-      nz: tx,
-      length,
-      backLimit: i >= pilarRims.length ? bayKerbWidth / 2 : undefined,
-      height:
-        i >= pilarRims.length
-          ? bayLip
-          : pilarSlab((x + X) / 2, (z + Z) / 2, 0, parkingRim(i)),
-    };
-  }),
+export const pilarKerbs = [...pilarRims, ...bayKerbs, eastWalk].flatMap(
+  (line, i) =>
+    line.slice(1).map(([X, Z], j) => {
+      const [x, z] = line[j],
+        length = Math.hypot(X - x, Z - z),
+        tx = (X - x) / length,
+        tz = (Z - z) / length;
+      return {
+        ...pilarPoint(x, z),
+        tx,
+        tz,
+        nx: -tz,
+        nz: tx,
+        length,
+        backLimit:
+          i >= pilarRims.length && line !== eastWalk
+            ? bayKerbWidth / 2
+            : undefined,
+        height:
+          i >= pilarRims.length
+            ? bayLip
+            : pilarSlab((x + X) / 2, (z + Z) / 2, 0, parkingRim(i)),
+      };
+    }),
 );
 // The crossing centres are surveyed separately from the edges. Project
 // each local kerb line into the crossing frame instead of assuming that
@@ -556,6 +565,7 @@ export const pilarMarks: (Mark & { yellow?: boolean })[] = [
   ...paseoMarks,
   ...parkingStrokes,
   ...bayPaint,
+  ...eastPaint,
   ...westPaint,
   ...radaPaint,
   ...reinaPaint,
@@ -869,3 +879,4 @@ for (const [x, z, a, index] of [
 ]) {
   pilarCars.push({ ...pilarPoint(x, z), yaw: a, index });
 }
+pilarCars.push(...eastCars, ...bendCars);

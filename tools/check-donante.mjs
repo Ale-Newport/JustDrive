@@ -14,9 +14,9 @@ export function checkDonante(world, net) {
   const { check, samples, errors, gaps } = meshProbe(
     world,
     46264,
-    46485,
+    46506,
     10103,
-    10245,
+    10278,
     true,
   );
   const worst = {},
