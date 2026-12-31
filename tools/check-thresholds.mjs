@@ -1,7 +1,7 @@
 import { frame } from "../core/light-frame.ts";
 import { acaciaAxis } from "../core/acacia.ts";
 import { homeSite } from "../core/home.ts";
-import { meshProbe } from "./check-hill.mjs";
+import { corners, meshProbe } from "./check-hill.mjs";
 
 // Work from the actual door geometry and the loaded ground batches.
 // The visual threshold must not contribute to its own support height.
@@ -19,9 +19,9 @@ export function checkThresholds(world, hoya) {
   for (const sector of world.sectors.values())
     // Only the geometry in the street camera, never its mirror proxy.
     sector.traverseVisible((o) => {
-      const pane = o.geometry?.getAttribute("pane");
+      const pane = corners(o.geometry, "pane");
       if (!pane) return;
-      const pos = o.geometry.getAttribute("position");
+      const pos = corners(o.geometry, "position");
       for (let i = 0; i < pane.count; i += 3) {
         if (
           pane.getZ(i) >= -0.005 ||

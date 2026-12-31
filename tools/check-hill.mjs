@@ -26,6 +26,20 @@ import {
 import { northWalk } from "../core/norte-frame.ts";
 import { at } from "../core/light-frame.ts";
 
+// The corner numbers of Batch refer to the triangle stream. Recover
+// its order without expanding a copy of every packed facade in the view.
+export function corners(g, name) {
+  const values = g?.getAttribute(name);
+  if (!values || !g.index) return values;
+  const ids = g.index.array;
+  return {
+    count: ids.length,
+    getX: (i) => values.getX(ids[i]),
+    getY: (i) => values.getY(ids[i]),
+    getZ: (i) => values.getZ(ids[i]),
+  };
+}
+
 // Intersect the actual sector geometry in world coordinates before
 // the camera offset. Bin triangles to keep the sweep cheap on WebGL.
 export function meshProbe(world, west, east, north, south, groundOnly = false) {
@@ -34,8 +48,14 @@ export function meshProbe(world, west, east, north, south, groundOnly = false) {
     sector.traverse((o) => {
       if (groundOnly && o.name !== "street-ground" && o.name !== "mall-ground")
         return;
-      const p = o.geometry?.getAttribute("position");
-      if (!p || o.geometry.index || o.isInstancedMesh) return;
+      if (o.isInstancedMesh || !o.geometry) return;
+      if (
+        o.geometry.index &&
+        !o.material.customProgramCacheKey?.().startsWith("facade-")
+      )
+        return;
+      const p = corners(o.geometry, "position");
+      if (!p) return;
       for (let i = 0; i < p.count; i += 3) {
         const a = p.getX(i),
           b = p.getZ(i);
