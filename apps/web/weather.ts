@@ -119,13 +119,15 @@ export const droplets = `
     q.x*=1.+clamp(q.y*3.,-.16,.6)*(.25+.68*pull);
     float d2=dot(q,q);
     float edge=clamp(.53*max(pixel.x,pixel.y),.008,.12);
-    if(d2>(radius+edge)*(radius+edge)){
-      if(scale>37.||size<.36||life<.32)return vec4(0.);
+    // Scale is constant per layer. Fine spray never needs a satellite.
+    // Mask its overlap with the moving bead without divergent early exits.
+    vec4 residue=vec4(0.);
+    if(scale<37.){
       float wet=smoothstep(.03,.20,travel)*smoothstep(.36,.6,size)*(1.-smoothstep(.83,1.,life));
       float small=(.022+.03*rnd.y)*wet;
       float dotSize=1.-smoothstep(small-edge,small+edge,length(pinned));
       vec2 bead=pinned/max(.024,small);
-      return vec4(bead*.34,.08+.29*max(-bead.y,0.),.72)*(dotSize*wet);
+      residue=vec4(bead*.34,.08+.29*max(-bead.y,0.),.72)*(dotSize*wet*step(radius+edge,sqrt(d2)));
     }
     float alpha=(1.-smoothstep(radius-edge,radius+edge,sqrt(d2)))*smoothstep(0.,.034,radius);
     vec2 n=q/max(.032,radius);
@@ -133,7 +135,7 @@ export const droplets = `
     vec2 h=n-vec2(-.37+.41*seed-.09*drift,.54-.29*rnd.y);
     float glint=1.-smoothstep(.002,.105,dot(h,h));
     float lip=smoothstep(.34,.88,dot(n,n))*clamp(.11-.73*n.y+.37*n.x*(seed-.5),0.,1.);
-    return vec4(n*(.38+.62*rnd.z),.01+glint*(.32+.54*rnd.x)+lip*(.29+.22*seed),1.)*alpha;
+    return residue+vec4(n*(.38+.62*rnd.z),.01+glint*(.32+.54*rnd.x)+lip*(.29+.22*seed),1.)*alpha;
   }
   // Sparse sliding drops occupy longer cells. A narrow thread remains
   // pinned behind the moving head and recedes from the top as it drains.
