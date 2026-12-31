@@ -29,13 +29,13 @@ export function allocations(head) {
   };
 }
 
-export function mainThread(events, markMs) {
+function mainTimeline(events, markMs) {
   const marker = events.find((e) => e.name === markName);
   assert.ok(
     marker && Number.isFinite(markMs),
     "Falta el origen de la traza de memoria",
   );
-  const timeline = events
+  return events
     .filter(
       (e) =>
         e.pid === marker.pid && e.tid === marker.tid && e.name !== markName,
@@ -45,6 +45,13 @@ export function mainThread(events, markMs) {
       durationMs: e.dur / 1000,
       type: e.name,
     }));
+}
+
+export function mainThread(events, markMs) {
+  return summarize(mainTimeline(events, markMs));
+}
+
+function summarize(timeline) {
   const summary = {};
   for (const type of ["MinorGC", "MajorGC", "FunctionCall"]) {
     const spans = timeline
@@ -55,7 +62,53 @@ export function mainThread(events, markMs) {
   return summary;
 }
 
-export async function routeMemory(page, launch, crawl) {
+// Match only complete display intervals inside the sampling window.
+// The first timestamp and the sector changes use the page time origin.
+// GC may run inside a FunctionCall. Intersect each category separately
+// and merge nested calls before reporting their time in an interval.
+export function memoryFrames(times, changes, { startMs, endMs, timeline }) {
+  assert.ok(times.length > 1 && endMs > startMs);
+  const fields = ["FunctionCall", "MinorGC", "MajorGC"];
+  const ms = (value) => +value.toFixed(3);
+  const duration = fields.map((type) => {
+    const spans = [];
+    for (const e of timeline
+      .filter((e) => e.type === type)
+      .sort((a, b) => a.ms - b.ms)) {
+      const until = e.ms + e.durationMs;
+      const last = spans.at(-1);
+      if (last && e.ms <= last.until) last.until = Math.max(last.until, until);
+      else spans.push({ from: e.ms, until });
+    }
+    let i = 0;
+    return (a, b) => {
+      while (i < spans.length && spans[i].until <= a) i++;
+      let total = 0;
+      for (let j = i; j < spans.length && spans[j].from < b; j++) {
+        total += Math.min(b, spans[j].until) - Math.max(a, spans[j].from);
+      }
+      return ms(total);
+    };
+  });
+  const rows = [];
+  let cellIndex = -1;
+  for (let i = 1; i < times.length; i++) {
+    const a = times[i - 1] - times[0],
+      b = times[i] - times[0];
+    if (a < startMs || b > endMs || b <= a) continue;
+    while (
+      cellIndex + 1 < changes.length &&
+      changes[cellIndex + 1].at <= times[i - 1]
+    )
+      cellIndex++;
+    const cell = changes[cellIndex]?.cell ?? null;
+    rows.push([ms(a), ms(b - a), cell, ...duration.map((fn) => fn(a, b))]);
+  }
+  assert.ok(rows.length > 0, "Sin intervalos completos dentro del muestreo");
+  return { columns: ["startMs", "intervalMs", "cell", ...fields], rows };
+}
+
+export async function routeMemory(page, launch, crawl, through = false) {
   const client = await page.context().newCDPSession(page);
   const events = [];
   const complete = new Promise((resolve) =>
@@ -71,7 +124,7 @@ export async function routeMemory(page, launch, crawl) {
     }
   });
   try {
-    await wait(crawl ? 44500 : 7500);
+    await wait(through ? 250 : crawl ? 44500 : 7500);
     await client.send("Tracing.start", {
       categories:
         "-*,devtools.timeline,blink.user_timing,v8,disabled-by-default-v8.gc,toplevel",
@@ -86,7 +139,12 @@ export async function routeMemory(page, launch, crawl) {
       (name) => performance.mark(name).startTime - window.routeStart(),
       markName,
     );
-    await wait(crawl ? 11500 : 7300);
+    if (through)
+      await page.waitForFunction(() => window.corridor.done, undefined, {
+        polling: 100,
+        timeout: 95000,
+      });
+    else await wait(crawl ? 11500 : 7300);
     const endMs = await page.evaluate(
       () => performance.now() - window.routeStart(),
     );
@@ -102,13 +160,16 @@ export async function routeMemory(page, launch, crawl) {
       ),
     ]);
     const { profile } = await client.send("HeapProfiler.stopSampling");
+    const timeline = mainTimeline(events, startMs);
     const memoryTrace = {
       startMs,
       endMs,
       allocations: allocations(profile.head),
-      events: mainThread(events, startMs),
+      events: summarize(timeline),
     };
     console.log(JSON.stringify({ launch, memoryTrace }));
+    return (times, changes) =>
+      memoryFrames(times, changes, { startMs, endMs, timeline });
   } finally {
     await client.detach();
   }

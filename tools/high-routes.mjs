@@ -84,7 +84,12 @@ export function readLaunches(log, [start, flags], { windows = false } = {}) {
   assert.ok(
     !rows.some(
       (r) =>
-        r.varied || r.passes || r.displays || r.memoryTrace || r.separation,
+        r.varied ||
+        r.passes ||
+        r.displays ||
+        r.memoryTrace ||
+        r.memoryFrames ||
+        r.separation,
     ),
     "Traza de diagnóstico",
   );

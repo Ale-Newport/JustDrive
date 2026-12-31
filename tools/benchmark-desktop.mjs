@@ -29,8 +29,14 @@ const traceGPU = process.argv.includes("--trace-gpu");
 const through = process.argv.includes("--through");
 const shortWindow = process.argv.includes("--reported-4gb");
 if (shortWindow) assert.ok(through && !process.argv.includes("--low"));
+// The corridor controller needs the temporary build. Run memory sampling
+// without per-pass or GPU instrumentation, including on the long route.
+const memoryStudy = process.argv.includes("--trace-memory");
 const tracePasses =
-  through || traceGPU || traceClock || process.argv.includes("--trace-passes");
+  (through && !memoryStudy) ||
+  traceGPU ||
+  traceClock ||
+  process.argv.includes("--trace-passes");
 const vary = process.argv.includes("--vary-programs");
 const traceDisplays = process.argv.includes("--trace-displays");
 if (traceDisplays)
@@ -39,6 +45,7 @@ if (traceDisplays)
     "Usa --trace-displays con --crawl o --sunset en Alta",
   );
 const traceFrames =
+  through ||
   vary ||
   minute ||
   crawl ||
@@ -84,7 +91,6 @@ const feria = process.argv.includes("--feria");
 const short = oval || feria || school || avenue || mall || junction;
 const moving =
   tunnel || arena || short || slope || process.argv.includes("--moving");
-const memoryStudy = process.argv.includes("--trace-memory");
 if (memoryStudy)
   assert.ok(
     traceFrames &&
@@ -178,7 +184,7 @@ const directory = study
     )
   : menuStudy
     ? await (await import("./scene-study.mjs")).studyBuild("menu")
-    : tracePasses
+    : tracePasses || through
       ? await (
           await import("./scene-study.mjs")
         ).studyBuild(through ? "corridor" : "scene")
@@ -756,9 +762,9 @@ for (const launch of study
         );
       }
     };
-    await Promise.all([
+    const [, recordMemory] = await Promise.all([
       record(),
-      routeMemory?.(page, launch, crawl),
+      routeMemory?.(page, launch, crawl, through),
       meetingName &&
         passMeeting(page).finally(() => {
           passing = false;
@@ -781,6 +787,13 @@ for (const launch of study
       const { times, sizes } = await page.evaluate(() => window.routeTrace());
       const continuous = measureFrames(times, sizes);
       console.log(JSON.stringify({ launch, continuous }));
+      if (recordMemory) {
+        const changes = through
+          ? await page.evaluate(() => window.corridor.changes)
+          : [];
+        const memoryFrames = recordMemory(times, changes);
+        console.log(JSON.stringify({ launch, memoryFrames }));
+      }
       if (traceDisplays) {
         const { displaySummary } = await import("./display-uploads.mjs");
         const records = await page.evaluate(() => window.endDisplayTrace());

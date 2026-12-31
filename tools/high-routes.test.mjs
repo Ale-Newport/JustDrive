@@ -141,6 +141,7 @@ test("La serie normal excluye trazas internas, fuentes modificadas y salidas con
     { passes: {} },
     { displays: {} },
     { memoryTrace: {} },
+    { memoryFrames: {} },
     { separation: {} },
     { varied: { vertex: 69 } },
   ])

@@ -1,6 +1,53 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { allocations, mainThread } from "./route-memory.mjs";
+import { allocations, mainThread, memoryFrames } from "./route-memory.mjs";
+
+test("Memoria · cruza intervalos de pantalla, llamadas anidadas y pausas repartidas entre sectores", () => {
+  const changes = [
+    { at: 995, cell: "290_73" },
+    { at: 1016, cell: "290_72" },
+    { at: 1038, cell: "290_71" },
+  ];
+  const trace = {
+    startMs: 4,
+    endMs: 44,
+    timeline: [
+      { ms: 19, durationMs: 3, type: "MinorGC" },
+      { ms: 7, durationMs: 15, type: "FunctionCall" },
+      { ms: 12, durationMs: 4, type: "FunctionCall" },
+      { ms: 21, durationMs: 11, type: "FunctionCall" },
+      { ms: 25, durationMs: 3, type: "MajorGC" },
+      { ms: 34, durationMs: 1.101, type: "FunctionCall" },
+    ],
+  };
+  const times = [1000, 1010, 1020, 1030, 1040, 1050];
+  const table = memoryFrames(times, changes, trace);
+  assert.deepEqual(table.columns, [
+    "startMs",
+    "intervalMs",
+    "cell",
+    "FunctionCall",
+    "MinorGC",
+    "MajorGC",
+  ]);
+  assert.deepEqual(table.rows, [
+    [10, 10, "290_73", 10, 1, 0],
+    [20, 10, "290_72", 10, 2, 3],
+    [30, 10, "290_72", 3.101, 0, 0],
+  ]);
+  assert.deepEqual(memoryFrames(times, [], trace).rows[1], [
+    20,
+    10,
+    null,
+    10,
+    2,
+    3,
+  ]);
+  assert.throws(
+    () => memoryFrames(times, [], { ...trace, endMs: 9 }),
+    /intervalos completos/,
+  );
+});
 
 test("Memoria · una llamada anidada no duplica las asignaciones del tráfico lejano", () => {
   const frame = (functionName, selfSize = 10, ...children) => ({

@@ -83,6 +83,7 @@ export function followCorridor(south) {
     if (lastCell !== cell) {
       lastCell = cell;
       path.changes.push({
+        at: performance.now(),
         cell,
         time: Math.round(performance.now() - started),
         z: lastZ,
