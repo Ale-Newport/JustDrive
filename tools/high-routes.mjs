@@ -47,7 +47,33 @@ function memoryPeaks(samples) {
   return Object.keys(values).length ? values : undefined;
 }
 
-export function readLaunches(log, [start, flags]) {
+// The continuous frame counter also sees gaps between samples. These
+// windows only pair frame times within a sample with Electron's memory
+// reading at its end. Never infer the instant of a GC or a missed frame.
+function memoryWindows(samples) {
+  return samples.map((row) => {
+    const { sample, kmh, intervals, p99, max, heapBytes } = row;
+    assert.ok(Number.isInteger(intervals) && intervals > 1, "Intervalos");
+    assert.ok(
+      Number.isFinite(p99) && p99 > 0 && Number.isFinite(max) && max >= p99,
+      "Duración de imagen",
+    );
+    const sizes = memoryPeaks([row]);
+    return {
+      sample,
+      kmh,
+      intervals,
+      p99Ms: p99,
+      maxMs: max,
+      browserKiB: sizes?.Browser?.kiB,
+      tabKiB: sizes?.Tab?.kiB,
+      gpuKiB: sizes?.GPU?.kiB,
+      heapBytes: heapBytes ?? undefined,
+    };
+  });
+}
+
+export function readLaunches(log, [start, flags], { windows = false } = {}) {
   const tunnel = flags.includes("--gc23");
   const sunset = flags.includes("--sunset");
   const street = tunnel ? "GC-23" : start;
@@ -127,6 +153,7 @@ export function readLaunches(log, [start, flags]) {
       distance,
       sampleSpeeds: samples.map((r) => r.kmh),
       memoryPeaks: memoryPeaks(samples),
+      ...(windows ? { memoryWindows: memoryWindows(samples) } : {}),
       ...(sunset ? { dippedAtSample: one("dippedAtSample") } : {}),
       braking: one("braking"),
       continuous,
@@ -165,7 +192,10 @@ if (
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
   const strict = process.argv.includes("--strict");
-  const files = process.argv.slice(2).filter((s) => s !== "--strict");
+  const windows = process.argv.slice(2).includes("--windows");
+  const files = process.argv
+    .slice(2)
+    .filter((s) => s !== "--strict" && s !== "--windows");
   assert.ok(
     !files.length || files.length === routes.length,
     "Indica los seis registros en orden o ninguno",
@@ -201,7 +231,7 @@ if (
       1,
       "Se mezclaron registros de equipos distintos",
     );
-    return readLaunches(log, route);
+    return readLaunches(log, route, { windows });
   });
   const result = summary(runs);
   const source = files.length

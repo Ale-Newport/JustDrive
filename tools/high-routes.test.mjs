@@ -93,6 +93,48 @@ test("La memoria conserva máximos de cada proceso por salida sin mezclar perfil
   assert.throws(() => readLaunches(log(rows), routes[0]));
 });
 
+test("Las ventanas asocian el intervalo a la memoria de la misma muestra y respetan las ausencias", () => {
+  const rows = [...pass("new"), ...pass("reuse")];
+  for (const row of rows)
+    if (row.sample !== undefined)
+      Object.assign(row, { intervals: 192, p99: 10.1, max: 10.4 });
+  Object.assign(rows[1], {
+    workingSetKiB: [
+      ["Tab", 130],
+      ["GPU", 66],
+      ["Tab", 59],
+    ],
+    max: 17.4,
+    heapBytes: 150,
+  });
+  rows[2].workingSetKiB = [["Tab", 250]];
+  const options = { windows: true };
+  const normal = readLaunches(log(rows), routes[0]);
+  const detailed = readLaunches(log(rows), routes[0], options);
+  assert.deepEqual(summary(detailed), summary(normal));
+  assert.equal("memoryWindows" in normal[0], false);
+  assert.deepEqual(JSON.parse(JSON.stringify(detailed[0].memoryWindows[0])), {
+    sample: 0,
+    kmh: 31,
+    intervals: 192,
+    p99Ms: 10.1,
+    maxMs: 17.4,
+    tabKiB: 189,
+    gpuKiB: 66,
+    heapBytes: 150,
+  });
+  assert.equal(detailed[0].memoryWindows[1].gpuKiB, undefined);
+  assert.equal(detailed[1].memoryWindows[0].tabKiB, undefined);
+  rows[1].max = 9;
+  assert.throws(() => readLaunches(log(rows), routes[0], options), /Duración/);
+  rows[1].max = 18;
+  rows[1].intervals = 0;
+  assert.throws(
+    () => readLaunches(log(rows), routes[0], options),
+    /Intervalos/,
+  );
+});
+
 test("La serie normal excluye trazas internas, fuentes modificadas y salidas con otros ajustes", () => {
   const rows = [...pass("new"), ...pass("reuse")];
   for (const record of [
