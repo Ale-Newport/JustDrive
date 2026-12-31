@@ -11,6 +11,7 @@ import {
   curtain,
   entrance,
   shopDoors,
+  shopSill,
   entranceMat,
 } from "../apps/web/mall.ts";
 import {
@@ -123,6 +124,60 @@ test("Felo · la acera llega hasta las puertas, alineadas con los pasillos y lib
   assert.deepEqual(totals, [8, 5]);
   assert.ok(sign);
   t.diagnostic(JSON.stringify({ totals, rays }));
+});
+
+test("Felo · la protección del vidrio sigue la rasante y deja libres las trece entradas", (t) => {
+  let passages = 0,
+    pieces = 0,
+    sloped = 0;
+  for (const [index, plot] of plan.plots.entries()) {
+    const south = index === 1;
+    const ground = south
+      ? net.height(45195.9, 12144.8)
+      : net.height(45255.1, 11999);
+    const low = ground - (south ? 6 : 3.1),
+      high = ground + (south ? plot.height - 11.7 : 4.86);
+    for (const wall of shell(new Batch(), plot.outline, 130, 180, 0, 0)) {
+      const { w, nx, nz, dx, dz, f } = wall;
+      if (south ? w < 1.6 || nx <= 0.62 : w <= 2.7 || nx <= 0.25) continue;
+      const doors = shopDoors(wall, net, low, high, south);
+      passages += doors.length;
+      const n = Math.max(1, Math.round(w / 2.16));
+      for (let j = 0; j < n; j++) {
+        const a = (w * j) / n,
+          d = (w * (j + 1)) / n;
+        const door = doors.find((q) => q.u + 1.07 > a && q.u - 1.07 < d);
+        if (!onShopWalk(south, wall.i) || (south && !door && j % 10 > 6))
+          continue;
+        const b = new Batch();
+        shopSill(b, f, net, a, d, door?.u);
+        const [X, , Z] = f(0, 0, 0);
+        for (let i = 0; i < b.xyz.length; i += 3) {
+          const x = b.xyz[i] - X,
+            z = b.xyz[i + 2] - Z,
+            u = x * dx + z * dz;
+          assert.ok(!door || Math.abs(u - door.u) >= 1.07 - 1e-8);
+          assert.ok(x * nx + z * nz <= 0.165001);
+        }
+        for (let i = 0; i < b.xyz.length; i += 18 * 7) {
+          pieces++;
+          const y = b.xyz[i + 1],
+            Y = b.xyz[i + 4];
+          if (Math.abs(y - Y) > 0.01) sloped++;
+          for (const j of [i, i + 3]) {
+            const u = (b.xyz[j] - X) * dx + (b.xyz[j + 2] - Z) * dz;
+            const [x, , z] = f(u, 0, 0.154);
+            assert.ok(
+              Math.abs(b.xyz[j + 1] - (net.height(x, z) - 0.01)) < 1e-7,
+            );
+          }
+        }
+      }
+    }
+  }
+  assert.equal(passages, 13);
+  assert.ok(sloped > 0);
+  t.diagnostic(JSON.stringify({ passages, pieces, sloped }));
 });
 
 test("Felo · la cota interior de cada local es continua hasta la siguiente partición y coincide con su puerta", (t) => {

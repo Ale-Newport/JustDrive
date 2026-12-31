@@ -593,6 +593,68 @@ function shopDoor(b: Batch, f: Line, u: number, floor: number) {
   strip(-0.011, 0.011, 0, 2.24, 0.119, 0x172b32);
 }
 
+// The glass floor stays level within each shop. Its exterior apron
+// follows the sloping footway instead, and stops at both door jambs.
+export function shopSill(
+  b: Batch,
+  f: Line,
+  net: Network,
+  u: number,
+  end: number,
+  door?: number,
+) {
+  function panel(a: number, d: number) {
+    if (d - a < 0.036) return;
+    const edge = (x: number) => {
+      const [X, , Z] = f(x, 0, 0.154);
+      return net.height(X, Z) + 0.14;
+    };
+    const left = edge(a),
+      right = edge(d);
+    const line = (h: number, z: number): [V, V] => [
+      f(a, left + h, z),
+      f(d, right + h, z),
+    ];
+    const strip = (
+      h: number,
+      z: number,
+      H: number,
+      Z: number,
+      c: number,
+      lo = 1,
+      hi = 1,
+    ) => {
+      const [l, r] = line(h, z),
+        [L, R] = line(H, Z);
+      b.reveal(l, r, R, L, c, lo, hi);
+    };
+    // Dark stone toe, brushed metal drip, sloped return and glazing bead.
+    strip(-0.15, 0.146, 0.116, 0.146, 0x897e70, 0.32, 0.86);
+    strip(0.116, 0.146, 0.131, 0.165, 0x504a42);
+    strip(0.131, 0.165, 0.158, 0.165, 0x9ca5a1);
+    strip(0.158, 0.165, 0.17, 0.086, 0xc0c6bc, 1, 0.65);
+    strip(0.17, 0.086, 0.192, 0.086, 0x303935);
+    for (const [x, y] of [
+      [a, left],
+      [d, right],
+    ])
+      b.quad(
+        f(x, y - 0.15, 0.071),
+        f(x, y - 0.15, 0.146),
+        f(x, y + 0.158, 0.165),
+        f(x, y + 0.17, 0.071),
+        0x554f48,
+      );
+  }
+  const a = u + 0.043,
+    d = end - 0.043;
+  if (door === undefined) panel(a, d);
+  else {
+    panel(a, Math.min(d, door - 1.07));
+    panel(Math.max(a, door + 1.07), d);
+  }
+}
+
 export function curtain(
   b: Batch,
   wall: ReturnType<typeof shell>[number],
@@ -697,6 +759,8 @@ export function curtain(
         display(u, cut, id);
         display(cut, end, id + 1);
       } else display(u, end, grid.room((u + end) / 2));
+      if (detail && net && onShopWalk(south, wall.i))
+        shopSill(b, f, net, u, end, door?.u);
     }
     if (detail) {
       const start = doors.find((d) => Math.abs(u - d.u) < 1.17);
