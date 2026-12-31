@@ -1116,6 +1116,18 @@ Se ha prolongado la acera interior junto a los tramos 188703 y 188704. Sus cuatr
 
 Los [ensayos de paso y apoyo](pruebas.md#peatón-y-rebajes-en-los-pasillos-de-guillermo) comprueban la marcha en los dos sentidos y la altura del pavimento. El desnivel de 1,68 m entre las dos posiciones de espera proviene del terreno del simulador. La ortofoto no permite confirmar la pendiente ni la presencia de escalones.
 
+### Portales y ventanas bajas de Guillermo
+
+En la fachada curva junto al aparcamiento de Guillermo Santana Rivero, los tres portales tienen jambas con seis hiladas, dintel, rejilla sobre la puerta, tiras antideslizantes y una luminaria dentro del hueco. La luz sigue el encendido del alumbrado. Las dieciocho ventanas bajas llevan una protección con dos travesaños, barrotes y cuatro anclajes. [Detalle del portal](media/guillermo-portal-59.jpg) y [vista desde las plazas con lluvia nocturna](media/guillermo-luces-59.jpg).
+
+Se conserva el retranqueo de 36 cm y la distribución de los huecos en las dos distancias de dibujo. La huella y las tres cubiertas sirven de referencia para colocar los accesos. La rejería, las piezas de piedra y los apliques son aproximaciones sin alzado de campo. Se mantienen los límites de contacto anteriores.
+
+### Soportes de las marquesinas comerciales de Pintor Felo
+
+Los 47 pilares de las galerías se ven desde la acera y la calzada. En la vista cercana, el perfil tiene esquinas plegadas y una junta vertical. Una tapa de registro con cuatro tornillos y ranuras mira al paseo. Cuatro pernos hexagonales apoyan cada pie sobre su placa. [Detalle de día](media/felo-pilares-59.jpg) y [el mismo tramo de noche con lluvia](media/felo-pilares-noche-59.jpg).
+
+La posición de cada pilar y la sección de contacto de 36 × 36 cm coinciden en ambas calidades. Se comprobaron los apoyos y las colisiones de las doce carrocerías en las 47 posiciones del modelo. Los remates son ilustrativos. No hay un inventario independiente de la tornillería ni de las secciones reales.
+
 ### Acera interior de la curva de Guillermo
 
 En Hoya del Enamorado, la acera entre la curva de Guillermo Santana Rivero y las plazas de aparcamiento tenía una cuadrícula recta que cortaba el bordillo en diagonal. Las juntas de la primera hilada siguen ahora los 62,69 m del borde interior y giran con él. Las transversales parten perpendiculares al borde. La última dirección continúa alrededor de los dos extremos, sin comprimir las losas contra la última sección.

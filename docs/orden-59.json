@@ -1,0 +1,307 @@
+{
+  "runtime": "f58a744",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "night": true,
+  "rainMm": 3,
+  "rejected": true,
+  "method": "Agrupación global de materiales Lambert por clave de programa en lugar del orden por identificador. Se descarta por las diferencias entre imágenes y los aumentos de tiempo de GPU.",
+  "runs": [
+    {
+      "view": "southDoors",
+      "unique": 12,
+      "materials": 179,
+      "original": {
+        "useProgram": 126,
+        "uniform3f": 42,
+        "uniform1f": 12,
+        "drawElements": 113,
+        "drawArrays": 93
+      },
+      "sorted": {
+        "useProgram": 110,
+        "uniform3f": 42,
+        "uniform1f": 12,
+        "drawElements": 113,
+        "drawArrays": 93
+      },
+      "images": {
+        "changed": 0,
+        "large": 0,
+        "largest": 0
+      },
+      "repeat": {
+        "changed": 0,
+        "large": 0,
+        "largest": 0
+      },
+      "controlRepeat": {
+        "changed": 0,
+        "large": 0,
+        "largest": 0
+      },
+      "current": {
+        "count": 96,
+        "median": 5.3488,
+        "p95": 11.4484
+      },
+      "control": {
+        "count": 96,
+        "median": 5.0883,
+        "p95": 10.1688
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": 0.2679,
+        "p95": 2.6661
+      }
+    },
+    {
+      "view": "facade",
+      "unique": 14,
+      "materials": 196,
+      "original": {
+        "useProgram": 226,
+        "uniform3f": 133,
+        "uniform1f": 49,
+        "drawElements": 205,
+        "drawArrays": 202
+      },
+      "sorted": {
+        "useProgram": 198,
+        "uniform3f": 133,
+        "uniform1f": 49,
+        "drawElements": 205,
+        "drawArrays": 202
+      },
+      "images": {
+        "changed": 123,
+        "large": 112,
+        "largest": 4557
+      },
+      "repeat": {
+        "changed": 1,
+        "large": 0,
+        "largest": 21
+      },
+      "controlRepeat": {
+        "changed": 2,
+        "large": 0,
+        "largest": 8
+      },
+      "current": {
+        "count": 96,
+        "median": 6.4042,
+        "p95": 14.5253
+      },
+      "control": {
+        "count": 96,
+        "median": 6.0012,
+        "p95": 12.2407
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": 0.4076,
+        "p95": 4.026
+      }
+    },
+    {
+      "view": "mall",
+      "unique": 14,
+      "materials": 196,
+      "original": {
+        "useProgram": 194,
+        "uniform3f": 127,
+        "uniform1f": 49,
+        "drawElements": 191,
+        "drawArrays": 164
+      },
+      "sorted": {
+        "useProgram": 174,
+        "uniform3f": 127,
+        "uniform1f": 49,
+        "drawElements": 191,
+        "drawArrays": 164
+      },
+      "images": {
+        "changed": 56,
+        "large": 52,
+        "largest": 1898
+      },
+      "repeat": {
+        "changed": 2,
+        "large": 0,
+        "largest": 57
+      },
+      "controlRepeat": {
+        "changed": 0,
+        "large": 0,
+        "largest": 0
+      },
+      "current": {
+        "count": 96,
+        "median": 6.4068,
+        "p95": 14.318
+      },
+      "control": {
+        "count": 96,
+        "median": 6.3193,
+        "p95": 13.6194
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": 0.0845,
+        "p95": 3.3253
+      }
+    },
+    {
+      "view": "entradaHoya",
+      "unique": 17,
+      "materials": 227,
+      "original": {
+        "useProgram": 51,
+        "uniform3f": 3,
+        "uniform1f": 0,
+        "drawElements": 41,
+        "drawArrays": 38
+      },
+      "sorted": {
+        "useProgram": 25,
+        "uniform3f": 3,
+        "uniform1f": 0,
+        "drawElements": 41,
+        "drawArrays": 38
+      },
+      "images": {
+        "changed": 0,
+        "large": 0,
+        "largest": 0
+      },
+      "repeat": {
+        "changed": 0,
+        "large": 0,
+        "largest": 0
+      },
+      "controlRepeat": {
+        "changed": 0,
+        "large": 0,
+        "largest": 0
+      },
+      "current": {
+        "count": 96,
+        "median": 4.1286,
+        "p95": 10.5231
+      },
+      "control": {
+        "count": 96,
+        "median": 4.2033,
+        "p95": 10.7139
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": -0.0758,
+        "p95": 2.4222
+      }
+    },
+    {
+      "view": "houses",
+      "unique": 17,
+      "materials": 227,
+      "original": {
+        "useProgram": 162,
+        "uniform3f": 32,
+        "uniform1f": 4,
+        "drawElements": 89,
+        "drawArrays": 189
+      },
+      "sorted": {
+        "useProgram": 137,
+        "uniform3f": 32,
+        "uniform1f": 4,
+        "drawElements": 89,
+        "drawArrays": 189
+      },
+      "images": {
+        "changed": 41,
+        "large": 36,
+        "largest": 3942
+      },
+      "repeat": {
+        "changed": 0,
+        "large": 0,
+        "largest": 0
+      },
+      "controlRepeat": {
+        "changed": 0,
+        "large": 0,
+        "largest": 0
+      },
+      "current": {
+        "count": 96,
+        "median": 6.7565,
+        "p95": 13.4622
+      },
+      "control": {
+        "count": 96,
+        "median": 6.6314,
+        "p95": 14.1902
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": 0.1231,
+        "p95": 2.41
+      }
+    },
+    {
+      "view": "diegoPilarPasilloInteriorCurva",
+      "unique": 12,
+      "materials": 139,
+      "original": {
+        "useProgram": 120,
+        "uniform3f": 18,
+        "uniform1f": 0,
+        "drawElements": 82,
+        "drawArrays": 147
+      },
+      "sorted": {
+        "useProgram": 100,
+        "uniform3f": 18,
+        "uniform1f": 0,
+        "drawElements": 82,
+        "drawArrays": 147
+      },
+      "images": {
+        "changed": 685,
+        "large": 60,
+        "largest": 3076
+      },
+      "repeat": {
+        "changed": 659,
+        "large": 47,
+        "largest": 4182
+      },
+      "controlRepeat": {
+        "changed": 676,
+        "large": 52,
+        "largest": 4182
+      },
+      "current": {
+        "count": 96,
+        "median": 7.3905,
+        "p95": 14.2342
+      },
+      "control": {
+        "count": 96,
+        "median": 7.4373,
+        "p95": 13.2443
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": -0.0901,
+        "p95": 3.1488
+      }
+    }
+  ]
+}

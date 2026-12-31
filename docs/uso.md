@@ -14,7 +14,9 @@ Después, el mismo sitio muestra los kilómetros recorridos, las zonas dominadas
 
 ### Conducir con pasajeros o equipaje
 
-En **Mis vehículos → Carga adicional**, elige el peso y dónde lo llevas. Puedes añadir 75 o 150 kg al maletero, sentar a dos pasajeros de 75 kg atrás o llevarlos con 75 kg de equipaje. El garaje muestra la masa total de cada coche y el reparto entre los dos ejes del modelo seleccionado. [Garaje en escritorio](media/garaje-carga-58.png) y [en móvil](media/garaje-movil-58.png).
+En **Mis vehículos → Carga adicional**, elige el peso y dónde lo llevas. Puedes añadir 75 o 150 kg al maletero, sentar a uno o dos pasajeros de 75 kg atrás o llevar a dos pasajeros con 75 kg de equipaje. El garaje muestra la masa total de cada coche y el reparto entre los dos ejes del modelo seleccionado. [Garaje en escritorio](media/garaje-carga-58.png) y [en móvil](media/garaje-movil-58.png).
+
+Para llevar **un solo pasajero de 75 kg**, elige la plaza trasera izquierda o derecha. Aparece una segunda fila con el reparto de peso entre ambos lados. [Vista en móvil](media/garaje-lateral-59.png). En la berlina el lado ocupado soporta el 51,1 % del peso total en llano. Prueba las dos plazas en la misma curva antes de comparar con el maletero. Cambiar de lado mantiene la masa total y el reparto entre los ejes. La carrocería se inclina ligeramente hacia la plaza ocupada.
 
 Para notar la diferencia, repite la misma curva de Hoya del Enamorado con 150 kg en las plazas traseras y después con el mismo peso en el maletero. Mantén la velocidad de entrada y el punto de frenada. Al alejar la carga del centro del coche aumenta el peso sobre el eje trasero. El modelo también calcula cuánto se comprimen los muelles y los neumáticos.
 
