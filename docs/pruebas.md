@@ -1,5 +1,103 @@
 # Validación de JustDrive
 
+## Alta con lluvia en el parabrisas y la nueva curva de Guillermo
+
+Ocho salidas en serie en un Apple M2 Max, el 31 de diciembre de 2026. La [compilación de producción](alta-55.json) `index-DLxBSIJp` usa el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, tráfico alto y lluvia inicial de 3 mm. En la GC-23 se repite el perfil de cada sentido. Los cuatro recorridos urbanos empiezan con perfil nuevo. Las dos últimas columnas comparan la [primera implementación de las nuevas gotas](alta-55a.json) y la [versión anterior de la web](alta-54.json).
+
+| Salida | Media FPS | Peor segundo FPS | p99 | Máximo | Intervalos > 16,77 ms | Primera implementación | Web anterior |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Escaleritas · primer inicio | 120 | 119,76 | 10,3 ms | 10,4 ms | 0 | 0 | 0 |
+| Escaleritas · repetición | 120,01 | 119,76 | 10,3 ms | 10,4 ms | 0 | 13 | 0 |
+| Doctor Juan Díaz Rodríguez · primer inicio | 120 | 119,75 | 10,3 ms | 10,4 ms | 0 | 0 | 0 |
+| Doctor Juan Díaz Rodríguez · repetición | 120 | 119,75 | 10,3 ms | 10,4 ms | 0 | 0 | 0 |
+| Hoya del Enamorado · noche | 120 | 119,7 | 10,3 ms | 10,9 ms | 0 | 332 | 0 |
+| Pintor Felo Monzón · noche | 118,76 | 111,3 | 15,3 ms | 18,5 ms | 41 | 0 | 107 |
+| Hoya del Enamorado · atardecer | 106,41 | 83 | 17,7 ms | 26,3 ms | 272 | 39 | 499 |
+| Pintor Felo Monzón · atardecer | 120,09 | 119,7 | 10,4 ms | 16,7 ms | 0 | 0 | 15 |
+
+En 344,092 s se registraron **116,88 FPS de media y 83 en el peor segundo**. De 40.219 intervalos, 313 (0,778 %) superaron 16,77 ms, ninguno superó 33,43 ms. El intervalo máximo fue de 26,3 ms. Se mantuvieron los 1920 × 1080 y no se registraron enlaces de programas WebGL después de iniciar la marcha.
+
+**Queda pendiente conseguir 60 FPS sin tirones en todas las salidas.** La GC-23 en los dos sentidos, Hoya de noche y Felo al atardecer cumplieron el presupuesto en esta tanda. En Felo de noche hubo 41 excesos y el intervalo máximo llegó a los 55,00 s. En Hoya al atardecer hubo 272 excesos, con el peor segundo a partir de los 18,49 s y los dos máximos a los 19,36 y 19,46 s.
+
+En la [primera implementación](alta-55a.json), antes de optimizar el material, `index-CRrc70rF` dio 115,82 FPS de media, 82,69 en el peor segundo y 384 excesos en 39.489 intervalos. Hubo 13 en la repetición de Escaleritas, 332 en Hoya de noche y 39 en Hoya al atardecer. El pico de 41,7 ms llegó en este último trayecto a los 72,35 s. La revisión final mejoró en las dos primeras pruebas y empeoró en Hoya al atardecer y en Felo de noche. Quedó por debajo de los 621 excesos de la tanda principal de la web anterior.
+
+La variación entre sesiones es grande. En una segunda serie del mismo `index-B99_IorU` anterior, con Hoya al atardecer en primer lugar y la GC-23 al final, solo hubo tres excesos en 40.977 intervalos. Los tres se concentraron en Hoya entre los 44,04 y 44,30 s. La media fue de 120,01 FPS y el peor segundo de 118,81 FPS. La [medición aislada del vidrio](#coste-aislado-del-vidrio-en-hoya) permite comparar el cambio gráfico sin atribuirle toda la diferencia entre rutas.
+
+La compilación local, 1.103 pruebas de Node, cuatro de Python y la reproducción de las divisiones del aparcamiento con `geo/guillermo_bays.py --check` terminaron correctamente. Vite avisó del tamaño del módulo principal de 3.155,45 kB antes de comprimir.
+
+### Agua en el parabrisas y esquinas superiores
+
+El agua deja gotas pequeñas en su punto de partida al deslizarse. Las gotas grandes cambian de forma con el recorrido y dejan hilos irregulares. Las luces de la escena tiñen el brillo. Se comprueba la profundidad de la imagen refractada para evitar que una gota junto al retrovisor muestre el interior de la cabina.
+
+| De día en Hoya | De noche en Hoya |
+|---|---|
+| [![Gotas en la parte alta del parabrisas de día](media/parabrisas-dia-55.jpg)](media/parabrisas-dia-55.jpg) | [![Gotas y reflejos al circular de noche](media/parabrisas-noche-55.jpg)](media/parabrisas-noche-55.jpg) |
+
+En cada par de capturas el [ensayo](../tools/windscreen.mjs) compara la misma imagen con y sin película de agua. Cuenta el porcentaje de píxeles cuyo canal verde cambia en más de cinco niveles de 255. Las diez franjas centrales y las dos esquinas superiores superaron el 1 % en las tres vistas. El techo, el retrovisor interior y el salpicadero dieron cero en las tres.
+
+| Vista | Esquina superior izquierda | Superior derecha | Primera franja | Centro antes del barrido | A los 0,45 s | Por encima del barrido |
+|---|---:|---:|---:|---:|---:|---:|
+| Alta de día, 1440 × 900 | 4,67 % | 3,89 % | 5,35 % | 4,70 % | 0,035 % | 3,38 % |
+| Baja de día, 1080 × 675 | 6,43 % | 9,14 % | 6,65 % | 5,29 % | 0,018 % | 4,59 % |
+| Alta de noche, 1440 × 900 | 3,51 % | 3,01 % | 3,78 % | 3,71 % | 0,005 % | 2,20 % |
+
+Las gotas pequeñas y la menor intensidad del brillo reducen la superficie que supera el umbral. Respecto a la primera prueba del borde superior, en Alta de día la primera franja pasa de 6,05 a 5,35 % y la zona barrida conserva un 0,035 % frente al 0,025 % anterior. La medición es de contraste y depende del fondo.
+
+### Coste aislado del vidrio en Hoya
+
+En Chrome se fijó la vista de cabina a las 17:40 con lluvia y calidad Alta a 1920 × 1080. El [ensayo](ingenieria.md#reconstrucción-de-la-curva-y-contacto-con-el-firme-en-guillermo) alternó solo el cálculo de las gotas en la composición final de la misma escena. Las dos imágenes compartieron profundidad, faros, reflejos, luminosidad y sombras. Cada ensayo incluye 96 parejas temporizadas en la GPU. El [registro](lluvia-55.json) distingue las mediciones de composición de las trazas de conducción.
+
+| Control frente a la versión final | Mediana del control | Mediana final | Mediana de la diferencia por pareja |
+|---|---:|---:|---:|
+| Vidrio de `f7aace6` | 0,379 ms | 0,407 ms | +0,023 ms |
+| Primera implementación de las nuevas gotas, `5fdedc4` | 0,945 ms | 0,437 ms | −0,528 ms |
+| Sin película sobre el cristal | 0,342 ms | 0,443 ms | +0,108 ms |
+| Vidrio de `f7aace6`, repetición | 0,420 ms | 0,410 ms | +0,016 ms |
+
+La primera implementación tenía salidas anticipadas según la posición del píxel dentro de la gota. La versión final calcula el residuo solo en la capa de gotas grandes y atenúa el solapamiento sin esas bifurcaciones. La zona central de la comparación con la primera implementación dio cero píxeles por encima del umbral de cinco niveles de verde. Frente al vidrio anterior al cambio queda un coste mediano de 0,016 a 0,023 ms por pareja. La mediana de las diferencias se calcula antes de agrupar por material, por lo que su signo puede diferir del de la resta entre medianas. El ensayo mantiene la escena inmóvil y excluye la generación del resto del fotograma.
+
+### Coste de las pasadas en Hoya al atardecer
+
+Se registraron [dos salidas con telemetría de GPU](lluvia-55.json) antes del cambio de lluvia y después de su primera implementación, con la curva de Guillermo ya reconstruida en la segunda. Ambas preceden a la optimización del cristal. Ambas usaron la nueva tabla de calzadas. Los datos del parabrisas proceden de Chrome y las dos trazas de Electron. En las trazas hubo 120 FPS de media, 119,75 en el peor segundo y cero intervalos por encima de 16,77 ms. El máximo pasó de 10,4 a 10,5 ms.
+
+| Pasada | Mediana de GPU antes | Después | p95 antes | Después |
+|---|---:|---:|---:|---:|
+| Vista principal | 7,29 ms | 8,47 ms | 14,27 ms | 15,84 ms |
+| Reflejo del firme | 4,03 ms | 4,86 ms | 6,90 ms | 7,87 ms |
+| Espejo lateral | 3,48 ms | 5,20 ms | 6,50 ms | 8,60 ms |
+| Retrovisor interior | 3,64 ms | 5,31 ms | 6,62 ms | 8,60 ms |
+| Sonda de entorno | 3,85 ms | 4,92 ms | 6,39 ms | 7,59 ms |
+
+**Subieron los tiempos de las cinco pasadas.** En la vista principal el p99 subió de 18,20 a 21,38 ms. El reflejo y la sonda coincidieron en 247 de 8.805 fotogramas antes y 826 de 8.821 después. Hubo tres o más pasadas auxiliares en 94 y 103 fotogramas respectivamente. Estos tiempos asíncronos se muestrean por separado y pueden incluir espera. No se pueden sumar para calcular los FPS. La [comparación del vidrio en parado](#coste-aislado-del-vidrio-en-hoya) mantiene los reflejos fijos. Queda por repetir las trazas en movimiento con la versión optimizada y con la misma frecuencia de actualización de los espejos.
+
+### Separación de calzadas durante la carga
+
+La [comparación de las dos implementaciones](calzada-55.json) recorre los 246.763 tramos, los 5.266 que tienen tabla de separación y 42.710 posiciones. Coinciden la tabla ordenada, las distancias y las poses de carril. El código reutiliza las entradas del grafo y calcula cada vector una vez por unión. Se corrigió también el límite final del recorrido. El último tramo en estos datos es bidireccional. La [prueba de sentido único](../tests/mends.test.ts) reproduce el fallo anterior en una red pequeña.
+
+En Node, la primera construcción bajó de 43,762 a 19,862 ms. La mediana de las once siguientes pasó de 45,763 a 19,021 ms y el aumento mediano de memoria del montón antes de una recogida explícita bajó de 32,91 a 24,70 MiB. Las cien mil consultas a la tabla ya creada **subieron de 2,820 a 3,041 ms**. Véanse la [referencia](calzada-54.json) y el [procedimiento](ingenieria.md#tiempo-de-preparación-de-las-calzadas).
+
+En Electron hubo una construcción en cada uno de los ocho inicios por versión, con perfil nuevo y reutilizado en Hoya, Felo y ambos sentidos de la GC-23. La mediana pasó de **35,35 a 13,75 ms**. La más lenta pasó de 36,5 a 15,3 ms. El cálculo empezó entre 2,21 y 3,05 s después de pulsar el botón de inicio, durante la preparación del entorno. Quedan por explicar las pausas posteriores en marcha.
+
+### Frenada y salida después de ceder el paso en Guillermo
+
+Se prolongaron las [192 aproximaciones con peatón](#frenada-en-curva-en-los-dos-pasillos-de-guillermo) con la salida desde parado conservando la transmisión, la dirección y el estado de cada rueda. Se repitieron las cuatro invasiones de la línea interior del tramo `188702` al frenar con 0,78 s de retardo. Las cuatro corresponden a la berlina de 4,82 m. La máxima fue de 4,69 cm. Al reanudar la marcha, la parte trasera de los 192 coches rebasó el nodo en al menos 3,30 m en un máximo de 9,31 s. No hubo golpes de bordillo y quedaron al menos 99,45 cm respecto a los estacionados muestreados durante la salida.
+
+Se probaron además 480 frenadas desde el mismo estado inicial de la berlina en esas cuatro situaciones. Se varió el primer paso con freno del 72 al 111 a 120 Hz. La tabla indica el primer paso con invasión. El paso anterior a cada valor todavía dejaba margen. Los [resultados](guillermo-55.json) incluyen ambos márgenes y las distancias al salir.
+
+| Freno | Seco a −30 cm | Mojado a −30 cm | Seco a +30 cm | Mojado a +30 cm |
+|---|---:|---:|---:|---:|
+| 40 % | 83 | 83 | 82 | 82 |
+| 57 % | 92 | 92 | 91 | 91 |
+| 72 % | 97 | 96 | 96 | 95 |
+
+Con el 57 % de freno, la primera invasión llegó tras 0,758 s sin frenar a −30 cm y 0,750 s a +30 cm. La prueba describe el simulador a esa velocidad y pendiente. Queda por contrastar el modelo con mediciones independientes.
+
+### Malla de la calzada y las dos aceras
+
+En la [curva exterior de Guillermo](palmas.md#curva-de-guillermo-santana-rivero-desde-el-aparcamiento) se comprobaron 2.016 puntos sobre la separación de sentidos. El error máximo de altura fue de 1,23 mm. En 896 apoyos de rueda sobre ambos carriles la discrepancia máxima respecto a la altura de rodadura fue de 7,74 mm. Se verificaron 224 secciones del bordillo exterior, 409 del contorno interior y 448 puntos de la acera exterior. En la primera versión, una losa invadía el inicio de la acera y elevaba una muestra 17,08 mm. Al ajustar la unión el máximo de la acera sin rejillas quedó en 10,37 mm.
+
+Las [pruebas locales](guillermo-55.json) recorrieron 20.608 posiciones por calidad en Baja y Alta. En Chrome, antes de añadir las 896 comprobaciones de rodadura, se recorrieron 19.712 por vista en Alta de día, Alta con lluvia de noche y Baja de día. Las tres vistas quedaron dentro de las tolerancias, incluyendo el margen adicional de las rejillas. Se conservaron libres los 7.944 centros de trayectoria del control contiguo en Donante.
+
 ## Alta con el nuevo cálculo del horizonte y el tráfico lejano
 
 Ocho salidas en serie en un Apple M2 Max, el 31 de diciembre de 2026. La [compilación de producción](alta-54.json) `index-B99_IorU` usa el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, tráfico alto y lluvia inicial de 3 mm. En la GC-23 se repite el perfil de cada sentido. Los cuatro recorridos urbanos empiezan con perfil nuevo. La última columna compara los [resultados previos](alta-53.json).

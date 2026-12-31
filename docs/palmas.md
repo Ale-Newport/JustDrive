@@ -1116,6 +1116,18 @@ Se ha prolongado la acera interior junto a los tramos 188703 y 188704. Sus cuatr
 
 Los [ensayos de paso y apoyo](pruebas.md#peatón-y-rebajes-en-los-pasillos-de-guillermo) comprueban la marcha en los dos sentidos y la altura del pavimento. El desnivel de 1,68 m entre las dos posiciones de espera proviene del terreno del simulador. La ortofoto no permite confirmar la pendiente ni la presencia de escalones.
 
+### Curva de Guillermo Santana Rivero desde el aparcamiento
+
+![Curva en sentido al paso del parque, con la línea central entre las dos hileras de palmeras](media/guillermo-paseo-55.jpg)
+
+En Hoya del Enamorado se puede seguir la línea central desde el paso de peatones del parque hasta el final de la fila de estacionamiento. La calzada gira a lo largo de **67,03 m**. La acera del lado del solar sigue la curva sin interrumpirse entre los tramos cortos del grafo. En el lado opuesto, la isleta y el retorno de las plazas se unen a esa misma curva.
+
+El [trazado](../core/guillermo-parking.ts) parte de los nodos de la vía OSM `190433498`. Se han interpolado los cambios de dirección entre el metro 17 del tramo `76366` y el 24 del `76372`. Las dos aceras y las rodadas siguen la perpendicular al eje cada 30 cm aproximadamente. El ancho de 6,24 m entre bordillos procede del modelo vial. La línea de separación de 15 cm corresponde al trazo continuo visible en la ortofoto PNOA de máxima actualidad. Su ancho y la continuidad bajo las sombras son estimaciones.
+
+![Vista elevada con las plazas interiores, el paso del parque y la curva reconstruida](media/guillermo-calzada-55.jpg)
+
+Los siete alcorques exteriores siguen los árboles OSM `7395805638` a `7395805644`. El tamaño de las copas, la especie, los materiales y el borde trasero de la acera junto al solar quedan por contrastar a pie de calle. La acera se estrecha hasta los 2,10 m del tramo siguiente. Se mantiene la topología de circulación y se comparte la trayectoria del bordillo con el cálculo de contacto de las ruedas.
+
 ### Plazas bajo las palmeras de Guillermo Santana Rivero
 
 La fila exterior del aparcamiento de Hoya del Enamorado sigue una curva de **19 plazas** entre la calle y el pasillo. La fila central se prolonga cinco plazas hacia el sur. En estas 24 plazas nuevas hay 13 coches estacionados. La separación de las marcas y el ángulo de los coches cambian a lo largo de la curva.
@@ -1124,7 +1136,7 @@ La fila exterior del aparcamiento de Hoya del Enamorado sigue una curva de **19 
 
 En la [medición de la fila exterior](../geo/guillermo_bays.py) se parte de veinte puntos aproximados sobre la ortofoto PNOA de máxima actualidad, solicitada a 10 cm por píxel. Para ajustar el ángulo y el desplazamiento de cada línea se compara la intensidad del eje con la de dos franjas a 24 cm de cada lado. Trece líneas tienen al menos diez muestras con contraste suficiente. Las otras siete conservan la estimación inicial por falta de señal. Los vuelos de 2018 y 2021 muestran vehículos, pero no permiten verificar toda la pintura actual. Las cinco plazas centrales adicionales prolongan el arco del separador existente. Su reparto es aproximado.
 
-La acera tiene 62,56 m de borde junto a la calle, 49,16 m al fondo de las plazas y 132,20 m de perímetro al incluir los retornos. En el extremo sur se une al pavimento de la calle en el metro 24 del tramo `76372`. Las posiciones de los árboles proceden de los nodos OSM `7395805632` a `7395805634`. Las copas, los alcorques y la especie son estimaciones visuales. La profundidad de 5,18 m, el resalto de 13,5 cm, el material y la ocupación de las plazas son decisiones del modelo pendientes de medición local.
+Tras suavizar la curva, la acera tiene 62,69 m de borde junto a la calle, 49,16 m al fondo de las plazas y 132,34 m de perímetro al incluir los retornos. En el extremo sur se une al pavimento de la calle en el metro 24 del tramo `76372`. Las posiciones de los árboles proceden de los nodos OSM `7395805632` a `7395805634`. Las copas, los alcorques y la especie son estimaciones visuales. La profundidad de 5,18 m, el resalto de 13,5 cm, el material y la ocupación de las plazas son decisiones del modelo pendientes de medición local.
 
 ![Acera, alcorques y coches en la fila exterior, mirando hacia los portales](media/guillermo-palmas-54.jpg)
 

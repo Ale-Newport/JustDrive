@@ -1,0 +1,285 @@
+{
+  "model": "Apple M2 Max",
+  "node": "26.13.1",
+  "edges": 246763,
+  "first": {
+    "buildMs": 19.862,
+    "heapDelta": 16740808,
+    "retainedDelta": 570184,
+    "cachedMs": 2.984,
+    "count": 100000,
+    "near": 0,
+    "far": 3.931446294908452,
+    "segments": 5266,
+    "sum": 198538.03789274098
+  },
+  "comparison": {
+    "count": 246763,
+    "segments": 5266,
+    "positions": 42710
+  },
+  "medianWarm": {
+    "buildMs": 19.021,
+    "heapDelta": 25898968,
+    "retainedDelta": 42680,
+    "cachedMs": 3.041
+  },
+  "rest": [
+    {
+      "buildMs": 18.84,
+      "heapDelta": 25020584,
+      "retainedDelta": 21904,
+      "cachedMs": 3.305,
+      "count": 100000,
+      "near": 0,
+      "far": 3.931446294908452,
+      "segments": 5266,
+      "sum": 198538.03789274098
+    },
+    {
+      "buildMs": 18.999,
+      "heapDelta": 25086304,
+      "retainedDelta": 38184,
+      "cachedMs": 3.398,
+      "count": 100000,
+      "near": 0,
+      "far": 3.931446294908452,
+      "segments": 5266,
+      "sum": 198538.03789274098
+    },
+    {
+      "buildMs": 19.819,
+      "heapDelta": 24528584,
+      "retainedDelta": 35536,
+      "cachedMs": 3.041,
+      "count": 100000,
+      "near": 0,
+      "far": 3.931446294908452,
+      "segments": 5266,
+      "sum": 198538.03789274098
+    },
+    {
+      "buildMs": 18.95,
+      "heapDelta": 26023816,
+      "retainedDelta": 37944,
+      "cachedMs": 3.525,
+      "count": 100000,
+      "near": 0,
+      "far": 3.931446294908452,
+      "segments": 5266,
+      "sum": 198538.03789274098
+    },
+    {
+      "buildMs": 18.969,
+      "heapDelta": 26049992,
+      "retainedDelta": 21088,
+      "cachedMs": 2.779,
+      "count": 100000,
+      "near": 0,
+      "far": 3.931446294908452,
+      "segments": 5266,
+      "sum": 198538.03789274098
+    },
+    {
+      "buildMs": 19.233,
+      "heapDelta": 25509064,
+      "retainedDelta": 42680,
+      "cachedMs": 3.474,
+      "count": 100000,
+      "near": 0,
+      "far": 3.931446294908452,
+      "segments": 5266,
+      "sum": 198538.03789274098
+    },
+    {
+      "buildMs": 19.021,
+      "heapDelta": 26039504,
+      "retainedDelta": 733384,
+      "cachedMs": 2.635,
+      "count": 100000,
+      "near": 0,
+      "far": 3.931446294908452,
+      "segments": 5266,
+      "sum": 198538.03789274098
+    },
+    {
+      "buildMs": 18.799,
+      "heapDelta": 25898968,
+      "retainedDelta": 703240,
+      "cachedMs": 2.557,
+      "count": 100000,
+      "near": 0,
+      "far": 3.931446294908452,
+      "segments": 5266,
+      "sum": 198538.03789274098
+    },
+    {
+      "buildMs": 21.223,
+      "heapDelta": 25857192,
+      "retainedDelta": 56432,
+      "cachedMs": 5.144,
+      "count": 100000,
+      "near": 0,
+      "far": 3.931446294908452,
+      "segments": 5266,
+      "sum": 198538.03789274098
+    },
+    {
+      "buildMs": 19.192,
+      "heapDelta": 26402440,
+      "retainedDelta": 708728,
+      "cachedMs": 2.692,
+      "count": 100000,
+      "near": 0,
+      "far": 3.931446294908452,
+      "segments": 5266,
+      "sum": 198538.03789274098
+    },
+    {
+      "buildMs": 19.044,
+      "heapDelta": 26058120,
+      "retainedDelta": 701656,
+      "cachedMs": 2.441,
+      "count": 100000,
+      "near": 0,
+      "far": 3.931446294908452,
+      "segments": 5266,
+      "sum": 198538.03789274098
+    }
+  ],
+  "baseline": "calzada-54.json",
+  "startups": {
+    "before": [
+      {
+        "route": "moving",
+        "launch": "new",
+        "built": 1,
+        "ready": 1,
+        "startMs": 2936.7,
+        "durationMs": 33.9
+      },
+      {
+        "route": "moving",
+        "launch": "reuse",
+        "built": 1,
+        "ready": 1,
+        "startMs": 3038.4,
+        "durationMs": 34.1
+      },
+      {
+        "route": "mall",
+        "launch": "new",
+        "built": 1,
+        "ready": 1,
+        "startMs": 2425.9,
+        "durationMs": 35.2
+      },
+      {
+        "route": "mall",
+        "launch": "reuse",
+        "built": 1,
+        "ready": 1,
+        "startMs": 2528.9,
+        "durationMs": 34.9
+      },
+      {
+        "route": "gc23-south",
+        "launch": "new",
+        "built": 1,
+        "ready": 1,
+        "startMs": 3010.3,
+        "durationMs": 35.5
+      },
+      {
+        "route": "gc23-south",
+        "launch": "reuse",
+        "built": 1,
+        "ready": 1,
+        "startMs": 2789.9,
+        "durationMs": 35.9
+      },
+      {
+        "route": "gc23",
+        "launch": "new",
+        "built": 1,
+        "ready": 1,
+        "startMs": 2213.9,
+        "durationMs": 36.5
+      },
+      {
+        "route": "gc23",
+        "launch": "reuse",
+        "built": 1,
+        "ready": 1,
+        "startMs": 2228.5,
+        "durationMs": 36.5
+      }
+    ],
+    "after": [
+      {
+        "route": "moving",
+        "launch": "new",
+        "built": 1,
+        "ready": 1,
+        "startMs": 3025.6,
+        "durationMs": 13.9
+      },
+      {
+        "route": "moving",
+        "launch": "reuse",
+        "built": 1,
+        "ready": 1,
+        "startMs": 3049.5,
+        "durationMs": 13.6
+      },
+      {
+        "route": "mall",
+        "launch": "new",
+        "built": 1,
+        "ready": 1,
+        "startMs": 2422.4,
+        "durationMs": 13.3
+      },
+      {
+        "route": "mall",
+        "launch": "reuse",
+        "built": 1,
+        "ready": 1,
+        "startMs": 2441.2,
+        "durationMs": 13.5
+      },
+      {
+        "route": "gc23-south",
+        "launch": "new",
+        "built": 1,
+        "ready": 1,
+        "startMs": 3034.5,
+        "durationMs": 14.7
+      },
+      {
+        "route": "gc23-south",
+        "launch": "reuse",
+        "built": 1,
+        "ready": 1,
+        "startMs": 2985.7,
+        "durationMs": 14.4
+      },
+      {
+        "route": "gc23",
+        "launch": "new",
+        "built": 1,
+        "ready": 1,
+        "startMs": 2299.2,
+        "durationMs": 15.3
+      },
+      {
+        "route": "gc23",
+        "launch": "reuse",
+        "built": 1,
+        "ready": 1,
+        "startMs": 2243.7,
+        "durationMs": 13.3
+      }
+    ]
+  }
+}

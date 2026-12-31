@@ -1742,6 +1742,56 @@ El [observador](../tools/display-uploads.mjs) se activa solo en la prueba de dia
 
 El coste del controlador y de la GPU puede continuar después de que la función de WebGL retorne. La [comparación de Felo](pruebas.md#cuadro-de-instrumentos-y-navegador-en-felo) mide las llamadas y los intervalos de animación por separado. El comprobador de las ocho salidas rechaza los registros con este diagnóstico.
 
+## Reconstrucción de la curva y contacto con el firme en Guillermo
+
+La [curva de Guillermo](palmas.md#curva-de-guillermo-santana-rivero-desde-el-aparcamiento) interpola la posición con polinomios cúbicos. Cada nodo intermedio comparte la tangente entre la entrada y la salida. Los extremos conservan la dirección de las rectas. A 3,12 m del centro, la red puede devolver el firme o el terreno por redondeo en el límite. Por eso el canto exterior conserva su posición y toma la altura de unos milímetros hacia dentro de la acera. La última losa del paseo anterior comparte la sección transversal inicial.
+
+Con Vite en el puerto 5173, ejecutar por separado las vistas desde ambos sentidos, la planta y las comprobaciones de apoyo. Repetir las vistas de calle añadiendo `--night --rain` y luego `--low`. La prueba de agua guarda parejas de imágenes con la misma cámara. Compara los píxeles antes de comprimir y verifica por separado las dos esquinas superiores, la visibilidad del habitáculo y la zona barrida.
+
+```sh
+node tools/park-front.mjs --saramago --jpeg diegoPilarPasilloPaseo diegoPilarPasilloTalud diegoPilarPasilloAro diegoPilarPasillosPlan diegoPilarDonantePlan
+node tools/windscreen.mjs .cache/parabrisas
+node --import tsx --test tests/guillermo-parking.test.ts tools/guillermo-mesh.test.mjs
+```
+
+La sonda de la curva recorre las dos rodadas de cada sentido a 79 cm del centro de su carril. Contrasta la altura superior de los triángulos con `net.roadHeight` y admite hasta 24 mm de diferencia. En la acera admite 12 mm sobre el pavimento y 32 mm en los sectores de detalle con rejillas. El ensayo de frenada usa copias del mismo estado al detectar el paso a 8,60 m del nodo. El valor `first` es el primer índice de integración que aplica freno y termina invadiendo la línea. El tiempo sin frenar es `(first - 1) / 120` s. Los campos `prior` y `firstOver` son márgenes mínimos en metros.
+
+La opción `--gpu` fija Hoya del Enamorado a 1920 × 1080 el 21 de diciembre de 2026 a las 17:40. Tras componer el habitáculo conserva las texturas de la calle, la profundidad, la oclusión ambiental y el resplandor. Repite exclusivamente la última pasada en el lienzo. Alterna la versión actual y un control con el orden ABBA y BAAB. Tras 24 pasadas de calentamiento registra 96 parejas. Usa `EXT_disjoint_timer_query_webgl2` y recupera las consultas en fotogramas posteriores. Una interrupción del temporizador o una cola sin respuesta invalida la ejecución.
+
+De forma predeterminada el control desactiva la película. Con `--reference` se conservan ambos cristales mojados y se sustituyen únicamente los fragmentos `droplets` y `refraction` del material de referencia. Se pueden usar estas dos revisiones para repetir [la comparación](pruebas.md#coste-aislado-del-vidrio-en-hoya) con Vite activo.
+
+```sh
+for commit in f7aace6 5fdedc4
+do
+  ref=$(mktemp -d .cache/vidrio-XXXXXX)
+  git archive "$commit" -- core apps/web package.json | tar -xf - -C "$ref"
+  node tools/windscreen.mjs ".cache/vidrio-$commit" --gpu --reference="$ref"
+done
+node tools/windscreen.mjs .cache/vidrio-control --gpu
+```
+
+El fichero `gpu.json` guarda muestras individuales en nanosegundos y resúmenes en milisegundos. Una diferencia positiva en `pairedMs` indica mayor coste con el material actual. La opción de comparación solo acepta copias locales en una subcarpeta de `.cache`. La prueba requiere una GPU con soporte de temporizadores WebGL 2.
+
+## Tiempo de preparación de las calzadas
+
+La [sonda de separación](../tools/study-halves.mjs) admite una copia opcional del código anterior dentro del árbol local. Se comparten los datos de la misma isla. La comparación exige el mismo orden y los mismos valores de la tabla, además de la misma pose de carril en los extremos y puntos intermedios del muestreo. Para repetir el contraste con la revisión de referencia desde la raíz del proyecto, usar un directorio temporal nuevo.
+
+```sh
+old=$(mktemp -d .cache/old-network-XXXXXX)
+git archive f7aace6 -- core apps/web tests/network-fixture.ts package.json | tar -xf - -C "$old"
+node --expose-gc --import tsx tools/study-halves.mjs "$old"
+```
+
+En Electron, cerrar Vite y realizar una medición cada vez. Las marcas de `--trace-menu` rodean la construcción de la tabla en una compilación temporal. Las filas `separation` se excluyen al reunir las ocho salidas de cadencia. La segunda orden perfila las pasadas con temporizadores asíncronos de la GPU.
+
+```sh
+for location in moving mall gc23-south gc23
+do
+  node tools/benchmark-desktop.mjs --"$location" --night --trace-startup --trace-menu --startup-only
+done
+node tools/benchmark-desktop.mjs --moving --sunset --trace-gpu --trace-programs
+```
+
 ## Medir las plazas bajo las palmeras de Guillermo
 
 El [ajuste de las divisiones](../geo/guillermo_bays.py) utiliza `.cache/guillermo-acceso.jpg` de la [serie del parque](#comparar-la-geometría-con-tres-vuelos). La comparación de pintura y bordillo no necesita acceso a la ortofoto una vez generado [el fichero de medidas](../core/guillermo-bays.json). Cada fila guarda metros al este y al sur de la esquina de la imagen, ángulo en radianes y número de muestras aceptadas. El umbral es diez de las 46 muestras por línea. Se comparan diecisiete orientaciones y trece desplazamientos por cada uno de los veinte puntos iniciales.
