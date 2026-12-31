@@ -1,5 +1,37 @@
 # Validación de JustDrive
 
+## Alta tras corregir la suspensión con carga
+
+Se repitieron las dos series de ocho salidas en Alta del 31 de diciembre de 2026 con `index-ftYm2x1l` en el mismo M2 Max. Las pruebas de cadencia usan la berlina sin carga adicional. Se mantuvieron la resolución de 1920 × 1080, el tráfico alto y los 3 mm de agua. Ninguna de las dos series enlazó programas WebGL en marcha. Los tiempos de cada salida se conservan en la [primera serie](alta-59c.json) y la [repetición en el orden alternativo](alta-59d.json).
+
+| Salida | Peor segundo FPS | Máximo | Intervalos > 16,77 ms | Peor segundo al repetir | Máximo al repetir | Excesos al repetir |
+|---|---:|---:|---:|---:|---:|---:|
+| Escaleritas · primer inicio | 116,80 | 24,4 ms | 2 | 119,75 | 10,5 ms | 0 |
+| Escaleritas · repetición | 119,75 | 10,4 ms | 0 | 119,75 | 10,4 ms | 0 |
+| Doctor Juan Díaz Rodríguez · primer inicio | 119,75 | 10,4 ms | 0 | 119,76 | 10,4 ms | 0 |
+| Doctor Juan Díaz Rodríguez · repetición | 119,76 | 10,4 ms | 0 | 119,75 | 10,4 ms | 0 |
+| Hoya del Enamorado · noche | 119,75 | 10,4 ms | 0 | 119,75 | 10,5 ms | 0 |
+| Pintor Felo Monzón · noche | 95,68 | 25,1 ms | 127 | 119,26 | 11,3 ms | 0 |
+| Hoya del Enamorado · atardecer | 69,81 | 29,1 ms | 422 | 119,75 | 10,4 ms | 0 |
+| Pintor Felo Monzón · atardecer | 118,76 | 17,8 ms | 1 | 119,75 | 10,4 ms | 0 |
+
+La primera serie **empeoró de 4 a 552 intervalos por encima de 16,77 ms** respecto a la [compilación anterior](alta-59.json). De sus 38.947 intervalos, ninguno pasó de 33,43 ms. Dio 114,41 FPS de media. Hoya al atardecer bajó a 98,39 FPS de media y 69,81 en su peor segundo, entre 11,225 y 12,242 s. El p95 fue de 16,8 ms y el p99 de 18,5 ms. En la salida inmediatamente anterior, Felo de noche, el peor segundo empezó a los 46,260 s. Las dos pausas de Escaleritas comenzaron a los 9,510 y 9,568 s.
+
+En el [orden alternativo](alta-59b.json) se mantuvo el recuento en cero, con 41.082 intervalos, 120 FPS de media y 119,26 en el peor segundo. En conjunto se superó el umbral en **552 de 80.029 intervalos (0,69 %)**. La caída sigue pendiente de aislar. Las dos series usan la misma compilación y cambian tanto el orden de los recorridos como el momento de la prueba. Para separar causas hay que repetir las dos versiones en la misma secuencia y comparar el ritmo de presentación con el tiempo de GPU y las pausas de CPU.
+
+### Apoyo con carga en un desnivel y frenada en diagonal
+
+El control adicional encontró una sobreestimación de la fuerza vertical al pasar a la integración de la suspensión. La deformación inicial del neumático ya incorporaba la carga. Al convertir la respuesta radial en fuerza se volvía a aplicar la masa cargada en lugar de la masa de referencia que fija la rigidez. Se corrigió en `fb92361`. El par estimado en el volante también toma ahora la velocidad de cada rueda delantera con el centro de masa desplazado.
+
+Se [compararon las 84 combinaciones de doce modelos y siete repartos](apoyo-59.json) con `c121db6`. Se midieron dos casos, aparecer ya sobre una plataforma de 23 mm y subir la superficie bajo el coche parado y esperar seis segundos. Las columnas en kg dan la suma de las reacciones dividida por 9,81 m/s². Las columnas en N miden el mayor error absoluto por rueda respecto al apoyo inicial sobre suelo plano.
+
+| Berlina | Masa | Al aparecer antes | Al aparecer ahora | A los 6 s antes | A los 6 s ahora |
+|---|---:|---:|---:|---:|---:|
+| Un pasajero atrás, izquierda o derecha | 1.615 kg | 1.695,35 kg | 1.615 kg | 1.695,35 kg | 1.615,00 kg |
+| Plazas traseras y maletero | 1.765 kg | 2.040,11 kg | 1.765 kg | 2.040,11 kg | 1.765,00 kg |
+
+En el conjunto de la flota, el peor error por rueda a los seis segundos bajó de 1.440,52 N a 0,0089 N. En [96 frenadas de prueba](../tests/load-practice.test.ts) se cruzó en diagonal una franja elevada de adoquines con 3 mm de agua a partir de 8,5 m/s. Se verificó el balance de impulso vertical de cada rueda y la masa suspendida a 120 Hz, en dos orientaciones y con cuatro repartos por modelo. La superficie es sintética y queda pendiente la comparación con datos físicos de la calle. Las 84 frenadas de referencia y las 24 del pasajero lateral en Guillermo mantuvieron todos los resultados registrados.
+
 ## Alta con las fachadas de Guillermo y Felo y la carga lateral
 
 Ocho salidas en serie en un Apple M2 Max, el 31 de diciembre de 2026. La [compilación de producción](alta-59.json) `index-QnTlIF-s` usa el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, tráfico alto y lluvia inicial de 3 mm. En la GC-23 se repite el perfil de cada sentido. Los cuatro recorridos urbanos empiezan con perfil nuevo. Se midió con el coche de referencia sin carga adicional. La última columna compara los [resultados previos](alta-58.json).
