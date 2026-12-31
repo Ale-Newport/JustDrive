@@ -50,6 +50,42 @@ test("El recuento separa niveles y conserva un solo contacto por pareja incluso 
   assert.equal(r.pedestrianContactSteps, 1);
 });
 
+test("La traza conserva las poses de mayor solape y cuenta las muestras sin retener a los agentes", () => {
+  const car = { slot: 1, x: 1, z: 0, edge: 13, v: 4 };
+  const pos = { x: 2, z: 0, walking: true, style: 376, progress: 0 };
+  const flow = observeFlow(
+    { participants: [car] },
+    () => true,
+    (a, _, b) => ({ depth: 2 - Math.abs(a.x - b.x) }),
+    () => ({}),
+    () => 0,
+  );
+  for (const x of [1, 1.5, 1.25]) {
+    car.x = x;
+    pos.progress += 0.25;
+    flow.step();
+    flow.people([{ pos, d: 90 }]);
+    flow.people([{ pos, d: 90 }]);
+  }
+  car.edge = 14;
+  pos.walking = false;
+  const { incidents } = flow.report();
+  assert.equal(incidents.length, 1);
+  const { poses, ...hit } = incidents[0];
+  assert.deepEqual(hit, {
+    key: "1/walker-376",
+    start: 1,
+    count: 3,
+    depth: 1.5,
+    end: 3,
+    step: 2,
+  });
+  assert.equal(poses[0].x, 1.5);
+  assert.equal(poses[0].edge, 13);
+  assert.equal(poses[1].walking, true);
+  assert.equal(poses[1].progress, 0.5);
+});
+
 test("Al seguir al jugador se excluyen el carril vecino, el sentido opuesto y el tablero del puente", () => {
   const shape = { length: 4, width: 1.75 };
   const follower = { slot: 0, x: 0, z: 0, yaw: 0, v: 2, level: 0 };

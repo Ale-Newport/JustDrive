@@ -28,6 +28,44 @@ export function observeFlow(traffic, sameLevel, contact, body, clearance) {
   const collisions = new Set(),
     playerContacts = new Set();
   const id = (p) => (p.bus === undefined ? p.slot : "bus-" + p.bus);
+  // Keep the deepest overlap for each pair plus its duration in samples.
+  // Never retain an actor or a path reference across physics steps.
+  const incidents = new Map();
+  function record(key, a, b, hit) {
+    const row = incidents.get(key) ?? {
+      key,
+      start: checks,
+      count: 0,
+      depth: -1,
+    };
+    row.count++;
+    row.end = checks;
+    const depth = hit.depth ?? 0;
+    if (depth > row.depth) {
+      row.depth = depth;
+      row.step = checks;
+      row.poses = [a, b].map((p) => ({
+        slot: p.slot,
+        bus: p.bus,
+        x: p.x,
+        z: p.z,
+        yaw: p.yaw,
+        v: p.v,
+        edge: p.edge,
+        next: p.next,
+        t: p.t,
+        from: p.from,
+        braking: p.braking,
+        walking: p.walking,
+        progress: p.progress,
+        route: p.route,
+        crossing: p.crossingNode,
+        walk: p.path?.seed,
+        style: p.style,
+      }));
+    }
+    incidents.set(key, row);
+  }
   return {
     frame(actors, distant) {
       frames++;
@@ -101,8 +139,12 @@ export function observeFlow(traffic, sameLevel, contact, body, clearance) {
         for (let j = i + 1; j < all.length; j++) {
           const b = all[j];
           if (Math.abs(a.x - b.x) > 16 || Math.abs(a.z - b.z) > 16) continue;
-          if (contact(a, body(a, i), b, body(b, j)) && sameLevel(a, b))
-            collisions.add([id(a), id(b)].sort().join("/"));
+          const hit = contact(a, body(a, i), b, body(b, j));
+          if (hit && sameLevel(a, b)) {
+            const key = [id(a), id(b)].sort().join("/");
+            collisions.add(key);
+            record(key, a, b, hit);
+          }
         }
       }
       if (following) followed++;
@@ -135,8 +177,18 @@ export function observeFlow(traffic, sameLevel, contact, body, clearance) {
               x: pos.x,
               z: pos.z,
             };
-          if (gap === 0 && contact(a, body(a, i), pos, foot))
+          const hit = gap === 0 && contact(a, body(a, i), pos, foot);
+          if (hit) {
             overlaps.add(id(a));
+            record(
+              id(a) +
+                "/walker-" +
+                (pos.id ?? pos.crossingNode ?? pos.style ?? "unknown"),
+              a,
+              pos,
+              hit,
+            );
+          }
         }
       }
       walkers += count;
@@ -160,6 +212,7 @@ export function observeFlow(traffic, sameLevel, contact, body, clearance) {
         duplicates,
         stale,
         pairs: [...collisions],
+        incidents: [...incidents.values()],
         playerContacts: [...playerContacts],
         pedestrianContactSteps: pedestrians,
         following: { steps: followed, closest: closestFollower ?? null },
