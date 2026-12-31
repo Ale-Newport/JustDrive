@@ -88,7 +88,8 @@ export const droplets = `
   }
   vec4 beads(vec2 p,float scale,float t,float drift){
     vec2 uv=p*scale;
-    // Stagger the rows so highlights do not line up across the horizon.
+    // Compute the screen footprint before crossing cell boundaries.
+    vec2 pixel=fwidth(uv);
     uv.x+=fract(floor(uv.y)*.618034);
     vec2 cell=floor(uv);
     float seed=dropHash(cell);
@@ -96,22 +97,43 @@ export const droplets = `
     float life=fract(clock);
     vec3 rnd=impactHash(cell+floor(clock)*vec2(13.71,7.23));
     float size=rnd.z*rnd.z;
-    float radius=(.034+.147*size)*smoothstep(0.,.052,life)*(1.-smoothstep(.85,1.,life));
-    float run=smoothstep(.33,.96,life)*size;
-    vec2 q=fract(uv)-mix(vec2(.21,.26),vec2(.79,.76),rnd.xy);
-    q.y+=run*(.05+.28*rnd.y);
-    q.x+=run*.049*drift+q.y*(.15*drift+.09*(seed-.5));
-    // The upper contact line sticks while gravity pulls the belly down.
-    q.y*=1.-.32*run-.085*seed;
-    q.x*=1.+clamp(q.y*3.,-.1,.65)*(.34+run);
-    float dist=length(q);
-    float edge=clamp(.65*fwidth(dist),.008,.14);
-    float alpha=(1.-smoothstep(radius-edge,radius+edge,dist))*smoothstep(0.,.036,radius);
-    vec2 n=q/max(.034,radius);
-    // A small sky reflection above a brighter caustic at the lower lip.
-    float glint=1.-smoothstep(.01,.37,length(n-vec2(-.32+.25*seed,.48-.23*rnd.y)));
-    float lip=smoothstep(.36,.86,dot(n,n))*clamp(.13-.72*n.y+.24*n.x*(seed-.5),0.,1.);
-    return vec4(n*(.45+.53*rnd.z),.012+glint*.71+lip*.48,1.)*alpha;
+    float base=.029+.15*size;
+    float radius=base*smoothstep(0.,.052,life)*(1.-smoothstep(.85,1.,life));
+    // Reserve room for the belly to elongate without the lower edge
+    // disappearing across the tile. Small beads can sit much closer.
+    float fall=(.08+.22*rnd.y)*size;
+    float travel=smoothstep(.33,.96,life);
+    float tilt=.12*drift+.085*(seed-.5);
+    float border=.038+base*1.35;
+    vec2 lo=vec2(border,.029+1.35*base+fall);
+    vec2 hi=vec2(1.-border,.97-1.04*base);
+    vec2 q=fract(uv)-mix(lo,hi,rnd.xy);
+    // A mobile bead can leave a much smaller volume at the original
+    // contact line. It stays there as the main drop slides under it.
+    vec2 pinned=q-base*vec2((seed-.5)*1.45,.65+.16*rnd.x);
+    q.y+=fall*travel;
+    q.x+=fall*travel*.127*drift+q.y*tilt;
+    float pull=travel*size;
+    q.y*=1.-.205*pull-.048*seed;
+    // Vary the pinning angle at the upper edge and the drag below.
+    q.x*=1.+clamp(q.y*3.,-.16,.6)*(.25+.68*pull);
+    float d2=dot(q,q);
+    float edge=clamp(.53*max(pixel.x,pixel.y),.008,.12);
+    if(d2>(radius+edge)*(radius+edge)){
+      if(scale>37.||size<.36||life<.32)return vec4(0.);
+      float wet=smoothstep(.03,.20,travel)*smoothstep(.36,.6,size)*(1.-smoothstep(.83,1.,life));
+      float small=(.022+.03*rnd.y)*wet;
+      float dotSize=1.-smoothstep(small-edge,small+edge,length(pinned));
+      vec2 bead=pinned/max(.024,small);
+      return vec4(bead*.34,.08+.29*max(-bead.y,0.),.72)*(dotSize*wet);
+    }
+    float alpha=(1.-smoothstep(radius-edge,radius+edge,sqrt(d2)))*smoothstep(0.,.034,radius);
+    vec2 n=q/max(.032,radius);
+    // The bright crescent shifts with the angle of the pinned head.
+    vec2 h=n-vec2(-.37+.41*seed-.09*drift,.54-.29*rnd.y);
+    float glint=1.-smoothstep(.002,.105,dot(h,h));
+    float lip=smoothstep(.34,.88,dot(n,n))*clamp(.11-.73*n.y+.37*n.x*(seed-.5),0.,1.);
+    return vec4(n*(.38+.62*rnd.z),.01+glint*(.32+.54*rnd.x)+lip*(.29+.22*seed),1.)*alpha;
   }
   // Sparse sliding drops occupy longer cells. A narrow thread remains
   // pinned behind the moving head and recedes from the top as it drains.
@@ -136,7 +158,8 @@ export const droplets = `
     float aa=clamp(.58*fwidth(d),.008,.064);
     float head=(1.-smoothstep(r-aa,r+aa,d))*smoothstep(.0,.03,r);
     float neck=1.-smoothstep(.0,.078,abs(x));
-    float line=neck*neck*smoothstep(0.,.1,dy)*(1.-smoothstep(.06,.17+rnd.y*.94,dy))*
+    float breakup=.55+.45*smoothstep(-.8,.55,sin(dy*27.+seed*38.));
+    float line=breakup*neck*neck*smoothstep(0.,.1,dy)*(1.-smoothstep(.06,.17+rnd.y*.94,dy))*
       (1.-smoothstep(start-.055,start,y))*(1.-smoothstep(.69,1.,life));
     n/=max(.035,r);
     float shine=1.-smoothstep(0.,.41,length(n-vec2(-.28,.34)));
@@ -151,7 +174,11 @@ export const droplets = `
     float wetBlend=smoothstep(0.,.55,abs(p.x-.62));
     float shelterTime=mix(sheltered,p.x<.62?rimSheltered.x:rimSheltered.y,wetBlend);
     float collected=mix(soak,p.x<.62?rimSoak.x:rimSoak.y,wetBlend);
-    float delay=min(age(p,shelterTime),age(p-vec2(${pivots[1] - pivots[0]},0.),shelterTime));
+    // A parked blade that has not moved cannot have cleared the glass.
+    // Once idle longer than the refill window all swept pixels are wet.
+    float delay=10.;
+    if((phase>0.||previous>=0.) && idle-shelterTime<2.1)
+      delay=min(age(p,shelterTime),age(p-vec2(${pivots[1] - pivots[0]},0.),shelterTime));
     float trail=(1.-smoothstep(.025,.36,delay))*smoothstep(.002,.021,delay);
     float streak=sin(min(length(p),length(p-vec2(${pivots[1] - pivots[0]},0.)))*479.)*.37+.5;
     // The local x origin is 62 cm left of the glass centre.
@@ -195,7 +222,8 @@ export const refraction = `
     vec3 pane;
     vec4 drop;
     vec2 bend;
-    if(hitsFront(origin,ray,depth/${trimDepth},pane)){
+    bool windshield=hitsFront(origin,ray,depth/${trimDepth},pane);
+    if(windshield){
       drop=rainGlass(vec2(pane.x+.62,(pane.y-(${front.pivot}))*${front.stretch}));
       vec3 normal=vec3(drop.x,drop.y*${Math.cos(front.rake)},drop.y*${Math.sin(front.rake)});
       bend=vec2(dot(normal,eyeToGlass[0].xyz),dot(normal,eyeToGlass[1].xyz));
@@ -210,8 +238,18 @@ export const refraction = `
     vec2 uv=coord-bend*.014/glassFov;
     vec3 street=textureLod(colorBuffer,uv,0.).rgb;
     float opacity=clamp(drop.w,0.,1.);
-    vec3 spec=vec3(.76,.87,1.)*drop.z*light;
-    return mix(color,street*(.84-.26*bend.y),.85*opacity)+spec;
+    // A ray bent near a pillar can hit the mirror housing or the roof.
+    // Keep cabin surfaces out of the lens, even when the centre is clear.
+    float z=textureLod(cameraDepth,uv,0.).r;
+    float sampleDepth=clipZ.x/(1.-z*(1.-clipZ.x/clipZ.y));
+    float paneDepth=length(pane-origin)/length(ray);
+    float safe=smoothstep(.016,.14,sampleDepth-paneDepth*(windshield?${trimDepth}:1.));
+    street=mix(color,street,safe);
+    // Let a headlamp or a warm shop window colour the caustic. The
+    // neutral sky contribution remains when looking into deep shade.
+    vec3 tint=street/(.34+max(street.r,max(street.g,street.b)));
+    vec3 spec=(vec3(.71,.81,.94)*light+(.23+.23*light)*tint)*drop.z;
+    return mix(color,street*(.89-.29*bend.y),.84*opacity)+spec;
   }
 `;
 

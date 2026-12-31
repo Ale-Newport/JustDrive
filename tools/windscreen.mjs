@@ -113,6 +113,12 @@ try {
         const rows = Array.from({ length: 10 }, (_, i) =>
           coverage(0.3, 0.035 + i * 0.04, 0.29, 0.04),
         );
+        // Sample both unswept corners separately from the strip above
+        // the driver. Stay inside the glass, clear of the mirror stem.
+        const corners = [
+          [0.205, 0.069],
+          [0.83, 0.07],
+        ].map(([x, y]) => coverage(x, y, 0.096, 0.065));
         const dash = coverage(0.41, 0.78, 0.2, 0.1);
         const mirror = coverage(0.64, 0.18, 0.132, 0.029);
         const roof = coverage(0.3, 0.002, 0.27, 0.024);
@@ -122,7 +128,18 @@ try {
         view.destroy();
         return {
           images,
-          counts: { w, h, rows, dash, mirror, roof, before, swept, unswept },
+          counts: {
+            w,
+            h,
+            rows,
+            corners,
+            dash,
+            mirror,
+            roof,
+            before,
+            swept,
+            unswept,
+          },
         };
       },
       { quality, night },
@@ -135,9 +152,10 @@ try {
       );
     console.log(id, result.counts, errors);
     assert.deepEqual(errors, []);
-    const { rows, roof, mirror, dash, swept, before, unswept } = result.counts;
+    const { rows, corners, roof, mirror, dash, swept, before, unswept } =
+      result.counts;
     assert.ok(
-      rows.every((n) => n > 1 && n < 25),
+      [...rows, ...corners].every((n) => n > 1 && n < 25),
       "Falta agua o se tapa la vista",
     );
     assert.ok(Math.max(roof, mirror, dash) < 0.1, "Gotas sobre el interior");
