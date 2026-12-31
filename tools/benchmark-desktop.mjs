@@ -748,7 +748,10 @@ for (const launch of study
         console.log(JSON.stringify({ launch, varied }));
       }
       if (tracePasses) {
-        const passes = await page.evaluate(() => window.finishPasses());
+        const passes = await page.evaluate(
+          (peaks) => window.finishPasses(peaks),
+          continuous.peaks,
+        );
         assert.ok(passes.frames > 0 && passes.cpu.main.samples > 0);
         console.log(JSON.stringify({ launch, passes }));
         if (tunnel)

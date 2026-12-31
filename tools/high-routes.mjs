@@ -16,6 +16,37 @@ export const routes = [
   ["Pintor Felo Monzón", "--mall --sunset"],
 ];
 
+// Sampled while driving. Never sum peaks from different instants
+// or equate the GPU process working set with video memory.
+function memoryPeaks(samples) {
+  const values = {};
+  const roles = ["Browser", "Tab", "GPU"];
+  for (const role of roles) {
+    let peak;
+    for (const { sample, workingSetKiB } of samples) {
+      const match = workingSetKiB?.filter(([name]) => name === role);
+      if (!match?.length) continue;
+      let total = 0;
+      for (const [, size] of match) {
+        assert.ok(Number.isFinite(size) && size >= 0, "Memoria de " + role);
+        total += size;
+      }
+      if (!peak || peak.kiB < total) peak = { sample, kiB: total };
+    }
+    if (peak) values[role] = peak;
+  }
+  for (const { sample, heapBytes } of samples) {
+    if (heapBytes == null) continue;
+    assert.ok(
+      Number.isFinite(heapBytes) && heapBytes >= 0,
+      "Memoria de JavaScript",
+    );
+    if (!values.heap || values.heap.bytes < heapBytes)
+      values.heap = { sample, bytes: heapBytes };
+  }
+  return Object.keys(values).length ? values : undefined;
+}
+
 export function readLaunches(log, [start, flags]) {
   const tunnel = flags.includes("--gc23");
   const sunset = flags.includes("--sunset");
@@ -92,6 +123,7 @@ export function readLaunches(log, [start, flags]) {
       activeSamples,
       distance,
       sampleSpeeds: samples.map((r) => r.kmh),
+      memoryPeaks: memoryPeaks(samples),
       ...(sunset ? { dippedAtSample: one("dippedAtSample") } : {}),
       braking: one("braking"),
       continuous,

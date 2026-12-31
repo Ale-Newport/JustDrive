@@ -44,7 +44,19 @@ test("Las consultas de GPU conservan el segundo de emisión aunque terminen en o
       for (let i = 0; i < 4; i++) view.render({ dist: 0 });
     }
     now = 2500;
-    const { gpu } = window.finishPasses();
+    const { gpu, peakWindows } = window.finishPasses([
+      { startMs: 480, ms: 40 },
+      { startMs: 995, ms: 19 },
+      { startMs: 3300, ms: 18 },
+    ]);
+    // The pair of draws starting at t=0 spans the first peak even
+    // though its starts are well outside the adjacent time margin.
+    assert.deepEqual(
+      peakWindows.map((p) => p.draws.map((d) => d.frame)),
+      [[3], [3, 4, 5, 6], []],
+    );
+    assert.equal(peakWindows[0].draws[0].startMs, 0);
+    assert.equal(peakWindows[0].draws[0].outsideRenderMs, 1000);
     assert.equal(gpu.passes.main.samples, 2);
     assert.equal(gpu.bySecond[0].slowestDraw.cell, "290_71");
     assert.equal(gpu.bySecond[0].slowestDraw.spanMs, 1000);
@@ -111,7 +123,9 @@ test("El diagnóstico registra el coche que entra en detalle y retira la sonda a
     assert.equal(gl.getProgramInfoLog(shaders[1].program), null);
     view.lastCell = "283_75";
     view.render({ dist: 82.1451 });
-    const result = window.finishPasses();
+    const result = window.finishPasses([{ startMs: 0, ms: 18 }]);
+    assert.equal(result.gpu, "off");
+    assert.deepEqual(result.peakWindows[0].draws, result.slowestDraws);
     assert.equal(Object.hasOwn(gl, "getProgramInfoLog"), false);
     assert.deepEqual(
       result.firstReads.map((r) => [r.frame, r.linkedAtStart, r.vehicle]),

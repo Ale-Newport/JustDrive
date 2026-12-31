@@ -529,7 +529,7 @@ export function instrumentPasses(gpu) {
       }
     }
   };
-  window.finishPasses = () => {
+  window.finishPasses = (peaks = []) => {
     view.render = render;
     renderer.render = draw;
     pool.create = create;
@@ -588,6 +588,7 @@ export function instrumentPasses(gpu) {
         inRenderMs: round(row.total),
         outsideRenderMs: round(ms - row.total),
         cell: row.cell,
+        covered: row.covered,
         distanceM: row.distance == null ? null : round(row.distance),
         passesMs: Object.fromEntries(
           ["main", "wet", "probe", "rear", "side", "other"]
@@ -641,6 +642,26 @@ export function instrumentPasses(gpu) {
       firstReads,
       probeOffsetMs: +(started - origin).toFixed(2),
       slowestDraws: gaps.slice(0, 8).map(describe),
+      // rAF timestamps and JS draw starts have the same origin, but
+      // different scheduling. Retain adjoining completed pairs as context,
+      // including a render that started earlier and overlaps this interval.
+      // No matching, sorting or new clock reads in the driving loop.
+      peakWindows: peaks.map(({ startMs, ms }) => {
+        const begin = origin + startMs,
+          end = begin + ms;
+        return {
+          startMs,
+          ms,
+          draws: gaps
+            .filter(
+              ({ frame }) =>
+                frames[frame].start <= end + 1000 / 60 &&
+                frames[frame + 1].start >= begin - 1000 / 60,
+            )
+            .sort((a, b) => a.frame - b.frame)
+            .map(describe),
+        };
+      }),
       firstSeconds: Array.from({ length: 10 }, (_, i) => interval(i)),
       open: section(false),
       covered: section(true),

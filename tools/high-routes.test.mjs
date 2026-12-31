@@ -65,6 +65,34 @@ test("Escaleritas requiere ambos perfiles, un recorrido suficiente y un informe 
   assert.throws(() => readLaunches(log(rows), routes[0]));
 });
 
+test("La memoria conserva máximos de cada proceso por salida sin mezclar perfiles ni sumar instantes", () => {
+  const runs = pass("new");
+  runs[0].workingSetKiB = [["Tab", 9000]];
+  runs[1].workingSetKiB = [
+    ["Tab", 140],
+    ["Tab", 90],
+    ["GPU", 68],
+  ];
+  runs[1].heapBytes = 200;
+  runs[2].workingSetKiB = [
+    ["Tab", 221],
+    ["GPU", 107],
+    ["Browser", 170],
+  ];
+  runs[2].heapBytes = 400;
+  const rows = [...runs, ...pass("reuse")];
+  const [a, b] = readLaunches(log(rows), routes[0]);
+  assert.deepEqual(a.memoryPeaks, {
+    Browser: { kiB: 170, sample: 1 },
+    Tab: { kiB: 230, sample: 0 },
+    GPU: { kiB: 107, sample: 1 },
+    heap: { sample: 1, bytes: 400 },
+  });
+  assert.equal(b.memoryPeaks, undefined);
+  runs[3].workingSetKiB = [["GPU", -37]];
+  assert.throws(() => readLaunches(log(rows), routes[0]));
+});
+
 test("La serie normal excluye trazas internas, fuentes modificadas y salidas con otros ajustes", () => {
   const rows = [...pass("new"), ...pass("reuse")];
   for (const record of [
