@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { net } from "../tests/network-fixture.ts";
+import { net } from "./network-fixture.ts";
 import { parkingRamps } from "../core/guillermo-parking.ts";
 import { sackCurb } from "../core/parking.ts";
 import { at } from "../core/light-frame.ts";
@@ -10,6 +10,7 @@ import {
   cars,
   advance,
   gearRPM,
+  shift,
   step,
 } from "../core/vehicle.ts";
 
@@ -150,4 +151,130 @@ test("Guillermo · frenada oblicua en los dos rebajes con pasajero a ambos lados
       leastShare,
     }),
   );
+});
+
+test("Guillermo · bajada en marcha atrás, parada y retención tras abandonar los dos rebajes", (t) => {
+  const summaries = [];
+  for (const limit of [0.24, 0.52]) {
+    let attempts = 0,
+      stopped = 0,
+      reachedTarget = 0,
+      opposite = 0,
+      peak = 0,
+      earliest = Infinity,
+      latest = 0,
+      minGap = Infinity,
+      maxGap = 0,
+      forward = 0,
+      minForce = Infinity,
+      maxForce = 0;
+    for (const [index, s] of cars.entries())
+      for (const r of parkingRamps)
+        for (const angle of [-0.19, 0.19])
+          for (const id of [5, 6])
+            for (const wet of [false, true]) {
+              const yaw = r.centre.yaw + (r.side * Math.PI) / 2 + angle;
+              const start = at(0, r.side * (r.lip() + 0.66), r.centre);
+              const car = vehicle(
+                index,
+                at(-(1 - s.staticFront) * s.base, 0, { ...start, yaw }),
+                id,
+              );
+              const spec = drivingSpec(car),
+                edge = r.walk.axis.edge,
+                way = net.way(edge)[0];
+              assert.ok(shift(car, -1, 1, true));
+              car.pressure = 0.6;
+              const first = [-1, -1];
+              let wasStopped = false,
+                braking = false,
+                wrong = 0,
+                reverse = 0;
+              for (let i = 0; i < 4.5 / step; i++) {
+                const plane = net.contactPlane(car, edge, spec);
+                assert.equal(sackCurb(car, way), undefined);
+                for (const [j, p] of plane.patches!.entries()) {
+                  const share = p.pavingShare ?? 0;
+                  if (j >= 2) assert.equal(share, 0);
+                  else {
+                    if (!i) assert.equal(share, 1);
+                    if (first[j] < 0 && share < 0.5) first[j] = i;
+                    if (wasStopped) {
+                      assert.equal(share, 0);
+                      assert.equal(p.rise ?? 0, 0);
+                    }
+                  }
+                }
+                // Distance is unsigned. Use actual reverse travel for the brake
+                // trigger, without counting any forward roll twice.
+                if (reverse > 1.16) braking = true;
+                const brake = i < 0.5 / step || braking;
+                const gas = brake
+                  ? 0
+                  : Math.min(limit, Math.max(0, (1.24 + car.v) * 0.59));
+                advance(
+                  car,
+                  {
+                    gas,
+                    brake: brake ? 0.6 : 0,
+                    steer: 0,
+                    clutch: 1,
+                    hand: false,
+                  },
+                  plane,
+                  wet,
+                  true,
+                  false,
+                  undefined,
+                  wet ? 3 : 0,
+                );
+                if (i < 0.5 / step || wasStopped)
+                  assert.ok(car.v === 0 && car.side === 0 && car.spin === 0);
+                reverse -= car.v * step;
+                wrong += Math.max(0, car.v) * step;
+                peak = Math.max(peak, -car.v);
+                for (const tyre of car.tyres) {
+                  minForce = Math.min(minForce, tyre.load);
+                  maxForce = Math.max(maxForce, tyre.load);
+                }
+                if (braking && car.v === 0 && !wasStopped) {
+                  wasStopped = true;
+                  stopped++;
+                  earliest = Math.min(earliest, i);
+                  latest = Math.max(latest, i);
+                  assert.ok(first[0] >= 0 && first[1] >= 0);
+                  const gap = first[0] - first[1];
+                  assert.ok(gap * angle > 0);
+                  minGap = Math.min(minGap, Math.abs(gap));
+                  maxGap = Math.max(maxGap, Math.abs(gap));
+                }
+              }
+              if (wrong > 0) opposite++;
+              forward = Math.max(forward, wrong);
+              if (braking) reachedTarget++;
+              if (limit === 0.52) assert.ok(wasStopped);
+              attempts++;
+            }
+    assert.equal(attempts, 192);
+    assert.ok(minForce > 0 && maxForce < 11000);
+    if (limit === 0.52) {
+      assert.ok(peak < 2 && latest < 4 / step && forward < 0.003);
+    }
+    summaries.push({
+      limit,
+      attempts,
+      reachedTarget,
+      stopped,
+      opposite,
+      forward,
+      peak,
+      earliest,
+      latest,
+      minGap,
+      maxGap,
+      minForce,
+      maxForce,
+    });
+  }
+  t.diagnostic(JSON.stringify(summaries));
 });
