@@ -26,6 +26,16 @@ Por longitud de ejes viales, el 21,13 % contiene una etiqueta numérica simple d
 
 ## Validación de la revisión
 
+### Movimiento del tráfico, trabajo en cabina y entradas de Hoya
+
+Web del 31 de diciembre de 2026 con `index-D3MBzUIg`. Las aplicaciones publicadas para macOS y Windows permanecen en la 0.5.0.
+
+- **Cadencia en Alta.** Las [16 salidas con lluvia y tráfico alto](docs/pruebas.md#alta-con-el-tráfico-entre-pasos-de-simulación) mantuvieron 1920 × 1080 en el M2 Max. El peor segundo fue de 69,55 FPS. Hubo 2.024 intervalos mayores de 16,77 ms frente a los 498 de la revisión anterior. El máximo fue de 55,9 ms en Felo. En [doce salidas alternas](docs/pruebas.md#repetición-alternando-revisiones) bajó el total de excesos, pero empeoró el peor segundo de ambos barrios. En una tercera ronda urbana se recuperó parte del rendimiento y persistieron los picos. El objetivo de 60 FPS sin tirones sigue abierto.
+- **Tráfico y contactos.** El dibujo y el contacto del alumno usan la misma posición entre las decisiones de los demás vehículos. De [187.672 pares de imágenes de un vehículo en marcha](docs/pruebas.md#movimiento-observado-desde-la-cabina), se pasó de 138.864 posiciones repetidas a 143. No hubo contactos detectados en los cuatro recorridos ni en los [561.600 pasos intermedios de 96 ensayos](docs/pruebas.md#continuidad-del-tráfico-y-comprobaciones-a-120-hz). Las decisiones a 30 Hz coincidieron con las de los ensayos anteriores. La densidad y los perfiles se mantuvieron.
+- **Diagnóstico.** Se evitó preparar las ruedas y la sombra en [imágenes de cabina sin exterior](docs/pruebas.md#trabajo-de-la-cabina-y-presentación-de-chromium). En otra prueba con diagnóstico de tráfico, la travesía norte de la GC-23 cayó a 49,98 FPS en un segundo y tuvo una pausa de 145,1 ms. Al repetirla se midieron 119,87 FPS de mínimo y 9,4 ms de máximo. En Hoya el diagnóstico bajó a 52,33 FPS y activó 1728 × 972.
+- **Acabados.** Se detallaron los [portales y balcones de Hoya y las ramas de ambas avenidas](docs/pruebas.md#portales-de-hoya-y-copas-de-las-dos-avenidas). Se comprobaron seis umbrales y ocho vistas en Chrome, además de las ruedas en lluvia. Compilación local, 1.188 pruebas de JavaScript y TypeScript y cuatro de Python superadas.
+- **Siguiente trabajo.** Localizar los picos del atardecer en los dos barrios, aislar la espera cerca de los 193 m en la GC-23 norte y medir la presentación con carga estable. Revisar la incorporación de vehículos nuevos sin historial y la continuidad de los peatones entre decisiones en los cruces. Repetir con más semillas, jornadas de mayor duración y otros equipos. Siguen pendientes los contrastes en calle, la calibración física con vehículos reales y las demás entregas de la tabla.
+
 ### Cesiones en Escaleritas y reacción de los conductores en cola
 
 Web del 31 de diciembre de 2026 con `index-Booy4_wE`. Las descargas de Windows y macOS permanecen en la 0.5.0.

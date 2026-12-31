@@ -1591,6 +1591,27 @@ done
 
 Para comparar el mismo control de velocidad conviene ejecutar las dos pasadas con el mismo código del comprobador. Conserva el orden de las pruebas, el tiempo de carga, las velocidades muestreadas y la distancia. El perfil es nuevo en cada lanzamiento pero los controladores y el sistema pueden reutilizar cachés.
 
+## Movimiento del tráfico entre decisiones
+
+En conducción libre, examen y clase sin guion, el tráfico elige su trayectoria a 30 Hz y el coche del alumno se integra a 120 Hz. Mantener la última posición durante tres pasos concentra el avance de los cuatro en una sola imagen. En `core/traffic-motion.ts`, cada vehículo cercano conserva el último desplazamiento y el giro de menor amplitud. Para los tres pasos siguientes se usa ¼, ½ o ¾ de ese desplazamiento. Es una extrapolación limitada a 25 ms que se descarta al llegar la siguiente decisión. Se conserva el apoyo calculado por la IA, se desenvuelve el giro de la rueda en el sentido de marcha y se prolonga la rodadura de las guaguas. El primer paso sin historia, un cambio de objeto, una discontinuidad temporal o un salto de posición o rumbo mantienen la pose real. Los coches detenidos sin desplazamiento conservan su pose.
+
+La prueba de contacto del alumno y el dibujo usan la misma posición a cada paso. Los conductores, las señales, los peatones y la selección de vehículos lejanos siguen recibiendo el estado de la simulación. No se adelanta el tiempo de decisión. La grabación copia las suspensiones y sus ángulos antes de reutilizar la memoria del fotograma. Las escenas con tráfico programado y las repeticiones mantienen su reloj.
+
+Para repetir la prueba entre decisiones en las mismas 24 semillas se ejecuta lo siguiente desde la raíz del proyecto.
+
+```sh
+node --import tsx tools/escaleritas-flow.test.mjs --substeps --study 42 17 251 27 73 809 1547 113 8 41 931 1777 225 3141 190 999 1 207 907 13 436 629 0 3912
+node --import tsx tools/district-queues.mjs --substeps --starts --strict
+```
+
+`tools/between-steps.mjs` prueba el contacto en cada paso intermedio. Para medir el error geométrico guarda la proyección a 25 ms y espera a conocer la decisión siguiente. La referencia es el punto al 75 % del segmento entre las dos decisiones reales. En Electron se añade `--trace-flow` para comparar el avance entre imágenes de cada vehículo cercano, también disponible con `--trace-walks`. El contador `movement` exige la misma identidad, más de 1 m/s, menos de cuatro pasos entre imágenes y hasta 170 m del alumno en ambas muestras. Se consideran inmóviles los cambios menores de 0,1 mm. Los desplazamientos de más de 20 cm incluyen avances normales a velocidad de autovía.
+
+## Preparación de las ruedas en cabina
+
+La malla de contacto, el giro, la deformación y el ajuste visual de las ruedas del alumno se preparan cuando una vista va a usar el exterior. En cabina se hace una vez antes de los retrovisores laterales que tocan en esa imagen. Si el entorno o el reflejo del asfalto ya han recorrido la escena, se actualizan las matrices del coche antes de dibujar el lateral. El espejo central oculta el exterior. El plano de la carretera, la postura del chasis, los mandos y el cálculo de las fuerzas en las ruedas siguen activos.
+
+Con `--trace-passes`, `passes.playerBody` cuenta los fotogramas y las pasadas con la carrocería habilitada, las proyecciones en fotogramas sin exterior y las vistas que reciben una proyección atrasada. Una pasada con el coche habilitado puede quedar fuera de campo. El tiempo acumulado en `ms` mide solo la proyección de la sombra de contacto en CPU. Para separar el ritmo del bucle de la presentación de Chromium se añade `--trace-presentation` en una salida aparte.
+
 ## Cesiones en superficie sobre el paso inferior de Escaleritas
 
 El mapa sitúa el ceda de la avenida en el extremo de un tramo previo a la entrada en la [rotonda](../core/escaleritas.ts). En el acceso este, del ceda al nodo del anillo solo hay 5,59 m. El conductor comprueba si el tramo que une ambos acaba en ese anillo y si su anterior está señalizado. Se reutiliza el recorrido que consulta para seguir a la cola. Se reservan media longitud del coche y otros 80 cm hasta el ceda, y se amplía en 4 m la distancia de comprobación del tráfico que circula por la rotonda. Si ya no es posible detenerse con una deceleración de 4,5 m/s² se termina la maniobra. Se mantiene la comprobación de vehículos delante.
