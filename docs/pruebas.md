@@ -1,5 +1,60 @@
 # Validación de JustDrive
 
+## Alta con los paseos de Hoya
+
+Se midió la [primera serie](alta-v65.json) y la [repetición](alta-v65b.json) de la compilación `index-DX4yJtz5` en un Apple M2 Max el 31 de diciembre de 2026. Se usó el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, 1920 × 1080, tráfico alto y lluvia inicial de 3 mm. El turismo de referencia circuló sin pasajeros adicionales. En la primera se recorrió la tabla de arriba abajo. En la segunda se empezó por Hoya al atardecer, Felo de noche, Felo al atardecer y Hoya de noche. Se terminó con Doctor Juan Díaz Rodríguez y Escaleritas, ambas con dos arranques. La última columna compara la [primera serie previa](alta-v64.json) y su [repetición](alta-v64b.json) en los mismos órdenes.
+
+Cada celda indica la primera serie y la repetición. Se cuentan los intervalos mayores de 16,77 ms. El peor segundo es la menor tasa observada en una ventana de un segundo.
+
+| Salida | Media FPS | Peor segundo FPS | p99 en ms | Máximo en ms | Excesos | Excesos previos |
+|---|---:|---:|---:|---:|---:|---:|
+| Escaleritas · primer inicio | 120,08 / 119,91 | 119,76 / 116,87 | 10,3 / 10,4 | 10,4 / 16,8 | 0 / 1 | 47 / 0 |
+| Escaleritas · repetición | 120,01 / 120 | 119,75 / 119,75 | 10,3 / 10,4 | 10,4 / 10,4 | 0 / 0 | 14 / 0 |
+| Doctor Juan Díaz Rodríguez · primer inicio | 120,05 / 119,85 | 119,75 / 116,8 | 10,3 / 10,4 | 10,4 / 16,7 | 0 / 0 | 19 / 0 |
+| Doctor Juan Díaz Rodríguez · repetición | 120,02 / 119,4 | 119,76 / 113,77 | 10,4 / 10,4 | 10,4 / 16,8 | 0 / 1 | 18 / 0 |
+| Hoya del Enamorado · noche | 118,89 / 113,8 | 68,59 / 100,55 | 10,4 / 17,2 | 241,9 / 26,7 | 17 / 165 | 476 / 43 |
+| Pintor Felo Monzón · noche | 119,23 / 112,48 | 111,87 / 94,23 | 10,7 / 17,6 | 18,6 / 34,7 | 17 / 193 | 315 / 2 |
+| Hoya del Enamorado · atardecer | 114,47 / 108,61 | 99,47 / 85,47 | 17,3 / 18,1 | 33,4 / 37 | 167 / 362 | 124 / 7 |
+| Pintor Felo Monzón · atardecer | 106,27 / 112,93 | 64,9 / 90,36 | 18,1 / 17,5 | 28,3 / 25,4 | 365 / 183 | 6 / 46 |
+
+En la **primera serie**, durante 349,845 s se registraron 115,85 FPS de media y 64,9 en el peor segundo. De 40.528 intervalos, 566 superaron 16,77 ms, 4 superaron 33,43 ms y 4 pasaron de 50 ms. El máximo fue de 241,9 ms.
+
+En la **repetición**, durante 350,161 s se registraron 113,44 FPS de media y 85,47 en el peor segundo. De 39.724 intervalos, 905 superaron 16,77 ms, 3 superaron 33,43 ms y 0 pasaron de 50 ms. El máximo fue de 37 ms.
+
+No se enlazaron programas WebGL nuevos durante la marcha.
+
+Las dieciséis salidas mantuvieron 1920 × 1080 y todas las ventanas de un segundo superaron 60 FPS. **La cadencia empeoró** respecto a las dos series previas. En conjunto, 1.471 de 80.252 intervalos superaron 16,77 ms (1,83 %, antes 1,40 %). En la GC-23 hubo dos excesos de 16,8 ms en ocho arranques. El mayor aumento se registró al atardecer en Felo, de 52 a 548, y en Hoya, de 131 a 529. El resto de las salidas sumó menos excesos. En cuatro arranques de la segunda serie había otro proceso de Chrome activo. El orden, los recorridos y la carga externa pueden afectar a la comparación.
+
+El mayor tirón fue de **241,9 ms** a los 10,95 s en Hoya de noche. Otros tres intervalos pasaron de 50 ms en el mismo medio segundo. El registro de cuadros largos carece de scripts identificados en esos cuatro casos. La memoria residente de la pestaña se mantuvo por encima de 1.780 MiB hasta la muestra 6 y cayó a 613 MiB en la 7, después del pico de la muestra 5. Se guardan esas ventanas en el primer informe. El máximo al repetir esta salida fue de 26,7 ms. Queda por distinguir el coste de la escena, el trabajo del navegador y la presión de memoria del sistema.
+
+**Comparación inmediata al atardecer en Hoya.** Para investigar el aumento se alternaron [cuatro arranques independientes](hoya-v65.json) en el orden anterior, actual, actual, anterior. Se usó `--moving --sunset --trace-programs` con dos recorridos de 72 y 73 m por versión y un proceso de Chrome externo presente al inicio de las tres últimas salidas. Todas mantuvieron 1080p y un percentil 99 de 10,4 ms.
+
+| Versión | Excesos en cada pasada | Excesos totales | Peor segundo FPS | Máximo en ms |
+|---|---:|---:|---:|---:|
+| Anterior | 22 / 12 | 34 de 17.575 | 110,8 | 18,8 |
+| Paseos y sombras | 2 / 23 | 25 de 17.597 | 109,43 | 19,6 |
+
+En esta comparación no se reprodujo el aumento de intervalos lentos. Las dos versiones siguieron superando 16,77 ms en algunos fotogramas. Con dos repeticiones por versión y carga externa variable queda abierta la atribución de los tirones.
+
+### Paseos de Hoya y sombras de los coches
+
+Se hicieron tres [pruebas de circulación](paseos-v65.json) en una compilación temporal con el [observador de peatones y del pavimento](ingenieria.md#apoyo-de-los-paseantes-de-hoya-del-enamorado). Se utilizó el mismo ordenador, lluvia y tráfico alto. Para la puesta de sol se fijó el 21 de diciembre a las 17:40. Por la noche se salió a las 22:38. Se comparó con la [medida al atardecer](trafico-v64.json) antes de incorporar los dos recorridos residenciales. Se cuentan todas las personas presentes en esos radios, incluso fuera del encuadre.
+
+| Salida | Recorrido | Media a 170 m | Máximo a 170 m | Máximo a 42 m | Menor distancia de peatón a vehículo simulado |
+|---|---:|---:|---:|---:|---:|
+| Atardecer previo | 73 m | 1,63 | 2 | 0 | 3,37 m |
+| Atardecer | 77 m | 9,68 | 10 | 5 | 3,37 m |
+| Noche | 79 m | 3,60 | 4 | 2 | 3,59 m |
+| Atardecer repetido | 70 m | 9,62 | 10 | 5 | 3,37 m |
+
+En los tres recorridos nuevos se comprobaron 23.658 fotogramas, 6.805 pasos de tráfico y 50 cambios de distancia de los coches. No se detectaron identificadores duplicados, fotogramas con la posición anterior ni contactos entre coches en circulación, con el jugador o con peatones. Al atardecer el seguidor quedó a 2,01 m del jugador en las dos colas. En la salida nocturna no se registró un seguidor que cumpliera los criterios de esa medida. Las cifras de personas proceden del escenario, sin aforos de referencia.
+
+La versión intermedia que usaba alturas del terreno situaba el punto de apoyo entre 4,8 mm bajo el pavimento y 63,6 mm por encima. Con los triángulos de las baldosas las 288 posiciones de cada pasada quedaron entre 17,94 y 18,06 mm por encima, dentro de la tolerancia de 2 mm respecto al ajuste de 18 mm. Cero huellas bloqueadas o sin baldosa en las tres salidas.
+
+**Tirones observados durante el desarrollo.** La primera prueba intermedia registró **582,5 ms** a los 19,83 s. El navegador informó de un cuadro largo de 585 ms sin atribuirlo a ningún script. Entre las muestras 8 y 9 la memoria residente de la pestaña bajó de 1.956 a 574 MiB y la de la GPU de 874 a 459 MiB. El enlace de un programa de profundidad con textura se produjo más tarde, a los 25,16 s. Queda por aislar la causa del parón. En la segunda prueba se repitió el enlace. Tras retirar la sombra redundante de los caracteres de las placas se enlazó una variante de dos caras a los 24,28 s. En esa prueba también hubo un máximo de 80,8 ms al principio.
+
+Al preparar la variante de dos caras durante la carga se midieron cero enlaces en marcha en las tres salidas finales con la sonda. Sus peores segundos fueron de 48,39, 72,58 y 66,23 FPS en el orden de la tabla. La primera llegó a 1536 × 864 con el ajuste adaptativo y las otras dos mantuvieron 1920 × 1080. Los máximos de 35,3, 31,6 y 38,2 ms todavía superan el presupuesto. Se observó carga externa variable, incluido otro proceso de Chrome durante la prueba nocturna. Estas comprobaciones de geometría y contactos se mantienen aparte de las series de rendimiento.
+
 ## Alta tras preparar los encuentros del tráfico
 
 Se midió la [primera serie](alta-v64.json) y la [repetición](alta-v64b.json) de la compilación `index-Bnfj8__x` en un Apple M2 Max el 31 de diciembre de 2026. Se usó el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, 1920 × 1080, tráfico alto y lluvia inicial de 3 mm. El turismo de referencia circuló sin pasajeros adicionales. En la primera se recorrió la tabla de arriba abajo. En la segunda se empezó por Hoya al atardecer, Felo de noche, Felo al atardecer y Hoya de noche. Se terminó con Doctor Juan Díaz Rodríguez y Escaleritas, ambas con dos arranques. La última columna compara la [primera serie previa](alta-v63.json) y su [repetición](alta-v63b.json) en los mismos órdenes.

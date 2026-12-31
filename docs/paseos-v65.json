@@ -1,0 +1,944 @@
+{
+  "machine": "Apple M2 Max",
+  "date": "2026-12-31",
+  "electron": "45.8.2",
+  "quality": "alta",
+  "traffic": "alto",
+  "rainMm": 3,
+  "baseline": "trafico-v64.json",
+  "sunset": "--moving --sunset --trace-walks --trace-plates --trace-programs",
+  "night": "--moving --night --crawl --trace-walks --trace-plates --trace-programs",
+  "beforeSlabs": {
+    "test": "hoyaDusk",
+    "profile": "new",
+    "distanceM": 66,
+    "continuous": {
+      "worst": {
+        "startMs": 19449.1,
+        "endMs": 20452.6,
+        "frames": 37
+      },
+      "peaks": [
+        {
+          "startMs": 19832.6,
+          "ms": 582.5
+        },
+        {
+          "startMs": 19699.1,
+          "ms": 56.8
+        },
+        {
+          "startMs": 19790.8,
+          "ms": 41.8
+        },
+        {
+          "startMs": 25139.4,
+          "ms": 35.1
+        },
+        {
+          "startMs": 19755.9,
+          "ms": 34.9
+        }
+      ],
+      "sizes": [
+        "1920x1080"
+      ],
+      "frames": 8710,
+      "seconds": 73.799,
+      "rate": 118.02,
+      "minRate": 36.87,
+      "p95": 10.1,
+      "p99": 11,
+      "longest": 582.5,
+      "overBudget": 21,
+      "over33": 5,
+      "over50": 2
+    },
+    "plateUploads": [
+      {
+        "frame": 162,
+        "atMs": 1355,
+        "submitMs": 0,
+        "intervals": [
+          8.3,
+          7.9,
+          8.9
+        ]
+      },
+      {
+        "frame": 804,
+        "atMs": 6698,
+        "submitMs": 0,
+        "intervals": [
+          8.3,
+          8.4,
+          8.3
+        ]
+      },
+      {
+        "frame": 1507,
+        "atMs": 12553,
+        "submitMs": 0.1,
+        "intervals": [
+          6.7,
+          10.2,
+          7.2
+        ]
+      },
+      {
+        "frame": 2347,
+        "atMs": 19605,
+        "submitMs": 0.2,
+        "intervals": [
+          9.5,
+          6.9,
+          9.9
+        ]
+      }
+    ],
+    "afterStart": 1,
+    "depthPrograms": [
+      {
+        "spray": false,
+        "driving": true,
+        "ms": 25158,
+        "flags": [
+          "SHADER_TYPE MeshDepthMaterial",
+          "SHADER_NAME ",
+          "USE_MAP",
+          "FLIP_SIDED",
+          "USE_SHADOWMAP"
+        ],
+        "world": false,
+        "vehicle": false,
+        "firstUse": "driving"
+      }
+    ],
+    "walks": {
+      "count": 288,
+      "walls": [],
+      "min": -0.004786831206814668,
+      "max": 0.06363471633869722,
+      "errors": []
+    },
+    "flow": {
+      "frames": 8837,
+      "checks": 2233,
+      "cars": 18,
+      "maxNear": 12,
+      "transfers": 17,
+      "leftBothRanges": 0,
+      "duplicates": 0,
+      "stale": 0,
+      "pairs": [],
+      "playerContacts": [],
+      "pedestrianContactSteps": 0,
+      "following": {
+        "steps": 1906,
+        "closest": {
+          "id": 9622,
+          "gap": 2.011028268160015,
+          "step": 2200,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "pedestrians": {
+        "samples": 2228,
+        "mean": 9.62,
+        "maxWalkers": 10,
+        "maxClose": 5,
+        "closest": {
+          "id": 9622,
+          "gap": 3.3664474950963053,
+          "step": 4,
+          "x": 45831.59273113085,
+          "z": 11273.151904408067
+        },
+        "overlaps": []
+      }
+    },
+    "workingSetKiB": [
+      [
+        8,
+        {
+          "Browser": 207744,
+          "GPU": 894912,
+          "Tab": 2002672
+        }
+      ],
+      [
+        9,
+        {
+          "Browser": 135808,
+          "GPU": 469936,
+          "Tab": 587744
+        }
+      ],
+      [
+        10,
+        {
+          "Browser": 137232,
+          "GPU": 471744,
+          "Tab": 606896
+        }
+      ]
+    ],
+    "longFrames": [
+      {
+        "time": 19704,
+        "duration": 55,
+        "blocking": 5,
+        "scripts": []
+      },
+      {
+        "time": 19838,
+        "duration": 585,
+        "blocking": 534,
+        "scripts": []
+      },
+      {
+        "time": 73908,
+        "duration": 155,
+        "blocking": 0,
+        "scripts": []
+      }
+    ]
+  },
+  "withSlabs": {
+    "test": "hoyaDusk2",
+    "profile": "new",
+    "distanceM": 73,
+    "continuous": {
+      "worst": {
+        "startMs": 45025.5,
+        "endMs": 46032,
+        "frames": 88
+      },
+      "peaks": [
+        {
+          "startMs": 45971.7,
+          "ms": 40.5
+        },
+        {
+          "startMs": 45945.9,
+          "ms": 25.8
+        },
+        {
+          "startMs": 45275.9,
+          "ms": 25.3
+        },
+        {
+          "startMs": 21784.6,
+          "ms": 25
+        },
+        {
+          "startMs": 45034.6,
+          "ms": 23.9
+        }
+      ],
+      "sizes": [
+        "1920x1080"
+      ],
+      "frames": 8626,
+      "seconds": 73.075,
+      "rate": 118.04,
+      "minRate": 87.43,
+      "p95": 10.3,
+      "p99": 16.5,
+      "longest": 40.5,
+      "overBudget": 53,
+      "over33": 1,
+      "over50": 0
+    },
+    "plateUploads": [
+      {
+        "frame": 162,
+        "atMs": 1358,
+        "submitMs": 0.1,
+        "intervals": [
+          8.4,
+          8.3,
+          6.7
+        ]
+      },
+      {
+        "frame": 795,
+        "atMs": 6610,
+        "submitMs": 0.1,
+        "intervals": [
+          8.4,
+          8.4,
+          8.2
+        ]
+      },
+      {
+        "frame": 1500,
+        "atMs": 12476,
+        "submitMs": 0,
+        "intervals": [
+          8.2,
+          8.4,
+          8.3
+        ]
+      },
+      {
+        "frame": 2326,
+        "atMs": 19350,
+        "submitMs": 0,
+        "intervals": [
+          8.3,
+          8.3,
+          10.4
+        ]
+      }
+    ],
+    "afterStart": 1,
+    "depthPrograms": [
+      {
+        "spray": false,
+        "driving": true,
+        "ms": 23949,
+        "flags": [
+          "SHADER_TYPE MeshDepthMaterial",
+          "SHADER_NAME ",
+          "USE_MAP",
+          "FLIP_SIDED",
+          "USE_SHADOWMAP"
+        ],
+        "world": false,
+        "vehicle": false,
+        "firstUse": "driving"
+      }
+    ],
+    "walks": {
+      "count": 288,
+      "walls": [],
+      "missing": [],
+      "min": 0.017942654914833156,
+      "max": 0.01805419206021952,
+      "errors": [],
+      "opaqueMaps": {
+        "registration": 48,
+        "casing": 4
+      }
+    },
+    "flow": {
+      "frames": 8768,
+      "checks": 2228,
+      "cars": 18,
+      "maxNear": 12,
+      "transfers": 17,
+      "leftBothRanges": 0,
+      "duplicates": 0,
+      "stale": 0,
+      "pairs": [],
+      "playerContacts": [],
+      "pedestrianContactSteps": 0,
+      "following": {
+        "steps": 1902,
+        "closest": {
+          "id": 9622,
+          "gap": 2.0100423629244655,
+          "step": 2228,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "pedestrians": {
+        "samples": 2228,
+        "mean": 9.63,
+        "maxWalkers": 10,
+        "maxClose": 5,
+        "closest": {
+          "id": 9622,
+          "gap": 3.3664474950963053,
+          "step": 4,
+          "x": 45831.59273113085,
+          "z": 11273.151904408067
+        },
+        "overlaps": []
+      }
+    }
+  },
+  "withoutPlateShadow": {
+    "test": "hoyaDusk3",
+    "profile": "new",
+    "distanceM": 70,
+    "continuous": {
+      "worst": {
+        "startMs": 15.2,
+        "endMs": 1017.2,
+        "frames": 88
+      },
+      "peaks": [
+        {
+          "startMs": 641.8,
+          "ms": 80.8
+        },
+        {
+          "startMs": 722.6,
+          "ms": 41.8
+        },
+        {
+          "startMs": 29196,
+          "ms": 33.4
+        },
+        {
+          "startMs": 819.4,
+          "ms": 33.4
+        },
+        {
+          "startMs": 29162.8,
+          "ms": 33.2
+        }
+      ],
+      "sizes": [
+        "1920x1080"
+      ],
+      "frames": 8639,
+      "seconds": 73.016,
+      "rate": 118.32,
+      "minRate": 87.82,
+      "p95": 10.2,
+      "p99": 16.3,
+      "longest": 80.8,
+      "overBudget": 45,
+      "over33": 2,
+      "over50": 1
+    },
+    "plateUploads": [
+      {
+        "frame": 131,
+        "atMs": 1365,
+        "submitMs": 0.1,
+        "intervals": [
+          8.3,
+          8.4,
+          8.3
+        ]
+      },
+      {
+        "frame": 765,
+        "atMs": 6646,
+        "submitMs": 0.1,
+        "intervals": [
+          8.3,
+          8.3,
+          8.4
+        ]
+      },
+      {
+        "frame": 1460,
+        "atMs": 12439,
+        "submitMs": 0,
+        "intervals": [
+          8.3,
+          8.4,
+          8.2
+        ]
+      },
+      {
+        "frame": 2226,
+        "atMs": 18823,
+        "submitMs": 0.1,
+        "intervals": [
+          8.4,
+          8.3,
+          8.4
+        ]
+      }
+    ],
+    "afterStart": 1,
+    "depthPrograms": [
+      {
+        "spray": false,
+        "driving": true,
+        "ms": 24275,
+        "flags": [
+          "SHADER_TYPE MeshDepthMaterial",
+          "SHADER_NAME ",
+          "DOUBLE_SIDED",
+          "USE_SHADOWMAP"
+        ],
+        "world": false,
+        "vehicle": false,
+        "firstUse": "driving"
+      }
+    ],
+    "walks": {
+      "count": 288,
+      "walls": [],
+      "missing": [],
+      "min": 0.017942654914833156,
+      "max": 0.01805419206021952,
+      "errors": [],
+      "opaqueMaps": {
+        "casing": 4
+      }
+    },
+    "flow": {
+      "frames": 8729,
+      "checks": 2219,
+      "cars": 18,
+      "maxNear": 12,
+      "transfers": 17,
+      "leftBothRanges": 0,
+      "duplicates": 0,
+      "stale": 0,
+      "pairs": [],
+      "playerContacts": [],
+      "pedestrianContactSteps": 0,
+      "following": {
+        "steps": 1892,
+        "closest": {
+          "id": 9622,
+          "gap": 2.010074262137572,
+          "step": 2219,
+          "playerMps": 0,
+          "followerMps": 0
+        }
+      },
+      "pedestrians": {
+        "samples": 2217,
+        "mean": 9.62,
+        "maxWalkers": 10,
+        "maxClose": 5,
+        "closest": {
+          "id": 9622,
+          "gap": 3.3664474950963053,
+          "step": 4,
+          "x": 45831.59273113085,
+          "z": 11273.151904408067
+        },
+        "overlaps": []
+      }
+    }
+  },
+  "commit": "902776b",
+  "runs": [
+    {
+      "test": "hoyaDusk4",
+      "profile": "new",
+      "distanceM": 77,
+      "continuous": {
+        "worst": {
+          "startMs": 872.3,
+          "endMs": 1884.9,
+          "frames": 49
+        },
+        "peaks": [
+          {
+            "startMs": 25785.4,
+            "ms": 35.3
+          },
+          {
+            "startMs": 872.3,
+            "ms": 33.1
+          },
+          {
+            "startMs": 29118,
+            "ms": 33
+          },
+          {
+            "startMs": 29742.4,
+            "ms": 32.4
+          },
+          {
+            "startMs": 6991,
+            "ms": 32.2
+          }
+        ],
+        "sizes": [
+          "1920x1080",
+          "1728x972",
+          "1536x864"
+        ],
+        "frames": 7305,
+        "seconds": 75.45,
+        "rate": 96.82,
+        "minRate": 48.39,
+        "p95": 17.8,
+        "p99": 25,
+        "longest": 35.3,
+        "overBudget": 697,
+        "over33": 1,
+        "over50": 0
+      },
+      "plateUploads": [
+        {
+          "frame": 86,
+          "atMs": 1390,
+          "submitMs": 0.1,
+          "intervals": [
+            26.6,
+            29.1,
+            24.4
+          ]
+        },
+        {
+          "frame": 402,
+          "atMs": 5951,
+          "submitMs": 0.1,
+          "intervals": [
+            14.5,
+            15,
+            8.1
+          ]
+        },
+        {
+          "frame": 816,
+          "atMs": 11265,
+          "submitMs": 0.1,
+          "intervals": [
+            16.1,
+            16.8,
+            18.1
+          ]
+        },
+        {
+          "frame": 1320,
+          "atMs": 16726,
+          "submitMs": 0,
+          "intervals": [
+            10.2,
+            8,
+            8.1
+          ]
+        }
+      ],
+      "afterStart": 0,
+      "depthPrograms": [],
+      "walks": {
+        "count": 288,
+        "walls": [],
+        "missing": [],
+        "min": 0.017942654914833156,
+        "max": 0.01805419206021952,
+        "errors": [],
+        "opaqueMaps": {
+          "casing": 4
+        }
+      },
+      "flow": {
+        "frames": 7415,
+        "checks": 2301,
+        "cars": 19,
+        "maxNear": 13,
+        "transfers": 18,
+        "leftBothRanges": 0,
+        "duplicates": 0,
+        "stale": 0,
+        "pairs": [],
+        "playerContacts": [],
+        "pedestrianContactSteps": 0,
+        "following": {
+          "steps": 1971,
+          "closest": {
+            "id": 9622,
+            "gap": 2.0106295731526003,
+            "step": 2296,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "pedestrians": {
+          "samples": 2301,
+          "mean": 9.68,
+          "maxWalkers": 10,
+          "maxClose": 5,
+          "closest": {
+            "id": 9622,
+            "gap": 3.3664474950963053,
+            "step": 4,
+            "x": 45831.59273113085,
+            "z": 11273.151904408067
+          },
+          "overlaps": []
+        }
+      }
+    },
+    {
+      "test": "hoyaNight",
+      "profile": "new",
+      "distanceM": 79,
+      "continuous": {
+        "worst": {
+          "startMs": 7531.2,
+          "endMs": 8537,
+          "frames": 73
+        },
+        "peaks": [
+          {
+            "startMs": 7268.6,
+            "ms": 31.6
+          },
+          {
+            "startMs": 68178.1,
+            "ms": 29.7
+          },
+          {
+            "startMs": 5880.2,
+            "ms": 29.3
+          },
+          {
+            "startMs": 7578.2,
+            "ms": 26.4
+          },
+          {
+            "startMs": 49957.1,
+            "ms": 26.3
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 7596,
+        "seconds": 74.254,
+        "rate": 102.3,
+        "minRate": 72.58,
+        "p95": 16.9,
+        "p99": 18.7,
+        "longest": 31.6,
+        "overBudget": 473,
+        "over33": 0,
+        "over50": 0
+      },
+      "plateUploads": [
+        {
+          "frame": 162,
+          "atMs": 1355,
+          "submitMs": 0.1,
+          "intervals": [
+            6.4,
+            10.3,
+            6.3
+          ]
+        },
+        {
+          "frame": 758,
+          "atMs": 6734,
+          "submitMs": 0,
+          "intervals": [
+            15,
+            9.9,
+            17.1
+          ]
+        },
+        {
+          "frame": 1151,
+          "atMs": 11525,
+          "submitMs": 0,
+          "intervals": [
+            8.3,
+            17.4,
+            8.2
+          ]
+        },
+        {
+          "frame": 1661,
+          "atMs": 16907,
+          "submitMs": 0,
+          "intervals": [
+            8.3,
+            8.3,
+            8.5
+          ]
+        },
+        {
+          "frame": 3443,
+          "atMs": 31755,
+          "submitMs": 0.1,
+          "intervals": [
+            8.3,
+            8.3,
+            8.4
+          ]
+        }
+      ],
+      "afterStart": 0,
+      "depthPrograms": [],
+      "walks": {
+        "count": 288,
+        "walls": [],
+        "missing": [],
+        "min": 0.017942654914833156,
+        "max": 0.01805419206021952,
+        "errors": [],
+        "opaqueMaps": {
+          "casing": 4
+        }
+      },
+      "flow": {
+        "frames": 7711,
+        "checks": 2258,
+        "cars": 13,
+        "maxNear": 7,
+        "transfers": 15,
+        "leftBothRanges": 0,
+        "duplicates": 0,
+        "stale": 0,
+        "pairs": [],
+        "playerContacts": [],
+        "pedestrianContactSteps": 0,
+        "following": {
+          "steps": 0,
+          "closest": null
+        },
+        "pedestrians": {
+          "samples": 2258,
+          "mean": 3.6,
+          "maxWalkers": 4,
+          "maxClose": 2,
+          "closest": {
+            "id": 9624,
+            "gap": 3.589801348120408,
+            "step": 634,
+            "x": 45841.63497456132,
+            "z": 11285.31715602417
+          },
+          "overlaps": []
+        }
+      }
+    },
+    {
+      "test": "hoyaDusk5",
+      "profile": "new",
+      "distanceM": 70,
+      "continuous": {
+        "worst": {
+          "startMs": 14579.9,
+          "endMs": 15591.5,
+          "frames": 67
+        },
+        "peaks": [
+          {
+            "startMs": 15384.1,
+            "ms": 38.2
+          },
+          {
+            "startMs": 21108.9,
+            "ms": 31.3
+          },
+          {
+            "startMs": 20921.8,
+            "ms": 30.9
+          },
+          {
+            "startMs": 19645,
+            "ms": 29.6
+          },
+          {
+            "startMs": 20800.8,
+            "ms": 29
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8415,
+        "seconds": 73.887,
+        "rate": 113.89,
+        "minRate": 66.23,
+        "p95": 12,
+        "p99": 17.7,
+        "longest": 38.2,
+        "overBudget": 180,
+        "over33": 1,
+        "over50": 0
+      },
+      "plateUploads": [
+        {
+          "frame": 161,
+          "atMs": 1349,
+          "submitMs": 0.2,
+          "intervals": [
+            8.3,
+            8.4,
+            8.3
+          ]
+        },
+        {
+          "frame": 799,
+          "atMs": 6662,
+          "submitMs": 0,
+          "intervals": [
+            9.1,
+            8.2,
+            8.3
+          ]
+        },
+        {
+          "frame": 1452,
+          "atMs": 12698,
+          "submitMs": 0,
+          "intervals": [
+            12.6,
+            11.3,
+            7.9
+          ]
+        },
+        {
+          "frame": 2062,
+          "atMs": 20199,
+          "submitMs": 0,
+          "intervals": [
+            13.3,
+            19.8,
+            12.5
+          ]
+        }
+      ],
+      "afterStart": 0,
+      "depthPrograms": [],
+      "walks": {
+        "count": 288,
+        "walls": [],
+        "missing": [],
+        "min": 0.017942654914833156,
+        "max": 0.01805419206021952,
+        "errors": [],
+        "opaqueMaps": {
+          "casing": 4
+        }
+      },
+      "flow": {
+        "frames": 8532,
+        "checks": 2246,
+        "cars": 18,
+        "maxNear": 12,
+        "transfers": 17,
+        "leftBothRanges": 0,
+        "duplicates": 0,
+        "stale": 0,
+        "pairs": [],
+        "playerContacts": [],
+        "pedestrianContactSteps": 0,
+        "following": {
+          "steps": 1919,
+          "closest": {
+            "id": 9622,
+            "gap": 2.010411309680927,
+            "step": 2246,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "pedestrians": {
+          "samples": 2246,
+          "mean": 9.62,
+          "maxWalkers": 10,
+          "maxClose": 5,
+          "closest": {
+            "id": 9622,
+            "gap": 3.3664474950963053,
+            "step": 4,
+            "x": 45831.59273113085,
+            "z": 11273.151904408067
+          },
+          "overlaps": []
+        }
+      }
+    }
+  ]
+}

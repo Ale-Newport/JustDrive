@@ -1591,11 +1591,26 @@ done
 
 Para comparar el mismo control de velocidad conviene ejecutar las dos pasadas con el mismo código del comprobador. Conserva el orden de las pruebas, el tiempo de carga, las velocidades muestreadas y la distancia. El perfil es nuevo en cada lanzamiento pero los controladores y el sistema pueden reutilizar cachés.
 
+## Apoyo de los paseantes de Hoya del Enamorado
+
+Las aceras junto al parque tienen [baldosas propias](../apps/web/hoya.ts). En ese tramo la generación de itinerarios de la malla general dejaba ambas aceras vacías. Los [dos paseos](../core/hoya-walk.ts) se cargan juntos con el parque. Siguen el eje de referencia de la calle, del metro 15 al 142 por el este y del 25 al 184 por el oeste. En el este la trayectoria se separa hasta 19 cm más del bordillo para rodear la rejilla del árbol en el metro 63,8. Cada persona permanece en su acera. Las franjas de [actividad de Hoya](../core/district-demand.ts), los ritmos de 1,21 y 1,37 m/s y los tiempos de espera al girar son parámetros de simulación. La hora se fija al salir. En la repetición de una incidencia se recuperan esa hora y la densidad guardada en las nuevas muestras.
+
+La [escena](../apps/web/world.ts) conserva los cuatro vértices de las franjas que pisan los peatones, agrupados por acera y por panel de tres metros. Al volver a cargar el sector se sustituyen los de la misma posición. Se proyecta el punto de apoyo en los ejes locales, se elige el triángulo según la diagonal y se interpola su altura. Se mantiene la separación visual de 18 mm que ya usa el modelo del peatón. La [prueba del recorrido](../tests/hoya-walk.test.ts) muestrea un ciclo por acera cada décima de segundo con la densidad de las 18 h. Comprueba los márgenes a las farolas, a las rejillas, a los muros residenciales y a quienes vienen en sentido contrario.
+
+```sh
+node tools/benchmark-desktop.mjs --moving --sunset --trace-walks --trace-plates --trace-programs
+node tools/benchmark-desktop.mjs --moving --night --crawl --trace-walks --trace-plates --trace-programs
+```
+
+La opción `--trace-walks` incluye `--trace-flow`. Tras la medida de tiempos, [la sonda](../tools/flow-trace.mjs) coloca una huella en cada sentido cada dos metros de recorrido. En las 288 posiciones comprueba que existe baldosa, que la huella no está bloqueada y que el apoyo queda a 18 ± 2 mm de la superficie consultada sobre la geometría de la escena. El ensayo usa la posición de referencia del cuerpo. La animación de giro y la flexión de cada pie requieren además inspección visual.
+
 ## Construcción de los coches que entran en detalle
 
 El [conjunto de coches de tráfico](../apps/web/traffic-cars.ts) utiliza ocho modelos, con colores de tela, ropa y piel que se repiten cada ocho variantes y pelo cada tres. Para un mismo índice de modelo el identificador de variante avanza 248 unidades cada ocho plazas. Cada 24 plazas coinciden la carrocería y el interior. Se preparan esos 24 casos al cargar una sesión en alta con tráfico. Los demás modos y la apertura del tráfico a mitad de sesión pueden usar la misma caché bajo demanda.
 
 Las matrículas y las pinturas se calculan con el número completo de cada coche. La geometría del interior se clona para que el rango de dibujo del cinturón pueda cambiar sin alterar otro vehículo y el descarte de una instancia respete las demás. La [prueba de identidad](../tests/traffic-cars.test.ts) compara posiciones, normales, colores y el texto de las placas con el constructor directo. También comprueba la independencia de los pilotos, la liberación de geometría y una segunda preparación sin trabajo adicional.
+
+La [chapa y el soporte de la matrícula](../apps/web/car.ts) proyectan sombra. El plano de los caracteres solo la recibe, para evitar dibujar por segunda vez la superficie en el mapa de sombras de los faros. Al preparar la primera cámara se presenta un [acabado de dos caras sin vértices](../apps/web/vehicle-light.ts), con su propio material de profundidad. Así se enlaza esa variante sin tener que esperar a que otro vehículo entre en el haz. Se oculta el grupo al cambiar de cámara y se libera el material de profundidad con el acabado. Las [pruebas](../tests/vehicle-light.test.ts) comprueban que solo hay un emisor en ese grupo y que se libera el recurso.
 
 ### Encuentros al salir y cambios de distancia
 
