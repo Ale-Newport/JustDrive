@@ -392,6 +392,10 @@ export class Network {
   turns = new Map<number, Dataset["turns"]>();
   next: Int32Array;
   head: Int32Array;
+  // All physical arms, including the ones a driver cannot enter.
+  private readonly degrees: Uint32Array;
+  private readonly approachOffsets: Uint32Array;
+  private readonly approachEdges: Int32Array;
   lengths: Float32Array;
   heights?: Uint16Array;
   palmas?: Palmas;
@@ -880,6 +884,8 @@ export class Network {
     this.pos = p;
     this.edges = e;
     this.head = new Int32Array(p.length / 2);
+    this.degrees = new Uint32Array(this.head.length);
+    const ends = (this.approachOffsets = new Uint32Array(this.head.length + 1));
     this.next = new Int32Array((e.length / 3) * 2 + 2);
     this.lengths = new Float32Array(e.length / 3 + 1);
     bridge(this);
@@ -893,7 +899,11 @@ export class Network {
       this.lengths[i] = distance(A, B);
       this.next[2 * i] = this.head[a];
       this.head[a] = i;
+      this.degrees[a]++;
+      this.degrees[b]++;
+      ends[b]++;
       if (!this.way(i)[4]) {
+        ends[a]++;
         this.next[2 * i + 1] = this.head[b];
         this.head[b] = -i;
       }
@@ -916,12 +926,32 @@ export class Network {
           list.push(i);
         }
     }
+    // Build the reverse adjacency once, while loading the surveyed network.
+    // Walking backwards turns the cumulative ends into start offsets in place
+    // and preserves the original edge order, even for a two-way self-loop.
+    for (let n = 1; n < ends.length; n++) ends[n] += ends[n - 1];
+    this.approachEdges = new Int32Array(ends[this.head.length]);
+    for (let i = e.length / 3; i >= 1; i--) {
+      if (!this.way(i)[4]) this.approachEdges[--ends[this.from(i)]] = -i;
+      this.approachEdges[--ends[this.to(i)]] = i;
+    }
     this.diaz = diazLanes(this);
     this.gc23 = new GC23(this);
     this.ramp = new Ramp(this);
     this.bends = new Tamaraceite(this);
     this.devices = indexDevices(this);
     this.portals = new Portals(this);
+  }
+  armCount(node: number) {
+    return this.degrees[node] ?? 0;
+  }
+  // Borrowed view of legal approaches. Include one-way arrivals.
+  arrivals(node: number): Readonly<Int32Array> {
+    const start = this.approachOffsets[node] ?? 0;
+    return this.approachEdges.subarray(
+      start,
+      this.approachOffsets[node + 1] ?? start,
+    );
   }
   node(n: number) {
     return { x: this.pos[n * 2] / 10, z: this.pos[n * 2 + 1] / 10 };

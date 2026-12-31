@@ -28,24 +28,9 @@ export type Cue = {
   side?: -1 | 1;
 };
 
-const incoming = new WeakMap<Network, Map<number, number[]>>();
 // Links that legally arrive at a node.
 export function arrivals(net: Network, node: number) {
-  let all = incoming.get(net);
-  if (!all) {
-    incoming.set(net, (all = new Map()));
-    const add = (i: number) => {
-      const n = net.to(i),
-        list = all!.get(n);
-      if (list) list.push(i);
-      else all!.set(n, [i]);
-    };
-    for (let i = 1; i <= net.edges.length / 3; i++) {
-      add(i);
-      if (!net.way(i)[4]) add(-i);
-    }
-  }
-  return all.get(node) ?? [];
+  return net.arrivals(node);
 }
 // The most natural way on, when nobody has said where to go.
 export function onward(net: Network, i: number) {

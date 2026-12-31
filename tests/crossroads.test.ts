@@ -13,6 +13,39 @@ import {
 import { angle, distance } from "../core/network.ts";
 import { exits } from "../core/exits.ts";
 import { net } from "./network-fixture.ts";
+import { arrivals } from "../core/ahead.ts";
+
+test("la IA y los avisos comparten todas las entradas legales, incluida la última arista", () => {
+  const size = net.pos.length / 2;
+  const degree = new Uint32Array(size),
+    cursor = new Uint32Array(size);
+  const check = (edge: number) => {
+    const node = net.to(edge);
+    assert.equal(arrivals(net, node)[cursor[node]++], edge);
+  };
+  for (let i = 1; i <= net.edges.length / 3; i++) {
+    degree[net.from(i)]++;
+    degree[net.to(i)]++;
+    check(i);
+    if (!net.way(i)[4]) check(-i);
+  }
+  for (let n = 0; n < size; n++) {
+    assert.equal(armCount(net, n), degree[n]);
+    assert.equal(net.arrivals(n).length, cursor[n]);
+  }
+  assert.equal(net.arrivals(size).length, 0);
+  assert.equal(net.arrivals(-1).length, 0);
+});
+
+test("consultar una entrada no vuelve a recorrer la isla durante la marcha", () => {
+  const last = net.edges.length / 3,
+    node = net.to(last);
+  const course = net.withPassingCourse();
+  course.way = () => assert.fail("se volvió a consultar una vía");
+  course.to = () => assert.fail("se volvió a consultar un extremo");
+  assert.ok(arrivals(course, node).includes(last));
+  assert.equal(armCount(course, node), armCount(net, node));
+});
 
 const approach = (
   into: number,

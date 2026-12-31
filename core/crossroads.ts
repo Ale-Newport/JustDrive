@@ -151,29 +151,10 @@ export type Approach = {
 };
 // Pairs of places of two movements where the cars would touch.
 type Conflict = { hits?: Uint8Array; rows: number; columns: number };
-type Arms = {
-  arms: Map<number, number>;
-  into: Map<number, number[]>;
-  conflicts: Map<string, Conflict>;
-};
-const memory = new WeakMap<Network, Arms>();
-const known = (net: Network) => {
-  let m = memory.get(net);
-  if (!m)
-    memory.set(
-      net,
-      (m = { arms: new Map(), into: new Map(), conflicts: new Map() }),
-    );
-  return m;
-};
+const memory = new WeakMap<Network, Map<string, Conflict>>();
 // Physical arms of the node, whatever the permitted direction.
 export function armCount(net: Network, node: number) {
-  const { arms } = known(net);
-  if (!arms.size)
-    for (let i = 1; i <= net.edges.length / 3; i++)
-      for (const n of [net.from(i), net.to(i)])
-        arms.set(n, (arms.get(n) ?? 0) + 1);
-  return arms.get(node) ?? 0;
+  return net.armCount(node);
 }
 // Order of preference of an approach. Signs mapped a few metres before the
 // junction count for it. Otherwise the class of the road decides.
@@ -216,8 +197,9 @@ const touch = (a: Pose, b: Pose) => {
 };
 const pace = 0.8;
 function conflict(net: Network, a: Approach, b: Approach) {
-  const { conflicts } = known(net),
-    key = [a.into, a.out, b.into, b.out].join();
+  let conflicts = memory.get(net);
+  if (!conflicts) memory.set(net, (conflicts = new Map()));
+  const key = [a.into, a.out, b.into, b.out].join();
   let res = conflicts.get(key);
   if (!res) {
     const p = turnBetween(net, a.into, a.out),
@@ -351,7 +333,7 @@ export function setback(net: Network, i: number) {
       half = Math.max(half, width(net.way(j)) / 2);
   }
   // Incoming links, including the one-way ones that cannot be left.
-  for (const m of incoming(net, node)) {
+  for (const m of net.arrivals(node)) {
     if (m === i || Math.abs(angle(net.segment(m).yaw - yaw)) > 1.1) continue;
     let last = 0;
     for (let s = 0; s < 55; s++) {
@@ -402,24 +384,15 @@ function leaving(net: Network, i: number) {
       res.push(j);
   return res;
 }
-function incoming(net: Network, node: number) {
-  const { into } = known(net);
-  if (!into.size)
-    for (let i = 1; i < net.edges.length / 3; i++) {
-      const add = (e: number) => {
-        const list = into.get(net.to(e));
-        if (list) list.push(e);
-        else into.set(net.to(e), [e]);
-      };
-      add(i);
-      if (!net.way(i)[4]) add(-i);
-    }
-  return into.get(node) ?? [];
-}
 // The only link that leads to this one, if there is no junction between.
 function before(net: Network, i: number) {
-  const list = incoming(net, net.from(i)).filter((j) => j !== -i);
-  return list.length === 1 ? list[0] : 0;
+  let only = 0;
+  for (const j of net.arrivals(net.from(i))) {
+    if (j === -i) continue;
+    if (only) return 0;
+    only = j;
+  }
+  return only;
 }
 function behind(net: Network, i: number, s: number) {
   for (let e = i, n = 0; e && n < 12; n++) {
