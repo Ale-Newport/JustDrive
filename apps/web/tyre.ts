@@ -137,13 +137,14 @@ function rubberMap() {
 
 // Only the contact arc needs updates. Use actual vertices for the silhouette,
 // the depth prepass and all shadow views. The rim and rotor stay circular.
+type Sector = { start: number; c: number; s: number; flat: number };
 export class Casing extends T.Mesh<T.BufferGeometry, T.MeshStandardMaterial> {
   depth = 0;
   private readonly radius: number;
   private readonly width: number;
   private readonly nominal: number;
   private readonly spec: Spec;
-  private readonly sectors: { start: number; c: number; s: number }[] = [];
+  private readonly sectors: Sector[] = [];
   private readonly cross: {
     x: number;
     r: number;
@@ -222,9 +223,14 @@ export class Casing extends T.Mesh<T.BufferGeometry, T.MeshStandardMaterial> {
       // More angular samples near the footprint. Put the UV seam at the top.
       const a = tau * (i / rings - 0.5);
       const angle = a - 0.64 * Math.sin(a);
-      const row = { start: i * stride, c: Math.cos(angle), s: Math.sin(angle) };
+      const row = {
+        start: i * stride,
+        c: Math.cos(angle),
+        s: Math.sin(angle),
+        flat: -1,
+      };
       if (row.c > 0.7) this.sectors.push(row);
-      this.write(row);
+      this.shapeRow(row);
       for (let j = 0; j < stride; j++) {
         const k = i * stride + j;
         uv.setXY(k, angle / tau + 0.5, j / (stride - 1));
@@ -235,42 +241,68 @@ export class Casing extends T.Mesh<T.BufferGeometry, T.MeshStandardMaterial> {
     geom.setIndex(ids);
     geom.computeBoundingSphere();
   }
-  private write(row: { start: number; c: number; s: number }) {
+  private shapeRow(row: Sector) {
     const { start, c, s } = row;
-    const pos = this.geometry.getAttribute("position");
-    const normals = this.geometry.getAttribute("normal");
     const inset = this.depth - this.radius * (1 - c);
     const bulge = this.depth * 0.38 * Math.max(0, (c - 0.7) / 0.3) ** 2;
+    const lift = Math.max(0, inset);
+    const pos = this.geometry.attributes.position.array;
+    for (let j = 0, k = start * 3; j < stride; j++, k += 3) {
+      const { x, r, wall, face } = this.cross[j];
+      pos[k] = x + wall * bulge;
+      pos[k + 1] = -c * r + lift * face;
+      pos[k + 2] = s * r;
+    }
+    // Outside the 4 mm transition from the arc to the contact patch,
+    // a change of wheel load moves the sidewall but leaves the normal
+    // of every vertex on this row unchanged.
     const flat = clamp(0.5 + inset / 0.004, 0, 1);
-    for (let j = 0; j < stride; j++) {
-      const { x, r, nx, nr, wall, face } = this.cross[j];
-      pos.setXYZ(
-        start + j,
-        x + wall * bulge,
-        -c * r + Math.max(0, inset) * face,
-        s * r,
-      );
+    if (row.flat === flat) return false;
+    row.flat = flat;
+    const normals = this.geometry.attributes.normal.array;
+    for (let j = 0, k = start * 3; j < stride; j++, k += 3) {
+      const { nx, nr, face } = this.cross[j];
       const ny = -nr * (c + (1 - c) * face * flat),
         nz = nr * s * (1 - flat * face);
       const den = 1 / Math.hypot(nx, ny, nz);
-      normals.setXYZ(start + j, nx * den, ny * den, nz * den);
+      normals[k] = nx * den;
+      normals[k + 1] = ny * den;
+      normals[k + 2] = nz * den;
     }
+    return true;
   }
   roll(angle: number, load: number) {
     this.material.map!.offset.x = -angle / tau;
     const depth = flatten(this.spec, load, this.nominal);
     if (Math.abs(depth - this.depth) < 1e-6) return;
     this.depth = depth;
-    for (const row of this.sectors) this.write(row);
-    for (const key of ["position", "normal"]) {
-      const attr = this.geometry.getAttribute(key) as T.BufferAttribute;
-      attr.clearUpdateRanges();
-      attr.addUpdateRange(
-        this.sectors[0].start * 3,
-        this.sectors.length * stride * 3,
-      );
-      attr.needsUpdate = true;
+    let first = Infinity,
+      last = -1;
+    for (const row of this.sectors)
+      if (this.shapeRow(row)) {
+        first = Math.min(first, row.start);
+        last = row.start + stride;
+      }
+    const position = this.geometry.attributes.position as T.BufferAttribute;
+    position.clearUpdateRanges();
+    position.addUpdateRange(
+      this.sectors[0].start * 3,
+      this.sectors.length * stride * 3,
+    );
+    position.needsUpdate = true;
+    if (last < 0) return;
+    const normal = this.geometry.attributes.normal as T.BufferAttribute;
+    let low = first * 3,
+      high = last * 3;
+    // The car may have been outside the frustum on previous frames.
+    // Include all pending rows until the renderer consumes the range.
+    for (const range of normal.updateRanges) {
+      low = Math.min(low, range.start);
+      high = Math.max(high, range.start + range.count);
     }
+    normal.clearUpdateRanges();
+    normal.addUpdateRange(low, high - low);
+    normal.needsUpdate = true;
   }
 }
 

@@ -345,6 +345,36 @@ test("La cuerda de contacto coincide con el muestreo de pintura y el neumático 
   }
 });
 
+test("Al volver a verse un neumático se actualizan todas las normales pendientes desde la última subida", () => {
+  for (const [index, s] of cars.entries()) {
+    const tyre = new Casing(s, true);
+    const normal = tyre.geometry.attributes.normal as T.BufferAttribute;
+    const pos = tyre.geometry.attributes.position as T.BufferAttribute;
+    const gpu = normal.array.slice();
+    const nominal = s.mass * 9.81 * s.staticFront * 0.5;
+    let sent = 0,
+      full = 0,
+      frames = 0;
+    for (let n = 0; n < 100; n++) {
+      const ratio = n % 31 === 0 ? 0 : 1 + 0.79 * Math.sin(n * 0.58 + index);
+      tyre.roll(0.13 * n, nominal * ratio);
+      assert.ok(normal.updateRanges.length <= 1);
+      // A camera may miss an entire unload and part of the rebound.
+      if (n % 12 < 7 && n < 99) continue;
+      for (const { start, count } of normal.updateRanges) {
+        gpu.set(normal.array.subarray(start, start + count), start);
+        sent += count;
+      }
+      full += pos.updateRanges[0].count;
+      normal.clearUpdateRanges();
+      assert.deepEqual(gpu, normal.array);
+      frames++;
+    }
+    assert.ok(sent > 0 && sent < full * 0.6 && frames > 40);
+    dispose(tyre);
+  }
+});
+
 test("La llanta rueda hacia atrás en el contacto y la pinza acompaña al giro de dirección", () => {
   for (const lite of [true, false]) {
     const model = vehicleMesh(0, lite, true);
