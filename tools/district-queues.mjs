@@ -262,6 +262,7 @@ for (const seed of seeds)
       obs.report();
     const stats = sub?.report();
     const bad =
+      stats?.walking?.playerShown ||
       stats?.incidents.length ||
       stats?.playerContacts.length ||
       pairs.length ||

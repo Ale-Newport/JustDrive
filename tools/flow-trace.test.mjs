@@ -26,6 +26,40 @@ test("El observador detecta un fotograma atrasado al intercambiar flota y tráfi
   assert.equal(flow.report().duplicates, 3);
 });
 
+test("Al caminar se miden las poses recibidas por la escena y se excluye la espera en el bordillo", () => {
+  const a = { x: 1, z: 0, walking: true, distanceWalked: 2, style: 1 };
+  const traffic = {
+    agents: [],
+    participants: [],
+    avenue: { walkers: [a] },
+    commercial: { walkers: [] },
+  };
+  const flow = observeFlow(traffic);
+  function frame(tick, u, walking = true) {
+    flow.frame(
+      [],
+      [],
+      tick,
+      {},
+      { x: 0, z: 0 },
+      { avenueWalkers: [{ ...a, x: 1 + u, distanceWalked: 2 + u, walking }] },
+    );
+  }
+  frame(4, 0);
+  frame(5, 0.01);
+  frame(6, 0.02);
+  frame(7, 0.02, false);
+  a.x += 0.04;
+  a.distanceWalked += 0.04;
+  frame(8, 0.04);
+  frame(9, 0.05);
+  const { walking } = flow.report();
+  assert.equal(walking.pairs, 3);
+  assert.equal(walking.sameRaw, 3);
+  assert.equal(walking.sameShown, 0);
+  assert.equal(walking.movingImages, 5);
+});
+
 test("Al dibujar entre decisiones se compara cada coche con su pose actual sin enmascarar intercambios", () => {
   const car = { slot: 3, x: 0, z: 1, v: 12 };
   const traffic = { agents: [car], participants: [car] };

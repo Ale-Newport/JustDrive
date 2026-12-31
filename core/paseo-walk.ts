@@ -1,3 +1,4 @@
+import { walkSegment } from "./walker-motion.ts";
 import type { Walker } from "./crossing.ts";
 import { feloWest, progress, traverse } from "./lights.ts";
 import { paseoAxis, paseoPoint, paseoFrame } from "./paseo.ts";
@@ -99,17 +100,23 @@ export class PromenadeWalkers {
       );
       person.s += 0.5 * (person.v + v) * dt;
       person.v = v;
-      return {
-        ...promenadePose(person.s),
-        style: i + 3,
-        pace: Math.min(1, v / person.pace),
-        gaze: -person.gaze,
-        route: "paseo",
-        walking: v > 0.035,
-        progress: (person.s % loopLength) / loopLength,
-        elevation: 0.145,
-        distanceWalked: person.s,
-      };
+      return walkSegment(
+        {
+          ...promenadePose(person.s),
+          style: i + 3,
+          pace: Math.min(1, v / person.pace),
+          gaze: -person.gaze,
+          route: "paseo",
+          walking: v > 0.035,
+          progress: (person.s % loopLength) / loopLength,
+          elevation: 0.145,
+          distanceWalked: person.s,
+        },
+        v,
+        Infinity,
+        loopLength,
+        promenadePose,
+      );
     });
   }
 }

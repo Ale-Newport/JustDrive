@@ -1,3 +1,4 @@
+import { walkSegment } from "./walker-motion.ts";
 import { radialArms, radialFoot, radialNodes } from "./radiales.ts";
 import { avenueFoot } from "./paseo.ts";
 import { PromenadeWalkers } from "./paseo-walk.ts";
@@ -274,18 +275,28 @@ export class AvenueCrossings {
         };
         person.style = 3 + id;
       }
+      const level = mall
+        ? undefined
+        : j >= radialStart
+          ? (p: Pose) => radialFoot(radialArms[j - radialStart], p)
+          : avenueFoot;
+      if (level) {
+        person.style = j;
+        person.crossingNode = crossing?.node;
+        person.elevation = level(person);
+      }
+      // A yielding walker can have a requested stop partway across
+      // the leg. Do not extrapolate into that gap or past a refuge.
+      const limit = Math.min(length, motion?.target ?? length);
       this.walkers.push(
-        mall
-          ? person
-          : {
-              ...person,
-              style: j,
-              crossingNode: crossing?.node,
-              elevation:
-                j >= radialStart
-                  ? radialFoot(radialArms[j - radialStart], person)
-                  : avenueFoot(person),
-            },
+        walkSegment(
+          person,
+          motion?.velocity ?? speed,
+          limit - progress * length,
+          length,
+          undefined,
+          level,
+        ),
       );
       if (progress >= 1) {
         trip.travelled += length;

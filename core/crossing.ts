@@ -1,3 +1,4 @@
+import { walkSegment } from "./walker-motion.ts";
 import { southLane } from "./home.ts";
 import { bodyCenter } from "./contact.ts";
 import { angle, clamp, distance, type Network, type Pose } from "./network.ts";
@@ -140,6 +141,15 @@ export class ParkCrossing {
         2.4 - approach + 12.6 * progress + Math.max(0, rest) * 1.1,
       progress,
     };
+    // Each phase has its own end. The approach cannot advance onto
+    // the stripes until a clear gap has actually been granted.
+    if (approach > 0) walkSegment(this.person, 1.32, approach);
+    else if (this.entered !== undefined) {
+      // Subtraction at the far kerb can leave a fraction of a picosecond.
+      if (rest < -1e-9)
+        walkSegment(this.person, 12.6 / 9.6, 12.6 * (1 - progress), 12.6);
+      else walkSegment(this.person, 1.1, (2 - rest) * 1.1);
+    }
     if (progress >= 1 && a) a.clear = true;
     if (
       t < 3 ||

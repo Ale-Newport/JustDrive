@@ -96,6 +96,7 @@ import { busSite, BusLesson } from "../../core/bus-lesson.ts";
 import { busBody } from "../../core/transit.ts";
 import type { Participant } from "../../core/traffic.ts";
 import { TrafficMotion } from "../../core/traffic-motion.ts";
+import { footstep } from "../../core/walker-motion.ts";
 import { Fleet } from "../../core/fleet.ts";
 import { loadLoops } from "../../core/loops.ts";
 import { brakingSite, BrakingLesson } from "../../core/braking.ts";
@@ -2195,7 +2196,8 @@ export async function drive(
     }
     view.world.riders = traffic.cycles.riders;
     view.world.crowdLevel = openRoad ? (3 * s.walkers) / 100 : traffic.density;
-    view.world.resting = traffic.resting(cross);
+    if (!motion || ticks <= 1 || ticks % 4 === 0)
+      view.world.resting = traffic.resting(cross);
     view.world.arenaWalker = traffic.cycles.person;
     view.world.avenueWalkers = traffic.commercial.walkers.length
       ? [...traffic.avenue.walkers, ...traffic.commercial.walkers]
@@ -2236,6 +2238,13 @@ export async function drive(
         log("crash", "Contacto con ciclista simulado");
     }
     view.world.parkWalker = cross?.person;
+    if (motion && ticks % 4) {
+      if (view.world.parkWalker)
+        view.world.parkWalker = footstep(view.world.parkWalker, ticks);
+      const walkers = view.world.avenueWalkers;
+      if (walkers.length)
+        view.world.avenueWalkers = walkers.map((p) => footstep(p, ticks));
+    }
     if (ring instanceof JunctionLesson) view.world.junctionWalker = ring.person;
     for (const p of view.world.pedestrians(t, c, 12)) {
       const hit = vehicleContact(c, p, { length: 0.39, width: 0.46 });

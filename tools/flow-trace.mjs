@@ -106,8 +106,58 @@ export function observeFlow(traffic, sameLevel, contact, body, clearance) {
     last.px = p.x;
     last.pz = p.z;
   }
+  // Match a pedestrian in two consecutive images by crossing group and
+  // persistent appearance. Discard new arrivals, gaps, waits and resets.
+  const shoes = new Map();
+  let shown;
+  const walking = {
+    pairs: 0,
+    sameRaw: 0,
+    sameShown: 0,
+    rawOver3cm: 0,
+    shownOver3cm: 0,
+    movingImages: 0,
+  };
+  function onFoot(key, raw, p, tick, player) {
+    if (
+      !raw?.walking ||
+      !p?.walking ||
+      Math.hypot(p.x - player.x, p.z - player.z) > 170 ||
+      p.distanceWalked === undefined
+    )
+      return;
+    const prev = shoes.get(key);
+    walking.movingImages++;
+    if (
+      prev &&
+      tick > prev.tick &&
+      tick - prev.tick < 4 &&
+      prev.frame === frames - 1 &&
+      raw.distanceWalked >= prev.s
+    ) {
+      const held = Math.hypot(raw.x - prev.x, raw.z - prev.z);
+      const actual = Math.hypot(p.x - prev.px, p.z - prev.pz);
+      if (held < 0.1 && actual < 0.1) {
+        walking.pairs++;
+        if (held < 0.0001) walking.sameRaw++;
+        if (actual < 0.0001) walking.sameShown++;
+        if (held > 0.03) walking.rawOver3cm++;
+        if (actual > 0.03) walking.shownOver3cm++;
+      }
+    }
+    shoes.set(key, {
+      tick,
+      frame: frames,
+      s: raw.distanceWalked,
+      x: raw.x,
+      z: raw.z,
+      px: p.x,
+      pz: p.z,
+    });
+  }
   return {
-    frame(actors, distant, tick, motion, player) {
+    frame(actors, distant, tick, motion, player, world) {
+      shown = world ? actors : undefined;
       frames++;
       near.clear();
       far.clear();
@@ -120,6 +170,25 @@ export function observeFlow(traffic, sameLevel, contact, body, clearance) {
       else if (player && motion) {
         if (tick % 4) movement.predictedFrames++;
         current.forEach((p, i) => sample(p, actors[i], tick, player));
+        if (world) {
+          let i = 0;
+          for (const group of ["avenue", "commercial"])
+            for (const a of traffic[group].walkers)
+              onFoot(
+                group + "/" + (a.route ?? "cross") + "/" + a.style,
+                a,
+                world.avenueWalkers[i++],
+                tick,
+                player,
+              );
+          onFoot(
+            "park",
+            traffic.crossing?.person,
+            world.parkWalker,
+            tick,
+            player,
+          );
+        }
       }
       for (const p of actors) {
         if (p.bus !== undefined || p.slot === undefined) continue;
@@ -199,7 +268,7 @@ export function observeFlow(traffic, sameLevel, contact, body, clearance) {
       samples++;
       let count = 0,
         close = 0;
-      const all = traffic.participants;
+      const all = shown ?? traffic.participants;
       for (const { pos, d } of near) {
         if (d > 170) continue;
         count++;
@@ -256,6 +325,7 @@ export function observeFlow(traffic, sameLevel, contact, body, clearance) {
         duplicates,
         stale,
         ...(movement.pairs ? { movement } : {}),
+        ...(walking.movingImages ? { walking } : {}),
         pairs: [...collisions],
         incidents: [...incidents.values()],
         playerContacts: [...playerContacts],
