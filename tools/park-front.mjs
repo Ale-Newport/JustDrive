@@ -14,7 +14,7 @@ try {
     ?.slice("--shop-gpu=".length);
   if (shopGPU !== undefined)
     assert.ok(
-      /^\.cache\/[a-zA-Z0-9_-]+$/.test(shopGPU) &&
+      (shopGPU === "identity" || /^\.cache\/[a-zA-Z0-9_-]+$/.test(shopGPU)) &&
         process.argv.includes("--mall") &&
         !process.argv.includes("--low") &&
         process.argv.slice(2).some((s) => !s.startsWith("--")),
@@ -5208,7 +5208,12 @@ try {
     assert.equal(row.light.spots.length, dusk || night ? (low ? 1 : 5) : 0);
     for (const power of row.light.spots)
       assert.ok(power >= 0 && power <= 33 * row.light.power);
-    if (shopGPU) assert.ok(row.gpu?.changed > 0 && row.gpu.unstable === 0);
+    if (shopGPU)
+      assert.ok(
+        (shopGPU === "identity"
+          ? row.gpu?.changed === 0
+          : row.gpu?.changed > 0) && row.gpu.unstable === 0,
+      );
     else
       await page.screenshot({
         path:

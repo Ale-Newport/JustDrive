@@ -1,3 +1,18 @@
+// Match WebGLRenderList's opaque sort. A cloned control gets a fresh id,
+// which otherwise moves its draw behind the rest of the city. That changes
+// both early depth rejection and the order at coplanar surfaces.
+export function pairedOpaqueSort(material, control) {
+  const key = (item) =>
+    item.material === control ? material.id : item.material.id;
+  return (a, b) =>
+    a.groupOrder - b.groupOrder ||
+    a.renderOrder - b.renderOrder ||
+    key(a) - key(b) ||
+    a.materialVariant - b.materialVariant ||
+    a.z - b.z ||
+    a.id - b.id;
+}
+
 // Run in the browser. Alternate the order within each pair so warmup
 // and short bursts of load affect both materials. Never block on a query.
 export async function pairedDraws(gl, timer, draw) {

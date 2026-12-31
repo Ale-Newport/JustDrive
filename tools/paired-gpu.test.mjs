@@ -1,6 +1,42 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { pairedDraws, pairedStats } from "./paired-gpu.mjs";
+import { pairedDraws, pairedStats, pairedOpaqueSort } from "./paired-gpu.mjs";
+import { WebGLRenderList } from "three/src/renderers/webgl/WebGLRenderLists.js";
+
+test("Comparación de GPU · el control ocupa el lugar del material original en la lista de Three", () => {
+  const material = { id: 5 },
+    clone = { id: 1000 };
+  const sort = pairedOpaqueSort(material, clone);
+  for (const reversedDepth of [false, true]) {
+    const ids = (use, compare) => {
+      const list = WebGLRenderList();
+      list.init();
+      for (let id = 540; id >= 1; id--) {
+        const obj = {
+          id,
+          renderOrder: id % 3,
+          isInstancedMesh: id % 4 === 0,
+          isSkinnedMesh: id % 13 === 2,
+        };
+        const mat =
+          id % 5 === 0
+            ? use
+            : id % 11 === 1
+              ? material
+              : { id: id % 2 ? 7 : 2 };
+        list.push(obj, {}, mat, id % 7 === 0 ? 1 : 0, id % 4, null, {
+          reversedDepth,
+        });
+      }
+      list.sort(compare);
+      return list.opaque.map((i) => i.id);
+    };
+    const expected = ids(material);
+    assert.notDeepEqual(ids(clone), expected);
+    assert.deepEqual(ids(material, sort), expected);
+    assert.deepEqual(ids(clone, sort), expected);
+  }
+});
 
 test("Comparación de GPU · alterna el orden y recupera las consultas diferidas incluso al interrumpir", async (t) => {
   const pending = new Set();
