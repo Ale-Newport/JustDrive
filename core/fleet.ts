@@ -1,6 +1,7 @@
 import type { Lane } from "./ring-lanes.ts";
 import { exits } from "./exits.ts";
 import { Loops } from "./loops.ts";
+import { departures, type Departure } from "./district-demand.ts";
 import { cruise } from "./manners.ts";
 import { angle, type Network, type Point, type Pose } from "./network.ts";
 
@@ -55,21 +56,39 @@ export class Fleet {
   private loops: Loops;
   // Seconds of traffic before this drive. It changes who is where.
   private epoch: number;
-  constructor(net: Network, loops: Loops, density: number, epoch = 0) {
+  private extra = new Map<number, Departure>();
+  constructor(
+    net: Network,
+    loops: Loops,
+    density: number,
+    epoch = 0,
+    private departureHour?: number,
+  ) {
     this.epoch = epoch;
     this.net = net;
     this.loops = loops;
-    this.size = Math.round(loops.count * (share[density] ?? 1));
+    const part = share[density] ?? 1;
+    this.size = Math.round(loops.count * part);
+    this.extra = departures(loops.count, part, departureHour, epoch);
   }
   // Share of the stored circuits in use, from 0 to 1.
   fill(part: number) {
     this.size = Math.round(this.loops.count * Math.max(0, Math.min(1, part)));
+    this.extra = departures(
+      this.loops.count,
+      Math.max(0, Math.min(1, part)),
+      this.departureHour,
+      this.epoch,
+    );
     for (const id of this.tracks.keys())
-      if (id >= this.size) this.tracks.delete(id);
+      if (!this.includes(id)) this.tracks.delete(id);
   }
-  private track(id: number) {
+  includes(id: number) {
+    return id < this.size || this.extra.has(id);
+  }
+  private track(id: number, run?: Departure) {
     const { net } = this,
-      edges = this.loops.edges(id),
+      edges = this.loops.edges(run?.route ?? id),
       at = new Float64Array(edges.length),
       target = 0.72 + 0.26 * unit(id * 3 + 1);
     let s = 0;
@@ -81,7 +100,13 @@ export class Fleet {
         net.len(i) / (net.way(i)[9] ? 5 : cruise(net, i) * target) +
         (bend > 0.5 ? 1.6 : 0);
     });
-    return { edges, at, period: s, target, phase: unit(id) * s + this.epoch };
+    let phase = unit(id) * s + this.epoch;
+    if (run) {
+      const k = edges.indexOf(run.edge);
+      if (k < 0) return;
+      phase = at[k] + 0.5 * ((at[k + 1] ?? s) - at[k]) - run.eta;
+    }
+    return { edges, at, period: s, target, phase };
   }
   // Keep the circuits around the player in memory.
   near(p: Point, active: Set<number>) {
@@ -90,7 +115,17 @@ export class Fleet {
         if (!active.has(id) && this.loops.away(id, p.x, p.z) > dropRange)
           this.tracks.delete(id);
       } else if (this.loops.within(id, p.x, p.z, loadRange))
-        this.tracks.set(id, this.track(id));
+        this.tracks.set(id, this.track(id)!);
+    }
+    for (const run of this.extra.values()) {
+      const { slot, route } = run;
+      if (this.tracks.has(slot)) {
+        if (!active.has(slot) && this.loops.away(route, p.x, p.z) > dropRange)
+          this.tracks.delete(slot);
+      } else if (this.loops.within(route, p.x, p.z, loadRange)) {
+        const track = this.track(slot, run);
+        if (track) this.tracks.set(slot, track);
+      }
     }
   }
   ids() {

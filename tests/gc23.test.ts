@@ -20,7 +20,7 @@ import {
   rightX,
 } from "../core/gc23.ts";
 import { wallContact } from "../core/gc23-contact.ts";
-import { overlapsLevel, resolveContact } from "../core/contact.ts";
+import { overlapsLevel, resolveContact, RoadLevels } from "../core/contact.ts";
 import { approach, venues } from "../core/venues.ts";
 import { vehicle, advance, cars, step } from "../core/vehicle.ts";
 import { surfaces } from "../core/surface.ts";
@@ -134,6 +134,15 @@ test("La rasante es continua bajo ambas glorietas y limita la falsa rampa del te
       const p = { x: axis(s, z), z, yaw: net.segment(i).yaw };
       assert.ok(net.height(p.x, p.z) - net.roadHeight(p, i) > 6);
       assert.ok(!overlapsLevel(net, p, i, p, 0));
+      const levels = new RoadLevels();
+      levels.place(net, 0, i);
+      levels.place(net, 1, 0);
+      assert.equal(levels.overlap(net, 0, p, 1, p), false);
+      // The next car reaches the tunnel between pair comparisons.
+      levels.place(net, 1, -i);
+      assert.equal(levels.overlap(net, 1, p, 0, p), true);
+      levels.place(net, 0, 0);
+      assert.equal(levels.overlap(net, 1, p, 0, p), false);
     }
   }
 });

@@ -428,6 +428,14 @@ export async function drive(
   const initialDistance = c.dist;
   const spec = drivingSpec(c),
     view = new View(net, seated ? { ...s, parkingAid: false } : s, c);
+  const departureHour =
+    !demo &&
+    !incident &&
+    !circuit &&
+    (s.mode === 0 || s.mode === 1 || s.mode === 5)
+      ? view.solar.hour + view.solar.minute / 60
+      : undefined;
+  view.world.districtHour = departureHour;
   const entry = document.createElement("section");
   entry.id = "entry";
   entry.setAttribute("role", "status");
@@ -588,7 +596,9 @@ export async function drive(
     scripted ? 0 : s.density,
     s.seed,
     s.weather === 2,
+    departureHour,
   );
+  traffic.walkerShare(s.walkers / 100);
   if (rain) traffic.cycles.lesson = rain;
   if (transit) traffic.service.runs = [transit.lead, transit.opposite];
   const junction =
@@ -648,7 +658,13 @@ export async function drive(
     const loops =
       !incident && traffic.density ? await loadLoops(net) : undefined;
     if (loops) {
-      traffic.fleet = new Fleet(net, loops, traffic.density, s.seed % 86400);
+      traffic.fleet = new Fleet(
+        net,
+        loops,
+        traffic.density,
+        s.seed % 86400,
+        departureHour,
+      );
       traffic.fleet.fill(s.vehicles / 100);
     }
     const oncoming =
@@ -1364,8 +1380,16 @@ export async function drive(
     $("paused").onchange = async () => {
       if (!traffic.fleet && s.vehicles) {
         const loops = await loadLoops(net);
-        if (loops) traffic.fleet = new Fleet(net, loops, 3, s.seed % 86400);
+        if (loops)
+          traffic.fleet = new Fleet(
+            net,
+            loops,
+            3,
+            s.seed % 86400,
+            departureHour,
+          );
       }
+      traffic.walkerShare(s.walkers / 100);
       traffic.flood(s.density, s.vehicles / 100, c, t);
       Object.assign(settings, {
         density: s.density,

@@ -228,7 +228,8 @@ import { approachLane, onStripes } from "./roundabout.ts";
 import { ParkCrossing, type Walker } from "./crossing.ts";
 import { outing, strolling, type Rest } from "./rest-walk.ts";
 import { hoyaAxis } from "./parking.ts";
-import { overlapsLevel, trafficModel } from "./contact.ts";
+import { activity } from "./district-demand.ts";
+import { overlapsLevel, RoadLevels, trafficModel } from "./contact.ts";
 import { cars } from "./vehicle.ts";
 import {
   armCount,
@@ -261,6 +262,7 @@ import {
 } from "./network.ts";
 import {
   cruise,
+  followingPace,
   manner,
   open,
   overtake,
@@ -500,7 +502,14 @@ export class Traffic {
   // Drivers who have just sounded the horn. Whoever plays the sound empties it.
   horns: { x: number; z: number; slot: number }[] = [];
   wet: boolean;
-  constructor(net: Network, density: number, seed: number, wet = false) {
+  constructor(
+    net: Network,
+    density: number,
+    seed: number,
+    wet = false,
+    private departureHour?: number,
+  ) {
+    this.walkerShare([0, 0.3, 0.6, 1][density] ?? 1);
     this.ovalMerges = new DiazMerges(net);
     this.wet = wet;
     this.net = net;
@@ -518,6 +527,12 @@ export class Traffic {
     this.random = rng(seed);
     const axis = hoyaAxis(net);
     if (axis) this.crossing = new ParkCrossing(axis.origin);
+  }
+  walkerShare(part: number) {
+    if (this.departureHour !== undefined)
+      this.avenue.promenadeCount = Math.round(
+        (11 + activity("park", this.departureHour) * 4) * clamp(part, 0, 1),
+      );
   }
   // A place where a car can start to be simulated. Guided junctions and
   // crossings need the whole approach.
@@ -616,7 +631,7 @@ export class Traffic {
     this.flowed = time;
     this.agents = this.agents.filter((a) => {
       if (a.leg === undefined) return distance(a, p) < 240;
-      if (a.slot! >= fleet.size) return false;
+      if (!fleet.includes(a.slot!)) return false;
       if (distance(a, p) < releaseRange) return true;
       fleet.release(a, time);
       return false;
@@ -683,6 +698,7 @@ export class Traffic {
     this.flowed = undefined;
     this.populate(p, time);
   }
+  private readonly levels = new RoadLevels();
   private readonly visibleSlots = new Set<number>();
   // Cars of the fleet too far away to need the traffic model.
   // A view can pass its own frame buffer. Without it, return independent
@@ -994,8 +1010,13 @@ export class Traffic {
     if (this.density) this.stadium?.tick(time, player, this.agents);
     if (this.density || this.crossing?.attempt)
       this.crossing?.tick(time, player, this.agents);
-    if (this.density)
+    if (this.density || this.avenue.promenadeCount)
       this.avenue.tick(time, player, this.agents, this.service.actors);
+    else if (this.avenue.walkers.length || this.avenue.resting.length) {
+      this.avenue.walkers = [];
+      this.avenue.resting = [];
+      this.avenue.requested.clear();
+    }
     if (this.density) {
       this.school.tick(time, player, this.agents, this.service.actors);
       this.commercial.tick(
@@ -1050,7 +1071,16 @@ export class Traffic {
     this.miniPriority.update(this.agents, player, buses);
     this.pirezPriority.update(this.agents, player, buses);
     this.aulagaPriority.update(this.agents, player, buses);
-    for (const a of this.agents) {
+    const levels = this.levels;
+    levels.place(
+      net,
+      0,
+      "edge" in player ? (player.edge as number) : playerEdge,
+    );
+    for (let n = 0; n < this.agents.length; n++)
+      levels.place(net, n + 1, this.agents[n].edge);
+    for (let n = 0; n < this.agents.length; n++) {
+      const a = this.agents[n];
       const i = a.edge,
         r = net.way(i),
         link = circleLink(net, i),
@@ -1329,8 +1359,83 @@ export class Traffic {
         this.plain(a, i) &&
         !(a.next && !this.plain(a, a.next)) &&
         !surveyed(a);
+      // The bespoke intersection guides own their right-of-way and
+      // lane positions. Give approaching traffic its own style too.
+      const districtDriver =
+        !ordinary &&
+        this.departureHour !== undefined &&
+        a.leg !== undefined &&
+        a.slot !== undefined &&
+        surveyed(a) &&
+        !r[9] &&
+        !a.lane &&
+        !a.passing &&
+        !a.pullIn &&
+        !a.orbit &&
+        !a.through &&
+        !entering
+          ? manner(a.slot)
+          : undefined;
       if ((options.length > 1 && !ordinary) || r[9] || entering)
         target = Math.min(target, 5.5);
+      if (districtDriver && this.fleet && a.next) {
+        // The tangent of a tight bend can miss a stationary queue until
+        // emergency braking is already too late. Follow the signed route
+        // across the next short links, stopping at a different roadway.
+        const list = this.fleet.upcoming(a, 8);
+        if (list[1] === a.next) {
+          let k = 1;
+          while (
+            k < list.length &&
+            net.way(list[k])[0] === r[0] &&
+            list[k] !== -list[k - 1]
+          )
+            k++;
+          list.length = k;
+          if (
+            playerEdge &&
+            "index" in player &&
+            typeof player.index === "number" &&
+            "v" in player &&
+            typeof player.v === "number" &&
+            cars[player.index]
+          ) {
+            const j = list.indexOf(playerEdge, 1);
+            if (j > 0) {
+              const { t } = net.project(player, playerEdge);
+              const lane = net.point(playerEdge, t, true);
+              if (
+                distance(lane, player) < 1.9 &&
+                Math.cos(player.yaw - lane.yaw) > 0.86
+              ) {
+                let room =
+                  d +
+                  t * net.len(playerEdge) -
+                  0.5 *
+                    (cars[trafficModel(a.slot!)].length +
+                      cars[player.index].length);
+                for (let l = 1; l < j; l++) room += net.len(list[l]);
+                target = Math.min(
+                  target,
+                  followingPace(districtDriver, this.wet, room, a.v, player.v),
+                );
+              }
+            }
+          }
+          const front = this.leader(a, list, byEdge);
+          if (front && front.car.slot !== undefined) {
+            const room =
+              front.gap -
+              0.5 *
+                (cars[trafficModel(a.slot!)].length +
+                  cars[trafficModel(front.car.slot)].length);
+            target = Math.min(
+              target,
+              followingPace(districtDriver, this.wet, room, a.v, front.car.v),
+            );
+          }
+        }
+      }
       if (ordinary) {
         const speed = (turn: { radius: number }, fast: boolean) =>
           Math.max(2.6, turnSpeed(turn.radius, this.wet, fast));
@@ -1862,18 +1967,9 @@ export class Traffic {
       }
       const headingX = Math.cos(a.yaw),
         headingZ = Math.sin(a.yaw);
-      for (const b of roadUsers) {
-        if (
-          b === a ||
-          !overlapsLevel(
-            net,
-            a,
-            i,
-            b,
-            "edge" in b ? (b.edge as number) : playerEdge,
-          )
-        )
-          continue;
+      for (let m = 0; m < roadUsers.length; m++) {
+        const b = roadUsers[m];
+        if (b === a || !levels.overlap(net, n + 1, a, m, b)) continue;
         if (onGregorio(a.lane))
           gap = Math.min(
             gap,
@@ -2157,10 +2253,27 @@ export class Traffic {
               b === player
                 ? (0.5 - leader.staticFront) * leader.base * Math.cos(delta)
                 : 0;
-            allowance = Math.max(
-              allowance,
-              0.5 * spec.length + rear - offset - 1.08,
-            );
+            const bodies = 0.5 * spec.length + rear - offset;
+            allowance = Math.max(allowance, bodies - 1.08);
+            if (
+              districtDriver &&
+              along < 65 &&
+              Math.abs(across) < 1.7 &&
+              Math.cos(delta) > 0.94 &&
+              "v" in b &&
+              typeof b.v === "number"
+            ) {
+              target = Math.min(
+                target,
+                followingPace(
+                  districtDriver,
+                  this.wet,
+                  along - bodies,
+                  a.v,
+                  b.v,
+                ),
+              );
+            }
           }
         }
         // Reserve reaction distance on the steep descent when the lead
@@ -2321,6 +2434,7 @@ export class Traffic {
               this.wet,
               a.ride?.lateral ?? 0,
               meeting?.reverse !== undefined,
+              a.ride?.loads,
             )
           : { brake: 5, plan: 2.5, power: 1.9 };
       if (
@@ -2518,14 +2632,14 @@ export class Traffic {
           target,
           Math.sqrt(Math.max(0, 2 * limit.plan * (gap - 3.1))),
         );
-      const own = ordinary ? manner(a.slot!) : undefined;
+      const own = ordinary ? manner(a.slot!) : districtDriver;
       if (own) {
         // Nobody starts at the very moment that the way is clear.
         if ((a.held ?? 0) > 0.8 && target > 0.4) {
           a.alert = (a.alert ?? 0) + dt;
           if (a.alert < own.reaction) target = 0;
         } else a.alert = 0;
-        this.complain(a, own.patience, player, playerEdge, time);
+        if (ordinary) this.complain(a, own.patience, player, playerEdge, time);
       }
       if (meeting?.reverse !== undefined) {
         // The conventional following gap applies to the car's nose.
@@ -2542,11 +2656,21 @@ export class Traffic {
           limit.brake * dt,
         );
       } else {
-        a.braking = target < a.v - 0.04 || (target < 0.2 && gap < 3.3);
+        // Use the requested deceleration, not a velocity difference per
+        // tick. A gentle sustained stop behind a queue should light the
+        // brake lamps too. Hysteresis prevents flicker near coasting.
+        const threshold = districtDriver
+          ? (a.braking ? 0.34 : 0.74) * dt
+          : 0.04;
+        a.braking = target < a.v - threshold || (target < 0.2 && gap < 3.3);
         // Strong from rest and lazy once the car runs.
         const power =
           limit.power *
-          (own ? own.power * clamp(1.25 - a.v / 38, 0.45, 1.2) : 1);
+          (districtDriver
+            ? Math.min(1, districtDriver.power)
+            : own
+              ? own.power * clamp(1.25 - a.v / 38, 0.45, 1.2)
+              : 1);
         a.v += clamp(target - a.v, -limit.brake * dt, power * dt);
       }
       const length =
@@ -2637,7 +2761,7 @@ export class Traffic {
           ),
         );
       }
-      if (own && this.plain(a, a.edge)) {
+      if (ordinary && own && this.plain(a, a.edge)) {
         const way = net.way(a.edge),
           free = width(way) / lanes(way) - 2.9;
         Object.assign(
@@ -2654,6 +2778,7 @@ export class Traffic {
       a.x += (next.x - a.x) * k;
       a.z += (next.z - a.z) * k;
       a.yaw += angle(next.yaw - a.yaw) * k;
+      levels.place(net, n + 1, a.edge);
       if (previous && support && spec && a.bus === undefined) {
         const pose = trafficRide(
           spec,

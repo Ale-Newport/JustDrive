@@ -1,0 +1,207 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+import { net } from "./network-fixture.ts";
+import { activity, departures, footfall } from "../core/district-demand.ts";
+import { Fleet } from "../core/fleet.ts";
+import { Loops } from "../core/loops.ts";
+import { distance } from "../core/network.ts";
+import { followingPace, manner } from "../core/manners.ts";
+import { AvenueCrossings } from "../core/avenue-crossings.ts";
+import { paseoPoint } from "../core/paseo.ts";
+import { progress, traverse, feloWest } from "../core/lights.ts";
+import { Traffic } from "../core/traffic.ts";
+import { cars } from "../core/vehicle.ts";
+import {
+  transferShares,
+  trafficLimits,
+  trafficRide,
+  restingRide,
+} from "../core/traffic-ride.ts";
+import { trafficModel, hullContact } from "../core/contact.ts";
+import type { RoadPlane } from "../core/network.ts";
+
+const loops = new Loops(
+  net,
+  gunzipSync(readFileSync("public/fleet/loops.bin")),
+);
+
+test("Refuerzos · ocho sentidos de cuatro zonas, cada uno en su circuito, a su hora y con identidad propia", () => {
+  assert.equal(departures(loops.count, 1, undefined, 42).size, 0);
+  assert.equal(departures(loops.count, 0, 18, 42).size, 0);
+  assert.equal(departures(loops.count, 1, 3, 42).size, 0);
+  assert.equal(activity("mall", 8), 1);
+  assert.equal(activity("hoya", 8), 3);
+  assert.equal(footfall({ x: 46405, z: 11765 }, 18), 0);
+  assert.equal(footfall({ x: 45811, z: 11409 }, 18), 3);
+  for (const seed of [0, 1, 2, 42, 1973]) {
+    const all = departures(loops.count, 1, 18, seed);
+    assert.equal(all.size, 24);
+    assert.equal(new Set([...all.values()].map((d) => d.edge)).size, 8);
+    const f = new Fleet(net, loops, 3, seed, 18);
+    f.near({ x: 45820, z: 11408 }, new Set());
+    for (const run of all.values()) {
+      assert.ok(run.slot >= loops.count);
+      assert.ok(loops.edges(run.route).includes(run.edge));
+      const first = f.pose(run.slot, run.eta);
+      assert.equal(first.edge, run.edge);
+      assert.ok(Math.abs(first.t - 0.5) < 1e-8);
+      f.release(first, 200);
+      assert.ok(distance(first, f.pose(run.slot, 200)) < 1e-6);
+    }
+    const half = departures(loops.count, 0.6, 18, seed);
+    f.fill(0.6);
+    assert.equal(half.size, 16);
+    for (const [id, d] of half) {
+      assert.deepEqual(all.get(id), d);
+      assert.ok(f.includes(id));
+    }
+    f.fill(0);
+    assert.deepEqual([...f.ids()], []);
+    for (const id of all.keys()) assert.ok(!f.includes(id));
+  }
+});
+test("Perfiles · al acercarse a una cola, el previsor levanta antes el pie y los cuatro reservan más espacio en mojado", () => {
+  const styles = new Map<string, ReturnType<typeof manner>>();
+  for (let i = 0; i < 500; i++) styles.set(manner(i).profile, manner(i));
+  assert.equal(styles.size, 4);
+  for (const driver of styles.values()) {
+    const gap = driver.headway * 9 + driver.room;
+    assert.ok(Math.abs(followingPace(driver, false, gap, 9, 9) - 9) < 1e-10);
+    assert.ok(followingPace(driver, true, gap, 9, 9) < 9);
+    assert.equal(followingPace(driver, false, driver.room, 4, 0), 0);
+    assert.ok(
+      followingPace(driver, false, gap + 8, 9, 4) >
+        followingPace(driver, false, gap, 9, 4),
+    );
+  }
+  const free = (name: string) => {
+    const d = styles.get(name)!;
+    return followingPace(d, false, 20 + d.room + d.headway * 8, 8, 2);
+  };
+  assert.ok(free("previsor") < free("regular"));
+  assert.ok(free("regular") < free("decidido"));
+});
+test("Peatones · el paseo permite pasear sin coches y mantiene las prácticas", () => {
+  const free = new Traffic(net, 0, 42, false, 18);
+  const p = { ...paseoPoint(0, 20), yaw: 0 };
+  free.walkerShare(1);
+  free.tick(1 / 30, 8, p);
+  assert.equal(
+    free.avenue.walkers.filter((w) => w.route === "paseo").length,
+    23,
+  );
+  assert.equal(free.agents.length, 0);
+  free.walkerShare(0);
+  free.tick(1 / 30, 8.1, p);
+  assert.equal(
+    free.avenue.walkers.filter((w) => w.route === "paseo").length,
+    0,
+  );
+  const old = new Traffic(net, 3, 42);
+  assert.equal(old.avenue.promenadeCount, undefined);
+});
+test("Paseo de Felo · a distintas velocidades, miran al cruce, frenan, esperan y reanudan la marcha sin solaparse", () => {
+  const w = new AvenueCrossings();
+  w.promenadeCount = 23;
+  const p = paseoPoint(0, 20);
+  let waits = 0,
+    turned = 0,
+    min = Infinity,
+    neighbours = Infinity,
+    prev: number[] = [];
+  const speeds = new Set<number>();
+  for (let k = 0; k < 30 * 360; k++) {
+    const t = k / 30;
+    w.tick(t, p, [], []);
+    const people = w.walkers.filter((a) => a.route === "paseo");
+    assert.equal(people.length, 23);
+    const visitors = w.walkers.filter((a) => !a.route);
+    const u = progress(feloWest, t),
+      signal = u === null ? undefined : traverse(feloWest, u);
+    if (signal) visitors.push({ ...signal, walking: true, progress: u! });
+    for (const [i, a] of people.entries()) {
+      if (!a.walking) waits++;
+      if (Math.abs(a.gaze ?? 0) > 0.2) turned++;
+      const s = a.distanceWalked!;
+      if (k) {
+        const speed = 30 * (s - prev[i]);
+        assert.ok(speed >= 0 && speed < 1.46);
+        if (k === 1) speeds.add(Math.round(speed * 100));
+      }
+      prev[i] = s;
+      for (const b of visitors) min = Math.min(min, distance(a, b));
+      for (let j = 0; j < i; j++)
+        neighbours = Math.min(neighbours, distance(a, people[j]));
+    }
+  }
+  assert.ok(
+    speeds.size >= 10 && waits > 0 && turned > 0,
+    JSON.stringify({ speeds: speeds.size, waits, turned }),
+  );
+  assert.ok(min > 1.1 && neighbours > 1.2, JSON.stringify({ min, neighbours }));
+});
+
+test("Cuatro apoyos del tráfico · la frenada carga el eje delantero y el giro a la derecha carga las ruedas izquierdas", () => {
+  const plane: RoadPlane = { grade: 0, bank: 0, twist: 0 };
+  const paint = (index: number) => ({
+    ...plane,
+    patches: [0, 1, 2, 3].map((i) => ({
+      height: 0,
+      material: i === index ? ("paint" as const) : ("asphalt" as const),
+    })),
+  });
+  for (const s of cars) {
+    const level = transferShares(s, 9.81, 0, 0);
+    assert.ok(Math.abs(level[0] + level[1] - s.staticFront) < 1e-8);
+    const a = transferShares(s, 9.81, -3, 2);
+    assert.ok(a[0] > a[1] && a[2] > a[3] && a[0] + a[1] > s.staticFront);
+    for (const x of [-10, -3, 0, 3, 10])
+      for (const y of [-12, 0, 12]) {
+        const b = transferShares(s, 9.81, x, y);
+        assert.ok(
+          b.every((k) => k >= 0) &&
+            Math.abs(b.reduce((c, d) => c + d) - 1) < 1e-10,
+        );
+      }
+    const limits = (p: RoadPlane, w: number[]) =>
+      trafficLimits(s, p, true, 2, false, w).plan;
+    assert.ok(limits(paint(0), a) < limits(paint(1), a));
+    assert.ok(limits(paint(0), a) < limits(paint(0), level));
+    assert.ok(Math.abs(limits(plane, a) - limits(plane, level)) < 1e-9);
+    const state = restingRide(),
+      p = { x: 0, z: 0, yaw: 0, v: 10 };
+    trafficRide(s, plane, state, p, { ...p, x: 0.33, v: 9.9 }, 1 / 30);
+    assert.ok(state.loads && state.loads[0] > level[0]);
+  }
+});
+test("Guillermo · la flota anticipa la cola oculta tras la curva en mojado", () => {
+  const player = { x: 46482, z: 10207, yaw: 0, v: 0 };
+  const traffic = new Traffic(net, 3, 17, true, 18);
+  traffic.fleet = new Fleet(net, loops, 3, 17, 18);
+  traffic.populate(player);
+  let danger = 0,
+    braked = false,
+    closest = Infinity;
+  for (let k = 0; k < 30 * 49; k++) {
+    if (k && k % 30 === 0) traffic.populate(player, k / 30);
+    traffic.tick(1 / 30, k / 30, player, 0);
+    const a = traffic.agents.find((a) => a.slot === 5057),
+      b = traffic.agents.find((a) => a.slot === loops.count + 20);
+    if (!a || !b || distance(a, b) > 46) continue;
+    danger++;
+    if (b.braking && b.edge <= -76368) braked = true;
+    const first = cars[trafficModel(a.slot!)],
+      second = cars[trafficModel(b.slot!)];
+    closest = Math.min(
+      closest,
+      distance(a, b) - 0.5 * (first.length + second.length),
+    );
+    assert.ok(!hullContact(a, first, b, second));
+  }
+  assert.ok(
+    braked && danger > 100 && closest > 0.6,
+    JSON.stringify({ braked, danger, closest }),
+  );
+});

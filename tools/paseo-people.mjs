@@ -6,9 +6,11 @@ import { paseoPoint, paseoFrame } from "../core/paseo.ts";
 import { loopLength } from "../core/paseo-walk.ts";
 import { progress, traverse, feloWest } from "../core/lights.ts";
 import { distance } from "../core/network.ts";
+const busy = process.argv.includes("--busy");
 const watch = paseoPoint(0, 22);
 for (const shift of [0, 5, 11, 15, 22, 32, 40, 43, 59, 80]) {
   const walk = new AvenueCrossings();
+  if (busy) walk.promenadeCount = 23;
   let minimum = Infinity,
     toSignal = Infinity,
     along = Infinity;
@@ -17,12 +19,12 @@ for (const shift of [0, 5, 11, 15, 22, 32, 40, 43, 59, 80]) {
     previous = [],
     samples = 0,
     first;
-  for (let i = 0; i < 30 * 620; i++) {
+  for (let i = 0; i < 30 * (busy ? 680 : 620); i++) {
     const t = shift + i / 30;
     walk.tick(t, watch, [], []);
     const people = walk.walkers.filter((w) => w.route === "paseo");
     const others = walk.walkers.filter((w) => !w.route);
-    assert.equal(people.length, 11);
+    assert.equal(people.length, busy ? 23 : 11);
     const k = progress(feloWest, t),
       signal = k === null ? undefined : traverse(feloWest, k);
     first ??= people;
@@ -32,7 +34,8 @@ for (const shift of [0, 5, 11, 15, 22, 32, 40, 43, 59, 80]) {
         if (previous[j]?.walking) pauses++;
         stopped++;
       }
-      if (previous[j]) assert.ok(distance(p, previous[j]) < 0.04134);
+      if (previous[j])
+        assert.ok(distance(p, previous[j]) < (busy ? 1.451 / 30 : 0.04134));
       assert.ok(Math.abs(paseoFrame(p).q) < 0.921);
       for (let b = 0; b < j; b++)
         along = Math.min(along, distance(p, people[b]));
@@ -58,6 +61,10 @@ for (const shift of [0, 5, 11, 15, 22, 32, 40, 43, 59, 80]) {
     }),
   );
   assert.ok(
-    minimum > 1 && toSignal > 1 && along > 1.8 && shortest > 1 && pauses > 0,
+    minimum > 1 &&
+      toSignal > 1 &&
+      along > (busy ? 1.2 : 1.8) &&
+      shortest > 1 &&
+      pauses > 0,
   );
 }

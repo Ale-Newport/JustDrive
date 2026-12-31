@@ -4,6 +4,10 @@ import { clamp, lanes, width, type Network, type Way } from "./network.ts";
 // follow, how long they take to start at a green light, whether they keep to
 // the kerb or to the middle, and how much of a hurry they are in.
 export type Manner = {
+  profile: "prudente" | "regular" | "previsor" | "decidido";
+  // Additional time kept on wet streets and how soon to ease off.
+  rainGap: number;
+  coast: number;
   // Seconds to the car in front, and metres left when both stop.
   headway: number;
   room: number;
@@ -25,12 +29,31 @@ export function manner(id: number): Manner {
   let m = known.get(id);
   if (!m) {
     const calm = part(id, 1);
+    const profile =
+      calm > 0.77
+        ? "prudente"
+        : calm < 0.2
+          ? "decidido"
+          : part(id, 5) < 0.36
+            ? "previsor"
+            : "regular";
     known.set(
       id,
       (m = {
+        profile,
+        coast:
+          profile === "previsor"
+            ? 1.25
+            : profile === "prudente"
+              ? 1.5
+              : profile === "regular"
+                ? 1.85
+                : 2.08,
+        rainGap:
+          profile === "prudente" ? 0.65 : profile === "decidido" ? 0.28 : 0.45,
         headway: 0.75 + 0.75 * calm,
         room: 1.3 + 1.1 * part(id, 2),
-        reaction: 0.35 + 1.05 * part(id, 3) ** 2,
+        reaction: 0.35 + 0.57 * part(id, 3) ** 2 + 0.48 * calm,
         power: 0.8 + 0.4 * (1 - calm),
         side: 0.34 * (part(id, 4) - 0.5),
         patience: 5 + 9 * calm,
@@ -38,6 +61,29 @@ export function manner(id: number): Manner {
     );
   }
   return m;
+}
+// Anticipate a slower leader before the common emergency/stop envelope
+// engages. Match its speed at the desired time gap and approach a standing
+// queue gradually. Never raise a crossing, turn or speed restriction.
+export function followingPace(
+  driver: Manner,
+  wet: boolean,
+  bumperGap: number,
+  speed: number,
+  ahead: number,
+) {
+  const leader = Math.max(0, ahead);
+  // Solve the time gap for the *planned* velocity. Using the previous
+  // speed in the square root alternates throttle and brake near a queue.
+  const plan = driver.coast * (wet ? 0.82 : 1);
+  const reserve = plan * (driver.headway + (wet ? driver.rainGap : 0));
+  const usable = bumperGap - driver.room - 0.1 * Math.max(0, speed - leader);
+  return Math.max(
+    0,
+    Math.sqrt(
+      Math.max(0, leader * leader + reserve * reserve + 2 * plan * usable),
+    ) - reserve,
+  );
 }
 // Motorways and dual carriageways, where the traffic goes over 82 km/h.
 export const swift = (r: Way) => r[3] <= 1;

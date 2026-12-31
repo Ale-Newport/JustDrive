@@ -1,4 +1,5 @@
 import type { Point } from "./network.ts";
+import { footfall } from "./district-demand.ts";
 import type { Walker } from "./crossing.ts";
 
 // Routes of the people on the pavements. Each route follows the kerb inside
@@ -108,7 +109,11 @@ export class Trail {
     else this.links.set(a.key, [b]);
   }
   // Put the pieces in order. Keep clear of posts, trees and bins.
-  routes(obstacles: readonly (Point & { radius: number })[], spacing: number) {
+  routes(
+    obstacles: readonly (Point & { radius: number })[],
+    spacing: number,
+    hour?: number,
+  ) {
     const used = new Set<number>(),
       res: Stroll[] = [];
     const next = (c: Cross) =>
@@ -132,7 +137,14 @@ export class Trail {
       const closed =
         list.length > 8 &&
         this.links.get(last.key)!.some((o) => o.key === list[0].key);
-      const route = stroll(list, closed, obstacles, spacing);
+      const busy =
+        hour === undefined ? 0 : footfall(list[list.length >> 1], hour);
+      const route = stroll(
+        list,
+        closed,
+        obstacles,
+        spacing / (1 + busy * 0.24),
+      );
       if (route) res.push(route);
     }
     return res;
@@ -410,6 +422,7 @@ export function companionOf(
   r: Stroll,
   k: number,
   time: number,
+  leader?: Stroller,
 ): Stroller | undefined {
   if (!accompanied(r, k)) return;
   const id = mix(r.seed + k * 7919 + 5501),
@@ -419,7 +432,7 @@ export function companionOf(
   let behind = inLine;
   if (r.closed) {
     // Where there is no room to walk side by side, one goes after the other.
-    const across = 2 * asideOf(strollerAt(r, k, time));
+    const across = 2 * asideOf(leader ?? strollerAt(r, k, time));
     behind = Math.max(
       child ? 0.2 : 0.55,
       Math.sqrt(Math.max(0, (child ? 0.68 : 0.8) ** 2 - across ** 2)),

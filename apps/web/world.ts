@@ -4683,6 +4683,7 @@ export class World {
         net.palmas && originX > 38000 && originX < 54000 && originZ < 18000
           ? 38
           : 62,
+        this.districtHour,
       );
       if (routes.length) this.routes.set(sector, routes);
     }
@@ -4848,6 +4849,7 @@ export class World {
   }
   // Traffic setting that also sets how many people go out.
   crowdLevel = 0;
+  districtHour?: number;
   // People between two crossings in the surveyed streets.
   resting: Rest[] = [];
   private outing(end: Walker): [number, number] {
@@ -5058,7 +5060,7 @@ export class World {
             const pos = strollerAt(route, k, t);
             if (distance(pos, p) >= reach) continue;
             active.push(pos);
-            const friend = companionOf(route, k, t);
+            const friend = companionOf(route, k, t, pos);
             if (friend) active.push(friend);
           }
         }

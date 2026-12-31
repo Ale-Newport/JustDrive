@@ -71,14 +71,33 @@ export function overlapsLevel(
   b: Pose,
   j: number,
 ) {
-  if (
-    !net.decks.has(Math.abs(i)) &&
-    !net.decks.has(Math.abs(j)) &&
-    !net.gc23.byEdge.has(Math.abs(i)) &&
-    !net.gc23.byEdge.has(Math.abs(j))
-  )
-    return true;
-  return Math.abs(net.roadHeight(a, i) - net.roadHeight(b, j)) < 2.35;
+  if (!separated(net, i) && !separated(net, j)) return true;
+  return sameLevel(net.roadHeight(a, i), net.roadHeight(b, j));
+}
+
+const separated = (net: Network, i: number) =>
+  net.decks.has(Math.abs(i)) || net.gc23.byEdge.has(Math.abs(i));
+const sameLevel = (a: number, b: number) => Math.abs(a - b) < 2.35;
+
+// A car can be compared with dozens of others on and under the GC-23.
+// Sample its road at most once per pose. The sequential traffic solver
+// updates one pose at a time, so invalidate that slot as soon as it moves.
+export class RoadLevels {
+  private layered: boolean[] = [];
+  private heights: (number | undefined)[] = [];
+  private edges: number[] = [];
+  place(net: Network, slot: number, edge: number) {
+    this.layered[slot] = separated(net, edge);
+    this.edges[slot] = edge;
+    this.heights[slot] = undefined;
+  }
+  overlap(net: Network, i: number, a: Pose, j: number, b: Pose) {
+    if (!this.layered[i] && !this.layered[j]) return true;
+    return sameLevel(
+      (this.heights[i] ??= net.roadHeight(a, this.edges[i])),
+      (this.heights[j] ??= net.roadHeight(b, this.edges[j])),
+    );
+  }
 }
 export function hullContact(
   a: Pose,

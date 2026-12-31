@@ -114,6 +114,7 @@ export class AvenueCrossings {
   resting: Rest[] = [];
   requested = new Set<number>();
   private promenade?: PromenadeWalkers;
+  promenadeCount?: number;
   private trips: (Trip | undefined)[] = [];
   constructor(
     private area: "north" | "mall" = "north",
@@ -299,8 +300,13 @@ export class AvenueCrossings {
       }
     }
     if (!mall) {
-      this.promenade ??= new PromenadeWalkers();
-      this.walkers.push(...this.promenade.tick(time, this.walkers));
+      const count = this.promenadeCount ?? 11;
+      if (this.promenade?.count !== count)
+        this.promenade = new PromenadeWalkers(
+          count,
+          this.promenadeCount !== undefined,
+        );
+      if (count) this.walkers.push(...this.promenade.tick(time, this.walkers));
     }
   }
 }

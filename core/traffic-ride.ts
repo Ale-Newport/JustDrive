@@ -19,6 +19,7 @@ export type Ride = {
   pitchRate: number;
   rollRate: number;
   lateral: number;
+  loads?: number[];
 };
 export function restingRide(): Ride {
   return { pitch: 0, roll: 0, pitchRate: 0, rollRate: 0, lateral: 0 };
@@ -83,6 +84,29 @@ export function trafficLimits(
   return { brake, plan: Math.min(plan, brake), power };
 }
 
+// Approximate the four normal forces of a lane-guided car as fractions
+// of their sum. The acceleration includes the longitudinal slope and
+// lateral bank. Positive yaw loads the left tyres (indices 0 and 2).
+export function transferShares(
+  s: Spec,
+  normal: number,
+  longitudinal: number,
+  lateral: number,
+  out: number[] = [0, 0, 0, 0],
+) {
+  const front = clamp(
+    s.staticFront - (s.cg * longitudinal) / (s.base * normal),
+    0.05,
+    0.95,
+  );
+  const left = clamp(0.5 + (s.cg * lateral) / (s.track * normal), 0.03, 0.97);
+  out[0] = front * left;
+  out[1] = front * (1 - left);
+  out[2] = (1 - front) * left;
+  out[3] = (1 - front) * (1 - left);
+  return out;
+}
+
 export function trafficRide(
   s: Spec,
   plane: RoadPlane,
@@ -105,6 +129,13 @@ export function trafficRide(
   // Filter short changes of tangent between successive road segments.
   state.lateral +=
     (clamp(lateral, -6, 6) - state.lateral) * (1 - Math.exp(-dt * 9));
+  state.loads = transferShares(
+    s,
+    normal,
+    longitudinal,
+    state.lateral + plane.bank * normal,
+    state.loads,
+  );
   const pitch = clamp((longitudinal * s.cg) / (22 * s.base), -0.048, 0.033);
   const roll = clamp(
     ((state.lateral + plane.bank * normal) * s.cg) / (27 * s.track),

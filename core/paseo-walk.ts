@@ -28,10 +28,17 @@ export function promenadePose(s: number) {
 const speed = 1.24;
 export class PromenadeWalkers {
   private last?: number;
-  private people = Array.from({ length: 11 }, (_, i) => ({
-    s: (loopLength * i) / 11,
-    v: speed,
-  }));
+  private people;
+  constructor(
+    readonly count = 11,
+    varied = false,
+  ) {
+    this.people = Array.from({ length: count }, (_, i) => {
+      const pace = varied ? 1.06 + (0.39 * ((i * 17 + 3) % 23)) / 22 : speed;
+      const offset = varied ? 0.26 * Math.sin(i * 1.83) : 0;
+      return { s: (loopLength * (i + offset)) / count, v: pace, pace, gaze: 0 };
+    });
+  }
   tick(time: number, crossing: Walker[]): Walker[] {
     const dt =
       this.last === undefined
@@ -44,32 +51,46 @@ export class PromenadeWalkers {
       .map((p) => ({
         ...paseoFrame(p),
         side: Math.sin(p.yaw - paseoAxis.yaw),
+        forward: Math.cos(p.yaw - paseoAxis.yaw),
       }));
     if (k !== null) {
       const p = traverse(feloWest, k)!;
       visitors.push({
         ...paseoFrame(p),
         side: Math.sin(p.yaw - paseoAxis.yaw),
+        forward: Math.cos(p.yaw - paseoAxis.yaw),
       });
     }
-    const limits = this.people.map(({ s, v }, i) => {
+    const limits = this.people.map((person, i) => {
+      const { s, v, pace } = person;
       const next = this.people[(i + 1) % this.people.length].s;
       const gap = next - s + (i === this.people.length - 1 ? loopLength : 0);
       let clear = gap - 1.42;
       const { u, q } = paseoFrame(promenadePose(s));
+      let glance = 0;
       for (const p of visitors) {
-        const ahead = (p.u - u) * Math.sign(q);
-        const reach = (q - p.q) * p.side;
+        // Project a skew crossing to this side of the promenade. A walker
+        // in a queue may already be below their usual pace. Decide early
+        // whether there is time to clear the crossing without stopping in it.
+        if (Math.abs(p.side) < 0.6) continue;
+        const reach = (q - p.q) / p.side;
+        const ahead = (p.u + reach * p.forward - u) * Math.sign(q);
         if (
           ahead > 0 &&
-          ahead < 2.8 &&
-          reach > -0.85 &&
-          reach < 4.2 &&
-          (v < speed || reach < ahead + 1.6)
-        )
-          clear = Math.min(clear, ahead - 1.14);
+          ahead < 4.1 &&
+          reach > -1.08 &&
+          reach < 5.2 &&
+          reach < (ahead * 1.28) / Math.max(0.6, v) + 1.96
+        ) {
+          clear = Math.min(clear, ahead - 1.23);
+          glance = Math.max(
+            -1,
+            Math.min(1, Math.atan2((p.q - q) * Math.sign(q), ahead)),
+          );
+        }
       }
-      return Math.min(speed, Math.sqrt(Math.max(0, 2 * 1.35 * clear)));
+      person.gaze += (glance - person.gaze) * (1 - Math.exp(-dt * 7));
+      return Math.min(pace, Math.sqrt(Math.max(0, 2 * 1.35 * clear)));
     });
     return this.people.map((person, i) => {
       const v = Math.max(
@@ -81,6 +102,8 @@ export class PromenadeWalkers {
       return {
         ...promenadePose(person.s),
         style: i + 3,
+        pace: Math.min(1, v / person.pace),
+        gaze: -person.gaze,
         route: "paseo",
         walking: v > 0.035,
         progress: (person.s % loopLength) / loopLength,
