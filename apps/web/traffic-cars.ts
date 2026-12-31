@@ -1,4 +1,5 @@
 import * as T from "three";
+import { indexRigid } from "./pack-panels.ts";
 import { carGlass } from "./glass-faces.ts";
 import { trafficVisibility } from "./traffic-visibility.ts";
 import { trafficModel } from "../../core/contact.ts";
@@ -38,6 +39,12 @@ export class TrafficCars {
         undefined,
         true,
       );
+      // Only the rigid parts shared between every instance of a model.
+      // Keep the seat and belt geometry private to each passenger.
+      body.traverse((o) => {
+        if (o instanceof T.Mesh && o.name !== "occupied")
+          indexRigid(o.geometry);
+      });
       carGlass(body);
       this.templates.set(index, body);
       const insert = body.getObjectByName("occupied") as T.Mesh;

@@ -1,4 +1,5 @@
 import * as T from "three";
+import { indexRigid } from "./pack-panels.ts";
 import { outfit } from "./pedestrian.ts";
 
 // People beyond the first metres. One draw call for all of them, with the
@@ -146,6 +147,7 @@ function figure() {
   g.setAttribute("position", new T.Float32BufferAttribute(f.xyz, 3));
   g.setAttribute("normal", new T.Float32BufferAttribute(f.normal, 3));
   g.setAttribute("part", new T.Float32BufferAttribute(f.part, 2));
+  indexRigid(g);
   return g;
 }
 

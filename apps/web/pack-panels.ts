@@ -59,3 +59,74 @@ export function packPanels(g: T.BufferGeometry) {
   }
   g.setIndex(new T.BufferAttribute(ids, 1));
 }
+
+// Preserve exact Float32 words for the moving car and crowd templates.
+// In particular, a shared position with a different normal, lamp colour,
+// UV, or joint identity still needs a separate vertex. The original order
+// of triangles is significant for glazing and draw ranges.
+export function indexRigid(g: T.BufferGeometry) {
+  const count = g.attributes.position?.count ?? 0;
+  if (
+    g.index ||
+    count < 96 ||
+    count % 3 ||
+    Object.keys(g.morphAttributes).length
+  )
+    return;
+  const attributes = Object.entries(g.attributes);
+  const fields: { data: Uint32Array; width: number }[] = [];
+  for (const [, a] of attributes) {
+    if (
+      !(a instanceof T.BufferAttribute) ||
+      a.count !== count ||
+      !(a.array instanceof Float32Array) ||
+      a.usage !== T.StaticDrawUsage ||
+      a instanceof T.InstancedBufferAttribute
+    )
+      return;
+    fields.push({
+      data: new Uint32Array(a.array.buffer, a.array.byteOffset, a.array.length),
+      width: a.itemSize,
+    });
+  }
+  let capacity = 256;
+  while (capacity < 2 * count) capacity *= 2;
+  const mask = capacity - 1;
+  const table = new Int32Array(capacity).fill(-1);
+  const ids = count < 65536 ? new Uint16Array(count) : new Uint32Array(count);
+  let size = 0;
+  for (let i = 0; i < count; i++) {
+    let h = 0;
+    for (const { data, width } of fields)
+      for (let k = i * width; k < (i + 1) * width; k++)
+        h = Math.imul(h ^ data[k], 0x9e3779b1);
+    let at = (h ^ (h >>> 16)) & mask;
+    search: while (table[at] !== -1) {
+      const other = table[at];
+      for (const { data, width } of fields)
+        for (let j = 0; j < width; j++) {
+          if (data[other * width + j] !== data[i * width + j]) {
+            at = (at + 1) & mask;
+            continue search;
+          }
+        }
+      break;
+    }
+    if (table[at] === -1) {
+      table[at] = i;
+      ids[i] = size++;
+    } else ids[i] = ids[table[at]];
+  }
+  if (size > 0.85 * count) return;
+  for (const [name, a] of attributes) {
+    const n = a.itemSize;
+    const packed = new Float32Array(size * n);
+    for (let i = 0, k = 0; i < count; i++) {
+      if (ids[i] !== k) continue;
+      for (let j = 0; j < n; j++) packed[k * n + j] = a.array[i * n + j];
+      k++;
+    }
+    g.setAttribute(name, new T.BufferAttribute(packed, n, a.normalized));
+  }
+  g.setIndex(new T.BufferAttribute(ids, 1));
+}
