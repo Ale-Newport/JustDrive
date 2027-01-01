@@ -1,6 +1,7 @@
 // Compare render costs in a temporary Electron build. The shipped entry
 // point does not export the scene or contain the measurement hooks.
 import { build } from "vite";
+import { workMarkers } from "./drive-work.mjs";
 import { observeFlow } from "./flow-trace.mjs";
 import {
   copyFileSync,
@@ -103,6 +104,7 @@ export async function studyBuild(
   profile = "scene",
   traceFlow = false,
   cpu = false,
+  traceWork = false,
 ) {
   const app = mkdtempSync(resolve(".cache/study-"));
   const outDir = resolve(app, "dist");
@@ -205,6 +207,7 @@ export async function studyBuild(
       ],
     );
   }
+  if (traceWork) (markers["drive.ts"] ??= []).push(...workMarkers);
   const done = [];
   await build({
     base: "./",

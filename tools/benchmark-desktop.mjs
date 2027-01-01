@@ -41,7 +41,9 @@ if (early)
     "--memory-early requiere --trace-memory con --crawl o --sunset",
   );
 if (heapFirst) assert.ok(memoryStudy, "--heap-first requiere --trace-memory");
+const traceWork = process.argv.includes("--trace-work");
 const tracePasses =
+  traceWork ||
   (through && !memoryStudy && !cpuStudy) ||
   traceGPU ||
   traceClock ||
@@ -258,6 +260,7 @@ const directory = study
           through ? "corridor" : cpuStudy ? "cpu" : "scene",
           traceFlow,
           cpuStudy,
+          traceWork,
         )
       : (candidate ?? resolve("."));
 for (const launch of study
@@ -691,6 +694,8 @@ for (const launch of study
         (await import("./display-uploads.mjs")).beginDisplayTrace,
         tracePlates,
       );
+    if (traceWork)
+      await page.evaluate((await import("./drive-work.mjs")).beginWork);
     if (tracePasses)
       await page.evaluate(
         (await import("./scene-study.mjs")).instrumentPasses,
@@ -929,6 +934,15 @@ for (const launch of study
         const varied = await page.evaluate(() => window.variedPrograms);
         assert.ok(varied.vertex && varied.fragment);
         console.log(JSON.stringify({ launch, varied }));
+      }
+      if (traceWork) {
+        const { workStats } = await import("./drive-work.mjs");
+        const data = await page.evaluate(() => {
+          const log = window.driveWork.finish(window.routeStart());
+          delete window.driveWork;
+          return log;
+        });
+        console.log(JSON.stringify({ launch, work: workStats(data) }));
       }
       if (tracePasses) {
         const passes = await page.evaluate(
