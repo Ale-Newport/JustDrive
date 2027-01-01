@@ -1,0 +1,1096 @@
+{
+  "base": "45c2509",
+  "program": "tools/traffic-finish.mjs",
+  "comparisons": [
+    {
+      "index": 1,
+      "end": 1,
+      "turn": -1,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        24222,
+        24222
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 1,
+      "end": 1,
+      "turn": 1,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        24222,
+        24222
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 1,
+      "end": -1,
+      "turn": 2,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        24222,
+        24222
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 1,
+      "end": -1,
+      "turn": 0,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        24222,
+        24222
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 4,
+      "end": 1,
+      "turn": -1,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        24750,
+        24750
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 4,
+      "end": 1,
+      "turn": 1,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        24750,
+        24750
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 4,
+      "end": -1,
+      "turn": 2,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        24750,
+        24750
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 4,
+      "end": -1,
+      "turn": 0,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        24750,
+        24750
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 5,
+      "end": 1,
+      "turn": -1,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        24770,
+        24770
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 5,
+      "end": 1,
+      "turn": 1,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        24770,
+        24770
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 5,
+      "end": -1,
+      "turn": 2,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        24770,
+        24770
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 5,
+      "end": -1,
+      "turn": 0,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        24770,
+        24770
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 8,
+      "end": 1,
+      "turn": -1,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        23278,
+        23278
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 8,
+      "end": 1,
+      "turn": 1,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        23278,
+        23278
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 8,
+      "end": -1,
+      "turn": 2,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        23278,
+        23278
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 8,
+      "end": -1,
+      "turn": 0,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        23278,
+        23278
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 2,
+      "end": 1,
+      "turn": -1,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        23070,
+        23070
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 2,
+      "end": 1,
+      "turn": 1,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        23070,
+        23070
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 2,
+      "end": -1,
+      "turn": 2,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        23070,
+        23070
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 2,
+      "end": -1,
+      "turn": 0,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        23070,
+        23070
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 10,
+      "end": 1,
+      "turn": -1,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        24590,
+        24590
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 10,
+      "end": 1,
+      "turn": 1,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        24590,
+        24590
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 10,
+      "end": -1,
+      "turn": 2,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        24590,
+        24590
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 10,
+      "end": -1,
+      "turn": 0,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        24590,
+        24590
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 9,
+      "end": 1,
+      "turn": -1,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        23232,
+        23232
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 9,
+      "end": 1,
+      "turn": 1,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        23232,
+        23232
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 9,
+      "end": -1,
+      "turn": 2,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        23232,
+        23232
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 9,
+      "end": -1,
+      "turn": 0,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        23232,
+        23232
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 7,
+      "end": 1,
+      "turn": -1,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        23312,
+        23312
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 7,
+      "end": 1,
+      "turn": 1,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        23312,
+        23312
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 7,
+      "end": -1,
+      "turn": 2,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        23312,
+        23312
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    },
+    {
+      "index": 7,
+      "end": -1,
+      "turn": 0,
+      "calls": [
+        25,
+        13
+      ],
+      "triangles": [
+        23312,
+        23312
+      ],
+      "max": 0,
+      "changed": 0,
+      "above": 0
+    }
+  ],
+  "cameras": [
+    {
+      "before": {
+        "name": "Hoya del Enamorado · Frente al IES Los Tarahales",
+        "edge": 20021,
+        "parked": 33,
+        "prepared": 33,
+        "reduced": 18,
+        "frames": 6,
+        "layout": {
+          "sectors": 25,
+          "nodes": 396,
+          "copies": 314,
+          "checked": 2376,
+          "wood": 35
+        },
+        "sun": 0,
+        "total": {
+          "other": {
+            "calls": 1125,
+            "triangles": 5439500
+          },
+          "facade": {
+            "calls": 210,
+            "triangles": 2653702
+          },
+          "crowns": {
+            "calls": 307,
+            "triangles": 3944488
+          },
+          "walls": {
+            "calls": 863,
+            "triangles": 6207819
+          },
+          "props": {
+            "calls": 401,
+            "triangles": 160406
+          },
+          "actors": {
+            "calls": 1118,
+            "triangles": 1037112
+          },
+          "parked": {
+            "calls": 3141,
+            "triangles": 4507808
+          },
+          "road": {
+            "calls": 216,
+            "triangles": 2607453
+          },
+          "palms": {
+            "calls": 1,
+            "triangles": 49280
+          }
+        },
+        "parts": {
+          "axles": {
+            "calls": 456,
+            "triangles": 624532
+          },
+          "parked": {
+            "calls": 512,
+            "triangles": 1730853
+          },
+          "registration": {
+            "calls": 416,
+            "triangles": 1664
+          },
+          "paint": {
+            "calls": 512,
+            "triangles": 1947047
+          },
+          "Oclusión bajo el vehículo": {
+            "calls": 429,
+            "triangles": 27456
+          },
+          "glazing": {
+            "calls": 816,
+            "triangles": 176256
+          }
+        },
+        "passes": {
+          "cube": {
+            "calls": 794,
+            "triangles": 2965108
+          },
+          "roadReflection": {
+            "calls": 990,
+            "triangles": 3192312
+          },
+          "mirror": {
+            "calls": 3282,
+            "triangles": 9749178
+          },
+          "headlight": {
+            "calls": 564,
+            "triangles": 3535824
+          },
+          "main": {
+            "calls": 1710,
+            "triangles": 7164504
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        }
+      },
+      "after": {
+        "name": "Hoya del Enamorado · Frente al IES Los Tarahales",
+        "edge": 20021,
+        "parked": 33,
+        "prepared": 33,
+        "reduced": 18,
+        "frames": 6,
+        "layout": {
+          "sectors": 25,
+          "nodes": 396,
+          "copies": 314,
+          "checked": 2376,
+          "wood": 35
+        },
+        "sun": 0,
+        "total": {
+          "other": {
+            "calls": 1125,
+            "triangles": 5439500
+          },
+          "facade": {
+            "calls": 210,
+            "triangles": 2653702
+          },
+          "crowns": {
+            "calls": 307,
+            "triangles": 3944488
+          },
+          "walls": {
+            "calls": 863,
+            "triangles": 6207819
+          },
+          "props": {
+            "calls": 401,
+            "triangles": 160406
+          },
+          "actors": {
+            "calls": 602,
+            "triangles": 1037112
+          },
+          "parked": {
+            "calls": 3141,
+            "triangles": 4507808
+          },
+          "road": {
+            "calls": 216,
+            "triangles": 2607453
+          },
+          "palms": {
+            "calls": 1,
+            "triangles": 49280
+          }
+        },
+        "parts": {
+          "axles": {
+            "calls": 456,
+            "triangles": 624532
+          },
+          "parked": {
+            "calls": 512,
+            "triangles": 1730853
+          },
+          "registration": {
+            "calls": 416,
+            "triangles": 1664
+          },
+          "paint": {
+            "calls": 512,
+            "triangles": 1947047
+          },
+          "Oclusión bajo el vehículo": {
+            "calls": 429,
+            "triangles": 27456
+          },
+          "glazing": {
+            "calls": 816,
+            "triangles": 176256
+          }
+        },
+        "passes": {
+          "cube": {
+            "calls": 710,
+            "triangles": 2965108
+          },
+          "roadReflection": {
+            "calls": 846,
+            "triangles": 3192312
+          },
+          "mirror": {
+            "calls": 3138,
+            "triangles": 9749178
+          },
+          "headlight": {
+            "calls": 564,
+            "triangles": 3535824
+          },
+          "main": {
+            "calls": 1566,
+            "triangles": 7164504
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        }
+      }
+    },
+    {
+      "before": {
+        "name": "Centro Comercial Siete Palmas",
+        "edge": 19416,
+        "parked": 20,
+        "prepared": 20,
+        "reduced": 18,
+        "frames": 6,
+        "layout": {
+          "sectors": 25,
+          "nodes": 456,
+          "copies": 296,
+          "checked": 2736,
+          "wood": 24
+        },
+        "sun": 0,
+        "total": {
+          "other": {
+            "calls": 1102,
+            "triangles": 5947475
+          },
+          "crowns": {
+            "calls": 270,
+            "triangles": 3527448
+          },
+          "walls": {
+            "calls": 889,
+            "triangles": 5416774
+          },
+          "facade": {
+            "calls": 127,
+            "triangles": 555122
+          },
+          "props": {
+            "calls": 1859,
+            "triangles": 1161246
+          },
+          "actors": {
+            "calls": 3018,
+            "triangles": 2768574
+          },
+          "parked": {
+            "calls": 1972,
+            "triangles": 2269361
+          },
+          "palms": {
+            "calls": 13,
+            "triangles": 640640
+          },
+          "road": {
+            "calls": 201,
+            "triangles": 3081591
+          }
+        },
+        "parts": {
+          "registration": {
+            "calls": 261,
+            "triangles": 1044
+          },
+          "axles": {
+            "calls": 118,
+            "triangles": 170232
+          },
+          "parked": {
+            "calls": 405,
+            "triangles": 1139732
+          },
+          "paint": {
+            "calls": 405,
+            "triangles": 829201
+          },
+          "Oclusión bajo el vehículo": {
+            "calls": 263,
+            "triangles": 16832
+          },
+          "glazing": {
+            "calls": 520,
+            "triangles": 112320
+          }
+        },
+        "passes": {
+          "cube": {
+            "calls": 868,
+            "triangles": 2290758
+          },
+          "roadReflection": {
+            "calls": 2460,
+            "triangles": 3509178
+          },
+          "mirror": {
+            "calls": 2217,
+            "triangles": 9407337
+          },
+          "headlight": {
+            "calls": 738,
+            "triangles": 3602424
+          },
+          "main": {
+            "calls": 3126,
+            "triangles": 6557892
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        }
+      },
+      "after": {
+        "name": "Centro Comercial Siete Palmas",
+        "edge": 19416,
+        "parked": 20,
+        "prepared": 20,
+        "reduced": 18,
+        "frames": 6,
+        "layout": {
+          "sectors": 25,
+          "nodes": 460,
+          "copies": 300,
+          "checked": 2760,
+          "wood": 30
+        },
+        "sun": 0,
+        "total": {
+          "other": {
+            "calls": 1102,
+            "triangles": 5947475
+          },
+          "crowns": {
+            "calls": 270,
+            "triangles": 3561792
+          },
+          "walls": {
+            "calls": 889,
+            "triangles": 5652698
+          },
+          "facade": {
+            "calls": 127,
+            "triangles": 555122
+          },
+          "props": {
+            "calls": 1859,
+            "triangles": 1161246
+          },
+          "actors": {
+            "calls": 1598,
+            "triangles": 2769498
+          },
+          "parked": {
+            "calls": 1972,
+            "triangles": 2269361
+          },
+          "palms": {
+            "calls": 13,
+            "triangles": 640640
+          },
+          "road": {
+            "calls": 201,
+            "triangles": 3108843
+          }
+        },
+        "parts": {
+          "registration": {
+            "calls": 261,
+            "triangles": 1044
+          },
+          "axles": {
+            "calls": 118,
+            "triangles": 170232
+          },
+          "parked": {
+            "calls": 405,
+            "triangles": 1139732
+          },
+          "paint": {
+            "calls": 405,
+            "triangles": 829201
+          },
+          "Oclusión bajo el vehículo": {
+            "calls": 263,
+            "triangles": 16832
+          },
+          "glazing": {
+            "calls": 520,
+            "triangles": 112320
+          }
+        },
+        "passes": {
+          "cube": {
+            "calls": 714,
+            "triangles": 2388838
+          },
+          "roadReflection": {
+            "calls": 2172,
+            "triangles": 3509178
+          },
+          "mirror": {
+            "calls": 1677,
+            "triangles": 9407337
+          },
+          "headlight": {
+            "calls": 582,
+            "triangles": 3584520
+          },
+          "main": {
+            "calls": 2844,
+            "triangles": 6776160
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        }
+      }
+    },
+    {
+      "before": {
+        "name": "GC-23 · Paso inferior de Escaleritas hacia el sur",
+        "edge": 56649,
+        "parked": 0,
+        "prepared": 0,
+        "reduced": 0,
+        "frames": 6,
+        "layout": {
+          "sectors": 25,
+          "nodes": 446,
+          "copies": 227,
+          "checked": 2676,
+          "wood": 0
+        },
+        "sun": 0,
+        "total": {
+          "other": {
+            "calls": 891,
+            "triangles": 2311142
+          },
+          "crowns": {
+            "calls": 309,
+            "triangles": 3231780
+          },
+          "facade": {
+            "calls": 301,
+            "triangles": 2469413
+          },
+          "props": {
+            "calls": 393,
+            "triangles": 946994
+          },
+          "walls": {
+            "calls": 420,
+            "triangles": 1472993
+          },
+          "actors": {
+            "calls": 2880,
+            "triangles": 2734834
+          },
+          "road": {
+            "calls": 189,
+            "triangles": 2958411
+          }
+        },
+        "parts": {},
+        "passes": {
+          "cube": {
+            "calls": 619,
+            "triangles": 1670598
+          },
+          "roadReflection": {
+            "calls": 1080,
+            "triangles": 2135268
+          },
+          "mirror": {
+            "calls": 1260,
+            "triangles": 5382309
+          },
+          "headlight": {
+            "calls": 660,
+            "triangles": 1644720
+          },
+          "main": {
+            "calls": 1722,
+            "triangles": 5292030
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        }
+      },
+      "after": {
+        "name": "GC-23 · Paso inferior de Escaleritas hacia el sur",
+        "edge": 56649,
+        "parked": 0,
+        "prepared": 0,
+        "reduced": 0,
+        "frames": 6,
+        "layout": {
+          "sectors": 25,
+          "nodes": 446,
+          "copies": 227,
+          "checked": 2676,
+          "wood": 0
+        },
+        "sun": 0,
+        "total": {
+          "other": {
+            "calls": 891,
+            "triangles": 2311142
+          },
+          "crowns": {
+            "calls": 309,
+            "triangles": 3231780
+          },
+          "facade": {
+            "calls": 301,
+            "triangles": 2469413
+          },
+          "props": {
+            "calls": 393,
+            "triangles": 946994
+          },
+          "walls": {
+            "calls": 420,
+            "triangles": 1472993
+          },
+          "actors": {
+            "calls": 1495,
+            "triangles": 2735692
+          },
+          "road": {
+            "calls": 189,
+            "triangles": 2958411
+          }
+        },
+        "parts": {},
+        "passes": {
+          "cube": {
+            "calls": 518,
+            "triangles": 1671288
+          },
+          "roadReflection": {
+            "calls": 720,
+            "triangles": 2135268
+          },
+          "mirror": {
+            "calls": 984,
+            "triangles": 5382477
+          },
+          "headlight": {
+            "calls": 372,
+            "triangles": 1644720
+          },
+          "main": {
+            "calls": 1362,
+            "triangles": 5292030
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        }
+      }
+    }
+  ]
+}

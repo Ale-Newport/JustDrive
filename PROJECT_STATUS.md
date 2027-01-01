@@ -26,6 +26,16 @@ Por longitud de ejes viales, el 21,13 % contiene una etiqueta numérica simple d
 
 ## Validación de la revisión
 
+### Tráfico en Alta y recta de Hoya del Enamorado
+
+Revisión de la web del 1 de enero de 2027 con `index-kV6WKxte` y código `11def6b`. Las descargas de Windows y macOS permanecen en la 0.5.0. Pasaron 1.225 pruebas de Node, cuatro de Python y la compilación.
+
+- **Rendimiento.** En el Apple M2 Max, [16 salidas en Alta](docs/pruebas.md#alta-con-los-acabados-del-tráfico-y-la-recta-de-hoya) con tráfico alto y lluvia conservaron 1920 × 1080. El peor segundo fue de 74,27 FPS. Las ocho salidas de la GC-23 quedaron dentro de 16,77 ms. El conjunto empeoró de 423 a 576 intervalos largos, 516 de ellos en Hoya al atardecer. La [comparación alterna](docs/pruebas.md#comparación-alterna-del-tráfico-agrupado) pasó de tres excesos de animación a cero. La [traza de presentación](docs/pruebas.md#intervalos-de-presentación-en-hoya-y-felo) detectó nueve excesos frente a cero y un máximo de 41,66 ms. Sigue abierto el objetivo de conducción sin tirones.
+- **Gráficos.** Los [acabados de los ocho modelos de tráfico](docs/pruebas.md#coste-de-los-coches-en-la-escena) redujeron de 25 a 13 los envíos por coche aislado con igualdad de píxeles en 32 comparaciones. Disminuyeron los envíos en las tres vistas probadas. Los triángulos enviados aumentaron ligeramente en el centro comercial y el paso inferior.
+- **Hoya.** Dos ortofotos del PNOA permitieron ajustar [dos pasos y su entorno](docs/palmas.md#dos-pasos-y-227-metros-de-calzada-junto-al-solar). Hay diez bandas por paso, dos barras de espera, 25 turismos aparcados, 45 alcorques y sendas en el solar. El apoyo de los neumáticos sigue los bordillos, los rebajes y la pintura. Se conserva el eje OSM con una diferencia transversal de 1,18 m en el paso norte.
+- **Tráfico y peatones.** Los dos vecinos alternan el cruce y el paseo con ritmos distintos. Los conductores anticipan la llegada y comprueban si cabe el coche en la salida. Se verificaron [64 aproximaciones a los vados y 96 ensayos con lluvia](docs/pruebas.md#tráfico-pie-de-calle-y-apoyo-en-los-vados). No se detectaron contactos en las parejas observadas de los ensayos ni en los cuatro recorridos con seguimiento.
+- **Pendiente.** Investigar la presentación en Hoya entre los 16,8 y 17,5 s y alrededor de los 54,5 s, y en Felo hacia los 2,5 s. Separar carga de GPU, esperas y ejecución de la simulación en series largas. Probar la recta nueva en marcha con colas y peatones, ajustar los portales del lado oeste y contrastar el eje norte en calle. Quedan la separación entre bicicletas, la calibración física externa, otros equipos y las demás entregas de la tabla.
+
 ### Giros de Guillermo Santana Rivero y pasos de Hoya
 
 Revisión de la web del 1 de enero de 2027 con `index-CrEBbG33`. Los paquetes de Windows y macOS permanecen en la 0.5.0.

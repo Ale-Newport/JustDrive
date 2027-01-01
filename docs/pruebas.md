@@ -1,5 +1,86 @@
 # Validación de JustDrive
 
+## Alta con los acabados del tráfico y la recta de Hoya
+
+El 1 de enero de 2027 se ejecutaron [ocho salidas](alta-v72.json) y [su repetición](alta-v72b.json) de `index-kV6WKxte` en el M2 Max. Se mantuvo el [protocolo anterior](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, 1920 × 1080 de salida, tráfico alto y lluvia inicial de 3 mm. Las cifras por pareja corresponden a las dos series en ese orden. Un exceso es un intervalo mayor de 16,77 ms. La última columna usa el mismo itinerario en la [primera serie previa](alta-v71.json) y la [repetición anterior](alta-v71b.json).
+
+| Salida | Media FPS | Peor segundo FPS | p99 en ms | Máximo en ms | Excesos | Excesos previos |
+|---|---:|---:|---:|---:|---:|---:|
+| Escaleritas · primer inicio | 120,01 / 120 | 119,76 / 119,75 | 10,3 / 10,3 | 10,4 / 10,4 | 0 / 0 | 0 / 0 |
+| Escaleritas · repetición | 120 / 120,01 | 119,76 / 119,75 | 10,3 / 10,3 | 10,4 / 10,4 | 0 / 0 | 0 / 0 |
+| Doctor Juan Díaz Rodríguez · primer inicio | 119,99 / 119,99 | 119,77 / 119,76 | 10,3 / 10,3 | 10,4 / 10,4 | 0 / 0 | 0 / 0 |
+| Doctor Juan Díaz Rodríguez · repetición | 120,01 / 120 | 119,76 / 119,75 | 10,3 / 10,3 | 10,4 / 10,4 | 0 / 0 | 0 / 0 |
+| Hoya del Enamorado · noche | 119,99 / 120,01 | 118,76 / 119,28 | 10,3 / 10,3 | 17 / 10,4 | 1 / 0 | 0 / 0 |
+| Pintor Felo Monzón · noche | 116,59 / 119,98 | 104,83 / 118 | 16,7 / 10,3 | 19,1 / 24,4 | 56 / 1 | 54 / 0 |
+| Hoya del Enamorado · atardecer | 96,48 / 120,03 | 74,27 / 119,76 | 18,6 / 10,3 | 29,5 / 10,4 | 516 / 0 | 368 / 1 |
+| Pintor Felo Monzón · atardecer | 120 / 120,05 | 117,76 / 119,75 | 10,3 / 10,4 | 16,9 / 10,4 | 2 / 0 | 0 / 0 |
+
+La primera serie dejó 575 intervalos fuera de presupuesto y la repetición uno. En conjunto fueron 576 de 79.987 (0,72 %), frente a 423 de 80.145 (0,53 %) en la revisión anterior. El peor segundo pasó de 79,66 a 74,27 FPS. El máximo de animación subió de 27,2 a 29,5 ms. **El resultado urbano empeoró en esta secuencia.** En Hoya al atardecer se concentraron 516 excesos y en Felo de noche hubo 57. En las ocho salidas de la GC-23 el máximo se mantuvo en 10,4 ms. No hubo enlaces de programas de GPU durante la marcha.
+
+### Coste de los coches en la escena
+
+La [comparación de acabados](acabados-v72.json) usó cuatro estados de iluminación y dos ángulos de observación por modelo, con 32 pares de imágenes de 448 × 288. Las 4.128.768 posiciones de píxel coincidieron y se conservó el número de triángulos. Los envíos WebGL del coche aislado bajaron de 25 a 13. En las escenas completas se sumaron las seis imágenes con lluvia nocturna de cada vista, incluidos reflejos y retrovisores. El [procedimiento](ingenieria.md#acabados-del-tráfico-y-sección-de-los-dos-pasos-de-hoya) compara `45c2509` con `11def6b`.
+
+| Cámara | Envíos de actores antes → ahora | Envíos de toda la escena antes → ahora | Variación de triángulos de actores |
+|---|---:|---:|---:|
+| IES Los Tarahales | 1.118 → 602 | 7.382 → 6.866 | 0 |
+| Centro Comercial Siete Palmas | 3.018 → 1.598 | 9.451 → 8.031 | +924 |
+| GC-23 sur, paso inferior | 2.880 → 1.495 | 5.383 → 3.998 | +858 |
+
+El pequeño aumento de triángulos en dos cámaras es compatible con que una pieza agrupada toque el borde de la vista. Estos recuentos miden trabajo enviado al dibujar, sin establecer una ganancia de FPS.
+
+### Comparación alterna del tráfico agrupado
+
+Se alternaron [dieciséis recorridos](alternas-v72.json) con las dos revisiones en el M2 Max. La primera ronda recorrió la GC-23 norte con y sin observación del tráfico, Hoya al atardecer y Felo de noche. Se invirtieron el orden de las rutas y el de las compilaciones en la segunda ronda. Se usaron 1920 × 1080, lluvia de 3 mm y tráfico alto. Se mantuvo la instrumentación de programas en todos los trayectos.
+
+| Trayecto | Máximo anterior, rondas 1 y 2 | Máximo actual, rondas 1 y 2 | Excesos antes → ahora |
+|---|---:|---:|---:|
+| GC-23 norte, 649 m | 10,4 / 10,4 ms | 10,4 / 10,4 ms | 0 → 0 |
+| GC-23 norte con seguimiento | 11,3 / 10,4 ms | 10,4 / 13,6 ms | 0 → 0 |
+| Hoya, 69–71 m | 10,8 / 33,4 ms | 16,6 / 10,4 ms | 2 → 0 |
+| Felo, 87 m | 10,5 / 18,1 ms | 16,4 / 16,4 ms | 1 → 0 |
+
+Al separar las cuatro pasadas con seguimiento quedaron tres excesos de 45.532 intervalos en la anterior y cero de 45.515 en la actual. El percentil 99 fue de 10,3 ms en las dieciséis pruebas. El cambio entre series impide atribuir los picos urbanos al agrupamiento o dar por resuelto el problema.
+
+### Intervalos de presentación en Hoya y Felo
+
+Se repitieron [ocho recorridos con traza del compositor](presentacion-v72.json). Se añadieron `--trace-passes --trace-presentation --trace-programs` y `--inspect-ms` con los instantes indicados a `--moving --sunset` o `--mall --night --crawl`. La ventana incluye todos los intervalos que tocan los 100 ms anteriores o posteriores al instante indicado. La presentación usa los eventos distintos de `Display::FrameDisplayed` de Chromium. Las pasadas de diagnóstico añaden carga.
+
+| Instante observado | Máximo de presentación en la ventana antes → ahora | Máximo de presentación del recorrido antes → ahora | Intervalos de presentación por encima de 16,77 ms antes → ahora |
+|---|---:|---:|---:|
+| Hoya, 4,67 s | 8,335 → 8,335 ms | 16,67 → 41,66 ms | 0 → 3 |
+| Felo, 30,36 s, primera ronda | 8,335 → 8,335 ms | 16,67 → 16,67 ms | 0 → 0 |
+| Felo, 30,36 s, segunda ronda | 8,335 → 8,336 ms | 16,67 → 25 ms | 0 → 1 |
+| Hoya, 25,74 s | 8,335 → 16,668 ms | 15,79 → 33,33 ms | 0 → 5 |
+
+Los tres instantes investigados quedaron dentro del presupuesto. **En el resto de los recorridos se detectaron nueve intervalos largos de presentación con la revisión nueva y ninguno con la anterior.** En Hoya el máximo de 41,66 ms empezó a los 47,223 s. Los dos ciclos de dibujo próximos duraron 20,8 y 22 ms, de los que 3,5 y 5,8 ms se midieron dentro de `render`. El resto incluye esperas y trabajo del navegador. La otra pasada de Hoya alcanzó 33,33 ms a los 54,661 s. En Felo la pausa de 25 ms se produjo a los 2,511 s.
+
+Para intentar reproducir el peor pico se intercalaron [ocho pasadas más en Hoya](variantes-v72.json) con `--inspect-ms 47228` en orden directo e inverso. Se probaron la revisión con el material del solar desactivado en una copia temporal, el cambio de acabados por separado, la revisión completa y la original. Las cuatro usan idénticos ajustes de calidad. La copia temporal solo omite la interpolación de `lotFinish` en el fragmento de terreno de `apps/web/world.ts`.
+
+| Variante | Mayor intervalo de presentación en la ventana, rondas 1 y 2 | Máximo de presentación del recorrido, rondas 1 y 2 | Excesos de presentación en los dos recorridos |
+|---|---:|---:|---:|
+| Sin material del solar | 8,335 / 8,335 ms | 25 / 16,67 ms | 2 |
+| Solo acabados, `c478cad` | 16,667 / 8,336 ms | 16,75 / 33,33 ms | 2 |
+| Completa, `11def6b` | 8,335 / 8,335 ms | 16,67 / 25 ms | 4 |
+| Original, `45c2509` | 8,335 / 8,335 ms | 14,57 / 16,67 ms | 0 |
+
+La pausa de 41,66 ms no se repitió en ese punto. Los cuatro excesos de la versión completa aparecieron en su segunda pasada. Tres empezaron entre los 16,87 y 17,49 s y uno a los 54,33 s, cerca de otra demora observada a los 54,66 s. El dibujo de CPU en esa segunda pasada tuvo un percentil 99 de 6,1 ms. Conviene estudiar el tiempo de GPU y las esperas del compositor en esa zona. Con dos muestras por variante queda abierta la causa de la regresión de presentación.
+
+### Tráfico, pie de calle y apoyo en los vados
+
+En [96 ensayos con lluvia](movimiento-v72.json), las 24 semillas de Escaleritas y las 72 combinaciones de semilla y salida urbana se mantuvieron sin contactos detectados entre los participantes observados. Tampoco se registraron errores de posición de más de 10 cm en los controles intermedios. El máximo de la glorieta se mantuvo en 8,05 cm y el de los barrios en 9,85 cm. Se observaron 69 incorporaciones y 130 reanudaciones, con 53 de conductores prudentes, 36 decididos, 28 previsores y 13 regulares. En las comprobaciones ciclistas hubo 87 cruces y 101 giros sin contactos detectados. La separación mínima de 24,69 cm entre bicicletas sigue siendo ajustada.
+
+Los [cuatro recorridos con seguimiento](encuentros-v72.json) sumaron 29.692 imágenes, 7.421 controles y 126 transferencias entre horario y simulación. Para la GC-23 norte se usó la primera pasada de la nueva versión con seguimiento de la serie alterna. No aparecieron contactos, duplicados ni vehículos pendientes de actualizar en los controles. Ninguno de los 194.294 pares de posiciones de coches avanzó más de 20 cm entre imágenes. En las dos vistas urbanas ninguno de los 18.490 pares de peatones superó 3 cm.
+
+| Recorrido | Distancia | Coches cercanos como máximo | Peatones hasta 170 m como máximo | Mínimo observado entre coche y peatón |
+|---|---:|---:|---:|---:|
+| Hoya al atardecer | 70 m | 12 | 10 | 3,37 m |
+| Felo al atardecer | 87 m | 14 | 7 | 2,00 m |
+| GC-23 sur | 628 m | 25 | 5 | 1,42 m |
+| GC-23 norte | 649 m | 28 | 5 | 1,76 m |
+
+La [recta de los dos vados](palmas.md#dos-pasos-y-227-metros-de-calzada-junto-al-solar) se probó aparte. Los [ensayos específicos](../tests/hoya-landing.test.ts) cubren cuatro aproximaciones, ocho modelos de tráfico, seco y mojado. Los 64 coches esperaron por detrás del límite de detención y reanudaron la marcha. Las posiciones de ida y vuelta de cada peatón coincidieron desde ambas calzadas durante 90 s. Se verificaron los huecos de los 25 vehículos aparcados y las bases de los 45 árboles. Hay pruebas de la altura bajo la huella a lo largo de la acera, la transición del bordillo y el cambio de adherencia en las dos barras de espera. Estas comprobaciones locales no miden la cadencia de una sesión larga en esa calle.
+
 ## Alta con los giros de Guillermo y los vados de Hoya
 
 El 31 de diciembre de 2026 se ejecutaron [ocho salidas](alta-v71.json) y [su repetición](alta-v71b.json) de `index-CrEBbG33` en el M2 Max. Se mantuvo el [protocolo anterior](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, 1920 × 1080 de salida, tráfico alto y lluvia inicial de 3 mm. Las cifras por pareja corresponden a las dos series en ese orden. Un exceso es un intervalo mayor de 16,77 ms. La última columna usa el mismo itinerario en la [primera serie previa](alta-v70.json) y la [repetición anterior](alta-v70b.json).

@@ -131,11 +131,30 @@ Con esos recortes en la caché, `python3 geo/guillermo_island.py` toma 38 muestr
 
 ### Aceras de Hoya del Enamorado y Siete Palmas
 
-Se ajustaron 52 uniones en ocho vías de doble sentido. Se mantienen independientes las bocas de cruce y las secciones que ya disponían de un trazado específico. En la calle de la Hoya del Enamorado, los nodos de paso de OpenStreetMap `497649493` y `1714153376` tienen rebajes a ambos lados. Cada paso tiene seis bandas que siguen la curva. El ancho de 3,24 m, la franja de pavimento diferenciado y el borde de 18 mm en el centro del vado son estimaciones. Se pueden inspeccionar con Vite en el puerto 5173.
+Se ajustaron 52 uniones en ocho vías de doble sentido. Se mantienen independientes las bocas de cruce y las secciones que ya disponían de un trazado específico. En la calle de la Hoya del Enamorado, los nodos de paso de OpenStreetMap `497649493` y `1714153376` tienen rebajes a ambos lados. Se conserva el [primer modelo de los rebajes](media/hoya-rebajes.jpg) como referencia histórica. La calle actual incorpora diez bandas rectas en cada paso.
 
-![Paso de peatones y rebajes de Hoya en la simulación](media/hoya-rebajes.jpg)
+#### Dos pasos y 227 metros de calzada junto al solar
+
+El [extractor](../geo/hoya_vados.py) lee dos recortes de 20 cm por píxel del PNOA de IGN y CNIG, [fijados por URL y huella](../geo/north.json) como `hoya-vados.jpg` y `hoya-vados21.jpg`. En el recorte de máxima actualidad se distinguen diez máximos de luminosidad por paso, con un metro entre centros. La anchura a media altura es de 0,52 m al sur y 0,53 m al norte. El contraste con los huecos da longitudes de 4,00 m y 3,96 m. En 2021 se distinguen diez centros al norte y siete al sur. Las centésimas sirven para reproducir el muestreo. La imagen limita la precisión.
+
+![Paso norte, dos rampas y paseo lateral en el juego](media/hoya-vado-norte.jpg)
+
+La pintura mide 4 × 0,52 m por banda sobre la bisectriz de la curva. Conservar el eje OSM deja una diferencia transversal de 0,04 m en el paso sur y 1,18 m en el norte respecto a la foto reciente. Cada lateral gana 2,13 m para estacionar a lo largo de la recta. La franja se estrecha en las curvas de acceso. Los carriles conservan sus 3,12 m. La sección de la acera, los 18 mm del labio rebajado y la baldosa de botones son estimaciones.
+
+![Fila de turismos y arbolado a la altura de los bloques](media/hoya-vados-estacionamiento.jpg)
+
+Los 25 vehículos recrean grupos de ocupación y dejan las entradas de ambos pasos libres. Se han colocado alcorques y contactos para 45 árboles de OSM. Se respeta la posición longitudinal y se ajusta la distancia lateral cuando el tronco queda demasiado cerca del bordillo o del límite exterior de la acera. La [misma cámara de noche con lluvia](media/hoya-estacionamiento-lluvia.jpg) permite revisar la iluminación y los reflejos.
+
+![Sendas, vegetación baja y cascotes en el solar oriental](media/hoya-vados-solar.jpg)
+
+Las sendas de tierra y los dos apoyos se aproximan en planta a partir de la ortofoto. Los materiales, alturas, grupos de vegetación y cascotes son ilustrativos. Las posiciones de las plantas se excluyen del trazado de las sendas. Falta contrastar los portales, la ocupación horaria y la sección de calle sobre el terreno.
+
+Para repetir la inspección se necesita Vite en el puerto 5173 y los dos recortes en `.cache`.
 
 ```sh
+.venv/bin/python geo/hoya_vados.py
+node tools/park-front.mjs aparcamientoHoya solarHoya rebajeHoyaNorte --jpeg
+node tools/park-front.mjs aparcamientoHoya rebajeHoyaNorte --rain --night --jpeg
 node tools/park-front.mjs rebajeHoya rebajeHoyaNorte unionHoya unionHoyaSur unionLomo salidaGuillermoAlta salidaGuillermoGiro salidaGuillermoCalle --jpeg
 ```
 

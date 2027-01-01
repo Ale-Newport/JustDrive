@@ -1591,6 +1591,26 @@ done
 
 Para comparar el mismo control de velocidad conviene ejecutar las dos pasadas con el mismo código del comprobador. Conserva el orden de las pruebas, el tiempo de carga, las velocidades muestreadas y la distancia. El perfil es nuevo en cada lanzamiento pero los controladores y el sistema pueden reutilizar cachés.
 
+## Acabados del tráfico y sección de los dos pasos de Hoya
+
+[La agrupación de piezas](../apps/web/traffic-trim.ts) conserva las normales y el orden de los triángulos. Afecta a los ocho modelos de tráfico detallado. La malla lleva color, metal, rugosidad, emisión y canal de luz por vértice. Cada triángulo toma valores constantes y cada coche dispone de dos uniformes propios para las luces. La carcasa pintada, las lunas, el ocupante, las ruedas, la luz de freno principal y las dos placas de una cara siguen separados. El modelo original también se usa para estacionar y se deja intacto.
+
+La primera versión de la agrupación cambió cuatro píxeles por empates de profundidad entre el embellecedor y la pintura. Al conservar la prioridad del material negro, [la comparación WebGL](../tools/traffic-finish.mjs) vuelve a exigir igualdad exacta en las 32 imágenes. La geometría agrupada ocupa una caja más grande alrededor del vehículo y puede enviar algún triángulo adicional en los límites del encuadre. Los [recuentos por cámara](acabados-v72.json) separan ese efecto del ahorro de llamadas.
+
+Con Vite en el puerto 5173 y Chrome disponible se pueden reproducir las vistas. La lectura de píxeles se hace fuera del ensayo de rendimiento.
+
+```sh
+node tools/traffic-finish.mjs
+node tools/street-cost.mjs --rain --night
+node tools/street-cost.mjs --rain --night --mall
+node tools/street-cost.mjs --rain --night --tunnel
+node --import tsx --test tests/traffic-cars.test.ts tests/vehicle-light.test.ts tests/hoya-landing.test.ts tests/guillermo-exit.test.ts
+```
+
+[El perfil de Hoya](../core/hoya-landing.ts) transforma a la bisectriz las dos aceras y las barras de espera. Cada banda se pinta una vez sobre ambos tramos. La fracción de la huella de cada neumático sobre el paso o la barra regula su adherencia. La altura del labio y la inclinación local intervienen en el apoyo de la rueda incluso en la parte estrecha del acceso. Se prueba el cambio de referencia a mitad de la recta y se comprueba que la franja de aparcamiento se cierra antes de las curvas siguientes.
+
+La posición del vecino se calcula con el mismo reloj desde los dos sentidos. Los ciclos de 41 y 35 s y las velocidades de 1,19 y 1,39 m/s son parámetros de simulación. El vecino llega a la acera opuesta, pasea por el espacio libre y vuelve por el mismo paso. El conductor puede anticipar su llegada durante 2,6 s y comprueba si tiene sitio al salir del cruce. La [inspección de aparcamiento](../tools/park-front.mjs) cruza las plazas con las fachadas y los postes cargados.
+
 ## Transferencia de coches en curva y contacto en los pasos de Hoya
 
 Al iniciar una práctica, [Traffic](../core/traffic.ts) sitúa cada coche que ya ha empezado a girar en la curva de su salida prevista antes de comprobar los huecos. Cada reintento vuelve a calcularla. En marcha se respeta la posición ya visible del horario. [La flota](../core/fleet.ts) y la simulación comparten las [trayectorias de Guillermo Santana Rivero](../core/guillermo-exit.ts) y [tres transiciones](../core/transfer-bends.ts) de la zona industrial. La pareja de enlaces distingue los coches que continúan por el anillo de los que entran desde la avenida. La interpolación de alturas del tráfico lejano pasa a consulta directa en esos enlaces porque la posición puede alejarse del eje ordinario.
