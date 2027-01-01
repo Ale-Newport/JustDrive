@@ -281,6 +281,7 @@ import {
   cruise,
   crossingPace,
   followingPace,
+  takeUp,
   manner,
   mergeReserve,
   open,
@@ -2904,6 +2905,9 @@ export class Traffic {
         const threshold = districtDriver
           ? (a.braking ? (a.v < 1.3 ? 0 : 0.34) : 0.74) * dt
           : 0.04;
+        // At walking starts, hold the brake indication through the
+        // transfer of load until the wheels actually start rolling.
+        const releasing = districtDriver && a.braking && a.v < 0.05;
         a.braking =
           target < a.v - threshold ||
           (target < 0.2 && gap < 3.3) ||
@@ -2912,11 +2916,12 @@ export class Traffic {
         const power =
           limit.power *
           (districtDriver
-            ? Math.min(1, districtDriver.power)
+            ? takeUp(districtDriver, this.wet, a.v)
             : own
               ? own.power * clamp(1.25 - a.v / 38, 0.45, 1.2)
               : 1);
         a.v += clamp(target - a.v, -limit.brake * dt, power * dt);
+        if (releasing && a.v < 0.05) a.braking = true;
       }
       const length =
         a.lane?.edges[a.lane.index].length ??

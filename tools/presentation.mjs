@@ -90,7 +90,10 @@ export function presentation(times, sizes, stamps, offset, inspect) {
   };
 }
 
-export async function beginPresentation(page) {
+export async function beginPresentation(page, traceTasks = false) {
+  const tasks = traceTasks
+    ? (await import("./frame-tasks.mjs")).frameTasks()
+    : undefined;
   const session = await page.context().newCDPSession(page);
   const complete = new Promise((resolve) =>
     session.once("Tracing.tracingComplete", resolve),
@@ -99,6 +102,7 @@ export async function beginPresentation(page) {
     markers = new Map(),
     streams = new Set();
   session.on("Tracing.dataCollected", ({ value }) => {
+    tasks?.collect(value);
     for (const { name, ts, pid, tid, ph } of value) {
       if (name === "Display::FrameDisplayed" && (ph === "I" || ph === "i")) {
         streams.add(pid + "/" + tid);
@@ -111,7 +115,10 @@ export async function beginPresentation(page) {
   try {
     await session.send("Tracing.start", {
       categories:
-        "-*,blink.user_timing,disabled-by-default-display.framedisplayed",
+        "-*,blink.user_timing,disabled-by-default-display.framedisplayed" +
+        (traceTasks
+          ? ",toplevel,devtools.timeline,v8,disabled-by-default-v8.gc,gpu"
+          : ""),
       transferMode: "ReportEvents",
     });
     const first = await mark(startName);
@@ -139,6 +146,7 @@ export async function beginPresentation(page) {
         );
         return {
           driftMs: round(drift),
+          ...(tasks ? { tasks: tasks.summary(times, offset) } : {}),
           ...presentation(times, sizes, stamps, offset, inspect),
         };
       } finally {

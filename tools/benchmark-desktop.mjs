@@ -66,6 +66,12 @@ if (traceDisplays)
     "Usa --trace-displays con --crawl o --sunset en Alta",
   );
 const tracePresentation = process.argv.includes("--trace-presentation");
+const traceTasks = process.argv.includes("--trace-tasks");
+if (traceTasks)
+  assert.ok(
+    tracePresentation && process.argv.includes("--gc23") && !through,
+    "Usa --trace-tasks con --trace-presentation y --gc23 en la salida norte corta",
+  );
 const tracePressure = process.argv.includes("--trace-pressure");
 // Read the system state in Electron even without the compositor trace.
 const inspectArg = process.argv.indexOf("--inspect-ms");
@@ -642,7 +648,9 @@ for (const launch of study
       ? await (await import("./route-cpu.mjs")).beginCPU(page, directory)
       : undefined;
     const endPresentation = tracePresentation
-      ? await (await import("./presentation.mjs")).beginPresentation(page)
+      ? await (
+          await import("./presentation.mjs")
+        ).beginPresentation(page, traceTasks)
       : null;
     const pressureObserver = tracePressure
       ? await app.evaluateHandle(

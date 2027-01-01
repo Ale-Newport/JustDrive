@@ -62,6 +62,25 @@ export function manner(id: number): Manner {
   }
   return m;
 }
+// Roll into the throttle as the queue moves, instead of requesting full
+// drive torque on the first decision. Scale the available tractive force,
+// preserving the lower limits for grip, turns and the vehicle itself.
+export function takeUp(driver: Manner, wet: boolean, speed: number) {
+  const full = Math.min(1, driver.power);
+  if (speed >= 0.72) return full;
+  const first =
+    driver.profile === "prudente"
+      ? 0.46
+      : driver.profile === "previsor"
+        ? 0.53
+        : driver.profile === "regular"
+          ? 0.65
+          : 0.79;
+  const initial = wet ? first * 0.88 : first;
+  const t = Math.max(0, speed) / 0.72;
+  return full * (initial + (1 - initial) * t * (2 - t));
+}
+
 // Extra seconds a driver wants behind the rear bumper before merging.
 // The standard clearance already covers the shortest headway. Drivers
 // who coast early allow more time to build speed in the receiving lane.

@@ -370,6 +370,14 @@ for (const seed of seeds)
               restarts.push(prev.pending);
             }
             prev.wait = 0;
+            if (
+              prev.pending &&
+              a.v > 0 &&
+              prev.pending.firstPower === undefined
+            ) {
+              prev.pending.firstPower = a.v / dt;
+              prev.pending.firstStep = k - prev.pending.start;
+            }
             if (prev.pending && a.v > 0.05) {
               prev.pending.steps = k - prev.pending.start;
               prev.pending = undefined;

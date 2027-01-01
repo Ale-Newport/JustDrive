@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { presentation, inspectWindow } from "./presentation.mjs";
+import { frameTasks } from "./frame-tasks.mjs";
 
 test("Presentación · usa el reloj del compositor y conserva la diferencia frente a los callbacks", () => {
   const times = Array.from({ length: 301 }, (_, i) => 8300 + i * 10);
@@ -49,4 +50,59 @@ test("Presentación · la falta de eventos o de un extremo del recorrido invalid
   const us = times.map((n) => n * 1000);
   for (const stamps of [[], [5], us.slice(30), us.slice(0, -30)])
     assert.throws(() => presentation(times, [], stamps, 0));
+});
+
+test("GC-23 · tareas que solapan el hueco entre imágenes, sin sumar hijas y padres ni publicar contenido", () => {
+  const report = frameTasks();
+  const slice = {
+    ph: "X",
+    pid: 101,
+    tid: 207,
+    ts: 9000000,
+    name: "RunTask",
+    dur: 129000,
+  };
+  report.collect([
+    { ...slice, name: "MajorGC", ts: slice.ts + 18000, dur: 92000 },
+    { ...slice, name: "https://address.invalid/a", args: { url: "private" } },
+    { ...slice, name: "private", cat: "blink.user_timing" },
+    { ...slice, name: "brief", dur: 900 },
+    { ...slice, name: "later", ts: slice.ts + 138000 },
+    slice,
+  ]);
+  // Metadata can arrive after slices. The display offset is in milliseconds.
+  report.collect([
+    {
+      ph: "M",
+      name: "thread_name",
+      tid: 207,
+      args: { name: "CrRendererMain" },
+    },
+    { ph: "M", name: "process_name", pid: 101, args: { name: "Renderer" } },
+  ]);
+  const data = report.summary([8540, 8550, 8678, 8687], -460);
+  const gap = data.windows[0];
+  assert.equal(gap.startMs, 10);
+  assert.equal(gap.ms, 128);
+  assert.equal(gap.matches, 3);
+  assert.deepEqual(
+    gap.largest.map((v) => v.overlapMs),
+    [119, 119, 92],
+  );
+  assert.ok(
+    gap.largest.every(
+      (v) => v.thread === "CrRendererMain" && v.process === "Renderer",
+    ),
+  );
+  assert.equal(gap.largest[2].type, "MajorGC");
+  assert.doesNotMatch(JSON.stringify(data), /address|private|brief|207|101/);
+});
+test("GC-23 · conserva el peor hueco inicial si los cinco mayores son posteriores", () => {
+  const data = frameTasks().summary(
+    [0, 10, 3010, 7090, 11090, 15090, 19090, 23090],
+    0,
+  );
+  assert.equal(data.windows.length, 6);
+  assert.equal(data.windows.at(-1).startMs, 10);
+  assert.equal(data.windows.at(-1).matches, 0);
 });

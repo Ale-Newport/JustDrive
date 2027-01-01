@@ -8,7 +8,12 @@ import { Fleet } from "../core/fleet.ts";
 import { Loops } from "../core/loops.ts";
 import { distance } from "../core/network.ts";
 import { districtMergeGap, setback } from "../core/crossroads.ts";
-import { followingPace, manner, mergeReserve } from "../core/manners.ts";
+import {
+  followingPace,
+  manner,
+  mergeReserve,
+  takeUp,
+} from "../core/manners.ts";
 import { AvenueCrossings } from "../core/avenue-crossings.ts";
 import { paseoPoint } from "../core/paseo.ts";
 import { progress, traverse, feloWest } from "../core/lights.ts";
@@ -404,4 +409,31 @@ test("GC-23 · el primer fotograma de los coches que ya están girando respeta l
     assert.ok(distance(a, first) < 0.05);
     assert.ok(a.v > 2 && a.next === 56719);
   }
+});
+
+test("Perfiles · la salida de la cola es progresiva, más suave en mojado y conserva el límite de cada conductor", () => {
+  const samples = new Map<string, number[]>();
+  for (let id = 0; id < 500; id++) {
+    const driver = manner(id);
+    const profile = driver.profile;
+    const initial = takeUp(driver, true, 0);
+    if (!samples.has(profile)) samples.set(profile, []);
+    samples.get(profile)!.push(initial);
+    const full = Math.min(1, driver.power);
+    let last = initial;
+    for (let i = 0; i <= 72; i++) {
+      const v = i / 100;
+      const current = takeUp(driver, true, v);
+      assert.ok(current >= last && current <= full);
+      if (i < 72) assert.ok(takeUp(driver, false, v) > current);
+      last = current;
+    }
+    assert.equal(last, full);
+    assert.equal(takeUp(driver, true, 10), full);
+  }
+  const range = ["prudente", "previsor", "regular", "decidido"].map((k) =>
+    samples.get(k)!,
+  );
+  for (let i = 1; i < range.length; i++)
+    assert.ok(Math.max(...range[i - 1]) < Math.min(...range[i]));
 });
