@@ -308,7 +308,14 @@ test("Hoya · los dos niveles mantienen los mismos huecos por planta y la posici
     const slab = new T.Color(0xd6c6b1);
     for (let i = 0; i < v.count; i += 3) {
       const p = [v.getX(i), v.getY(i), v.getZ(i)];
-      if (pane?.getX(i) === -1 && pane.getZ(i) > 0.005) glass.push(p);
+      // Courtyard windows use the anonymous key. The outward-facing
+      // penthouses now carry a fourth-storey room ID at both distances.
+      if (
+        pane?.getX(i) < 0 &&
+        pane.getZ(i) > 0.005 &&
+        Math.round(-32767 * pane.getY(i)) >= 97
+      )
+        glass.push([...p, pane.getX(i), pane.getY(i)]);
       if (
         Math.abs(color.getX(i) - slab.r) +
           Math.abs(color.getY(i) - slab.g) +
@@ -388,6 +395,10 @@ test("Hoya · los dos niveles mantienen los mismos huecos por planta y la posici
         continue;
       const seed = Math.round(-32767 * pane.getX(i)) - 1,
         code = Math.round(-32767 * pane.getY(i)) - 1;
+      if (code >= 96) {
+        assert.ok(code < 128);
+        continue;
+      }
       found.push(seed + 1024 * code);
       // Distance along the normal to the original footprint, independent
       // of the shader and the moving origin. Check all 294 balcony panes.

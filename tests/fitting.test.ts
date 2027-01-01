@@ -566,6 +566,7 @@ test("Al alternar calzada, carrocería y espejos se mantiene el plazo de cada im
             0.06,
             mirrors,
             wet.mirrorLead(time, dt, probe, false, cube.due(time + 2 * dt)),
+            probe && !cube.due(time + 2 * dt),
           );
           if (i >= hz) {
             faces += Number(probe);
@@ -626,4 +627,60 @@ test("Al alternar calzada, carrocería y espejos se mantiene el plazo de cada im
         cube.dispose();
         wet.dispose();
       }
+});
+
+test("Retrovisores · recuperan el desfase tras un cambio de rasante al maniobrar a 120 Hz", () => {
+  function exercise(offset: number, recover: boolean, transition: number) {
+    const { cam, updates } = mirrorRig();
+    const seen = new Map<number, number>();
+    let conflicts = 0,
+      refreshes = 0,
+      late = 0;
+    for (let i = 0; i < 480; i++) {
+      const tick = i + 120,
+        t = tick / 120;
+      // A face at tick 0 and wet road at tick 2 of each cycle.
+      // A brief run of double updates as the cadence changes,
+      // then resume at the opposite phase.
+      const phase = (i + offset + (i >= 10 + transition ? 2 : 0)) % 4;
+      const lead =
+        i >= 10 && i < 10 + transition
+          ? i % 2 === 0
+            ? 0
+            : 2 / 120
+          : phase === 1
+            ? 1 / 120
+            : phase === 3
+              ? 2 / 120
+              : 0;
+      const due = updates.due(
+        cam.projectionMatrix,
+        t,
+        i ? (tick - 1) / 120 : -1,
+        0.06,
+        mirrors,
+        lead,
+        recover && phase === 0,
+      );
+      if (i >= 40) {
+        if ((phase === 0 || phase === 2) && due.length) conflicts++;
+        if (due.length > 1) late++;
+        refreshes += due.length;
+      }
+      for (const side of due) seen.set(side, t);
+      for (const side of mirrors) assert.ok(t - seen.get(side)! < 0.060001);
+    }
+    return { conflicts, refreshes, late };
+  }
+  let before = 0;
+  for (let offset = 0; offset < 4; offset++)
+    for (let transition = 0; transition <= 16; transition++) {
+      const control = exercise(offset, false, transition),
+        current = exercise(offset, true, transition);
+      before += control.conflicts;
+      assert.equal(current.conflicts, 0);
+      assert.equal(current.late, 0);
+      assert.ok(current.refreshes <= control.refreshes + 1);
+    }
+  assert.ok(before > 40);
 });

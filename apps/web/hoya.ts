@@ -13,6 +13,7 @@ import {
   homeLength,
   driveHalfWidth,
 } from "../../core/home.ts";
+import { blindSlats } from "./facade.ts";
 import { member } from "./matias.ts";
 import { rng } from "../../core/network.ts";
 import { streetLens } from "./street-lighting.ts";
@@ -571,20 +572,19 @@ export function roofDetails(b: Batch, raw: number[], top: number, near = true) {
             panel(x - 0.813, x + 0.813, y - 0.08, y + 1.79, 0.019, 0x827665);
           const start = b.xyz.length;
           panel(x - 0.74, x + 0.74, y, y + 1.7, 0.054, 0x344950);
-          if (b.xyz.length - start === 18) b.glazing.pane(start, c, s);
+          const key = (raw[1] + i * 307 + raw[2] * 19) & 1023;
+          if (b.xyz.length - start === 18)
+            b.glazing.pane(start, c, s, inside ? undefined : key, j, 3);
           // Keep the recessed top floor and the courtyard occupied
           // when the cornice, side frames and sill drop out.
-          const drop = ((i + j * 7 + raw[1]) % 6) * 0.131 + 0.092;
+          const slats = inside ? 0 : blindSlats(key, j, 3);
+          const drop = inside
+            ? ((i + j * 7 + raw[1]) % 6) * 0.131 + 0.092
+            : 0.156 + slats * 0.097;
+          const tint = !inside && key % 3 === 1 ? 0xb9c2ba : 0xdfd5bd;
           if (!near) {
             panel(x - 0.029, x + 0.029, y, y + 1.7, 0.083, 0xf3e7d4);
-            panel(
-              x - 0.754,
-              x + 0.754,
-              y + 1.7 - drop,
-              y + 1.75,
-              0.096,
-              0xdfd5bd,
-            );
+            panel(x - 0.754, x + 0.754, y + 1.7 - drop, y + 1.75, 0.096, tint);
             continue;
           }
           for (const k of [-0.736, 0, 0.736])
@@ -597,14 +597,46 @@ export function roofDetails(b: Batch, raw: number[], top: number, near = true) {
             0.09,
             0xeedbc0,
           );
+          // Keep the blind at the same height as the compact pane. The
+          // casing projects beyond the guides and shades the first slat.
+          const rail = y + 1.7 - drop;
           panel(
             x - 0.754,
             x + 0.754,
-            y + 1.7 - drop,
+            rail + slats * 0.097,
             y + 1.75,
-            0.096,
-            0xdfd5bd,
+            inside ? 0.096 : 0.159,
+            tint,
           );
+          if (!inside) {
+            for (const edge of [-0.732, 0.732])
+              panel(
+                x + edge - 0.022,
+                x + edge + 0.022,
+                y + 0.045,
+                y + 1.738,
+                0.135,
+                0xaeaa9d,
+              );
+            b.quad(
+              p(x - 0.754, y + 1.544, 0.159),
+              p(x + 0.754, y + 1.544, 0.159),
+              p(x + 0.754, y + 1.544, 0.082),
+              p(x - 0.754, y + 1.544, 0.082),
+              0x6a6255,
+            );
+            for (let k = 0; k < slats; k++) {
+              const h = rail + k * 0.097;
+              b.wallQuad(
+                p(x - 0.71, h, 0.126),
+                p(x + 0.71, h, 0.126),
+                p(x + 0.71, h + 0.097, 0.103),
+                p(x - 0.71, h + 0.097, 0.103),
+                tint,
+                sign,
+              );
+            }
+          }
           panel(
             x - 0.754,
             x + 0.754,

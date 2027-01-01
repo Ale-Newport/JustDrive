@@ -9,7 +9,7 @@ import { vehicle, drivingSpec, advance } from "../core/vehicle.ts";
 import { bodyCenter, hullContact, hullDistance } from "../core/contact.ts";
 
 const foot = { length: 0.39, width: 0.46 };
-function start(edge, index, range, wet, after, turn, pair) {
+function start(edge, index, range, wet, after, turn, pair, gas) {
   const node = net.to(edge),
     r = hoyaLanding(net, node),
     slot = node - 27324;
@@ -25,7 +25,7 @@ function start(edge, index, range, wet, after, turn, pair) {
     direct: true,
     hand: false,
   };
-  const result = { node, index, range, wet, after, turn, pair };
+  const result = { node, index, range, wet, after, turn, pair, gas };
   const measure = () => ({
     gap: Infinity,
     hit: false,
@@ -40,14 +40,18 @@ function start(edge, index, range, wet, after, turn, pair) {
     paused = 0,
     lip = Infinity,
     atLine,
-    stoppedChanges = 0;
+    stoppedChanges = 0,
+    minRate = 1,
+    maxRate = 1,
+    peakChange = 0,
+    previousRate = 1;
   let tickClock,
     replay = 0;
   for (let k = -120; k < 2700; k++) {
     const t = origin + k / 120;
     if (k >= after) {
       input.brake = 0;
-      input.gas = 0.72;
+      input.gas = gas;
     }
     if (car.dist < range + 14)
       advance(
@@ -68,6 +72,11 @@ function start(edge, index, range, wet, after, turn, pair) {
     if (atLine === undefined && car.dist >= range) atLine = k / 120;
     if (k % 4 === 0) {
       sim.tick(1 / 30, t, car, edge);
+      const rate = sim.landingSteps[slot]?.rate ?? 1;
+      minRate = Math.min(minRate, rate);
+      maxRate = Math.max(maxRate, rate);
+      peakChange = Math.max(peakChange, Math.abs(rate - previousRate));
+      previousRate = rate;
       tickClock = {
         delay: [...sim.landingDelay],
         steps: JSON.parse(JSON.stringify(sim.landingSteps)),
@@ -120,6 +129,9 @@ function start(edge, index, range, wet, after, turn, pair) {
     before,
     current,
     peakStep,
+    minRate,
+    maxRate,
+    peakChange,
     back,
     paused,
     stoppedChanges,
@@ -132,34 +144,51 @@ function start(edge, index, range, wet, after, turn, pair) {
 // Exercise a different limit once a walker can no longer stop on the
 // pavement. Count any remaining contacts and reject newly created ones.
 const later = process.argv.includes("--later");
-const committed = process.argv.includes("--committed");
+const sweep = process.argv.includes("--sweep");
+const committed = process.argv.includes("--committed") || sweep;
 for (const edge of [26556, -26556])
   for (const index of [0, 6, 8])
-    for (const range of [7, 11, 15])
-      for (const wet of [false, true])
-        for (const after of committed
-          ? [240, 300, 360]
-          : later
-            ? [60, 90, 120]
-            : [12, 26, 38])
-          for (const turn of [0, 1])
-            for (const pair of [true, false]) {
-              const row = start(edge, index, range, wet, after, turn, pair);
-              console.log(JSON.stringify(row));
-              assert.ok(
-                row.atLine > 0 &&
-                  row.current.finish &&
-                  (committed
-                    ? !row.current.hit || row.before.hit
-                    : !row.current.hit &&
-                      row.current.gap > 1.5 &&
-                      row.paused > 0) &&
-                  row.before.finish &&
-                  row.back < 1e-7 &&
-                  row.peakStep < 0.015 &&
-                  row.stoppedChanges === 0 &&
-                  row.replay === 0 &&
-                  (row.lip === null || row.lip > (later ? -1.33 : 0.3)),
-                JSON.stringify(row),
-              );
-            }
+    for (const gas of sweep ? [0.5, 0.93] : [0.72])
+      for (const range of sweep ? [6.5, 10, 16.5] : [7, 11, 15])
+        for (const wet of [false, true])
+          for (const after of sweep
+            ? [252, 330, 390, 450, 528, 609]
+            : committed
+              ? [240, 300, 360]
+              : later
+                ? [60, 90, 120]
+                : [12, 26, 38])
+            for (const turn of [0, 1])
+              for (const pair of [true, false]) {
+                const row = start(
+                  edge,
+                  index,
+                  range,
+                  wet,
+                  after,
+                  turn,
+                  pair,
+                  gas,
+                );
+                console.log(JSON.stringify(row));
+                assert.ok(
+                  row.atLine > 0 &&
+                    row.current.finish &&
+                    (committed
+                      ? (!row.current.hit || row.before.hit) &&
+                        row.paused === 0 &&
+                        row.minRate >= 0.239 &&
+                        row.maxRate <= 1.861 &&
+                        row.peakChange <= 0.051
+                      : !row.current.hit &&
+                        row.current.gap > 1.5 &&
+                        row.paused > 0) &&
+                    row.before.finish &&
+                    row.back < 1e-7 &&
+                    row.peakStep < (committed ? 0.0225 : 0.015) &&
+                    row.stoppedChanges === 0 &&
+                    row.replay === 0 &&
+                    (row.lip === null || row.lip > (later ? -1.33 : 0.3)),
+                  JSON.stringify(row),
+                );
+              }

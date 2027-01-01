@@ -230,3 +230,79 @@ test("El diagnóstico registra el coche que entra en detalle y retira la sonda a
     else Reflect.deleteProperty(globalThis, "window");
   }
 });
+
+test("El muestreo alterna las cuatro fases e identifica las vistas posteriores al retrovisor aunque coincidan sus relojes", (t) => {
+  const prior = Object.getOwnPropertyDescriptor(globalThis, "window");
+  t.mock.method(performance, "now", () => 100);
+  let frame = 0,
+    which;
+  const phases = new Set(),
+    rear = [];
+  const gl = {
+    getExtension: () => ({ TIME_ELAPSED_EXT: 1 }),
+    getParameter: () => false,
+    createQuery: () => ({ frame, which }),
+    beginQuery(_, q) {
+      if (q.which === "main") phases.add(frame % 4);
+      if (q.which === "rear") rear.push(frame);
+    },
+    endQuery() {},
+    deleteQuery() {},
+    QUERY_RESULT_AVAILABLE: 2,
+    QUERY_RESULT: 3,
+    getQueryParameter: (q, k) =>
+      k === 2 ? frame >= 30 : (1 + (q.frame % 2)) * 1e6,
+  };
+  const view = {
+    renderer: {
+      getContext: () => gl,
+      getRenderTarget: () => null,
+      info: { programs: [] },
+      render() {},
+    },
+    world: { net: { gc23: { byEdge: new Map() } } },
+    traffic: { create() {} },
+    cam: {},
+    rear: {},
+    sideCamera: {},
+    render() {
+      which = "rear";
+      this.renderer.render({}, this.rear);
+      if (frame % 2) {
+        which = "side";
+        this.renderer.render({}, this.sideCamera);
+      }
+      which = "main";
+      this.renderer.render({}, this.cam);
+    },
+  };
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: { studyView: view, routeStart: () => 100 },
+  });
+  try {
+    instrumentPasses({ gpu: true, mix: true });
+    for (frame = 0; frame < 64; frame++) view.render({ dist: 0 });
+    const { gpu } = window.finishPasses();
+    assert.equal(gpu.sampling, "stratified");
+    assert.equal(phases.size, 4);
+    assert.equal(rear.length, 16);
+    assert.deepEqual(
+      rear.map((x) => Math.floor(x / 4)),
+      Array.from({ length: 16 }, (_, i) => i),
+    );
+    for (const [k, v] of [
+      ["rear", 1],
+      ["rear+side", 2],
+    ]) {
+      const row = gpu.byViewSet[k];
+      assert.equal(row.frames, 32);
+      assert.ok(row.passes.rear.samples >= 6);
+      assert.equal(row.passes.rear.median, v);
+      assert.equal(row.passes.rear.peak, v);
+    }
+  } finally {
+    if (prior) Object.defineProperty(globalThis, "window", prior);
+    else Reflect.deleteProperty(globalThis, "window");
+  }
+});

@@ -473,7 +473,11 @@ export async function measureScene(page) {
 // Installed only in a temporary build by --trace-passes or --trace-gpu.
 // CPU spans include submission. GPU queries cover individual renderer
 // calls and are polled on later frames, never with finish() or a spin.
-export function instrumentPasses({ gpu = false, clock = false } = {}) {
+export function instrumentPasses({
+  gpu = false,
+  clock = false,
+  mix = false,
+} = {}) {
   const view = window.studyView,
     renderer = view.renderer;
   const gl = renderer.getContext();
@@ -536,11 +540,11 @@ export function instrumentPasses({ gpu = false, clock = false } = {}) {
     if (!ext) return;
     const disjoint = gl.getParameter(ext.GPU_DISJOINT_EXT);
     while (pending.length) {
-      const { query, key, start } = pending[0];
+      const { query, key, start, frame } = pending[0];
       if (disjoint) invalid++;
       else if (gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE)) {
         const ns = gl.getQueryParameter(query, gl.QUERY_RESULT);
-        if (ns > 0) (elapsed[key] ??= []).push({ start, ms: ns / 1e6 });
+        if (ns > 0) (elapsed[key] ??= []).push({ start, frame, ms: ns / 1e6 });
         else invalid++;
       } else if (!end) break;
       else skipped++;
@@ -622,7 +626,16 @@ export function instrumentPasses({ gpu = false, clock = false } = {}) {
                 ? "wet"
                 : "other";
     const sequence = (calls[key] = (calls[key] ?? 0) + 1);
-    const measure = ext && key !== "other" && sequence % 4 === 0;
+    // A fixed phase can miss one cadence completely, e.g. a mirror
+    // updated every eighth display. Select one slot per four calls of
+    // each camera, independently of the simulated traffic and timing.
+    const slot = mix
+      ? Math.imul(
+          ((sequence - 1) >>> 2) + Math.imul(key.charCodeAt(0), 771),
+          0x9e3779b1,
+        ) >>> 30
+      : 3;
+    const measure = ext && key !== "other" && (sequence - 1) % 4 === slot;
     const query = measure && pending.length < 96 ? gl.createQuery() : null;
     if (measure && !query) skipped++;
     if (query) gl.beginQuery(ext.TIME_ELAPSED_EXT, query);
@@ -635,7 +648,7 @@ export function instrumentPasses({ gpu = false, clock = false } = {}) {
       active[key] = (active[key] ?? 0) + (performance.now() - start);
       if (query) {
         gl.endQuery(ext.TIME_ELAPSED_EXT);
-        pending.push({ query, key, start: active.start });
+        pending.push({ query, key, start: active.start, frame: frames.length });
       }
     }
   };
@@ -736,6 +749,48 @@ export function instrumentPasses({ gpu = false, clock = false } = {}) {
         ),
       };
     }
+    // Group by all the cameras that actually drew, including passes
+    // submitted after this query. Two draws can share a clock timestamp.
+    function grouped() {
+      const names = frames.map(
+        (r) => auxiliary.filter((k) => k in r).join("+") || "mainOnly",
+      );
+      const groups = Map.groupBy(
+        frames.map((_, i) => i),
+        (i) => names[i],
+      );
+      return Object.fromEntries(
+        Array.from(groups, ([name, ids]) => {
+          const spans = ids
+            .filter((i) => i + 1 < frames.length)
+            .map((i) => frames[i + 1].start - frames[i].start);
+          return [
+            name,
+            {
+              frames: ids.length,
+              span: summary(spans),
+              over: spans.filter((n) => n > 1000 / 60 + 0.1).length,
+              cpu: summary(ids.map((i) => frames[i].total)),
+              rearCpu: summary(
+                ids
+                  .filter((i) => "rear" in frames[i])
+                  .map((i) => frames[i].rear),
+              ),
+              passes: Object.fromEntries(
+                gpuEntries
+                  .map(([k, a]) => [
+                    k,
+                    summary(
+                      a.filter((r) => names[r.frame] === name).map((r) => r.ms),
+                    ),
+                  ])
+                  .filter(([, v]) => v.samples),
+              ),
+            },
+          ];
+        }),
+      );
+    }
     const section = (covered) => {
       const rows = frames.filter((f) => f.covered === covered);
       return {
@@ -807,6 +862,8 @@ export function instrumentPasses({ gpu = false, clock = false } = {}) {
               invalid,
               skipped,
               passes: gpuPasses(),
+              sampling: mix ? "stratified" : "fourth",
+              byViewSet: grouped(),
               bySecond: Array.from(
                 new Set(
                   frames.map((f) => Math.floor((f.start - origin) / 1000)),

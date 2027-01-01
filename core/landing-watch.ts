@@ -7,11 +7,11 @@ import {
   type HoyaLanding,
 } from "./hoya-landing.ts";
 import { bodyCenter, trafficModel, type Extent } from "./contact.ts";
-import { cars } from "./vehicle.ts";
+import { cars, type CarSpec } from "./vehicle.ts";
 import type { Participant, Resident } from "./traffic.ts";
 import { busBody } from "./bus-body.ts";
 
-// Extra seconds spent on each pavement, in node order (south then north).
+// Signed time lost at each crossing, in node order (south then north).
 // Keep the delay after leaving the neighbourhood. Resetting it would jump
 // the pedestrian to the opposite pavement on the return trip.
 export type LandingDelay = [number, number];
@@ -19,7 +19,12 @@ export type LandingDelay = [number, number];
 // A hazard can appear during the first step, while the walker is still
 // on the apron. Interpolate the short deceleration between traffic ticks
 // so a motionless pedestrian does not creep forward and snap back at 30 Hz.
-type LandingStep = { at: number; rate: number; holding: boolean };
+type LandingStep = {
+  at: number;
+  rate: number;
+  holding: boolean;
+  avoid?: { start: number; side: number; rate: number; done?: boolean };
+};
 export type LandingSteps = [LandingStep?, LandingStep?];
 
 export function landingClock(
@@ -41,9 +46,9 @@ export function landingStance(person: Resident, steps?: LandingSteps) {
   if (!person.landing || !steps || !person.walking) return person;
   const step = steps[person.landing - 27324];
   if (!step) return person;
-  person.pace = (person.pace ?? 1) * step.rate;
+  person.pace = (person.pace ?? 1) * Math.min(step.rate, 1);
   if (person.leg) person.leg.pace = person.pace;
-  if (step.holding) person.action = "look";
+  if (step.holding || (step.avoid && !step.avoid.done)) person.action = "look";
   if (step.rate === 0) {
     person.resting = true;
     person.walking = false;
@@ -111,12 +116,151 @@ export function threatensLanding(
   return gap - 1.1 <= Math.max(0, closing) * horizon + extra;
 }
 
+// Follow only the reserved turn or a unique continuation. On the north
+// approach a short bend ends two links before the stripes. Extrapolating
+// its tangent during the handoff makes a yielding driver appear to cut in.
+function approachesStep(
+  net: Network,
+  edge: number,
+  next: unknown,
+  node: number,
+) {
+  for (let k = 0; k < 2; k++) {
+    if (k === 0 && typeof next === "number" && next) edge = next;
+    else {
+      const links = net.choices(edge);
+      if (links.length !== 1) return false;
+      edge = links[0];
+    }
+    if (net.to(edge) === node) return true;
+  }
+  return false;
+}
+
 type Driver = Pose & {
   index?: number;
   loadout?: number;
   v?: number;
   ax?: number;
 };
+// A driver starts moving after there is no longer room to stop on the
+// ramp. Keep going through the current lane. Lengthen the stride to clear
+// an approach from this side, or shorten it before entering the other
+// lane. Keep one decision until this vehicle clears the stripes.
+function crossingPace(
+  r: HoyaLanding,
+  driver: Driver,
+  size: CarSpec,
+  turn: ReturnType<typeof landingTurn>,
+  prior: LandingStep | undefined,
+  time: number,
+  dt: number,
+  agents: readonly Participant[],
+  buses?: readonly Participant[],
+): LandingStep | undefined {
+  const { since, duration } = turn;
+  const previous = prior?.avoid;
+  if (
+    !previous &&
+    (prior ||
+      since > duration * 0.57 ||
+      !(
+        driver.ax &&
+        driver.v &&
+        driver.ax > 0.95 &&
+        driver.v > 0.48 &&
+        driver.v < 4.2
+      ))
+  )
+    return;
+  const body = bodyCenter(driver, size);
+  const { u, q } = r.local(body);
+  const c = Math.cos(body.yaw - r.yaw),
+    s = Math.sin(body.yaw - r.yaw);
+  const speed = (driver.v ?? 0) * c;
+  const direction = turn.turn % 2 === 0 ? 1 : -1;
+  let avoid = previous;
+  if (!avoid) {
+    if (
+      Math.abs(c) < 0.96 ||
+      u * speed >= 0 ||
+      Math.abs(u) > 19 ||
+      Math.abs(u) < size.length / 2 + 1.1
+    )
+      return;
+    const side = direction * (q - (u * s) / c);
+    const across = (Math.abs(c) * size.width + Math.abs(s) * size.length) * 0.5;
+    const now = r.span * (since / duration - 0.5);
+    // Keep a margin for the stagger of the second pedestrian.
+    const forward = side < 0 || now > side - across - 1.08;
+    if (now > side + across + 0.63 || Math.abs(side) > 3.4) return;
+    if (
+      !threatensLanding(
+        r,
+        body,
+        size,
+        driver.v ?? 0,
+        direction,
+        duration,
+        -since,
+        driver.ax,
+      )
+    )
+      return;
+    // Do not change pace into a second stream of moving traffic.
+    const another = (p: Participant) => {
+      if (!p.v || p.v < 0.5) return false;
+      const at = r.local(p);
+      return (
+        Math.abs(at.q) < 5 &&
+        Math.abs(at.u) < 6 + 4 * p.v &&
+        at.u * Math.cos(p.yaw - r.yaw) < 0
+      );
+    };
+    if (agents.some(another) || buses?.some(another)) return;
+    const pace = r.span / duration;
+    // Leave room for both people to clear the body of the car. When
+    // approaching the second lane estimate how far each pedestrian can
+    // still advance before the rear bumper, rather than always slowing
+    // to the same pace. Allow for the shorter stride to take effect.
+    const v = Math.abs(speed);
+    const a = Math.max(1, Math.min(3.6, (driver.ax ?? 0) * Math.abs(c)));
+    const arrival = (d: number) => (Math.sqrt(v * v + 2 * a * d) - v) / a;
+    const pass = arrival(Math.abs(u) + size.length / 2 + 1.4);
+    const buffer = (side - across - now - 0.55) / pace - 0.24;
+    let rate = Math.min(1.86, 2.38 / pace);
+    if (!forward) {
+      const slow = buffer / (pass * 1.18);
+      if (slow >= 0.24) rate = Math.min(0.48, slow);
+      else {
+        const reach = arrival(Math.abs(u) - size.length / 2 - 1);
+        // If neither a short step nor a dash offers a clear gap, keep
+        // moving predictably rather than entering the lane sooner.
+        if ((side + across + 0.53 - now) / pace > (reach - 0.18) * rate - 0.2)
+          return;
+      }
+    }
+    avoid = { start: time, side: Math.sign(u), rate };
+  }
+  const done =
+    avoid.done ||
+    since > duration - 0.98 ||
+    time - avoid.start > 4.5 ||
+    u * avoid.side < -(size.length / 2 + 1.36) ||
+    speed * avoid.side > -0.1;
+  const target = done ? 1 : avoid.rate;
+  const start = prior?.rate ?? 1;
+  const rate =
+    start + Math.max(-dt * 1.44, Math.min(dt * 1.52, target - start));
+  if (done && Math.abs(rate - 1) < 1e-8) return;
+  return {
+    at: time,
+    rate,
+    holding: false,
+    avoid: done ? { ...avoid, done: true } : avoid,
+  };
+}
+
 export function checkLanding(
   net: Network,
   delay: LandingDelay,
@@ -157,6 +301,25 @@ export function checkLanding(
     // The parking strip ends before the zebra. An unexpected launch
     // can still be met with a pause here, before the first through lane.
     const outsideLane = stopAt >= halfStreet - parkingStrip + 0.8;
+    const size = cars[driver.index ?? 0];
+    if (
+      steps &&
+      (!outsideLane || steps[slot]?.avoid) &&
+      (steps[slot]?.avoid || (!steps[slot] && turn.since < turn.duration))
+    ) {
+      steps[slot] = crossingPace(
+        r,
+        driver,
+        size,
+        turn,
+        steps[slot],
+        time,
+        dt,
+        agents,
+        buses,
+      );
+      continue;
+    }
     const firstStep = !!steps && (outsideLane || !!steps[slot]);
     const until = firstStep ? -turn.since : turn.period - turn.since;
     if (until > 0.55) continue;
@@ -175,7 +338,6 @@ export function checkLanding(
           ? -direction * stopAt
           : undefined,
       );
-    const size = cars[driver.index ?? 0];
     const approaching = (p: Participant) => {
       const extent =
         p.bus !== undefined ? busBody : cars[trafficModel(p.slot ?? 0)];
@@ -189,10 +351,12 @@ export function checkLanding(
         p.edge &&
         (net.to(p.edge) === node ||
           (firstStep &&
-            "next" in p &&
-            typeof p.next === "number" &&
-            p.next !== 0 &&
-            net.to(p.next) === node)) &&
+            approachesStep(
+              net,
+              p.edge,
+              "next" in p ? p.next : undefined,
+              node,
+            ))) &&
         p.v &&
         p.v > 0
       ) {

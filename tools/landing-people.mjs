@@ -181,6 +181,73 @@ export function checkLanding(view, edge) {
     )
   )
     throw Error("La espera tras el arranque no coincide en la repetición");
+  // Cars now start after both people have committed to the crossing.
+  // Read the same interpolated poses as the camera between two AI ticks.
+  const committed = [];
+  for (const side of [-1, 1]) {
+    const run = new Traffic(net, 0, 42, true, 17 + 40 / 60);
+    world.landingDelay = run.landingDelay;
+    world.landingSteps = run.landingSteps;
+    const slot = node - 27324;
+    let active = 0,
+      changed,
+      last = 0,
+      rate = 1;
+    for (let k = 0; k < 30 * 14; k++) {
+      const t = scheduled + k / 30;
+      const elapsed = Math.max(0, k / 30 - 2.5);
+      car.ax = elapsed > 0 ? 2.45 : 0;
+      car.v = elapsed * car.ax;
+      Object.assign(car, r.world(-8 + 0.5 * elapsed * car.v, side * 1.52));
+      run.tick(1 / 30, t, car, edge);
+      const step = run.landingSteps[slot];
+      if (!step?.avoid || step.avoid.done) continue;
+      const time = t + 1 / 120;
+      const actors = members(time);
+      if (
+        actors.length !== 2 ||
+        actors.some((p) => !p.walking || p.action !== "look" || !p.pace) ||
+        actors[0].distanceWalked <= last ||
+        (step.rate - 1) * side <= 0
+      )
+        throw Error("La pareja se detuvo o cambió el paso hacia el coche");
+      last = actors[0].distanceWalked;
+      if ((step.rate - rate) * side > 0) rate = step.rate;
+      if (++active === 15)
+        changed = {
+          steps: structuredClone(run.landingSteps),
+          delay: [...run.landingDelay],
+          time,
+          actors,
+        };
+    }
+    if (
+      !changed ||
+      run.landingSteps[slot] ||
+      run.landingDelay[slot] * side >= 0
+    )
+      throw Error("Falta la recuperación del paso habitual");
+    world.landingDelay = changed.delay;
+    world.landingSteps = changed.steps;
+    const restored = members(changed.time);
+    if (
+      restored.length !== 2 ||
+      restored.some(
+        (p, i) =>
+          p.pace !== changed.actors[i].pace ||
+          p.action !== "look" ||
+          distance(p, changed.actors[i]) > 1e-8,
+      )
+    )
+      throw Error("El cambio de ritmo se perdió en la repetición");
+    committed.push({
+      side,
+      active,
+      rate,
+      delay: run.landingDelay[slot],
+      restored: restored.length,
+    });
+  }
   world.landingDelay = old;
   world.landingSteps = oldSteps;
   if (
@@ -195,6 +262,7 @@ export function checkLanding(view, edge) {
   )
     throw Error("La espera en el vado no coincide en la repetición");
   return {
+    committed,
     lateStart: {
       stoppedTicks: fixed,
       resumed: restarted,

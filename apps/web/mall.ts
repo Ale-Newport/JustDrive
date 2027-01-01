@@ -1344,7 +1344,9 @@ if(gcPane.z>.005){
       float cell=floor((offset-.96)/.725);
       float x=fract((offset-.96)/.725)-.5;
       float hue=hash2(vec2(cell,shop+5.33*side));
-      float hem=.803-.108*hue;
+      float cut=hash2(vec2(shop*side,cell+19.));
+      bool jacketGC=cut>.34 && cut<.68;
+      float hem=.803-.108*hue-(jacketGC?.108:0.);
       float y=bay.y;
       float hanger=.018-abs(y-1.653+.35*abs(x));
       float hook=.018-abs(x);
@@ -1354,16 +1356,35 @@ if(gcPane.z>.005){
       room=mix(room,metalGC*lamp,fixtureGC);
       float shoulder=1.656-.35*abs(x)-.37*max(0.,abs(x)-.26)-y;
       float body=min(.326+.024*(1.-y)-abs(x),y-hem-.018*cos(x*9.));
-      float sleeves=min(.464-abs(x),y-1.21-.17*abs(x));
+      float cuffGC=jacketGC?.846+.28*(abs(x)-.46):1.21+.17*abs(x);
+      float sleeves=min(min(.464-abs(x),y-cuffGC),jacketGC?abs(x)-.384+.09*(y-.82):1.);
       float collar=length(vec2(x*.75,y-1.65))-.096;
       float cloth=min(min(shoulder,collar),max(body,sleeves));
       vec3 cotton=hue<.22?vec3(.74,.67,.54):hue<.49?vec3(.074,.21,.24):hue<.77?vec3(.62,.119,.052):vec3(.066,.082,.14);
-      float cut=hash2(vec2(shop*side,cell+19.));
-      float stripe=step(.63,cut)*(1.-smoothstep(.012,.02+aa,abs(y-1.32)));
+      float stripe=step(.68,cut)*(1.-smoothstep(.012,.02+aa,abs(y-1.32)));
       if(cut<.24)stripe=.82*(1.-smoothstep(.005,.012+aa,abs(mod(y+.05,.10)-.05)));
       if(cut>.79)cotton=vec3(.18,.31,.16);
       if(cut>.35&&cut<.59)cotton=mix(cotton,vec3(.26,.061,.041),.71);
       cotton=mix(cotton,vec3(.73,.65,.49),max(stripe,1.-smoothstep(.014,.022+aa,collar)));
+      if(jacketGC) {
+        // Unfastened overshirts. Follow both sides of the opening down
+        // to the hem and continue the lapels into the shoulder seams.
+        float neckGC=clamp((y-1.23)*2.5,0.,1.);
+        float edgeGC=abs(x)-.027-.086*neckGC+.011*sin(8.*y+3.*hue);
+        float lapelGC=abs(edgeGC-.048)-.043*neckGC;
+        vec3 lining=mix(vec3(.69,.61,.49),vec3(.039,.071,.084),step(.51,hue));
+        cotton=mix(lining*(.58+.42*smoothstep(-.072,0.,-edgeGC)),cotton,smoothstep(-aa,aa,edgeGC));
+        cotton*=1.+.45*(1.-smoothstep(-aa,aa,lapelGC))-.34*(1.-smoothstep(.004,.016+aa,edgeGC));
+        if(px<.036) {
+          float threadGC=1.-smoothstep(.004,.012+aa,abs(edgeGC-.017));
+          float snapGC=length(vec2((edgeGC-.038)*.725,mod(y-.072,.144)-.072));
+          float pocketGC=max(abs(x-.204)*.725-.069,abs(y-1.263)-.082);
+          float seamGC=1.-smoothstep(.003,.01+aa,abs(pocketGC));
+          float repeatGC=1.-smoothstep(.018,.036,px);
+          cotton*=1.+repeatGC*(.28*threadGC-.39*seamGC);
+          cotton=mix(cotton,vec3(.72,.59,.37),repeatGC*step(x,0.)*step(y,1.31)*(1.-smoothstep(.008,.015+aa,snapGC)));
+        }
+      }
       float fold=cos(x*48.+.81*sin(y*5.7+hue*12.));
       float relief=.81+.12*fold+.16*cos(x*8.)+.22*smoothstep(1.34,1.6,y);
       room=mix(room,cotton*lamp*relief,smoothstep(-aa,aa,cloth));

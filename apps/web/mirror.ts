@@ -186,6 +186,7 @@ export class MirrorRefresh {
   private clip = new T.Matrix4();
   private frustum = new T.Frustum();
   private scheduled: Glass[] = [];
+  private rebalanceUntil = -1;
   private panes: { side: Glass; bounds: T.Box3; next: number }[];
 
   constructor(private cabin: T.Group) {
@@ -210,6 +211,7 @@ export class MirrorRefresh {
     period: number,
     always: readonly Glass[] = [],
     lead = 0,
+    slowFace = false,
   ) {
     this.cabin.updateMatrix();
     this.clip.multiplyMatrices(projection, this.cabin.matrix);
@@ -231,7 +233,17 @@ export class MirrorRefresh {
     // Use spare time before the next wet-road pass for the earliest
     // pending pane. A hidden mirror has no deadline. Never postpone an
     // overdue pane or reuse a texture after seeking or turning the head.
+    // A missed tick can lock a pane to every other cube face. During
+    // just the next cycle, allow the idle slot before the wet road to
+    // pick up a pane two ticks away. Keep all existing deadlines if
+    // this frame already draws another view.
+    if (t < previous || previous < 0) this.rebalanceUntil = -1;
+    const dt = t - previous;
+    if (slowFace && list.length === 1 && dt > 0 && dt <= 0.009)
+      this.rebalanceUntil = t + 0.06;
     if (!list.length && lead > 0) {
+      if (t < this.rebalanceUntil && dt > 0 && dt <= 0.009)
+        lead = Math.max(lead, 2 * dt);
       let earliest = t + lead + 1e-8;
       let candidate: Glass | undefined;
       for (const pane of this.panes)

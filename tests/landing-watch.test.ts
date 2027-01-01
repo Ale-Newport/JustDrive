@@ -228,3 +228,118 @@ test("Hoya · el peatón no se para en el carril cuando el coche acelera tarde",
     true,
   );
 });
+
+test("Hoya · la tangente de la curva norte no interrumpe el cruce al cambiar de tramo", () => {
+  const node = 27325,
+    r = hoyaLanding(net, node)!;
+  const player = vehicle(0, { ...r.world(-72, 1.52), yaw: r.yaw });
+  const delay: LandingDelay = [0, 0],
+    steps: LandingSteps = [];
+  for (const [edge, next, t] of [
+    [-26559, -26558, 0.945],
+    [-26558, 0, 0.015],
+    [-26558, -26557, 0.036],
+  ]) {
+    const car = {
+      ...net.point(edge, t, true),
+      edge,
+      next,
+      v: 8.23,
+      slot: 9650,
+    };
+    checkLanding(net, delay, 1 / 30, 16.6, player, [car], [], steps);
+    assert.equal(steps[1], undefined);
+  }
+  assert.equal(delay[1], 0);
+  // A vehicle too fast for the available distance must still be seen.
+  const close = {
+    ...r.world(7, -1.51),
+    yaw: r.yaw + Math.PI,
+    edge: -26557,
+    v: 11,
+    slot: 9650,
+  };
+  checkLanding(net, delay, 1 / 30, 16.4, player, [close], [], steps);
+  assert.ok(steps[1]?.holding);
+});
+
+test("Hoya · un arranque tardío cambia la cadencia y la repetición sin parar sobre las bandas", () => {
+  for (const node of [27324, 27325]) {
+    const r = hoyaLanding(net, node)!,
+      slot = node - 27324;
+    const edge = slot ? 26556 : -26556;
+    const start = slot ? 16 : 34;
+    for (const side of [-1, 1]) {
+      const sim = new Traffic(net, 0, 42, true, 18);
+      const player = vehicle(0, { ...r.world(-8, side * 1.52), yaw: r.yaw });
+      let last = 0,
+        changed = 0,
+        snapshot = false;
+      for (let k = 0; k < 120 * 17; k++) {
+        const dt = k / 120,
+          now = start + dt;
+        const elapsed = Math.max(0, dt - 2.5);
+        player.ax = elapsed > 0 ? 2.45 : 0;
+        player.v = elapsed * player.ax;
+        Object.assign(
+          player,
+          r.world(-8 + 0.5 * elapsed * player.v, side * 1.52),
+        );
+        if (k % 4 === 0) sim.tick(1 / 30, now, player, edge);
+        const clock = sim.walkTime(edge, now);
+        const pair = landingPair(net, edge, clock, 18, 3)!.map((p) =>
+          landingStance(p, sim.landingSteps),
+        );
+        if (!pair[0].walking) break;
+        assert.ok(pair.every((p) => p.walking && !p.resting));
+        const moved = pair[0].distanceWalked!;
+        assert.ok(moved >= last && moved - last < 0.0225);
+        last = moved;
+        const record = sim.landingSteps[slot];
+        if (record?.avoid && !record.avoid.done) {
+          changed++;
+          assert.ok(side > 0 ? record.rate > 1 : record.rate < 1);
+          assert.equal(pair[0].action, "look");
+          if (changed === 35) {
+            const saved = JSON.parse(JSON.stringify(sim.landingSteps));
+            const replay = landingClock(
+              node,
+              now,
+              [...sim.landingDelay],
+              saved,
+            );
+            const again = landingStance(
+              landingPair(net, edge, replay, 18, 3)![0],
+              saved,
+            );
+            assert.equal(again.pace, pair[0].pace);
+            assert.ok(distance(again, pair[0]) < 1e-8);
+            snapshot = true;
+          }
+        }
+      }
+      assert.ok(
+        changed > 60 && snapshot && last > r.span - 0.02,
+        JSON.stringify({ side, node, changed, snapshot, last, len: r.span }),
+      );
+      assert.ok(sim.landingDelay[slot] * side < 0);
+      assert.equal(sim.landingSteps[slot], undefined);
+    }
+  }
+});
+
+test("Hoya · no cambia de ritmo hacia una segunda corriente de tráfico", () => {
+  const r = hoyaLanding(net, 27325)!;
+  const p = { ...r.world(-11, 1.56), yaw: r.yaw, v: 1, ax: 2.1 };
+  const incoming = {
+    ...r.world(13, -1.52),
+    yaw: r.yaw + Math.PI,
+    v: 5,
+    slot: 1,
+  };
+  const steps: LandingSteps = [];
+  checkLanding(net, [0, 0], 1 / 30, 18.55, p, [incoming], [], steps);
+  assert.equal(steps[1], undefined);
+  checkLanding(net, [0, 0], 1 / 30, 18.55, p, [], [], steps);
+  assert.ok(steps[1]);
+});

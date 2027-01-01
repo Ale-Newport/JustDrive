@@ -16,6 +16,7 @@ import { net } from "./network-fixture.ts";
 import { frame, at } from "../core/light-frame.ts";
 import { homeSite, homeLines, homePaint } from "../core/home.ts";
 import homes from "../core/homes.json";
+import { blindSlats } from "../apps/web/facade.ts";
 import { Batch } from "../apps/web/world.ts";
 import { roofDetails, setback, hoyaBlock } from "../apps/web/hoya.ts";
 import { Bus, avenuePaths, busBody } from "../core/transit.ts";
@@ -597,4 +598,46 @@ test("Al cruzar una rodada, el agua retirada se calcula en el mismo punto que la
   }
   t.diagnostic(JSON.stringify({ checks, delta, positive, negative }));
   assert.ok(delta > 0.001 && positive > 0 && negative > 0);
+});
+
+test("Hoya · los áticos conservan habitación y final de la persiana al simplificar la fachada", () => {
+  const lengths = new Set<number>();
+  for (const { ring } of homes.homes) {
+    const read = (near: boolean) => {
+      const b = new Batch();
+      roofDetails(b, ring, 185, near);
+      const shape = new T.BufferGeometry();
+      shape.setAttribute("position", new T.Float32BufferAttribute(b.xyz, 3));
+      assert.ok(b.glazing.bind(shape));
+      const encoded = shape.getAttribute("pane").array;
+      const windows = [];
+      for (let j = 0; j < b.xyz.length; j += 9) {
+        if (encoded[j] >= 0) continue;
+        const seed = -encoded[j] - 1;
+        if (seed === 32766) continue;
+        const id = Math.abs(encoded[j + 1]) - 1;
+        assert.ok(id >= 96 && id < 128 && seed < 1024);
+        const count = blindSlats(seed, id - 96, 3);
+        lengths.add(count);
+        const rail = b.xyz[j + 1] + 1.544 - 0.097 * count;
+        // A folded blade in close view, otherwise the single blind.
+        // Look only at the quads up to the next registered pane.
+        let bottom = false;
+        for (let k = j + 18; k < b.xyz.length && !encoded[k]; k += 9) {
+          if (Math.abs(b.xyz[k + 1] - rail) < 1e-6) {
+            bottom = true;
+            break;
+          }
+        }
+        assert.ok(bottom);
+        windows.push([seed, id, b.xyz[j], b.xyz[j + 2], rail]);
+      }
+      shape.dispose();
+      return windows;
+    };
+    const close = read(true);
+    assert.ok(close.length > 10);
+    assert.deepEqual(read(false), close);
+  }
+  assert.ok(lengths.size >= 9);
 });

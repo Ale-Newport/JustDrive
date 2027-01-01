@@ -1623,6 +1623,7 @@ export class View {
         )
         .applyQuaternion(this.cabin.quaternion);
 
+      const soon = !!this.reflections?.due(t + 2 * passInterval);
       const due = this.mirrorRefresh.due(
         cam.projectionMatrix,
         t,
@@ -1631,13 +1632,8 @@ export class View {
         mode === 1 && this.focus === undefined
           ? (onScreen[s.mirrorHud] ?? [])
           : [],
-        world.reflection?.mirrorLead(
-          t,
-          passInterval,
-          probe,
-          limited,
-          !!this.reflections?.due(t + 2 * passInterval),
-        ),
+        world.reflection?.mirrorLead(t, passInterval, probe, limited, soon),
+        s.quality === 2 && !limited && !!world.reflection && !!probe && !soon,
       );
       const displays = this.instrumentsDue.due(t, this.lastMirror, !!this.scan);
       this.lastMirror = t;
