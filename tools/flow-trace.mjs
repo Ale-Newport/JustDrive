@@ -69,6 +69,17 @@ export function observeFlow(traffic, sameLevel, contact, body, clearance) {
   // Compare held and presented positions for each moving vehicle. Only
   // count consecutive images separated by one to three physics ticks.
   const trail = new WeakMap();
+  // A missed display refresh can span up to three physics steps. Retain
+  // the time base of the displacement instead of treating every image
+  // as if it were a single 120 Hz step. This runs only in diagnostic builds.
+  const tickGroups = () =>
+    [1, 2, 3].map((ticks) => ({ ticks, pairs: 0, over: 0, peak: 0 }));
+  function trackStep(groups, delta, metres, threshold) {
+    const row = groups[delta - 1];
+    row.pairs++;
+    if (metres > threshold) row.over++;
+    row.peak = Math.max(row.peak, metres);
+  }
   const movement = {
     pairs: 0,
     sameRaw: 0,
@@ -78,6 +89,7 @@ export function observeFlow(traffic, sameLevel, contact, body, clearance) {
     maxRaw: 0,
     maxShown: 0,
     predictedFrames: 0,
+    byTicks: tickGroups(),
   };
   function sample(raw, p, tick, player) {
     let last = trail.get(raw);
@@ -88,10 +100,17 @@ export function observeFlow(traffic, sameLevel, contact, body, clearance) {
     const moving =
       Math.abs(raw.v ?? 0) > 1 &&
       Math.hypot(raw.x - player.x, raw.z - player.z) <= 170;
-    if (last.moving && moving && tick > last.tick && tick - last.tick < 4) {
+    if (
+      last.moving &&
+      moving &&
+      last.frame === frames - 1 &&
+      tick > last.tick &&
+      tick - last.tick < 4
+    ) {
       const hold = Math.hypot(raw.x - last.x, raw.z - last.z);
       const shown = Math.hypot(p.x - last.px, p.z - last.pz);
       movement.pairs++;
+      trackStep(movement.byTicks, tick - last.tick, shown, 0.2);
       if (hold < 0.0001) movement.sameRaw++;
       if (shown < 0.0001) movement.sameShown++;
       if (hold > 0.2) movement.rawOver20cm++;
@@ -100,6 +119,7 @@ export function observeFlow(traffic, sameLevel, contact, body, clearance) {
       movement.maxShown = Math.max(movement.maxShown, shown);
     }
     last.tick = tick;
+    last.frame = frames;
     last.moving = moving;
     last.x = raw.x;
     last.z = raw.z;
@@ -117,6 +137,7 @@ export function observeFlow(traffic, sameLevel, contact, body, clearance) {
     rawOver3cm: 0,
     shownOver3cm: 0,
     movingImages: 0,
+    byTicks: tickGroups(),
   };
   function onFoot(key, raw, p, tick, player) {
     if (
@@ -139,6 +160,7 @@ export function observeFlow(traffic, sameLevel, contact, body, clearance) {
       const actual = Math.hypot(p.x - prev.px, p.z - prev.pz);
       if (held < 0.1 && actual < 0.1) {
         walking.pairs++;
+        trackStep(walking.byTicks, tick - prev.tick, actual, 0.03);
         if (held < 0.0001) walking.sameRaw++;
         if (actual < 0.0001) walking.sameShown++;
         if (held > 0.03) walking.rawOver3cm++;

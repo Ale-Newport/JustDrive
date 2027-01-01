@@ -62,6 +62,14 @@ if (traceDisplays)
     "Usa --trace-displays con --crawl o --sunset en Alta",
   );
 const tracePresentation = process.argv.includes("--trace-presentation");
+const inspectArg = process.argv.indexOf("--inspect-ms");
+if (inspectArg !== -1)
+  assert.ok(
+    tracePresentation &&
+      tracePasses &&
+      Number.isFinite(Number(process.argv[inspectArg + 1])),
+    "Usa --inspect-ms con el instante en milisegundos, --trace-presentation y --trace-passes",
+  );
 if (tracePresentation)
   assert.ok(
     !memoryStudy && !traceStartup && !vary,
@@ -858,6 +866,13 @@ for (const launch of study
       }
       const { times, sizes } = await page.evaluate(() => window.routeTrace());
       const continuous = measureFrames(times, sizes);
+      const inspect =
+        inspectArg === -1
+          ? undefined
+          : (await import("./presentation.mjs")).inspectWindow(
+              times,
+              Number(process.argv[inspectArg + 1]),
+            );
       if (finishCPU)
         console.log(JSON.stringify({ launch, cpu: await finishCPU() }));
       console.log(JSON.stringify({ launch, continuous }));
@@ -918,8 +933,15 @@ for (const launch of study
       if (tracePasses) {
         const passes = await page.evaluate(
           (peaks) => window.finishPasses(peaks),
-          continuous.peaks,
+          inspect ? [...continuous.peaks, inspect] : continuous.peaks,
         );
+        if (inspect) {
+          passes.detail = passes.peakWindows.pop();
+          assert.ok(
+            passes.detail?.draws.length,
+            "Faltan dibujos en el instante solicitado",
+          );
+        }
         assert.ok(passes.frames > 0 && passes.cpu.main.samples > 0);
         console.log(JSON.stringify({ launch, passes }));
         if (tunnel)
@@ -929,7 +951,7 @@ for (const launch of study
           );
       }
       if (endPresentation) {
-        const presentation = await endPresentation(times, sizes);
+        const presentation = await endPresentation(times, sizes, inspect);
         console.log(JSON.stringify({ launch, presentation }));
       }
     }

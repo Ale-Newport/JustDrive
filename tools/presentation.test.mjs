@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { presentation } from "./presentation.mjs";
+import { presentation, inspectWindow } from "./presentation.mjs";
 
 test("Presentación · usa el reloj del compositor y conserva la diferencia frente a los callbacks", () => {
   const times = Array.from({ length: 301 }, (_, i) => 8300 + i * 10);
@@ -29,6 +29,21 @@ test("Presentación · usa el reloj del compositor y conserva la diferencia fren
     },
   ]);
 });
+test("Presentación · la ventana elegida incluye el salto que empezó antes del límite y deja intactos los totales", () => {
+  const times = Array.from({ length: 301 }, (_, i) => 4300 + i * 10);
+  const stamps = times.map((t) => t * 1000);
+  stamps.splice(110, 4);
+  const base = presentation(times, [], stamps, 0);
+  const inspect = inspectWindow(times, 1200);
+  const { detail, ...rest } = presentation(times, [], stamps, 0, inspect);
+  assert.deepEqual(rest, base);
+  assert.equal(detail.raf.length, 20);
+  assert.deepEqual(detail.display[0], { startMs: 1090, ms: 50 });
+  assert.deepEqual(detail.display.at(-1), { startMs: 1290, ms: 10 });
+  for (const ms of [NaN, 99, 2901])
+    assert.throws(() => inspectWindow(times, ms));
+});
+
 test("Presentación · la falta de eventos o de un extremo del recorrido invalida la medición", () => {
   const times = Array.from({ length: 201 }, (_, i) => i * 10);
   const us = times.map((n) => n * 1000);

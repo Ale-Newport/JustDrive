@@ -80,6 +80,44 @@ test("Al dibujar entre decisiones se compara cada coche con su pose actual sin e
   assert.equal(flow.report().stale, 1);
 });
 
+test("La traza separa uno, dos y tres pasos por imagen y descarta las interrupciones", () => {
+  const car = { slot: 4, x: 0, z: 0, v: 12 };
+  const walker = { x: 1, z: 0, walking: true, distanceWalked: 1, style: 4 };
+  const traffic = {
+    agents: [car],
+    participants: [car],
+    avenue: { walkers: [walker] },
+  };
+  const flow = observeFlow(traffic);
+  const player = { x: 0, z: 0 };
+  const shown = { ...car };
+  const motion = { at: () => shown };
+  for (const tick of [0, 1, 3, 6, 7, 8, 12]) {
+    traffic.participants = tick === 7 ? [] : [car];
+    shown.x = tick * 0.095;
+    const foot = {
+      ...walker,
+      x: 1 + tick * 0.012,
+      distanceWalked: 1 + tick * 0.012,
+    };
+    flow.frame(tick === 7 ? [] : [shown], [], tick, motion, player, {
+      avenueWalkers: tick === 7 ? [] : [foot],
+    });
+  }
+  const { movement, walking } = flow.report();
+  for (const result of [movement, walking]) {
+    assert.equal(result.pairs, 3);
+    assert.deepEqual(
+      result.byTicks.map((row) => [row.ticks, row.pairs, row.over]),
+      [
+        [1, 1, 0],
+        [2, 1, 0],
+        [3, 1, 1],
+      ],
+    );
+  }
+});
+
 test("El recuento separa niveles y conserva un solo contacto por pareja incluso en sentido inverso", () => {
   const a = { slot: 2, x: 1, z: 0, level: 0 };
   const b = { bus: 5, x: 2, z: 0, level: 0 };

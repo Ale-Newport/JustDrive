@@ -7,7 +7,20 @@ const startName = "justdrive-present-start",
   endName = "justdrive-present-end";
 const round = (n) => +n.toFixed(3);
 
-export function presentation(times, sizes, stamps, offset) {
+// Use the very same interval for rAF callbacks, draw starts and display
+// feedback. Keep full durations for gaps that straddle either boundary.
+export function inspectWindow(times, center) {
+  const startMs = center - 100;
+  assert.ok(
+    Number.isFinite(center) &&
+      startMs >= 0 &&
+      center + 100 <= times.at(-1) - times[0],
+    "Ventana de inspección fuera del recorrido",
+  );
+  return { startMs, ms: 200 };
+}
+
+export function presentation(times, sizes, stamps, offset, inspect) {
   assert.ok(times.length >= 2);
   const from = times[0],
     to = times.at(-1);
@@ -40,6 +53,21 @@ export function presentation(times, sizes, stamps, offset) {
     }
     return { n, peak: round(peak), over };
   };
+  let detail;
+  if (inspect) {
+    const { startMs, ms } = inspect;
+    const intervals = (list) => {
+      const result = [];
+      for (let i = 1; i < list.length; i++) {
+        const a = list[i - 1] - from,
+          b = list[i] - from;
+        if (a < startMs + ms && b > startMs)
+          result.push({ startMs: round(a), ms: round(b - a) });
+      }
+      return result;
+    };
+    detail = { ...inspect, raf: intervals(times), display: intervals(shown) };
+  }
   const seconds = [];
   for (let n = 0; n * 1000 < to - from; n++) {
     const a = window(times, n * 1000, (n + 1) * 1000),
@@ -53,6 +81,7 @@ export function presentation(times, sizes, stamps, offset) {
     duplicates: sorted.length - shown.length,
     summary,
     seconds,
+    ...(detail ? { detail } : {}),
     // Like seconds, these peaks use the first rAF timestamp as origin.
     peaks: summary.peaks.map((p) => ({
       startMs: round(lead + p.startMs),
@@ -86,7 +115,7 @@ export async function beginPresentation(page) {
       transferMode: "ReportEvents",
     });
     const first = await mark(startName);
-    return async (times, sizes) => {
+    return async (times, sizes, inspect) => {
       try {
         // Do not truncate feedback for frames queued at routeTrace().
         await page.waitForTimeout(100);
@@ -110,7 +139,7 @@ export async function beginPresentation(page) {
         );
         return {
           driftMs: round(drift),
-          ...presentation(times, sizes, stamps, offset),
+          ...presentation(times, sizes, stamps, offset, inspect),
         };
       } finally {
         await session.detach();
