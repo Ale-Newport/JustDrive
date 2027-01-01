@@ -5,6 +5,7 @@ import { at } from "../core/light-frame.ts";
 import { crossingGround, streetGait } from "../apps/web/street-gait.ts";
 import { outfit } from "../apps/web/pedestrian.ts";
 import { Traffic } from "../core/traffic.ts";
+import { FreeCamera } from "../apps/web/free-camera.ts";
 import { vehicle } from "../core/vehicle.ts";
 import { meshProbe } from "./check-hill.mjs";
 
@@ -206,7 +207,13 @@ export function checkLanding(view, edge) {
       const actors = members(time);
       if (
         actors.length !== 2 ||
-        actors.some((p) => !p.walking || p.action !== "look" || !p.pace) ||
+        actors.some(
+          (p) =>
+            !p.walking ||
+            p.action !== "look" ||
+            !p.pace ||
+            (p.hurry ?? 0) > 0 !== side > 0,
+        ) ||
         actors[0].distanceWalked <= last ||
         (step.rate - 1) * side <= 0
       )
@@ -235,6 +242,9 @@ export function checkLanding(view, edge) {
       restored.some(
         (p, i) =>
           p.pace !== changed.actors[i].pace ||
+          p.hurry !== changed.actors[i].hurry ||
+          p.gaze !== changed.actors[i].gaze ||
+          p.gaze < 0.5 ||
           p.action !== "look" ||
           distance(p, changed.actors[i]) > 1e-8,
       )
@@ -244,6 +254,7 @@ export function checkLanding(view, edge) {
       side,
       active,
       rate,
+      hurry: restored.map((p) => p.hurry ?? 0),
       delay: run.landingDelay[slot],
       restored: restored.length,
     });
@@ -289,4 +300,75 @@ export function checkLanding(view, edge) {
     max,
     peak,
   };
+}
+
+// Photograph the two actual walkers during a launch. Drive the same clock
+// and stance as in play, including the 120 Hz phase between traffic ticks.
+export function showHurry(view, car, edge, rain, night) {
+  const { world } = view,
+    { net } = world;
+  const node = net.to(edge),
+    r = hoyaLanding(net, node);
+  const traffic = new Traffic(net, 0, 42, rain, 17 + 40 / 60);
+  world.landingDelay = traffic.landingDelay;
+  world.landingSteps = traffic.landingSteps;
+  let t;
+  car.yaw = r.yaw;
+  for (let k = 0; k <= 108; k++) {
+    t = (edge < 0 ? 34 : 16) + k / 30;
+    const elapsed = Math.max(0, k / 30 - 2.5);
+    car.ax = elapsed > 0 ? 2.45 : 0;
+    car.v = elapsed * car.ax;
+    Object.assign(car, r.world(-8 + 0.5 * elapsed * car.v, 1.52));
+    traffic.tick(1 / 30, t, car, edge);
+  }
+  t += 1 / 120;
+  const walkers = world.pedestrians(t, r, 18).filter((p) => p.landing === node);
+  if (
+    walkers.length !== 2 ||
+    walkers.some((p) => !(p.hurry > 0) || p.action !== "look")
+  )
+    throw Error("Falta la reacción de la pareja");
+  const eye = r.world(-3.65, 1.22);
+  const p = {
+    x: (walkers[0].x + walkers[1].x) * 0.5,
+    z: (walkers[0].z + walkers[1].z) * 0.5,
+  };
+  view.mode = 2;
+  view.free = Object.assign(new FreeCamera(0), {
+    x: eye.x - car.x,
+    z: eye.z - car.z,
+    height: 1.55,
+    yaw: Math.atan2(p.z - eye.z, p.x - eye.x),
+    pitch: -0.11,
+  });
+  view.render(car, [], t, night || rain);
+  return walkers.map((p) => {
+    const mesh = world.people.find(
+      (g) => g.mesh.visible && distance(g.mesh.position, p) < 0.01,
+    )?.mesh;
+    if (!mesh) throw Error("Falta la persona visible");
+    // The third instance is the cranium. Check the actual head orientation
+    // including the idle oscillation, after the renderer targets nearby cars.
+    const head = mesh.matrix.clone();
+    mesh.getMatrixAt(2, head);
+    const gaze = Math.atan2(head.elements[8], head.elements[10]);
+    const lean = -mesh.children[0].rotation.x;
+    if (
+      Math.abs(gaze - p.gaze) > 0.067 ||
+      Math.abs(lean - 0.17 * p.hurry) > 1e-6
+    )
+      throw Error(
+        "Pose visible distinta de la reacción " +
+          JSON.stringify({ gaze, lean, target: p.gaze, hurry: p.hurry }),
+      );
+    return {
+      visibleGaze: gaze,
+      lean,
+      style: p.style,
+      hurry: p.hurry,
+      gaze: p.gaze,
+      ...r.local(p),
+    };
+  });
 }

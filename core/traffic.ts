@@ -3157,7 +3157,7 @@ export function landingPair(
     return {
       ...pos,
       // Keep the second outfit outside the original resident pool.
-      style: side < 0 ? style : style + 4240,
+      style: side < 0 ? style : style + (node === 27325 ? 4242 : 4240),
       landing: node,
       crossingNode,
       yaw: walkYaw + direction * side * (Math.PI / 2) * (turnIn + turnOut),

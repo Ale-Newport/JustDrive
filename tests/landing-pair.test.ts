@@ -43,8 +43,12 @@ test("Hoya · ida y vuelta a 120 Hz por cada vado con dos ritmos y un solo inter
       const opposite = landingPair(net, -i - 1, t, 18, 3)!;
       const crossing = !!walker(net, i, t);
       assert.notEqual(pair[0].style, pair[1].style);
-      if (!k)
-        assert.notEqual(outfit(pair[0].style)[2], outfit(pair[1].style)[2]);
+      if (!k) {
+        const [a, b] = pair.map((p) => outfit(p.style));
+        assert.notEqual(a[0], b[0]);
+        assert.notEqual(a[2], b[2]);
+        assert.notEqual(a[6], b[6]);
+      }
       assert.ok(hullDistance(pair[0], size, pair[1], size) > 0.38);
       if (pair[0].walking && last?.[0].resting) turns++;
       if (pair[0].action === "chat") chat++;

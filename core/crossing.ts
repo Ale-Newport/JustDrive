@@ -31,6 +31,9 @@ export type Walker = Pose & {
   stride?: { cycle: number; left: Sole; right: Sole };
   style?: number;
   shopping?: boolean;
+  // Extra upper-body effort while hurrying out of a vehicle's path.
+  // The foot cycle is still sampled from the actual distance travelled.
+  hurry?: number;
   // From 1 when walking to 0 standing in the middle of the street, what they
   // do meanwhile and where they look.
   pace?: number;

@@ -7,6 +7,7 @@ import {
   legLength,
   crossingGround,
 } from "../apps/web/street-gait.ts";
+import { Trousers } from "../apps/web/trousers.ts";
 import { Pedestrian } from "../apps/web/pedestrian.ts";
 import { net } from "./network-fixture.ts";
 import { pilarContact, pilarKerbs, pilarWalks } from "../core/pilar.ts";
@@ -313,4 +314,101 @@ test("Siete Palmas · ambos pies llegan juntos al refugio, mantienen el apoyo en
   console.log({ joins, poses, waits, contacts, drift, vertical, peakYaw });
   assert.ok(waits > 400 && poses > 13000 && contacts > 13000);
   assert.ok(drift < 1e-5 && vertical < 1e-5 && peakYaw < 0.025);
+});
+
+test("Hoya · la persona se inclina y recoge los brazos sin desplazar las suelas ni contaminar la siguiente pose", () => {
+  const rig = new Pedestrian(0),
+    part = new T.Matrix4(),
+    color = new T.Color();
+  const torso = rig.mesh.children[0];
+  const pose = (hurry: number, style: number) => {
+    const step = {
+      x: 45410,
+      z: 11880,
+      yaw: 0.71,
+      walking: true,
+      progress: 0.4,
+      distanceWalked: 4.2,
+      leg: { length: 10.5, distance: 4.2, turn: 0, pace: 1 },
+      gaze: 0.5,
+      style,
+      hurry,
+    };
+    rig.move(step, 103, 7, 0, true);
+    rig.mesh.updateMatrixWorld(true);
+    const shoes: number[][] = [];
+    for (let i = 0; i < rig.mesh.count; i++) {
+      rig.mesh.getColorAt(i, color);
+      if (color.getHex() !== 0xe4ddca) continue;
+      rig.mesh.getMatrixAt(i, part);
+      shoes.push(part.toArray());
+    }
+    const trousers = torso.children[0];
+    const q = torso.quaternion.clone().multiply(trousers.quaternion);
+    assert.ok(Math.abs(q.w - 1) < 1e-10);
+    assert.equal(shoes.length, 2);
+    return {
+      shoes,
+      matrices: Array.from(
+        rig.mesh.instanceMatrix.array.slice(0, rig.mesh.count * 16),
+      ),
+      lean: torso.rotation.x,
+    };
+  };
+  for (let style = 0; style < 16; style++) {
+    const normal = pose(0, style);
+    const running = pose(1, style);
+    assert.deepEqual(normal.shoes, running.shoes);
+    assert.notDeepEqual(normal.matrices, running.matrices);
+    assert.ok(running.lean < -0.15);
+    assert.deepEqual(normal, pose(0, style));
+  }
+});
+
+test("Peatones · el bajo del pantalón corto enlaza con la piel sin huecos y cambia de ropa sin dejar el color anterior", () => {
+  const rig = new Trousers();
+  const g = rig.mesh.geometry;
+  const { color, position, normal } = g.attributes;
+  const full = Array.from(color.array);
+  const triangles = g.index!.count / 3;
+  const cloth = 0x284568,
+    skin = 0xae8761;
+  const pose = () => {
+    for (const sign of [-1, 1])
+      rig.leg(sign, 0.105 * sign, 0.89, 0.45, -0.08, 0.089, 0.21);
+  };
+  rig.dress(cloth);
+  pose();
+  const long = Array.from(position.array);
+  rig.dress(cloth, skin);
+  pose();
+  assert.equal(g.index!.count / 3, triangles);
+  assert.equal(rig.mesh.material.color.getHex(), 0xffffff);
+  assert.ok(Array.from(position.array).every(Number.isFinite));
+  for (const leg of [0, 1]) {
+    const start = (leg * position.count) / 2;
+    const v = (j: number, i: number) =>
+      new T.Vector3().fromBufferAttribute(position, start + j * 16 + i);
+    for (let i = 0; i < 16; i++) {
+      assert.equal(v(8, i).distanceTo(v(9, i)), 0);
+      assert.ok(v(9, i).distanceTo(v(19, i)) > 0.39);
+      assert.ok(v(14, i).distanceTo(v(15, i)) < 0.083);
+      const n = start + 14 * 16 + i;
+      assert.ok(
+        Math.abs(new T.Vector3().fromBufferAttribute(normal, n).length() - 1) <
+          1e-6,
+      );
+      assert.equal(new T.Color().fromBufferAttribute(color, n).getHex(), skin);
+    }
+  }
+  const dirty = (color as T.BufferAttribute).version;
+  rig.dress(cloth, skin);
+  assert.equal((color as T.BufferAttribute).version, dirty);
+  rig.dress(cloth, 0xde8b62);
+  assert.ok((color as T.BufferAttribute).version > dirty);
+  rig.dress(cloth);
+  pose();
+  assert.equal(rig.mesh.material.color.getHex(), cloth);
+  assert.deepEqual(Array.from(position.array), long);
+  assert.deepEqual(Array.from(color.array), full);
 });

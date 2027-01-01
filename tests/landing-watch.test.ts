@@ -293,13 +293,18 @@ test("Hoya · un arranque tardío cambia la cadencia y la repetición sin parar 
         if (!pair[0].walking) break;
         assert.ok(pair.every((p) => p.walking && !p.resting));
         const moved = pair[0].distanceWalked!;
-        assert.ok(moved >= last && moved - last < 0.0225);
+        assert.ok(
+          moved >= last &&
+            moved - last <=
+              (3.04 * (1 + (0.19 * Math.PI) / r.span)) / 0.94 / 120 + 1e-8,
+        );
         last = moved;
         const record = sim.landingSteps[slot];
         if (record?.avoid && !record.avoid.done) {
           changed++;
           assert.ok(side > 0 ? record.rate > 1 : record.rate < 1);
           assert.equal(pair[0].action, "look");
+          for (const p of pair) assert.equal((p.hurry ?? 0) > 0, side > 0);
           if (changed === 35) {
             const saved = JSON.parse(JSON.stringify(sim.landingSteps));
             const replay = landingClock(
@@ -313,6 +318,9 @@ test("Hoya · un arranque tardío cambia la cadencia y la repetición sin parar 
               saved,
             );
             assert.equal(again.pace, pair[0].pace);
+            assert.equal(again.hurry, pair[0].hurry);
+            assert.equal(again.gaze, pair[0].gaze);
+            assert.ok(pair.every((p) => p.gaze! > 0.22));
             assert.ok(distance(again, pair[0]) < 1e-8);
             snapshot = true;
           }
@@ -359,7 +367,12 @@ test("Hoya · al perder empuje el coche en la cuesta se reevalúa el hueco sin a
     at: time - dt,
     holding: false,
     rate: 0.34,
-    avoid: Object.freeze({ start: time - 0.55, side: -1, rate: 0.34 }),
+    avoid: Object.freeze({
+      start: time - 0.55,
+      side: -1,
+      rate: 0.34,
+      coastingSince: time - 0.2,
+    }),
   });
   for (const other of [false, true]) {
     const steps: LandingSteps = [undefined, saved];
@@ -375,7 +388,12 @@ test("Hoya · al perder empuje el coche en la cuesta se reevalúa el hueco sin a
     );
     assert.ok(steps[1]?.avoid);
     assert.equal(steps[1].avoid.rate > 1, !other);
-    assert.ok(Math.abs(steps[1].rate - saved.rate) < 0.051);
+    const delta = steps[1].rate - saved.rate;
+    assert.ok(
+      other
+        ? delta <= 0 && delta >= -1.82 * dt - 1e-9
+        : delta > 0 && delta <= 1.52 * dt + 1e-9,
+    );
     assert.equal(saved.avoid.rate, 0.34);
     assert.notEqual(steps[1], saved);
   }
@@ -402,4 +420,17 @@ test("Hoya · un coche lento aún por llegar no fuerza a recuperar el paso justo
   checkLanding(net, [3, 0], dt, time, player, [], [], steps);
   assert.ok(steps[0]?.avoid && !steps[0].avoid.done);
   assert.ok(steps[0].rate <= 0.34 && steps[0].rate > 0.28);
+});
+
+test("Hoya · un breve corte de empuje a mitad de la salida mantiene la espera del segundo carril", () => {
+  const r = hoyaLanding(net, 27324)!;
+  const steps: LandingSteps = [],
+    delay: [number, number] = [0, 0];
+  const p = { ...r.world(16.6, -1.55), yaw: r.yaw + Math.PI, v: 1.55, ax: 2.4 };
+  for (let i = 0; i < 18; i++) {
+    p.ax = i % 5 === 0 ? 2.4 : 0.11;
+    checkLanding(net, delay, 1 / 30, 36.69 + i / 30, p, [], [], steps);
+    assert.ok(steps[0]?.avoid && steps[0].avoid.rate < 1);
+    assert.equal(steps[0].avoid.coastingSince === undefined, i % 5 === 0);
+  }
 });

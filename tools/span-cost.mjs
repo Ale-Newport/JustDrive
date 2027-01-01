@@ -3,11 +3,16 @@ import { pairedDraws, pairedStats } from "./paired-gpu.mjs";
 
 // A fixed scene and identical shadow maps. Compare every texel sent to
 // the puddles, then the main view using its corresponding reflection.
-export async function compareSpans(view, sectors = false, previous = false) {
+export async function compareSpans(
+  view,
+  sectors = false,
+  previous = false,
+  tree,
+) {
   const { world, renderer, scene, cam } = view;
   const gl = renderer.getContext();
   const timer = gl.getExtension("EXT_disjoint_timer_query_webgl2");
-  if (!timer) throw Error("Falta temporizador de GPU");
+  if (!timer && tree !== "pixels") throw Error("Falta temporizador de GPU");
   const wet = world.reflection;
   if (!wet || !view.horizon)
     throw Error("La prueba de reflejos requiere lluvia y calidad Alta");
@@ -37,7 +42,18 @@ export async function compareSpans(view, sectors = false, previous = false) {
   }));
   // Restore the original 128-triangle clipping on unsplit sectors for the
   // control. Keep the same object ids, transforms, materials and depth ties.
-  if (previous) {
+  if (tree) {
+    const { triangleSpan } = await import("/apps/web/draw-span.ts");
+    for (const s of states) {
+      const { mesh, geometry } = s;
+      const ref = new T.Mesh(geometry, mesh.material);
+      ref.matrixWorld.copy(mesh.matrixWorld);
+      ref.userData.sectorSpan = true;
+      ref.userData.streetFade = mesh.userData.streetFade;
+      triangleSpan(ref, ref.userData.streetFade ? 64 : 128, false);
+      s.ref = ref;
+    }
+  } else if (previous) {
     const { sectorSpan } = await import("/apps/web/draw-span.ts");
     for (const s of states) {
       const { mesh, geometry } = s;
@@ -105,7 +121,32 @@ export async function compareSpans(view, sectors = false, previous = false) {
     renderer.setRenderTarget(wet.target);
     renderer.render(scene, wet.view);
   };
-  const sample = (reduced) => {
+  const submitted = {};
+  const submit = renderer.renderBufferDirect;
+  const sample = (reduced, measure = false) => {
+    if (tree && measure) {
+      const counter = (submitted[reduced ? "after" : "before"] =
+        Object.fromEntries(
+          ["front", "mirror", "reflection"].map((k) => [
+            k,
+            { calls: 0, triangles: 0 },
+          ]),
+        ));
+      renderer.renderBufferDirect = function (camera, ...args) {
+        const { triangles, calls } = renderer.info.render;
+        submit.call(renderer, camera, ...args);
+        const row =
+          counter[
+            camera === view.rear
+              ? "mirror"
+              : camera === cam
+                ? "front"
+                : "reflection"
+          ];
+        row.calls += renderer.info.render.calls - calls;
+        row.triangles += renderer.info.render.triangles - triangles;
+      };
+    }
     view.rows?.preview(-view.root.position.x, -view.root.position.z);
     view.cabin.visible = false;
     draw(reduced);
@@ -120,12 +161,13 @@ export async function compareSpans(view, sectors = false, previous = false) {
     view.cabin.visible = cabin;
     renderer.setRenderTarget(main);
     renderer.render(scene, cam);
+    renderer.renderBufferDirect = submit;
     return { reflection, front: read(main), mirror };
   };
   try {
     renderer.shadowMap.autoUpdate = false;
-    const control = sample(false),
-      current = sample(true),
+    const control = sample(false, true),
+      current = sample(true, true),
       repeated = sectors ? sample(true) : undefined,
       replicate = sectors ? sample(false) : undefined;
     // Keep the unfiltered readbacks as well as a strict count where
@@ -162,9 +204,12 @@ export async function compareSpans(view, sectors = false, previous = false) {
     const front = compare(main, control.front, current.front);
     view.rows?.preview(-view.root.position.x, -view.root.position.z);
     view.cabin.visible = false;
-    const gpu = pairedStats(await pairedDraws(gl, timer, draw));
+    const gpu =
+      tree === "pixels"
+        ? undefined
+        : pairedStats(await pairedDraws(gl, timer, draw));
     let mainGpu, rearGpu;
-    if (rear) {
+    if (rear && tree !== "pixels") {
       const sampleCamera = async (target, eye) =>
         pairedStats(
           await pairedDraws(gl, timer, (reduced) => {
@@ -187,6 +232,7 @@ export async function compareSpans(view, sectors = false, previous = false) {
       front,
       reflection,
       gpu,
+      ...(tree ? { submitted } : {}),
       ...(sectors
         ? {
             stable: {
@@ -210,6 +256,7 @@ export async function compareSpans(view, sectors = false, previous = false) {
         : {}),
     };
   } finally {
+    renderer.renderBufferDirect = submit;
     view.cabin.visible = cabin;
     view.rows?.finishPreview();
     setup(true);

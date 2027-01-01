@@ -316,6 +316,14 @@ export class Pedestrian {
     // Turn the shoulders slightly into the look, keeping the hips and
     // both shoes fixed. The forearms follow the rotating shoulder line.
     const attention = (response ?? 0) * 0.19;
+    // Simulated pedestrians can hurry away from a late launch. Rotate
+    // around the hips and keep the gaze level. Reused rigs must return
+    // to the ordinary walking pose even if the previous actor ran.
+    const hurry = walking && "hurry" in p ? (p.hurry ?? 0) : 0;
+    const lean = 0.17 * hurry;
+    const pitchSin = hurry ? Math.sin(lean) : 0;
+    const pitchCos = hurry ? Math.cos(lean) : 1;
+    this.torso.rotation.x = -lean;
     this.torso.rotation.y =
       attention +
       (walking
@@ -332,9 +340,10 @@ export class Pedestrian {
     if (this.trousers) {
       const cloth = this.trousers.mesh;
       cloth.visible = detail;
-      cloth.material.color.setHex(jeans);
+      if (detail) this.trousers.dress(jeans, bare ? skin : undefined);
       // The torso carries the hip position but twists independently.
-      cloth.rotation.y = -this.torso.rotation.y;
+      if (hurry) cloth.quaternion.copy(this.torso.quaternion).invert();
+      else cloth.rotation.set(0, -this.torso.rotation.y, 0);
     }
     // Head ornaments and facial details share the same local gaze.
     const gaze =
@@ -344,6 +353,8 @@ export class Pedestrian {
           Math.sin(t * (walking ? 2.16 : 3.18) + style * 1.67);
     const c = Math.cos(gaze),
       d = Math.sin(gaze);
+    const neckHeight = 0.536 * pitchCos - 0.052 * pitchSin;
+    const neckZ = -0.052 * pitchCos - 0.536 * pitchSin;
     const head = (
       color: number,
       x: number,
@@ -357,8 +368,8 @@ export class Pedestrian {
       this.draw(
         color,
         x * c + z * d,
-        hip + h,
-        -0.063 + z * c - x * d,
+        hip + h + (neckHeight - 0.536),
+        -0.063 + z * c - x * d + (neckZ + 0.052),
         w,
         r,
         l,
@@ -366,11 +377,24 @@ export class Pedestrian {
         gaze,
       );
     };
-    this.draw(skin, 0, hip + 0.536, -0.052, 0.065, 0.114, 0.066);
-    head(skin, 0, 0.68, 0, 0.098, 0.133, 0.119);
-    head(skin, 0, 0.615, -0.046, 0.078, 0.073, 0.072);
-    head(hair, 0, 0.76, 0.018, 0.105, 0.083, 0.125);
-    head(hair, 0, 0.699, 0.066, 0.094, 0.111, 0.066);
+    this.draw(skin, 0, hip + neckHeight, neckZ, 0.065, 0.114, 0.066, -lean);
+    // A continuous surface from cheek to chin avoids a shadow seam.
+    // Vary the profile independently of colour and headwear.
+    const jaw = ((style >>> 2) % 7) / 6,
+      cheek = 0.092 + ((style >>> 5) % 6) * 0.0016;
+    const fringe = ((style >>> 3) % 5) * 0.004;
+    head(skin, 0, 0.68, 0, cheek, 0.127 + 0.011 * jaw, 0.119);
+    head(
+      hair,
+      0,
+      0.758 + fringe,
+      0.019 + fringe * 0.4,
+      cheek + 0.006,
+      0.065 + fringe * 0.55,
+      0.123,
+      -0.18,
+    );
+    head(hair, 0, 0.699, 0.066, cheek - 0.003, 0.111, 0.066);
     if (accessory === 4) {
       // Long hair over the shoulders.
       head(hair, 0, 0.66, 0.083, 0.102, 0.14, 0.058);
@@ -382,26 +406,45 @@ export class Pedestrian {
       head(jeans, 0, 0.785, 0, 0.113, 0.067, 0.135);
       head(jeans, 0, 0.756, -0.121, 0.101, 0.012, 0.097, -0.09);
     } else if (accessory === 3) {
-      this.draw(0x263344, 0, hip + 0.268, 0.142, 0.162, 0.232, 0.111, -0.1);
-      if (detail) this.draw(0x344459, 0, hip + 0.22, 0.22, 0.134, 0.112, 0.053);
+      this.draw(
+        0x263344,
+        0,
+        hip + 0.268 * pitchCos + 0.142 * pitchSin,
+        0.142 * pitchCos - 0.268 * pitchSin,
+        0.162,
+        0.232,
+        0.111,
+        -0.1 - lean,
+      );
+      if (detail)
+        this.draw(
+          0x344459,
+          0,
+          hip + 0.22 * (pitchCos + pitchSin),
+          0.22 * (pitchCos - pitchSin),
+          0.134,
+          0.112,
+          0.053,
+          -lean,
+        );
     }
     if (detail) {
-      head(skin, 0, 0.664, -0.113, 0.016, 0.034, 0.023, 0.24);
-      head(0x75463d, 0, 0.621, -0.116, 0.029, 0.005, 0.005);
+      head(skin, 0, 0.664, -0.112, 0.013, 0.029, 0.017 + jaw * 0.005, 0.29);
+      head(0x75463d, 0, 0.624, -0.105, 0.023 + jaw * 0.004, 0.0035, 0.004);
       for (const side of [-1, 1]) {
-        head(skin, 0.096 * side, 0.671, 0.002, 0.013, 0.028, 0.021);
+        head(skin, (cheek - 0.002) * side, 0.671, 0.002, 0.013, 0.028, 0.021);
         head(hair, 0.039 * side, 0.714, -0.107, 0.023, 0.005, 0.006);
         head(0x382820, 0.039 * side, 0.692, -0.109, 0.013, 0.007, 0.006);
         if (accessory === 3)
           this.draw(
             0x263344,
             0.142 * side,
-            hip + 0.317,
-            -0.137,
+            hip + 0.317 * pitchCos - 0.137 * pitchSin,
+            -0.137 * pitchCos - 0.317 * pitchSin,
             0.023,
             0.21,
             0.019,
-            0.08,
+            0.08 - lean,
           );
       }
     }
@@ -421,14 +464,13 @@ export class Pedestrian {
       const kneeY = (hip + ankleY) / 2 - bend * ankleZ,
         kneeZ = ankleZ / 2 - bend * (hip - ankleY);
       const x = foot?.ankleX ?? (sole ? sole.q / width : s * 0.102);
-      if (detail)
-        this.trousers!.leg(s, x, hip, kneeY, kneeZ, ankleY, ankleZ, !!bare);
+      if (detail) this.trousers!.leg(s, x, hip, kneeY, kneeZ, ankleY, ankleZ);
       else {
         this.bone(jeans, x, hip, 0, kneeY, kneeZ, 0.096);
         if (!bare) this.bone(jeans, x, kneeY, kneeZ, ankleY, ankleZ, 0.075);
         this.draw(jeans, x, kneeY, kneeZ, 0.079, 0.081, 0.082);
       }
-      if (bare) {
+      if (bare && !detail) {
         // Knee, calf and ankle.
         const down = (t: number): [number, number] => [
           kneeY + (ankleY - kneeY) * t,
@@ -466,7 +508,7 @@ export class Pedestrian {
       let angle = walking
         ? street
           ? 0.074 * (1 - street.swing) -
-            street.swing * 0.43 * Math.sin(f * 2 * Math.PI)
+            street.swing * (0.43 + 0.2 * hurry) * Math.sin(f * 2 * Math.PI)
           : 0.42 * Math.cos(f * 2 * Math.PI)
         : 0.074;
       // The right hand holds the telephone in front of the chest. When two
@@ -479,16 +521,17 @@ export class Pedestrian {
       // Keep the loaded hand low. Gestures and the phone use the other arm.
       angle = carrying
         ? 0.084 + 0.36 * angle
-        : angle * (1 - raise) - 0.34 * raise - 0.16 * talk;
+        : angle * (1 - raise) - 0.34 * raise - 0.16 * talk + 0.24 * hurry;
       const flex = carrying
         ? angle - 0.13
-        : (angle - 0.26 + 0.13 * angle) * (1 - raise) -
+        : (angle - 0.26 + 0.13 * angle - 0.82 * hurry) * (1 - raise) -
           2.02 * raise -
           1.1 * talk;
       const drop = Math.cos(angle),
         back = Math.sin(angle);
-      const shoulderY = hip + 0.423,
-        shoulderZ = -0.042 - s * 0.216 * Math.sin(attention);
+      const depth = -0.042 - s * 0.216 * Math.sin(attention);
+      const shoulderY = hip + 0.423 * pitchCos + depth * pitchSin,
+        shoulderZ = depth * pitchCos - 0.423 * pitchSin;
       const elbowY = shoulderY - 0.302 * drop,
         elbowZ = shoulderZ + 0.302 * back;
       const wristY = elbowY - 0.253 * Math.cos(flex),

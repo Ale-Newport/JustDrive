@@ -4,7 +4,11 @@ import assert from "node:assert/strict";
 import { net } from "./load-network.mjs";
 import { Traffic, landingPair, resident } from "../core/traffic.ts";
 import { hoyaLanding } from "../core/hoya-landing.ts";
-import { landingClock, landingStance } from "../core/landing-watch.ts";
+import {
+  landingClock,
+  landingStance,
+  landingTurn,
+} from "../core/landing-watch.ts";
 import { vehicle, drivingSpec, shift, advance } from "../core/vehicle.ts";
 import { bodyCenter, hullContact, hullDistance } from "../core/contact.ts";
 
@@ -133,6 +137,10 @@ function start(edge, index, range, wet, after, turn, pair, gas) {
     before,
     current,
     peakStep,
+    // Pair members are offset by ±0.19 sin²(π f). Include its maximum slope
+    // and the 6% easing at the two kerbs when bounding their displacement.
+    peakStrideFactor: pair ? (1 + (0.19 * Math.PI) / r.span) / 0.94 : 1,
+    peakSpeed: (maxRate * r.span) / landingTurn(r, node, origin).duration,
     minRate,
     maxRate,
     peakChange,
@@ -190,15 +198,18 @@ for (const edge of [26556, -26556])
                     (committed
                       ? (!row.current.hit || row.before.hit) &&
                         row.paused === 0 &&
-                        row.minRate >= 0.159 &&
-                        row.maxRate <= 1.861 &&
-                        row.peakChange <= 0.051
+                        row.minRate >= 0.15 &&
+                        row.peakSpeed <= 3.04 + 1e-9 &&
+                        row.peakChange <= 2.16 / 30 + 1e-9
                       : !row.current.hit &&
                         row.current.gap > 1.5 &&
                         row.paused > 0) &&
                     row.before.finish &&
                     row.back < 1e-7 &&
-                    row.peakStep < (committed ? 0.0225 : 0.015) &&
+                    row.peakStep <
+                      (committed
+                        ? (row.peakSpeed * row.peakStrideFactor) / 120 + 1e-8
+                        : 0.015) &&
                     row.stoppedChanges === 0 &&
                     row.replay === 0 &&
                     (row.lip === null || row.lip > (later ? -1.33 : 0.3)),

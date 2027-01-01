@@ -23,7 +23,14 @@ type LandingStep = {
   at: number;
   rate: number;
   holding: boolean;
-  avoid?: { start: number; side: number; rate: number; done?: boolean };
+  avoid?: {
+    start: number;
+    side: number;
+    rate: number;
+    glance?: number;
+    coastingSince?: number;
+    done?: boolean;
+  };
 };
 export type LandingSteps = [LandingStep?, LandingStep?];
 
@@ -48,6 +55,19 @@ export function landingStance(person: Resident, steps?: LandingSteps) {
   if (!step) return person;
   person.pace = (person.pace ?? 1) * Math.min(step.rate, 1);
   if (person.leg) person.leg.pace = person.pace;
+  if (step.avoid && step.rate > 1)
+    person.hurry = Math.min(1, (step.rate - 1) / 1.22) * person.pace;
+  // Orient both members toward the same approach, even when crossing
+  // in the opposite direction. Ease the look out as they regain speed.
+  if (step.avoid?.glance) {
+    const age = step.at - step.avoid.start;
+    const blend = Math.min(1, Math.abs(step.rate - 1) * 1.58);
+    const watch =
+      step.rate > 1 ? Math.max(0, Math.min(1, (2.25 - age) / 1.06)) : 1;
+    const gaze = person.gaze ?? 0;
+    person.gaze = gaze + (step.avoid.glance - gaze) * blend * watch;
+    if (person.leg) person.leg.gaze = person.gaze;
+  }
   if (step.holding || (step.avoid && !step.avoid.done)) person.action = "look";
   if (step.rate === 0) {
     person.resting = true;
@@ -140,6 +160,7 @@ function approachesStep(
 type Driver = Pose & {
   index?: number;
   loadout?: number;
+  on?: boolean;
   v?: number;
   ax?: number;
 };
@@ -168,7 +189,7 @@ function crossingPace(
         driver.ax &&
         driver.v &&
         driver.ax > 0.95 &&
-        driver.v > 0.48 &&
+        driver.v > 0.33 &&
         driver.v < 4.2
       ))
   )
@@ -202,7 +223,7 @@ function crossingPace(
     const across = (Math.abs(c) * size.width + Math.abs(s) * size.length) * 0.5;
     const now = r.span * (since / duration - 0.5);
     // Keep a margin for the stagger of the second pedestrian.
-    const forward = side < 0 || now > side - across - 1.08;
+    const forward = side < 0 || now > side - across - 0.81;
     if (now > side + across + 0.63 || Math.abs(side) > 3.4) return;
     if (
       !threatensLanding(
@@ -228,19 +249,26 @@ function crossingPace(
     const arrival = (d: number) => (Math.sqrt(v * v + 2 * a * d) - v) / a;
     const pass = arrival(Math.abs(u) + size.length / 2 + 1.4);
     const buffer = (side - across - now - 0.55) / pace - 0.24;
-    let rate = Math.min(1.86, 2.38 / pace);
+    const reach = arrival(Math.abs(u) - size.length / 2 - 1);
+    const needed = (side + across + 0.53 - now) / pace;
+    const brisk = Math.min(1.86, 2.38 / pace);
+    const hurry = needed > (reach - 0.25) * brisk - 0.21;
+    let rate = hurry ? 3.04 / pace : brisk;
     if (!forward) {
       const slow = buffer / (pass * 1.18);
-      if (slow >= 0.24) rate = Math.min(0.48, slow);
+      if (slow >= 0.15) rate = Math.min(0.48, slow);
       else {
-        const reach = arrival(Math.abs(u) - size.length / 2 - 1);
         // If neither a short step nor a dash offers a clear gap, keep
         // moving predictably rather than entering the lane sooner.
-        if ((side + across + 0.53 - now) / pace > (reach - 0.18) * rate - 0.2)
-          return;
+        if (needed > (reach - 0.18) * rate - 0.32) return;
       }
     }
-    avoid = { start: time, side: Math.sign(u), rate };
+    avoid = {
+      start: time,
+      side: Math.sign(u),
+      rate,
+      glance: 0.94 * direction * Math.sign(u),
+    };
   }
   if (
     previous &&
@@ -269,9 +297,15 @@ function crossingPace(
     // A launch may die out (including a stall) while the car still
     // rolls. If there is still space in front of it, pick up the pace
     // instead of drifting into the second lane at the slow rate.
+    // Require consecutive samples. A single dip while shifting or taking
+    // up the clutch is not a reason to run into the second lane. A
+    // stopped engine is already unambiguous. Still allow for coasting.
+    const easing = (driver.ax ?? 0) <= 0.33 && v < 2.1;
+    if (easing !== (avoid.coastingSince !== undefined))
+      avoid = { ...avoid, coastingSince: easing ? time : undefined };
     if (
-      (driver.ax ?? 0) <= 0.33 &&
-      v < 2.1 &&
+      avoid.coastingSince !== undefined &&
+      (driver.on === false || time - avoid.coastingSince >= 0.18) &&
       u * avoid.side > size.length / 2 + 1
     ) {
       const rate = Math.min(1.86, 2.38 / pace);
@@ -290,14 +324,19 @@ function crossingPace(
   }
   const done =
     avoid.done ||
-    since > duration - 0.98 ||
+    since >
+      duration - Math.max(0.98, 0.62 + (avoid.rate ** 2 - 1) / (2 * 1.82)) ||
     time - avoid.start > (avoid.rate < 1 ? 7.5 : 4.5) ||
     u * avoid.side < -(size.length / 2 + 1.36) ||
     speed * avoid.side > -0.1;
   const target = done ? 1 : avoid.rate;
   const start = prior?.rate ?? 1;
   const rate =
-    start + Math.max(-dt * 1.44, Math.min(dt * 1.52, target - start));
+    start +
+    Math.max(
+      -dt * 1.82,
+      Math.min(dt * (target > 1.86 ? 2.16 : 1.52), target - start),
+    );
   if (done && Math.abs(rate - 1) < 1e-8) return;
   return {
     at: time,

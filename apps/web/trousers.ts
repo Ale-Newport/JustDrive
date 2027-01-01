@@ -4,8 +4,8 @@ import * as T from "three";
 // hem. The last column is a fabric shade. The two legs share a draw call.
 const profile = [
   // position along the two bones, width, depth, shade
-  [-0.06, 0.084, 0.092, 0.58],
-  [0.08, 0.092, 0.121, 0.74],
+  [-0.06, 0.062, 0.065, 0.58],
+  [0.08, 0.081, 0.094, 0.74],
   [0.21, 0.091, 0.124, 0.88],
   [0.27, 0.093, 0.119, 1],
   [0.31, 0.088, 0.112, 0.85],
@@ -36,7 +36,25 @@ const ring = Array.from({ length: sides }, (_, i) => {
   };
 });
 
-const hem = 0.8;
+// Reuse the rings below the cuff for the knee, calf and ankle. The two
+// coincident rings leave a sharp colour boundary inside the turned hem.
+const shorts = [
+  ...profile.slice(0, 7),
+  [0.8, 0.089, 0.103, 0.91],
+  [0.8, 0.057, 0.066, 0.43],
+  [0.8, 0.057, 0.066, 0.62],
+  [0.89, 0.055, 0.061, 0.9],
+  [0.99, 0.055, 0.061, 1],
+  [1.08, 0.049, 0.053, 0.96],
+  [1.19, 0.049, 0.05, 1],
+  [1.34, 0.052, 0.056, 1],
+  [1.47, 0.049, 0.052, 1],
+  [1.64, 0.039, 0.044, 1],
+  [1.81, 0.031, 0.035, 0.98],
+  [1.93, 0.032, 0.034, 0.94],
+  [2.035, 0.029, 0.028, 0.72],
+];
+const skinStart = 9;
 export class Trousers {
   private position = new T.BufferAttribute(
     new Float32Array(6 * vertices),
@@ -51,6 +69,11 @@ export class Trousers {
     new T.MeshLambertMaterial({ vertexColors: true }),
   );
 
+  private previousSkin?: number;
+  private previousCloth?: number;
+  private tone = new T.Color();
+  private fabric = new T.Color();
+  private shades: Float32Array;
   constructor() {
     const indices: number[] = [];
     const colors: number[] = [];
@@ -68,11 +91,45 @@ export class Trousers {
     const g = this.mesh.geometry;
     g.setAttribute("position", this.position);
     g.setAttribute("normal", this.normal);
-    g.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+    const shade = new T.Float32BufferAttribute(colors, 3);
+    this.shades = new Float32Array(colors);
+    g.setAttribute("color", shade.setUsage(T.DynamicDrawUsage));
     g.setIndex(indices);
     g.boundingSphere = new T.Sphere(new T.Vector3(0, -0.4, 0), 0.91);
     this.mesh.visible = false;
     this.mesh.castShadow = this.mesh.receiveShadow = true;
+  }
+
+  dress(cloth: number, skin?: number) {
+    if (this.previousCloth === cloth && this.previousSkin === skin) return;
+    const attr = this.mesh.geometry.attributes.color as T.BufferAttribute;
+    const base = this.mesh.material.color;
+    if (skin === undefined) {
+      base.setHex(cloth);
+      if (this.previousSkin !== undefined) {
+        attr.copyArray(this.shades);
+        attr.needsUpdate = true;
+      }
+    } else {
+      this.tone.setHex(skin);
+      this.fabric.setHex(cloth);
+      base.setHex(0xffffff);
+      for (let k = 0; k < 2; k++)
+        for (let j = 0; j < shorts.length; j++) {
+          const bare = j >= skinStart;
+          const tint = bare ? this.tone : this.fabric;
+          for (let i = 0; i < sides; i++) {
+            const id = k * vertices + j * sides + i;
+            const shade = bare
+              ? shorts[j][3]
+              : (this.shades[id * 3] * shorts[j][3]) / profile[j][3];
+            attr.setXYZ(id, tint.r * shade, tint.g * shade, tint.b * shade);
+          }
+        }
+      attr.needsUpdate = true;
+    }
+    this.previousSkin = skin;
+    this.previousCloth = cloth;
   }
 
   leg(
@@ -83,24 +140,24 @@ export class Trousers {
     kneeZ: number,
     ankleY: number,
     ankleZ: number,
-    short = false,
   ) {
     // Smoothly turn the cross sections through the knee. A rigid ring
     // normal on each side creates a visible split when the calf lifts.
     const thigh = Math.atan2(kneeZ, hip - kneeY);
     const calf = Math.atan2(ankleZ - kneeZ, kneeY - ankleY);
     let id = side < 0 ? 0 : vertices;
-    for (let j = 0; j < profile.length; j++) {
-      let [t, width, depth] = profile[j];
-      // Shorts end above the knee: the rest of the rings close the hem.
-      if (short && t > hem) {
-        const last = t > 1.1;
-        t = hem;
-        width = last ? 0.03 : 0.089;
-        depth = last ? 0.03 : 0.103;
-      }
+    const short = this.previousSkin !== undefined;
+    const rows = short ? shorts : profile;
+    for (let j = 0; j < rows.length; j++) {
+      const [t, width, depth] = rows[j];
+      const smooth = short && j >= skinStart - 1;
       const f = Math.max(0, Math.min(1, (t - 0.73) / 0.54));
-      const a = thigh + (calf - thigh) * f * f * (3 - 2 * f);
+      // The waistband stays level as the leading thigh lifts. Otherwise
+      // the rear edge can rise through the shirt at the front of a step.
+      const rise = Math.max(0, Math.min(1, t / 0.27));
+      const a =
+        thigh * rise * rise * (3 - 2 * rise) +
+        (calf - thigh) * f * f * (3 - 2 * f);
       const c = Math.cos(a),
         s = Math.sin(a);
       const y =
@@ -108,10 +165,11 @@ export class Trousers {
       const z = t < 1 ? kneeZ * t : kneeZ + (ankleZ - kneeZ) * (t - 1);
       for (let i = 0; i < sides; i++) {
         const pt = ring[i];
-        const radius = pt.z * (depth + pt.fold);
+        const fold = smooth ? 0 : pt.fold;
+        const radius = pt.z * (depth + fold);
         this.position.setXYZ(
           id,
-          x + pt.x * (width + pt.fold),
+          x + pt.x * (width + fold),
           y + s * radius,
           z + c * radius,
         );

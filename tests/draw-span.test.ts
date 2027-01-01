@@ -250,3 +250,142 @@ test("Sectores · la distancia radial del material no recorta la sombra ni se he
     cam.userData.wetRoad = false;
   }
 });
+
+test("Sectores · ocho triángulos por hoja distinguen extremos opuestos y conservan la última cara suelta", () => {
+  // Eight triangles to either side. Their joint box would straddle
+  // the view. Repeat past 8^4 to exercise a partially filled parent.
+  const data: number[] = [];
+  const tri = (x: number) =>
+    data.push(
+      45500 + x,
+      125,
+      11800,
+      45501 + x,
+      125,
+      11800,
+      45500 + x,
+      126,
+      11800,
+    );
+  for (let i = 0; i < 4160; i++) tri(i & 8 ? -72 : 72);
+  for (let i = 0; i < 8; i++) tri(0);
+  for (let i = 0; i < 512; i++) tri(i & 8 ? -72 : 72);
+  tri(36);
+  for (const indexed of [false, true]) {
+    const g = new T.BufferGeometry();
+    const source = indexed
+      ? data.map(
+          (_, i) => data[data.length - 3 - 3 * Math.floor(i / 3) + (i % 3)],
+        )
+      : data;
+    g.setAttribute("position", new T.Float32BufferAttribute(source, 3));
+    if (indexed)
+      g.setIndex(
+        Array.from(
+          { length: data.length / 3 },
+          (_, i) => data.length / 3 - 1 - i,
+        ),
+      );
+    const mesh = new T.Mesh(g, new T.MeshLambertMaterial());
+    mesh.userData.streetBatch = mesh.userData.streetFade = true;
+    mesh.position.set(-45500, -125, -11800);
+    mesh.updateMatrixWorld();
+    sectorSpan(mesh);
+    const cam = new T.OrthographicCamera(-4, 4, 4, -4, 0.1, 80);
+    const args = [
+      {} as T.WebGLRenderer,
+      new T.Scene(),
+      cam,
+      g,
+      mesh.material,
+      new T.Group(),
+    ] as const;
+    for (const x of [0, 36, 180, 0]) {
+      cam.position.set(x, 0, 10);
+      cam.updateMatrixWorld();
+      mesh.onBeforeRender(...args);
+      const { start, count } = g.drawRange;
+      if (x === 180) assert.equal(count, 0);
+      else {
+        const first = x === 36 ? 4680 : 4160,
+          last = x === 36 ? 4681 : 4168;
+        assert.ok(start <= 3 * first);
+        assert.ok(start + count >= 3 * last);
+        assert.ok(count <= 3 * 16);
+        assert.ok(start + count <= data.length / 3);
+      }
+      mesh.onAfterRender(...args);
+      assert.deepEqual(g.drawRange, { start: 0, count: Infinity });
+    }
+    cam.userData.wetRoad = true;
+    mesh.onBeforeRender(...args);
+    assert.deepEqual(g.drawRange, { start: 0, count: Infinity });
+    mesh.material.dispose();
+    g.dispose();
+  }
+});
+
+test("Sectores · recorta solo huecos largos y recupera el rango antes de las siguientes vistas", () => {
+  // In each of two gaps one 512-triangle group would be visible
+  // if the renderer incorrectly used the camera of the previous pass.
+  const source: number[] = [];
+  for (const x of [0, 75, 75, 75, 0, 75, 75, 0, -80, -80, -80, -80, 0]) {
+    for (let i = 0; i < 512; i++)
+      source.push(x, 0, -8, x + 0.5, 0, -8, x, 1, -8);
+  }
+  const geo = new T.BufferGeometry();
+  geo.setAttribute("position", new T.Float32BufferAttribute(source, 3));
+  geo.computeBoundingBox();
+  const scene = new T.Scene();
+  const mesh = new T.Mesh(geo, new T.MeshLambertMaterial());
+  mesh.userData.streetBatch = mesh.userData.streetFade = mesh.castShadow = true;
+  const eye = new T.OrthographicCamera(-4, 4, 4, -4, 0.1, 80);
+  const tail: number[][] = [];
+  const gl = {
+    renderBufferDirect(
+      camera: T.Camera,
+      world: T.Scene,
+      g: T.BufferGeometry,
+      material: T.Material,
+      object: T.Object3D,
+      part: T.GeometryGroup,
+    ) {
+      assert.equal(camera, eye);
+      assert.equal(world, scene);
+      assert.equal(object, mesh);
+      assert.equal(material, mesh.material);
+      assert.equal(g, geo);
+      assert.deepEqual(g.drawRange, { start: 0, count: Infinity });
+      tail.push([part.start, part.count]);
+    },
+  } as unknown as T.WebGLRenderer;
+  const args = [gl, scene, eye, geo, mesh.material, new T.Group()] as const;
+  sectorSpan(mesh);
+  const stride = 3 * 512;
+  mesh.onBeforeRender(...args);
+  assert.deepEqual(geo.drawRange, { start: 0, count: stride });
+  mesh.onAfterRender(...args);
+  assert.deepEqual(tail, [
+    [4 * stride, 4 * stride],
+    [12 * stride, stride],
+  ]);
+  mesh.onBeforeShadow(gl, scene, eye, eye, geo, mesh.material, new T.Group());
+  assert.deepEqual(geo.drawRange, { start: 0, count: 13 * stride });
+  mesh.onAfterShadow(gl, scene, eye, eye, geo, mesh.material, new T.Group());
+  for (const wet of [true, false]) {
+    eye.userData.wetRoad = wet;
+    eye.position.x = -80;
+    eye.updateMatrixWorld();
+    mesh.onBeforeRender(...args);
+    assert.deepEqual(
+      geo.drawRange,
+      wet
+        ? { start: 0, count: Infinity }
+        : { start: 8 * stride, count: 4 * stride },
+    );
+    mesh.onAfterRender(...args);
+    assert.equal(tail.length, 2);
+  }
+  mesh.material.dispose();
+  geo.dispose();
+});

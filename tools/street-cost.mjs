@@ -51,10 +51,19 @@ try {
     canopyGPU: process.argv.includes("--canopy-gpu"),
     wetGPU: process.argv.includes("--wet-gpu"),
     blocksGPU:
+      process.argv.includes("--street-tree") ||
+      process.argv.includes("--tree-gpu") ||
       process.argv.includes("--blocks-gpu") ||
       process.argv.includes("--coverage-gpu"),
     coverageGPU: process.argv.includes("--coverage-gpu"),
-    pairs: process.argv.includes("--walk-pairs"),
+    tree: process.argv.includes("--tree-gpu")
+      ? "measure"
+      : process.argv.includes("--street-tree")
+        ? "pixels"
+        : undefined,
+    pairs:
+      process.argv.includes("--walk-pairs") || process.argv.includes("--hurry"),
+    hurry: process.argv.includes("--hurry"),
     checkMall:
       process.argv.includes("--shop-steps") ||
       process.argv.includes("--gallery"),
@@ -73,10 +82,12 @@ try {
       wetGPU,
       blocksGPU,
       coverageGPU,
+      tree,
       pavers,
       beam,
       full,
       pairs,
+      hurry,
       checkMall,
       gallery,
     }) => {
@@ -294,7 +305,7 @@ try {
         wetGPU || blocksGPU
           ? await (
               await import("/tools/span-cost.mjs")
-            ).compareSpans(view, blocksGPU, coverageGPU)
+            ).compareSpans(view, blocksGPU, coverageGPU, tree)
           : undefined;
       const paving = await study?.();
       if (study) draw(12);
@@ -302,7 +313,11 @@ try {
       const pairData = pairs
         ? (await import("/tools/landing-people.mjs")).checkLanding(view, edge)
         : undefined;
-      if (pairs)
+      if (hurry)
+        pairData.hurrying = (
+          await import("/tools/landing-people.mjs")
+        ).showHurry(view, c, edge, rain, night);
+      else if (pairs)
         view.render(c, tr.participants, edge > 0 ? 20.5 : 39.5, night || rain);
       // Load all 13 thresholds, including the two ends of the frontage.
       if (checkMall)
@@ -371,6 +386,17 @@ try {
       JSON.stringify(data.paving),
     );
     assert.ok(data.paving.empty.above < 6, JSON.stringify(data.paving.empty));
+  }
+  if (opts.tree) {
+    for (const k of ["reflection", "front", "mirror"]) {
+      const { before, after } = data.span.submitted;
+      assert.ok(
+        after[k].triangles <= before[k].triangles &&
+          (after[k].calls - before[k].calls) * 1536 <=
+            before[k].triangles - after[k].triangles,
+        JSON.stringify({ before, after }),
+      );
+    }
   }
   if (opts.blocksGPU)
     for (const k of ["reflection", "front", "mirror"]) {
@@ -445,6 +471,7 @@ try {
         data.edge +
         (opts.gallery ? "-gallery" : "") +
         (opts.pairs ? "-pairs" : "") +
+        (opts.hurry ? "-hurry" : "") +
         (opts.pavers ? "-pavers" : "") +
         (opts.beam ? (opts.full ? "-full" : "-edge") : "") +
         (opts.night ? "-night" : "") +
