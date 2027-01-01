@@ -1,5 +1,80 @@
 # Validación de JustDrive
 
+## Alta con los centros comerciales y los pasos en pareja
+
+El 1 de enero de 2027 se ejecutaron [ocho salidas](alta-v75.json) y [su repetición](alta-v75b.json) de `index-aeKjmw9V` en el M2 Max. Se mantuvo el [protocolo anterior](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, 1920 × 1080 de salida, tráfico alto y lluvia inicial de 3 mm. Las cifras por pareja corresponden a las dos series en ese orden. Un exceso es un intervalo mayor de 16,77 ms. La última columna usa el mismo itinerario en la [primera serie previa](alta-v74.json) y la [repetición anterior](alta-v74b.json).
+
+| Salida | Media FPS | Peor segundo FPS | p99 en ms | Máximo en ms | Excesos | Excesos previos |
+|---|---:|---:|---:|---:|---:|---:|
+| Escaleritas · primer inicio | 120 / 120 | 119,76 / 119,76 | 10,3 / 10,3 | 10,4 / 10,4 | 0 / 0 | 0 / 0 |
+| Escaleritas · repetición | 120 / 119,99 | 119,75 / 119,76 | 10,3 / 10,3 | 10,5 / 10,4 | 0 / 0 | 0 / 0 |
+| Doctor Juan Díaz Rodríguez · primer inicio | 120 / 120,02 | 119,76 / 119,76 | 10,3 / 10,3 | 10,4 / 10,4 | 0 / 0 | 0 / 0 |
+| Doctor Juan Díaz Rodríguez · repetición | 120 / 120 | 119,75 / 119,76 | 10,3 / 10,3 | 10,4 / 10,4 | 0 / 0 | 0 / 0 |
+| Hoya del Enamorado · noche | 120,01 / 119,97 | 119,28 / 117,6 | 10,3 / 10,3 | 10,7 / 27,6 | 0 / 1 | 2 / 3 |
+| Pintor Felo Monzón · noche | 117,82 / 120 | 107,98 / 119,75 | 16,5 / 10,3 | 20,3 / 10,4 | 28 / 0 | 45 / 0 |
+| Hoya del Enamorado · atardecer | 107,94 / 120,03 | 81,77 / 119,7 | 17,4 / 10,3 | 25,2 / 10,5 | 225 / 0 | 310 / 1 |
+| Pintor Felo Monzón · atardecer | 119,97 / 120,02 | 117,76 / 119,75 | 10,3 / 10,4 | 25,3 / 10,4 | 1 / 0 | 3 / 0 |
+
+Los 80.914 intervalos de las dos series incluyeron 255 excesos, frente a 364 de 80.595 en la revisión anterior. Se mantuvo la resolución de 1920 × 1080 y no se enlazaron programas gráficos durante la conducción. El peor segundo dio 81,77 FPS y el intervalo máximo subió de 25,4 a 27,6 ms. En los ocho arranques de la GC-23 no hubo excesos. En Hoya al atardecer la primera pasada acumuló 225 y la segunda cero. El peor segundo de la primera comenzó a los 17,61 s. En Felo de noche se pasó de 45 a 28 excesos en la primera serie.
+
+[Al alternar las versiones](alternas-v75.json), se invirtió el orden relativo. Sin contar las pasadas con observación adicional de tráfico, la anterior acumuló 6 excesos en 45.491 intervalos y la actual 8 en 45.520. Los ocho de la actual correspondieron a Hoya al atardecer. Los máximos de cada versión fueron de 35,1 y 35,8 ms. Las pruebas alternas incluyen la travesía de 649 m en sentido norte y dos recorridos urbanos. La variación entre repeticiones impide atribuir el cambio de la serie ordinaria al recorte de geometría.
+
+En [cuatro recorridos con observación de tráfico](encuentros-v75.json) se recogieron 29.669 intervalos, 7.419 comprobaciones y 135 transiciones de coches entre distancias de simulación. Se observaron hasta diez peatones simultáneos en Hoya y siete en Felo. No hubo contactos, duplicados ni solapamientos detectados. Hubo tres excesos en Hoya y dos en Felo, frente a uno en total en esta prueba anterior. Los dos recorridos de la GC-23, de 628 y 649 m, quedaron dentro del presupuesto.
+
+### Intervalos de presentación en las tres zonas
+
+[El compositor de Chromium](cadencia-v75.json) registró un máximo de 16,67 ms en Hoya, frente a 50 ms en la traza anterior. En Felo subió de 8,34 a 25 ms cerca del segundo 56,45, aun cuando el registro de intervalos de animación del juego no detectó excesos en ese recorrido. Cerca de ese instante pasaron 13,1 ms entre el final de una llamada de 3,7 ms y la siguiente. La actualización de la población tuvo un máximo de 0,6 ms en el conjunto de las cuatro salidas actuales. En las dos de Escaleritas, el máximo de presentación fue de 16,67 ms. La referencia se tomó de las capturas de la revisión anterior.
+
+En [seis pasadas adicionales](dibujo-v75.json) se compararon las dos versiones completas con el mismo arbolado. Se activaron las consultas de GPU, la medida del trabajo y la traza de presentación. La tabla compara las medianas de cada pasada de dibujo y el máximo de presentación de la ruta. Las cifras se expresan en milisegundos, en el orden anterior → actual.
+
+| Recorrido | Cámara principal | Retrovisor central | Reflejo de la calzada | Máximo presentado |
+|---|---:|---:|---:|---:|
+| Hoya al atardecer 1 | 7,404 → 7,151 | 4,007 → 3,731 | 4,003 → 5,152 | 16,80 → 16,67 |
+| Felo de noche | 7,005 → 6,537 | 4,308 → 3,121 | 3,440 → 3,463 | 33,33 → 25,00 |
+| Hoya al atardecer 2 | 7,408 → 7,474 | 3,541 → 3,199 | 4,779 → 3,535 | 33,33 → 25,00 |
+
+El retrovisor central costó menos en los tres pares. El reflejo de Hoya empeoró en la primera comparación y mejoró en la segunda. Se omitió una muestra de GPU en la nueva pasada de Felo y otra en la segunda de Hoya. En ambas hubo dos intervalos consecutivos de presentación de 25 ms cerca de los segundos 3,9 y 6,1 respectivamente. No se repitió el pico anterior de 50 ms en Hoya. Queda por resolver la irregularidad de la presentación en ambas zonas.
+
+### Dibujar menos geometría oculta en Alta
+
+La [comparación de cámaras fijas](reflejos-v75.json) aísla los cambios de geometría sobre el código de `385c781`, antes de añadir las parejas y su sombra. En cada sitio se contaron los triángulos enviados a WebGL en seis fotogramas nocturnos con lluvia. Las tres primeras cifras son ahorros acumulados en esos seis fotogramas. La última columna es la mediana de la diferencia de tiempo de GPU en 96 pares de dibujos del reflejo, con la misma escena inmóvil.
+
+| Lugar | Vista principal | Reflejo en la calzada | Retrovisores | Cambio en el reflejo, ms |
+|---|---:|---:|---:|---:|
+| IES Los Tarahales | 134.400 | 134.400 | 460.800 | −0,0452 |
+| Centro Comercial Siete Palmas | 153.600 | 153.600 | 460.800 | −0,0503 |
+| GC-23 hacia el sur | 134.400 | 134.400 | 460.800 | +0,0041 |
+| Recta del solar hacia el norte | 477.804 | 450.156 | 441.600 | −0,3235 |
+
+La geometría de los centros comerciales pasó de 11.566.044 a 9.605.772 bytes en los atributos y el índice. En Felo también se enviaron 530.136 triángulos menos a las sombras de los faros. Se mantuvo el número de llamadas de dibujo. Los cuatro reflejos de 768 × 432 y las cuatro vistas principales de 1920 × 1080 coincidieron píxel a píxel al mantener fijas las sombras. En la GC-23 la mediana del reflejo fue ligeramente peor. En los cuatro lugares el percentil 95 de la diferencia fue positivo, entre 0,89 y 1,23 ms. El ahorro de triángulos por sí solo no garantiza una mejora en cada fotograma.
+
+En una comprobación aparte se cargaron los dos extremos del frente comercial. Se localizaron los trece umbrales de Felo. Las 39 separaciones medidas estuvieron entre 2,02 y 16,44 cm. Falta contrastarlas con mediciones de calle.
+
+### Dos personas en cada paso del solar
+
+En [256 aproximaciones individuales de la IA](parejas-v75.json) a 8,4 m/s, los cuatro perfiles conservaron el máximo de desaceleración de 2,28 m/s² y la mediana de 2,02 m/s². Cada vehículo mantuvo al menos 65,6 cm hasta la línea. Al desplazar a cada peatón 54 cm del eje del paso, el margen mínimo respecto al más cercano bajó de 4,41 a 3,87 m.
+
+En 48 recorridos completos de 245 m en mojado, la separación mínima del coche de prueba al peatón en marcha bajó de 5,26 a 4,72 m. La mínima a una persona que esperaba en la acera fue de 3,63 m. Los 48 ensayos adicionales de cola incluyeron hasta siete coches simultáneos. Se conservaron los máximos de error de proyección entre decisiones de 4,02 cm en marcha y 8,24 cm en cola. Se evaluaron las posiciones a 30 Hz y las tres predicciones intermedias de cada intervalo a 120 Hz.
+
+Sumando [las otras 96 pruebas en ciudad y en la GC-23](movimiento-v75.json) se completaron 192 ensayos sin contactos ni errores de proyección de más de 10 cm. En la serie de bicicletas se registraron 87 cruces y 101 giros sin contactos con peatones o ciclistas. Son trayectorias programadas con semillas fijas. Quedan por ensayar los incumplimientos de cesión, las variaciones de anchura útil y las decisiones de los peatones frente a una aproximación tardía.
+
+En Chrome se siguieron dos ciclos por paso a 30 Hz con luz de día y se repitieron de noche con lluvia. Se fijó la actividad de las 17:40. Por condición hubo 7.406 muestras de apoyo en el [paso norte](media/hoya-pareja-norte.png) y 8.672 en el [paso sur](media/hoya-pareja-sur.png). La diferencia entre la altura de apoyo y la malla de calle fue de −2,91 a +8,96 mm. Ambas parejas mantuvieron un hueco de al menos 52,7 cm entre sus contornos. No se detectaron bloqueos en los vados.
+
+### Distancia de frenado en los dos sentidos del solar
+
+Las [672 frenadas a 120 Hz](carga-v75.json) combinan doce coches, siete repartos de carga, los dos sentidos, dos demandas de freno y firme seco o con 3 mm de agua. Los resultados coincidieron con los de `385c781` al ejecutar el mismo guion. La tabla muestra medianas de los doce coches desde 40 km/h, en metros. Se omite el tiempo de reacción.
+
+| Sentido y freno | Seco, sin carga | Seco, 225 kg | Agua, sin carga | Agua, 225 kg |
+|---|---:|---:|---:|---:|
+| Norte, 46 % | 16,42 | 18,94 | 16,38 | 18,91 |
+| Norte, 100 % | 7,50 | 8,48 | 11,52 | 11,55 |
+| Sur, 46 % | 12,80 | 14,29 | 12,78 | 14,27 |
+| Sur, 100 % | 6,66 | 7,42 | 9,53 | 9,56 |
+
+Con el freno mantenido no hubo desplazamiento durante el segundo posterior a la detención. La mayor deriva lateral durante la frenada fue de 11,16 cm. Con demanda parcial el modelo se detuvo entre 1,8 y 3,4 cm antes en mojado en estas cuatro medianas. Se repitieron los ensayos con el coeficiente de adherencia de firme mojado y sin lámina de agua para separar ambos efectos.
+
+Con el 46 % de freno, la mediana de la diferencia por coche al cambiar solo la adherencia fue inferior a 0,01 mm en valor absoluto. Con los 3 mm de agua se acortó la distancia en las 168 comparaciones parciales, con medianas de 3,40 cm hacia el norte y 1,76 cm hacia el sur. La resistencia del agua acumuló impulsos de 38,02 y 26,03 N·s respectivamente. A fondo, el cambio de adherencia alargó la frenada en 3,23 y 2,33 m y la lámina de agua añadió 0,42 y 0,26 m en las medianas por pares. El modelo combina resistencia y sustentación de la rueda por el agua. Falta contrastar los resultados con telemetría de vehículos reales.
+
 ## Alta con el arbolado dividido y la flota de Hoya
 
 El 1 de enero de 2027 se ejecutaron [ocho salidas](alta-v74.json) y [su repetición](alta-v74b.json) de `index-BGIm3htv` en el M2 Max. Se mantuvo el [protocolo anterior](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, 1920 × 1080 de salida, tráfico alto y lluvia inicial de 3 mm. Las cifras por pareja corresponden a las dos series en ese orden. Un exceso es un intervalo mayor de 16,77 ms. La última columna usa el mismo itinerario en la [primera serie previa](alta-v73.json) y la [repetición anterior](alta-v73b.json).

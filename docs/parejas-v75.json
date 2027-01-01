@@ -1,0 +1,4871 @@
+{
+  "commit": "d6bb0da",
+  "baseline": "385c781",
+  "approachMps": 8.4,
+  "profiles": {
+    "before": {
+      "summary": {
+        "count": 256,
+        "onsetMedianM": 28.843944455680898,
+        "medianPeak": 2.024107238605879,
+        "peak": 2.2820188910828128,
+        "stepsAbove3": 0,
+        "runsAbove3": 0,
+        "heldMin": 44,
+        "unlit": 0,
+        "clearanceM": 4.411849275793012,
+        "lineM": 0.6556769392102666,
+        "reactionMedianS": 0.7666666666666666
+      },
+      "profiles41m": {
+        "decidido": {
+          "count": 16,
+          "onsetMedianM": 32.64493339702816,
+          "medianPeak": 2.1305253455801614,
+          "peak": 2.2820188910828128,
+          "stepsAbove3": 0,
+          "runsAbove3": 0,
+          "heldMin": 90,
+          "unlit": 0,
+          "clearanceM": 4.476763309215661,
+          "lineM": 0.7211753366187184,
+          "reactionMedianS": 0.45
+        },
+        "previsor": {
+          "count": 24,
+          "onsetMedianM": 39.276212747600894,
+          "medianPeak": 1.2772917669944626,
+          "peak": 1.3555532568737274,
+          "stepsAbove3": 0,
+          "runsAbove3": 0,
+          "heldMin": 44,
+          "unlit": 0,
+          "clearanceM": 4.412616512354744,
+          "lineM": 0.656750333616996,
+          "reactionMedianS": 0.8333333333333333
+        },
+        "prudente": {
+          "count": 32,
+          "onsetMedianM": 36.589338725630974,
+          "medianPeak": 1.534397584214775,
+          "peak": 1.6279449078827766,
+          "stepsAbove3": 0,
+          "runsAbove3": 0,
+          "heldMin": 63,
+          "unlit": 0,
+          "clearanceM": 4.412159566500048,
+          "lineM": 0.6556769392102666,
+          "reactionMedianS": 1.1166666666666667
+        },
+        "regular": {
+          "count": 56,
+          "onsetMedianM": 34.01227252372088,
+          "medianPeak": 1.896112660717976,
+          "peak": 2.0120532593076463,
+          "stepsAbove3": 0,
+          "runsAbove3": 0,
+          "heldMin": 82,
+          "unlit": 0,
+          "clearanceM": 4.411952254586489,
+          "lineM": 0.6562352043318409,
+          "reactionMedianS": 0.7333333333333333
+        }
+      },
+      "conditions": [
+        {
+          "wet": true,
+          "edge": -26556,
+          "distance": 26,
+          "count": 32,
+          "onsetMedianM": 25.722249008042912,
+          "medianPeak": 2.024107238605879,
+          "peak": 2.0378205618686063,
+          "stepsAbove3": 0,
+          "runsAbove3": 0,
+          "heldMin": 176,
+          "unlit": 0,
+          "clearanceM": 4.411849275793012,
+          "lineM": 0.6564630636233542,
+          "reactionMedianS": 0.7666666666666666
+        },
+        {
+          "wet": true,
+          "edge": 26556,
+          "distance": 26,
+          "count": 32,
+          "onsetMedianM": 25.722310964187344,
+          "medianPeak": 2.079867768595065,
+          "peak": 2.079867768595065,
+          "stepsAbove3": 0,
+          "runsAbove3": 0,
+          "heldMin": 134,
+          "unlit": 0,
+          "clearanceM": 5.093873683912839,
+          "lineM": 0.6566579043522953,
+          "reactionMedianS": 0.7666666666666666
+        },
+        {
+          "wet": true,
+          "edge": -26556,
+          "distance": 41,
+          "count": 32,
+          "onsetMedianM": 34.65587141978878,
+          "medianPeak": 1.8033683910489557,
+          "peak": 2.035450691159866,
+          "stepsAbove3": 0,
+          "runsAbove3": 0,
+          "heldMin": 88,
+          "unlit": 0,
+          "clearanceM": 4.411952254586489,
+          "lineM": 0.6565687509723244,
+          "reactionMedianS": 0.7666666666666666
+        },
+        {
+          "wet": true,
+          "edge": 26556,
+          "distance": 41,
+          "count": 32,
+          "onsetMedianM": 34.97685379641733,
+          "medianPeak": 1.7815500000010123,
+          "peak": 2.0030400000063873,
+          "stepsAbove3": 0,
+          "runsAbove3": 0,
+          "heldMin": 44,
+          "unlit": 0,
+          "clearanceM": 5.756672937460712,
+          "lineM": 0.6560395722411148,
+          "reactionMedianS": 0.7666666666666666
+        },
+        {
+          "wet": false,
+          "edge": -26556,
+          "distance": 26,
+          "count": 32,
+          "onsetMedianM": 25.722249008042912,
+          "medianPeak": 2.024107238605879,
+          "peak": 2.2802515589078567,
+          "stepsAbove3": 0,
+          "runsAbove3": 0,
+          "heldMin": 177,
+          "unlit": 0,
+          "clearanceM": 4.412002768595721,
+          "lineM": 0.6566205936924803,
+          "reactionMedianS": 0.7666666666666666
+        },
+        {
+          "wet": false,
+          "edge": 26556,
+          "distance": 26,
+          "count": 32,
+          "onsetMedianM": 25.722310964187344,
+          "medianPeak": 2.079867768595065,
+          "peak": 2.2256000000056115,
+          "stepsAbove3": 0,
+          "runsAbove3": 0,
+          "heldMin": 134,
+          "unlit": 0,
+          "clearanceM": 5.077707293679821,
+          "lineM": 0.6560907673005012,
+          "reactionMedianS": 0.7666666666666666
+        },
+        {
+          "wet": false,
+          "edge": -26556,
+          "distance": 41,
+          "count": 32,
+          "onsetMedianM": 33.34297028033172,
+          "medianPeak": 2.0063158861057686,
+          "peak": 2.2820188910828128,
+          "stepsAbove3": 0,
+          "runsAbove3": 0,
+          "heldMin": 100,
+          "unlit": 0,
+          "clearanceM": 4.412053890080894,
+          "lineM": 0.6566730598052555,
+          "reactionMedianS": 0.7666666666666666
+        },
+        {
+          "wet": false,
+          "edge": 26556,
+          "distance": 41,
+          "count": 32,
+          "onsetMedianM": 33.65806139655699,
+          "medianPeak": 1.9795000000006864,
+          "peak": 2.2256000000004565,
+          "stepsAbove3": 0,
+          "runsAbove3": 0,
+          "heldMin": 55,
+          "unlit": 0,
+          "clearanceM": 5.582233575764966,
+          "lineM": 0.6556769392102666,
+          "reactionMedianS": 0.7666666666666666
+        }
+      ]
+    },
+    "after": {
+      "summary": {
+        "count": 256,
+        "onsetMedianM": 28.843944455680898,
+        "medianPeak": 2.024107238605879,
+        "peak": 2.2820188910828128,
+        "stepsAbove3": 0,
+        "runsAbove3": 0,
+        "heldMin": 44,
+        "unlit": 0,
+        "clearanceM": 3.871849275793245,
+        "lineM": 0.6556769392102666,
+        "reactionMedianS": 0.7666666666666666
+      },
+      "profiles41m": {
+        "decidido": {
+          "count": 16,
+          "onsetMedianM": 32.64493339702816,
+          "medianPeak": 2.1305253455801614,
+          "peak": 2.2820188910828128,
+          "stepsAbove3": 0,
+          "runsAbove3": 0,
+          "heldMin": 90,
+          "unlit": 0,
+          "clearanceM": 3.9367633092159067,
+          "lineM": 0.7211753366187184,
+          "reactionMedianS": 0.45
+        },
+        "previsor": {
+          "count": 24,
+          "onsetMedianM": 39.276212747600894,
+          "medianPeak": 1.2772917669944626,
+          "peak": 1.3555532568737274,
+          "stepsAbove3": 0,
+          "runsAbove3": 0,
+          "heldMin": 44,
+          "unlit": 0,
+          "clearanceM": 3.8726237017368894,
+          "lineM": 0.656750333616996,
+          "reactionMedianS": 0.8333333333333333
+        },
+        "prudente": {
+          "count": 32,
+          "onsetMedianM": 36.589338725630974,
+          "medianPeak": 1.534397584214775,
+          "peak": 1.6279449078827766,
+          "stepsAbove3": 0,
+          "runsAbove3": 0,
+          "heldMin": 63,
+          "unlit": 0,
+          "clearanceM": 3.8721595722619315,
+          "lineM": 0.6556769392102666,
+          "reactionMedianS": 1.1166666666666667
+        },
+        "regular": {
+          "count": 56,
+          "onsetMedianM": 34.01227252372088,
+          "medianPeak": 1.896112660717976,
+          "peak": 2.0120532593076463,
+          "stepsAbove3": 0,
+          "runsAbove3": 0,
+          "heldMin": 82,
+          "unlit": 0,
+          "clearanceM": 3.8719522547294267,
+          "lineM": 0.6562352043318409,
+          "reactionMedianS": 0.7333333333333333
+        }
+      },
+      "conditions": [
+        {
+          "wet": true,
+          "edge": -26556,
+          "distance": 26,
+          "count": 32,
+          "onsetMedianM": 25.722249008042912,
+          "medianPeak": 2.024107238605879,
+          "peak": 2.0378205618686063,
+          "stepsAbove3": 0,
+          "runsAbove3": 0,
+          "heldMin": 176,
+          "unlit": 0,
+          "clearanceM": 3.871849275793245,
+          "lineM": 0.6564630636233542,
+          "reactionMedianS": 0.7666666666666666
+        },
+        {
+          "wet": true,
+          "edge": 26556,
+          "distance": 26,
+          "count": 32,
+          "onsetMedianM": 25.722310964187344,
+          "medianPeak": 2.079867768595065,
+          "peak": 2.079867768595065,
+          "stepsAbove3": 0,
+          "runsAbove3": 0,
+          "heldMin": 134,
+          "unlit": 0,
+          "clearanceM": 4.581731144939869,
+          "lineM": 0.6566579043522953,
+          "reactionMedianS": 0.7666666666666666
+        },
+        {
+          "wet": true,
+          "edge": -26556,
+          "distance": 41,
+          "count": 32,
+          "onsetMedianM": 34.65587141978878,
+          "medianPeak": 1.8033683910489557,
+          "peak": 2.035450691159866,
+          "stepsAbove3": 0,
+          "runsAbove3": 0,
+          "heldMin": 88,
+          "unlit": 0,
+          "clearanceM": 3.8719522547294267,
+          "lineM": 0.6565687509723244,
+          "reactionMedianS": 0.7666666666666666
+        },
+        {
+          "wet": true,
+          "edge": 26556,
+          "distance": 41,
+          "count": 32,
+          "onsetMedianM": 34.97685379641733,
+          "medianPeak": 1.7815500000010123,
+          "peak": 2.0030400000063873,
+          "stepsAbove3": 0,
+          "runsAbove3": 0,
+          "heldMin": 44,
+          "unlit": 0,
+          "clearanceM": 5.390875650633307,
+          "lineM": 0.6560395722411148,
+          "reactionMedianS": 0.7666666666666666
+        },
+        {
+          "wet": false,
+          "edge": -26556,
+          "distance": 26,
+          "count": 32,
+          "onsetMedianM": 25.722249008042912,
+          "medianPeak": 2.024107238605879,
+          "peak": 2.2802515589078567,
+          "stepsAbove3": 0,
+          "runsAbove3": 0,
+          "heldMin": 177,
+          "unlit": 0,
+          "clearanceM": 3.8720027685959555,
+          "lineM": 0.6566205936924803,
+          "reactionMedianS": 0.7666666666666666
+        },
+        {
+          "wet": false,
+          "edge": 26556,
+          "distance": 26,
+          "count": 32,
+          "onsetMedianM": 25.722310964187344,
+          "medianPeak": 2.079867768595065,
+          "peak": 2.2256000000056115,
+          "stepsAbove3": 0,
+          "runsAbove3": 0,
+          "heldMin": 134,
+          "unlit": 0,
+          "clearanceM": 4.558278287099489,
+          "lineM": 0.6560907673005012,
+          "reactionMedianS": 0.7666666666666666
+        },
+        {
+          "wet": false,
+          "edge": -26556,
+          "distance": 41,
+          "count": 32,
+          "onsetMedianM": 33.34297028033172,
+          "medianPeak": 2.0063158861057686,
+          "peak": 2.2820188910828128,
+          "stepsAbove3": 0,
+          "runsAbove3": 0,
+          "heldMin": 100,
+          "unlit": 0,
+          "clearanceM": 3.8720538900834343,
+          "lineM": 0.6566730598052555,
+          "reactionMedianS": 0.7666666666666666
+        },
+        {
+          "wet": false,
+          "edge": 26556,
+          "distance": 41,
+          "count": 32,
+          "onsetMedianM": 33.65806139655699,
+          "medianPeak": 1.9795000000006864,
+          "peak": 2.2256000000004565,
+          "stepsAbove3": 0,
+          "runsAbove3": 0,
+          "heldMin": 55,
+          "unlit": 0,
+          "clearanceM": 5.186146283506257,
+          "lineM": 0.6556769392102666,
+          "reactionMedianS": 0.7666666666666666
+        }
+      ]
+    }
+  },
+  "tests": {
+    "through": {
+      "seeds": [
+        42,
+        17,
+        251,
+        27,
+        73,
+        809,
+        1547,
+        113,
+        8,
+        41,
+        931,
+        1777,
+        225,
+        3141,
+        190,
+        999,
+        1,
+        207,
+        907,
+        13,
+        436,
+        629,
+        0,
+        3912
+      ],
+      "count": 48,
+      "checks30": 82560,
+      "checks120": 247680,
+      "contacts30": 0,
+      "contacts120": 0,
+      "parkHits": 0,
+      "parkGapM": 0.7076768292767939,
+      "observations": 1578924,
+      "above": 0,
+      "peak": 0.04020313281938172,
+      "rms": 0.0014725130695720982,
+      "stops": 325,
+      "unlit": 0,
+      "pulses": 0,
+      "restarts": {
+        "regular": 5
+      },
+      "maxCars": 7,
+      "metres": [
+        245.2062219600879,
+        245.20802292371877
+      ],
+      "walkerGapM": 4.718202578325721,
+      "heldMin": 136,
+      "restingGapM": 3.629526290276545,
+      "reference": {
+        "seeds": [
+          42,
+          17,
+          251,
+          27,
+          73,
+          809,
+          1547,
+          113,
+          8,
+          41,
+          931,
+          1777,
+          225,
+          3141,
+          190,
+          999,
+          1,
+          207,
+          907,
+          13,
+          436,
+          629,
+          0,
+          3912
+        ],
+        "count": 48,
+        "checks30": 82560,
+        "checks120": 247680,
+        "contacts30": 0,
+        "contacts120": 0,
+        "parkHits": 0,
+        "parkGapM": 0.7076768292767939,
+        "observations": 1578924,
+        "above": 0,
+        "peak": 0.04020313281938172,
+        "rms": 0.0014725130695720982,
+        "stops": 325,
+        "unlit": 0,
+        "pulses": 0,
+        "restarts": {
+          "regular": 5
+        },
+        "maxCars": 7,
+        "metres": [
+          245.2062219600879,
+          245.20802292371877
+        ],
+        "walkerGapM": 5.258202578325544,
+        "heldMin": 136
+      },
+      "runs": [
+        {
+          "site": "Solar norte",
+          "seed": 42,
+          "checks": 1956,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.2062219600879,
+            "stopped": 291,
+            "held": 232,
+            "walkGap": 4.745057719484618,
+            "restGap": 3.6295262902789083,
+            "count": 7,
+            "peak": 5,
+            "seconds": 177.23333333333332,
+            "parkHits": [],
+            "gap": 0.7076768292808719
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 5868,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 39806,
+            "rawSquare": 1317.3661967551084,
+            "square": 0.08651381204113211,
+            "above": 0,
+            "rawAbove": 33169,
+            "peak": {
+              "tick": 8,
+              "slot": 9648,
+              "edge": -26556,
+              "v": 10.454312719456437,
+              "source": -26556,
+              "x": 45496.959329259225,
+              "z": 11980.841854388216
+            },
+            "max": 0.038719675999702864
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 42,
+          "checks": 1484,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.20802292371877,
+            "stopped": 136,
+            "held": 136,
+            "walkGap": 4.718202578325721,
+            "restGap": 3.629526290276545,
+            "count": 7,
+            "peak": 5,
+            "seconds": 153.36666666666667,
+            "parkHits": [],
+            "gap": 0.7076768292865296
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 4452,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 32200,
+            "rawSquare": 1212.4544116497275,
+            "square": 0.07400094441646098,
+            "above": 0,
+            "rawAbove": 28355,
+            "peak": {
+              "tick": 3728,
+              "slot": 4025,
+              "edge": 24463,
+              "v": 10.552492278576311,
+              "source": 24463,
+              "x": 45503.67284024766,
+              "z": 12366.8577507919
+            },
+            "max": 0.03955818912051212
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 17,
+          "checks": 1956,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.2062219600879,
+            "stopped": 291,
+            "held": 232,
+            "walkGap": 4.745057719484618,
+            "restGap": 3.6295262902789083,
+            "count": 8,
+            "peak": 5,
+            "seconds": 214.5,
+            "parkHits": [],
+            "gap": 0.7076768292816655
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 5868,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 40061,
+            "rawSquare": 1241.9644860006113,
+            "square": 0.0842867496956845,
+            "above": 0,
+            "rawAbove": 29780,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.63284023401017,
+              "source": 19417,
+              "x": 45280.929278570744,
+              "z": 11934.428160233962
+            },
+            "max": 0.039380884995061136
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 17,
+          "checks": 1484,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.20802292371877,
+            "stopped": 136,
+            "held": 136,
+            "walkGap": 4.718202578325721,
+            "restGap": 3.629526290276545,
+            "count": 8,
+            "peak": 5,
+            "seconds": 174.46666666666667,
+            "parkHits": [],
+            "gap": 0.7076768292862889
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 4452,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 27974,
+            "rawSquare": 983.7501108134735,
+            "square": 0.05895342096288687,
+            "above": 0,
+            "rawAbove": 24194,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.63284023401017,
+              "source": 19417,
+              "x": 45280.929278570744,
+              "z": 11934.428160233962
+            },
+            "max": 0.039380884995061136
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 251,
+          "checks": 1956,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.2062219600879,
+            "stopped": 291,
+            "held": 232,
+            "walkGap": 4.745057719484618,
+            "restGap": 3.6295262902789083,
+            "count": 8,
+            "peak": 5,
+            "seconds": 219.96666666666667,
+            "parkHits": [],
+            "gap": 0.7076768292839637
+          },
+          "restarts": [
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 1806,
+              "steps": 38
+            }
+          ],
+          "sub": {
+            "checks": 5868,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 40739,
+            "rawSquare": 1354.4722367780525,
+            "square": 0.07785339962875196,
+            "above": 0,
+            "rawAbove": 33128,
+            "peak": {
+              "tick": 4328,
+              "slot": 4025,
+              "edge": 19415,
+              "v": 10.552492278576311,
+              "source": 19415,
+              "x": 45358.876521460224,
+              "z": 11731.177683144228
+            },
+            "max": 0.039083303205589656
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 251,
+          "checks": 1484,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.20802292371877,
+            "stopped": 136,
+            "held": 136,
+            "walkGap": 4.718202578325721,
+            "restGap": 3.629526290276545,
+            "count": 7,
+            "peak": 5,
+            "seconds": 173.8,
+            "parkHits": [],
+            "gap": 0.7076768292861078
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 4452,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 25355,
+            "rawSquare": 967.845003887723,
+            "square": 0.05267139394887927,
+            "above": 0,
+            "rawAbove": 22370,
+            "peak": {
+              "tick": 8,
+              "slot": 9648,
+              "edge": -26556,
+              "v": 10.454312719456437,
+              "source": -26556,
+              "x": 45501.325058447015,
+              "z": 11967.389678859518
+            },
+            "max": 0.038719675999702864
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 27,
+          "checks": 1956,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.2062219600879,
+            "stopped": 291,
+            "held": 232,
+            "walkGap": 4.745057719484618,
+            "restGap": 3.6295262902789083,
+            "count": 8,
+            "peak": 5,
+            "seconds": 203.63333333333333,
+            "parkHits": [],
+            "gap": 0.7076768292812277
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 5868,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 39156,
+            "rawSquare": 1208.3916532444025,
+            "square": 0.08798711692266592,
+            "above": 0,
+            "rawAbove": 31001,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.63284023401017,
+              "source": 19417,
+              "x": 45286.5694940328,
+              "z": 11920.162479422843
+            },
+            "max": 0.039380884995061136
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 27,
+          "checks": 1484,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.20802292371877,
+            "stopped": 136,
+            "held": 136,
+            "walkGap": 4.718202578325721,
+            "restGap": 3.629526290276545,
+            "count": 8,
+            "peak": 5,
+            "seconds": 168.7,
+            "parkHits": [],
+            "gap": 0.707676829285717
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 4452,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 29215,
+            "rawSquare": 1017.0709748448169,
+            "square": 0.06877575468575055,
+            "above": 0,
+            "rawAbove": 25313,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.63284023401017,
+              "source": 19417,
+              "x": 45286.5694940328,
+              "z": 11920.162479422843
+            },
+            "max": 0.039380884995061136
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 73,
+          "checks": 1956,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.2062219600879,
+            "stopped": 291,
+            "held": 232,
+            "walkGap": 4.745057719484618,
+            "restGap": 3.6295262902789083,
+            "count": 6,
+            "peak": 4,
+            "seconds": 155.76666666666665,
+            "parkHits": [],
+            "gap": 0.7076768292807414
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 5868,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 38813,
+            "rawSquare": 1259.5156994010829,
+            "square": 0.08377224193079008,
+            "above": 0,
+            "rawAbove": 30410,
+            "peak": {
+              "tick": 8,
+              "slot": 4025,
+              "edge": 24463,
+              "v": 10.552492278576311,
+              "source": 24463,
+              "x": 45503.67284024766,
+              "z": 12366.8577507919
+            },
+            "max": 0.03955818912051212
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 73,
+          "checks": 1484,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.20802292371877,
+            "stopped": 136,
+            "held": 136,
+            "walkGap": 4.718202578325721,
+            "restGap": 3.629526290276545,
+            "count": 6,
+            "peak": 4,
+            "seconds": 135.7,
+            "parkHits": [],
+            "gap": 0.7076768292864417
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 4452,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 29493,
+            "rawSquare": 970.5151994288959,
+            "square": 0.056821671869614725,
+            "above": 0,
+            "rawAbove": 22879,
+            "peak": {
+              "tick": 8,
+              "slot": 9648,
+              "edge": -26556,
+              "v": 10.454312719456437,
+              "source": -26556,
+              "x": 45501.06560729072,
+              "z": 11968.189128927395
+            },
+            "max": 0.038719675999702864
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 809,
+          "checks": 1956,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.2062219600879,
+            "stopped": 291,
+            "held": 232,
+            "walkGap": 4.745057719484618,
+            "restGap": 3.6295262902789083,
+            "count": 9,
+            "peak": 5,
+            "seconds": 188.63333333333333,
+            "parkHits": [],
+            "gap": 0.7076768292814626
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 5868,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 35320,
+            "rawSquare": 1264.3238160116755,
+            "square": 0.08048404567635632,
+            "above": 0,
+            "rawAbove": 30053,
+            "peak": {
+              "tick": 6848,
+              "slot": 4025,
+              "edge": 213487,
+              "v": 10.358044046108379,
+              "source": 213487,
+              "x": 45292.89690997076,
+              "z": 12076.409908663973
+            },
+            "max": 0.0387736191002707
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 809,
+          "checks": 1484,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.20802292371877,
+            "stopped": 136,
+            "held": 136,
+            "walkGap": 4.718202578325721,
+            "restGap": 3.629526290276545,
+            "count": 8,
+            "peak": 4,
+            "seconds": 151.4,
+            "parkHits": [],
+            "gap": 0.7076768292860656
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 4452,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 24135,
+            "rawSquare": 934.6838664062616,
+            "square": 0.06001645827767993,
+            "above": 0,
+            "rawAbove": 21421,
+            "peak": {
+              "tick": 8,
+              "slot": 9648,
+              "edge": -26556,
+              "v": 10.454312719456437,
+              "source": -26556,
+              "x": 45488.105868364124,
+              "z": 12008.12213332319
+            },
+            "max": 0.038719675999702864
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 1547,
+          "checks": 1956,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.2062219600879,
+            "stopped": 291,
+            "held": 232,
+            "walkGap": 4.745057719484618,
+            "restGap": 3.6295262902789083,
+            "count": 8,
+            "peak": 5,
+            "seconds": 191.63333333333333,
+            "parkHits": [],
+            "gap": 0.7076768292827749
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 5868,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 38818,
+            "rawSquare": 1308.3424098589733,
+            "square": 0.08235557896507262,
+            "above": 0,
+            "rawAbove": 31263,
+            "peak": {
+              "tick": 4328,
+              "slot": 4025,
+              "edge": 19415,
+              "v": 10.552492278576311,
+              "source": 19415,
+              "x": 45358.0926264203,
+              "z": 11733.189886160093
+            },
+            "max": 0.039083303205589656
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 1547,
+          "checks": 1484,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.20802292371877,
+            "stopped": 136,
+            "held": 136,
+            "walkGap": 4.718202578325721,
+            "restGap": 3.629526290276545,
+            "count": 7,
+            "peak": 5,
+            "seconds": 170.5,
+            "parkHits": [],
+            "gap": 0.707676829285883
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 4452,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 27750,
+            "rawSquare": 982.5421555842311,
+            "square": 0.05731724738154664,
+            "above": 0,
+            "rawAbove": 23390,
+            "peak": {
+              "tick": 8,
+              "slot": 9648,
+              "edge": -26556,
+              "v": 10.454312719456437,
+              "source": -26556,
+              "x": 45500.603393617894,
+              "z": 11969.61335365395
+            },
+            "max": 0.038719675999702864
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 113,
+          "checks": 1956,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.2062219600879,
+            "stopped": 291,
+            "held": 232,
+            "walkGap": 4.745057719484618,
+            "restGap": 3.6295262902789083,
+            "count": 8,
+            "peak": 4,
+            "seconds": 179.13333333333333,
+            "parkHits": [],
+            "gap": 0.7076768292831155
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 5868,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 34725,
+            "rawSquare": 1276.95418334845,
+            "square": 0.07210130423192493,
+            "above": 0,
+            "rawAbove": 29785,
+            "peak": {
+              "tick": 8,
+              "slot": 7919,
+              "edge": -24464,
+              "v": 10.615767197114312,
+              "source": -24464,
+              "x": 45594.3606899772,
+              "z": 12222.925497685734
+            },
+            "max": 0.03959301396901982
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 113,
+          "checks": 1484,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.20802292371877,
+            "stopped": 136,
+            "held": 136,
+            "walkGap": 4.718202578325721,
+            "restGap": 3.629526290276545,
+            "count": 7,
+            "peak": 4,
+            "seconds": 135.06666666666666,
+            "parkHits": [],
+            "gap": 0.7076768292863111
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 4452,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 25189,
+            "rawSquare": 933.5627721379483,
+            "square": 0.05508443596940653,
+            "above": 0,
+            "rawAbove": 22026,
+            "peak": {
+              "tick": 8,
+              "slot": 9648,
+              "edge": -26556,
+              "v": 10.454312719456437,
+              "source": -26556,
+              "x": 45493.87195963963,
+              "z": 11990.355004713929
+            },
+            "max": 0.038719675999702864
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 8,
+          "checks": 1956,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.2062219600879,
+            "stopped": 291,
+            "held": 232,
+            "walkGap": 4.745057719484618,
+            "restGap": 3.6295262902789083,
+            "count": 9,
+            "peak": 5,
+            "seconds": 205,
+            "parkHits": [],
+            "gap": 0.7076768292824933
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 5868,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 40678,
+            "rawSquare": 1410.664250205004,
+            "square": 0.07789170632717196,
+            "above": 0,
+            "rawAbove": 34596,
+            "peak": {
+              "tick": 8,
+              "slot": 9648,
+              "edge": -26556,
+              "v": 10.454312719456437,
+              "source": -26556,
+              "x": 45496.619693121924,
+              "z": 11981.888379433254
+            },
+            "max": 0.038719675999702864
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 8,
+          "checks": 1484,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.20802292371877,
+            "stopped": 136,
+            "held": 136,
+            "walkGap": 4.718202578325721,
+            "restGap": 3.629526290276545,
+            "count": 8,
+            "peak": 5,
+            "seconds": 145.76666666666665,
+            "parkHits": [],
+            "gap": 0.707676829285999
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 4452,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 26627,
+            "rawSquare": 1002.3945746631748,
+            "square": 0.05585839051095678,
+            "above": 0,
+            "rawAbove": 23435,
+            "peak": {
+              "tick": 8,
+              "slot": 9648,
+              "edge": -26556,
+              "v": 10.454312719456437,
+              "source": -26556,
+              "x": 45496.619693121924,
+              "z": 11981.888379433254
+            },
+            "max": 0.038719675999702864
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 41,
+          "checks": 1956,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.2062219600879,
+            "stopped": 291,
+            "held": 232,
+            "walkGap": 4.745057719484618,
+            "restGap": 3.6295262902789083,
+            "count": 7,
+            "peak": 5,
+            "seconds": 221.93333333333334,
+            "parkHits": [],
+            "gap": 0.7076768292801356
+          },
+          "restarts": [
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 1806,
+              "steps": 38
+            }
+          ],
+          "sub": {
+            "checks": 5868,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 41612,
+            "rawSquare": 1253.1943113981927,
+            "square": 0.0851813342192275,
+            "above": 0,
+            "rawAbove": 32320,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.63284023401017,
+              "source": 19417,
+              "x": 45275.70050922297,
+              "z": 11947.653178861736
+            },
+            "max": 0.039380884995061136
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 41,
+          "checks": 1484,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.20802292371877,
+            "stopped": 136,
+            "held": 136,
+            "walkGap": 4.718202578325721,
+            "restGap": 3.629526290276545,
+            "count": 7,
+            "peak": 5,
+            "seconds": 176.26666666666665,
+            "parkHits": [],
+            "gap": 0.7076768292860665
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 4452,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 32501,
+            "rawSquare": 1192.995452175923,
+            "square": 0.06844051329433025,
+            "above": 0,
+            "rawAbove": 27986,
+            "peak": {
+              "tick": 3728,
+              "slot": 4025,
+              "edge": 24463,
+              "v": 10.552492278576311,
+              "source": 24463,
+              "x": 45497.86178667018,
+              "z": 12375.666084635646
+            },
+            "max": 0.03955818911659197
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 931,
+          "checks": 1956,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.2062219600879,
+            "stopped": 291,
+            "held": 232,
+            "walkGap": 4.745057719484618,
+            "restGap": 3.6295262902789083,
+            "count": 8,
+            "peak": 5,
+            "seconds": 229.46666666666667,
+            "parkHits": [],
+            "gap": 0.707676829282802
+          },
+          "restarts": [
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 1806,
+              "steps": 38
+            }
+          ],
+          "sub": {
+            "checks": 5868,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 46835,
+            "rawSquare": 1043.8580788112333,
+            "square": 0.08591993365013577,
+            "above": 0,
+            "rawAbove": 27545,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.63284023401017,
+              "source": 19417,
+              "x": 45277.2720465003,
+              "z": 11943.678321991098
+            },
+            "max": 0.039380884996329815
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 931,
+          "checks": 1484,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.20802292371877,
+            "stopped": 136,
+            "held": 136,
+            "walkGap": 4.718202578325721,
+            "restGap": 3.629526290276545,
+            "count": 9,
+            "peak": 5,
+            "seconds": 186.7,
+            "parkHits": [],
+            "gap": 0.7076768292803564
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 4452,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 35824,
+            "rawSquare": 1238.7366591822715,
+            "square": 0.07997213881863384,
+            "above": 0,
+            "rawAbove": 28942,
+            "peak": {
+              "tick": 1928,
+              "slot": 4025,
+              "edge": 24464,
+              "v": 10.552492278576311,
+              "source": 24464,
+              "x": 45562.476805725535,
+              "z": 12277.501646990353
+            },
+            "max": 0.03955819113273091
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 1777,
+          "checks": 1956,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.2062219600879,
+            "stopped": 291,
+            "held": 232,
+            "walkGap": 4.745057719484618,
+            "restGap": 3.6295262902789083,
+            "count": 7,
+            "peak": 5,
+            "seconds": 223.33333333333334,
+            "parkHits": [],
+            "gap": 0.707676829281928
+          },
+          "restarts": [
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 1806,
+              "steps": 38
+            }
+          ],
+          "sub": {
+            "checks": 5868,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 34839,
+            "rawSquare": 1012.0868769977473,
+            "square": 0.07162184503082682,
+            "above": 0,
+            "rawAbove": 25788,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.547475601376759,
+              "source": 19417,
+              "x": 45272.79485787936,
+              "z": 11955.002382964856
+            },
+            "max": 0.03940673482945301
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 1777,
+          "checks": 1484,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.20802292371877,
+            "stopped": 136,
+            "held": 136,
+            "walkGap": 4.718202578325721,
+            "restGap": 3.629526290276545,
+            "count": 7,
+            "peak": 4,
+            "seconds": 149.33333333333334,
+            "parkHits": [],
+            "gap": 0.7076768292865159
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 4452,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 25472,
+            "rawSquare": 959.8666758521991,
+            "square": 0.04871478322190601,
+            "above": 0,
+            "rawAbove": 21738,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.547475601376759,
+              "source": 19417,
+              "x": 45272.79485787936,
+              "z": 11955.002382964856
+            },
+            "max": 0.03940673482945301
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 225,
+          "checks": 1956,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.2062219600879,
+            "stopped": 291,
+            "held": 232,
+            "walkGap": 4.745057719484618,
+            "restGap": 3.6295262902789083,
+            "count": 7,
+            "peak": 4,
+            "seconds": 174.96666666666667,
+            "parkHits": [],
+            "gap": 0.7076768292821451
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 5868,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 42519,
+            "rawSquare": 1261.5022766144834,
+            "square": 0.08321379931692677,
+            "above": 0,
+            "rawAbove": 30371,
+            "peak": {
+              "tick": 8,
+              "slot": 9648,
+              "edge": -26556,
+              "v": 10.454312719456437,
+              "source": -26556,
+              "x": 45494.70601529894,
+              "z": 11987.785018659553
+            },
+            "max": 0.03871967599745686
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 225,
+          "checks": 1484,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.20802292371877,
+            "stopped": 136,
+            "held": 136,
+            "walkGap": 4.718202578325721,
+            "restGap": 3.629526290276545,
+            "count": 7,
+            "peak": 3,
+            "seconds": 127.6,
+            "parkHits": [],
+            "gap": 0.7076768292858453
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 4452,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 28562,
+            "rawSquare": 1082.117728532306,
+            "square": 0.06657826026577927,
+            "above": 0,
+            "rawAbove": 24178,
+            "peak": {
+              "tick": 8,
+              "slot": 9648,
+              "edge": -26556,
+              "v": 10.454312719456437,
+              "source": -26556,
+              "x": 45499.54669277949,
+              "z": 11972.869379061862
+            },
+            "max": 0.03871967599572671
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 3141,
+          "checks": 1956,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.2062219600879,
+            "stopped": 291,
+            "held": 232,
+            "walkGap": 4.745057719484618,
+            "restGap": 3.6295262902789083,
+            "count": 7,
+            "peak": 4,
+            "seconds": 197.46666666666667,
+            "parkHits": [],
+            "gap": 0.7076768292805131
+          },
+          "restarts": [
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 1806,
+              "steps": 38
+            }
+          ],
+          "sub": {
+            "checks": 5868,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 36842,
+            "rawSquare": 1093.1834827622915,
+            "square": 0.07475105112484665,
+            "above": 0,
+            "rawAbove": 27479,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.527289313737326,
+              "source": 19417,
+              "x": 45272.743896186184,
+              "z": 11955.131279325882
+            },
+            "max": 0.039331970810121596
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 3141,
+          "checks": 1484,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.20802292371877,
+            "stopped": 136,
+            "held": 136,
+            "walkGap": 4.718202578325721,
+            "restGap": 3.629526290276545,
+            "count": 6,
+            "peak": 4,
+            "seconds": 136.3,
+            "parkHits": [],
+            "gap": 0.7076768292868147
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 4452,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 24216,
+            "rawSquare": 908.2672681037028,
+            "square": 0.05463408465732977,
+            "above": 0,
+            "rawAbove": 20857,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.527289313737326,
+              "source": 19417,
+              "x": 45272.743896186184,
+              "z": 11955.131279325882
+            },
+            "max": 0.039331970810121596
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 190,
+          "checks": 1956,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.2062219600879,
+            "stopped": 291,
+            "held": 232,
+            "walkGap": 4.745057719484618,
+            "restGap": 3.6295262902789083,
+            "count": 9,
+            "peak": 7,
+            "seconds": 293.0333333333333,
+            "parkHits": [],
+            "gap": 0.7076768292819466
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 5868,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 39533,
+            "rawSquare": 1194.711081238654,
+            "square": 0.08757871948634023,
+            "above": 0,
+            "rawAbove": 30700,
+            "peak": {
+              "tick": 3848,
+              "slot": 3299,
+              "edge": -24470,
+              "v": 10.85484561122333,
+              "source": -24470,
+              "x": 45777.1206779569,
+              "z": 11951.776046920133
+            },
+            "max": 0.04020313281938172
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 190,
+          "checks": 1484,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.20802292371877,
+            "stopped": 136,
+            "held": 136,
+            "walkGap": 4.718202578325721,
+            "restGap": 3.629526290276545,
+            "count": 9,
+            "peak": 6,
+            "seconds": 223.9,
+            "parkHits": [],
+            "gap": 0.707676829281682
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 4452,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 27946,
+            "rawSquare": 1069.113396929288,
+            "square": 0.061718501316600706,
+            "above": 0,
+            "rawAbove": 25017,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.63284023401017,
+              "source": 19417,
+              "x": 45278.42347829519,
+              "z": 11940.766029265395
+            },
+            "max": 0.039380884995061136
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 999,
+          "checks": 1956,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.2062219600879,
+            "stopped": 291,
+            "held": 232,
+            "walkGap": 4.745057719484618,
+            "restGap": 3.6295262902789083,
+            "count": 6,
+            "peak": 4,
+            "seconds": 172.4,
+            "parkHits": [],
+            "gap": 0.7076768292830458
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 5868,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 31128,
+            "rawSquare": 1033.809890669349,
+            "square": 0.0712981224982754,
+            "above": 0,
+            "rawAbove": 24955,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.63284023401017,
+              "source": 19417,
+              "x": 45278.09493872886,
+              "z": 11941.59699762441
+            },
+            "max": 0.039380884995061136
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 999,
+          "checks": 1484,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.20802292371877,
+            "stopped": 136,
+            "held": 136,
+            "walkGap": 4.718202578325721,
+            "restGap": 3.629526290276545,
+            "count": 6,
+            "peak": 4,
+            "seconds": 142,
+            "parkHits": [],
+            "gap": 0.707676829286733
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 4452,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 22347,
+            "rawSquare": 902.7055534632906,
+            "square": 0.05408142911554114,
+            "above": 0,
+            "rawAbove": 20513,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.63284023401017,
+              "source": 19417,
+              "x": 45278.09493872886,
+              "z": 11941.59699762441
+            },
+            "max": 0.039380884995061136
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 1,
+          "checks": 1956,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.2062219600879,
+            "stopped": 291,
+            "held": 232,
+            "walkGap": 4.745057719484618,
+            "restGap": 3.6295262902789083,
+            "count": 8,
+            "peak": 5,
+            "seconds": 222.43333333333334,
+            "parkHits": [],
+            "gap": 0.7076768292797155
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 5868,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 36960,
+            "rawSquare": 1214.1845947009688,
+            "square": 0.08284890775754705,
+            "above": 0,
+            "rawAbove": 28747,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.63284023401017,
+              "source": 19417,
+              "x": 45284.4151248026,
+              "z": 11925.611481148779
+            },
+            "max": 0.039380884995061136
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 1,
+          "checks": 1484,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.20802292371877,
+            "stopped": 136,
+            "held": 136,
+            "walkGap": 4.718202578325721,
+            "restGap": 3.629526290276545,
+            "count": 8,
+            "peak": 5,
+            "seconds": 178.33333333333334,
+            "parkHits": [],
+            "gap": 0.7076768292858671
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 4452,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 25727,
+            "rawSquare": 986.4250487254519,
+            "square": 0.05914814872668902,
+            "above": 0,
+            "rawAbove": 22151,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.63284023401017,
+              "source": 19417,
+              "x": 45284.4151248026,
+              "z": 11925.611481148779
+            },
+            "max": 0.039380884995061136
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 207,
+          "checks": 1956,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.2062219600879,
+            "stopped": 291,
+            "held": 232,
+            "walkGap": 4.745057719484618,
+            "restGap": 3.6295262902789083,
+            "count": 10,
+            "peak": 6,
+            "seconds": 231.13333333333333,
+            "parkHits": [],
+            "gap": 0.7076768292767939
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 5868,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 40255,
+            "rawSquare": 1222.537431262081,
+            "square": 0.08496213564250364,
+            "above": 0,
+            "rawAbove": 30773,
+            "peak": {
+              "tick": 8,
+              "slot": 7919,
+              "edge": 26556,
+              "v": 10.615767197114312,
+              "source": 26556,
+              "x": 45465.25440645264,
+              "z": 12088.64192715581
+            },
+            "max": 0.03931765553559824
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 207,
+          "checks": 1484,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.20802292371877,
+            "stopped": 136,
+            "held": 136,
+            "walkGap": 4.718202578325721,
+            "restGap": 3.629526290276545,
+            "count": 9,
+            "peak": 6,
+            "seconds": 192.26666666666665,
+            "parkHits": [],
+            "gap": 0.7076768292767939
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 4452,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 28725,
+            "rawSquare": 1025.6422699066636,
+            "square": 0.06294013533452172,
+            "above": 0,
+            "rawAbove": 24333,
+            "peak": {
+              "tick": 8,
+              "slot": 7919,
+              "edge": 26556,
+              "v": 10.615767197114312,
+              "source": 26556,
+              "x": 45465.25440645264,
+              "z": 12088.64192715581
+            },
+            "max": 0.03931765553559824
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 907,
+          "checks": 1956,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.2062219600879,
+            "stopped": 291,
+            "held": 232,
+            "walkGap": 4.745057719484618,
+            "restGap": 3.6295262902789083,
+            "count": 11,
+            "peak": 6,
+            "seconds": 248.5,
+            "parkHits": [],
+            "gap": 0.7076768292832092
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 5868,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 42766,
+            "rawSquare": 1455.9963986341259,
+            "square": 0.0974059219354927,
+            "above": 0,
+            "rawAbove": 34766,
+            "peak": {
+              "tick": 3728,
+              "slot": 3299,
+              "edge": -24470,
+              "v": 10.566572807710559,
+              "source": -24470,
+              "x": 45772.56793900344,
+              "z": 11958.463765941815
+            },
+            "max": 0.03953449423389665
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 907,
+          "checks": 1484,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.20802292371877,
+            "stopped": 136,
+            "held": 136,
+            "walkGap": 4.718202578325721,
+            "restGap": 3.629526290276545,
+            "count": 10,
+            "peak": 6,
+            "seconds": 208.9,
+            "parkHits": [],
+            "gap": 0.707676829286396
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 4452,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 30366,
+            "rawSquare": 1123.2513157891171,
+            "square": 0.07508454302417959,
+            "above": 0,
+            "rawAbove": 26326,
+            "peak": {
+              "tick": 3608,
+              "slot": 4025,
+              "edge": 24463,
+              "v": 10.552492278576311,
+              "source": 24463,
+              "x": 45504.465637925,
+              "z": 12365.656036417824
+            },
+            "max": 0.039558189118857265
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 13,
+          "checks": 1956,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.2062219600879,
+            "stopped": 291,
+            "held": 232,
+            "walkGap": 4.745057719484618,
+            "restGap": 3.6295262902789083,
+            "count": 8,
+            "peak": 5,
+            "seconds": 202.53333333333333,
+            "parkHits": [],
+            "gap": 0.707676829282158
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 5868,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 38669,
+            "rawSquare": 1344.8483360711248,
+            "square": 0.08404659550649436,
+            "above": 0,
+            "rawAbove": 32288,
+            "peak": {
+              "tick": 8,
+              "slot": 4025,
+              "edge": -20946,
+              "v": 10.552492278576311,
+              "source": -20946,
+              "x": 45345.53310568859,
+              "z": 12146.819289931189
+            },
+            "max": 0.03908330439067626
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 13,
+          "checks": 1484,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.20802292371877,
+            "stopped": 136,
+            "held": 136,
+            "walkGap": 4.718202578325721,
+            "restGap": 3.629526290276545,
+            "count": 8,
+            "peak": 4,
+            "seconds": 171.03333333333333,
+            "parkHits": [],
+            "gap": 0.7076768292859976
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 4452,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 27210,
+            "rawSquare": 981.6272587267359,
+            "square": 0.05656270539769391,
+            "above": 0,
+            "rawAbove": 23609,
+            "peak": {
+              "tick": 8,
+              "slot": 4025,
+              "edge": -20946,
+              "v": 10.552492278576311,
+              "source": -20946,
+              "x": 45345.53310568859,
+              "z": 12146.819289931189
+            },
+            "max": 0.03908330439067626
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 436,
+          "checks": 1956,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.2062219600879,
+            "stopped": 291,
+            "held": 232,
+            "walkGap": 4.745057719484618,
+            "restGap": 3.6295262902789083,
+            "count": 8,
+            "peak": 5,
+            "seconds": 215.73333333333332,
+            "parkHits": [],
+            "gap": 0.7076768292825799
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 5868,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 30920,
+            "rawSquare": 1052.5081286267487,
+            "square": 0.07642675047760575,
+            "above": 0,
+            "rawAbove": 24613,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.63284023401017,
+              "source": 19417,
+              "x": 45279.560677979214,
+              "z": 11937.889733524578
+            },
+            "max": 0.039380884995061136
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 436,
+          "checks": 1484,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.20802292371877,
+            "stopped": 136,
+            "held": 136,
+            "walkGap": 4.718202578325721,
+            "restGap": 3.629526290276545,
+            "count": 7,
+            "peak": 5,
+            "seconds": 160.03333333333333,
+            "parkHits": [],
+            "gap": 0.7076768292810847
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 4452,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 24712,
+            "rawSquare": 1053.5661744877195,
+            "square": 0.05865808886284392,
+            "above": 0,
+            "rawAbove": 22167,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.63284023401017,
+              "source": 19417,
+              "x": 45279.560677979214,
+              "z": 11937.889733524578
+            },
+            "max": 0.039380884995061136
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 629,
+          "checks": 1956,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.2062219600879,
+            "stopped": 291,
+            "held": 232,
+            "walkGap": 4.745057719484618,
+            "restGap": 3.6295262902789083,
+            "count": 8,
+            "peak": 4,
+            "seconds": 195.86666666666667,
+            "parkHits": [],
+            "gap": 0.7076768292820159
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 5868,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 36067,
+            "rawSquare": 1276.2883907530072,
+            "square": 0.0803628971662324,
+            "above": 0,
+            "rawAbove": 30185,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 230985,
+              "v": 10.63284023401017,
+              "source": 230985,
+              "x": 45209.445905069624,
+              "z": 12108.11305387351
+            },
+            "max": 0.03938110405806956
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 629,
+          "checks": 1484,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.20802292371877,
+            "stopped": 136,
+            "held": 136,
+            "walkGap": 4.718202578325721,
+            "restGap": 3.629526290276545,
+            "count": 7,
+            "peak": 4,
+            "seconds": 150.43333333333334,
+            "parkHits": [],
+            "gap": 0.7076768292861793
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 4452,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 26433,
+            "rawSquare": 1061.5419068550386,
+            "square": 0.05388915558401945,
+            "above": 0,
+            "rawAbove": 23729,
+            "peak": {
+              "tick": 8,
+              "slot": 9648,
+              "edge": -26556,
+              "v": 10.454312719456437,
+              "source": -26556,
+              "x": 45491.43321791076,
+              "z": 11997.869529869946
+            },
+            "max": 0.03871967599745686
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 0,
+          "checks": 1956,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.2062219600879,
+            "stopped": 291,
+            "held": 232,
+            "walkGap": 4.745057719484618,
+            "restGap": 3.6295262902789083,
+            "count": 8,
+            "peak": 5,
+            "seconds": 205.43333333333334,
+            "parkHits": [],
+            "gap": 0.707676829281674
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 5868,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 36270,
+            "rawSquare": 1218.5341263002824,
+            "square": 0.07969617453180577,
+            "above": 0,
+            "rawAbove": 29766,
+            "peak": {
+              "tick": 8,
+              "slot": 9648,
+              "edge": -26556,
+              "v": 10.454312719456437,
+              "source": -26556,
+              "x": 45498.058422652146,
+              "z": 11977.455204275948
+            },
+            "max": 0.03871967599572671
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 0,
+          "checks": 1484,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.20802292371877,
+            "stopped": 136,
+            "held": 136,
+            "walkGap": 4.718202578325721,
+            "restGap": 3.629526290276545,
+            "count": 8,
+            "peak": 5,
+            "seconds": 170.83333333333334,
+            "parkHits": [],
+            "gap": 0.7076768292865043
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 4452,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 25443,
+            "rawSquare": 951.0661966573798,
+            "square": 0.05713083991032955,
+            "above": 0,
+            "rawAbove": 22084,
+            "peak": {
+              "tick": 8,
+              "slot": 9648,
+              "edge": -26556,
+              "v": 10.454312719456437,
+              "source": -26556,
+              "x": 45498.058422652146,
+              "z": 11977.455204275948
+            },
+            "max": 0.03871967599572671
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 3912,
+          "checks": 1956,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.2062219600879,
+            "stopped": 291,
+            "held": 232,
+            "walkGap": 4.745057719484618,
+            "restGap": 3.6295262902789083,
+            "count": 8,
+            "peak": 4,
+            "seconds": 185.4,
+            "parkHits": [],
+            "gap": 0.7076768292819928
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 5868,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 37987,
+            "rawSquare": 1302.759608890863,
+            "square": 0.09022251268506196,
+            "above": 0,
+            "rawAbove": 31289,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19716,
+              "v": 10.63284023401017,
+              "source": 19716,
+              "x": 45195.3221663079,
+              "z": 12011.838345957707
+            },
+            "max": 0.0393808896657465
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 3912,
+          "checks": 1484,
+          "road": {
+            "crossingPeople": 4,
+            "travelled": 245.20802292371877,
+            "stopped": 136,
+            "held": 136,
+            "walkGap": 4.718202578325721,
+            "restGap": 3.629526290276545,
+            "count": 7,
+            "peak": 4,
+            "seconds": 133.33333333333334,
+            "parkHits": [],
+            "gap": 0.7076768292861455
+          },
+          "restarts": [],
+          "sub": {
+            "checks": 4452,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 24184,
+            "rawSquare": 912.5693200964582,
+            "square": 0.05773690215305753,
+            "above": 0,
+            "rawAbove": 21329,
+            "peak": {
+              "tick": 1568,
+              "slot": 7919,
+              "edge": 20946,
+              "v": 10.615767197114312,
+              "source": 20946,
+              "x": 45326.535216762764,
+              "z": 12204.947190265106
+            },
+            "max": 0.039593012374526684
+          }
+        }
+      ]
+    },
+    "queue": {
+      "seeds": [
+        42,
+        17,
+        251,
+        27,
+        73,
+        809,
+        1547,
+        113,
+        8,
+        41,
+        931,
+        1777,
+        225,
+        3141,
+        190,
+        999,
+        1,
+        207,
+        907,
+        13,
+        436,
+        629,
+        0,
+        3912
+      ],
+      "count": 48,
+      "checks30": 108000,
+      "checks120": 324000,
+      "contacts30": 0,
+      "contacts120": 0,
+      "parkHits": 0,
+      "parkGapM": 0.7076768292767939,
+      "observations": 2042397,
+      "above": 0,
+      "peak": 0.08239089258516813,
+      "rms": 0.0013927679994910143,
+      "stops": 21392,
+      "unlit": 0,
+      "pulses": 0,
+      "restarts": {
+        "regular": 36,
+        "prudente": 47,
+        "decidido": 8
+      },
+      "maxCars": 7,
+      "meanCars": 3.2754907407407408,
+      "reference": {
+        "seeds": [
+          42,
+          17,
+          251,
+          27,
+          73,
+          809,
+          1547,
+          113,
+          8,
+          41,
+          931,
+          1777,
+          225,
+          3141,
+          190,
+          999,
+          1,
+          207,
+          907,
+          13,
+          436,
+          629,
+          0,
+          3912
+        ],
+        "count": 48,
+        "checks30": 108000,
+        "checks120": 324000,
+        "contacts30": 0,
+        "contacts120": 0,
+        "parkHits": 0,
+        "parkGapM": 0.7076768292767939,
+        "observations": 2042397,
+        "above": 0,
+        "peak": 0.08239089258516813,
+        "rms": 0.0013927679994910143,
+        "stops": 21392,
+        "unlit": 0,
+        "pulses": 0,
+        "restarts": {
+          "regular": 36,
+          "prudente": 47,
+          "decidido": 8
+        },
+        "maxCars": 7,
+        "meanCars": 3.2754907407407408
+      },
+      "runs": [
+        {
+          "site": "Solar norte",
+          "seed": 42,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 7,
+            "peak": 4,
+            "seconds": 224.6,
+            "parkHits": [],
+            "gap": 0.7151489554529388
+          },
+          "restarts": [
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 991,
+              "steps": 38
+            },
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 1741,
+              "steps": 38
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 43652,
+            "rawSquare": 1290.7643284274639,
+            "square": 0.08232598217309876,
+            "above": 0,
+            "rawAbove": 31998,
+            "peak": {
+              "tick": 3488,
+              "slot": 4025,
+              "edge": 24463,
+              "v": 10.552492278576311,
+              "source": 24463,
+              "x": 45492.050733092714,
+              "z": 12384.474418479394
+            },
+            "max": 0.03955818912051212
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 42,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 7,
+            "peak": 4,
+            "seconds": 226.93333333333334,
+            "parkHits": [],
+            "gap": 0.7076768292865296
+          },
+          "restarts": [
+            {
+              "slot": 4912,
+              "style": "regular",
+              "start": 991,
+              "steps": 39
+            },
+            {
+              "slot": 4912,
+              "style": "regular",
+              "start": 1741,
+              "steps": 39
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 44999,
+            "rawSquare": 1320.7740545496729,
+            "square": 0.08744156904965056,
+            "above": 0,
+            "rawAbove": 32222,
+            "peak": {
+              "tick": 1804,
+              "slot": 3844,
+              "edge": 76406,
+              "v": 2.1303805833916227,
+              "source": 76406,
+              "x": 45601.67113994528,
+              "z": 12225.003026156417
+            },
+            "max": 0.08239089258516813
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 17,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 9,
+            "peak": 5,
+            "seconds": 229.13333333333333,
+            "parkHits": [],
+            "gap": 0.7126768292813636
+          },
+          "restarts": [
+            {
+              "slot": 9647,
+              "style": "prudente",
+              "start": 1741,
+              "steps": 39
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 45117,
+            "rawSquare": 1361.508434324948,
+            "square": 0.087797837396697,
+            "above": 0,
+            "rawAbove": 31592,
+            "peak": {
+              "tick": 6848,
+              "slot": 4025,
+              "edge": 24463,
+              "v": 10.552492278576311,
+              "source": 24463,
+              "x": 45508.95845582317,
+              "z": 12358.845870340592
+            },
+            "max": 0.039558189118857265
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 17,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 9,
+            "peak": 4,
+            "seconds": 255.56666666666666,
+            "parkHits": [],
+            "gap": 0.7076768292856113
+          },
+          "restarts": [
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 991,
+              "steps": 45
+            },
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 1741,
+              "steps": 45
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 46049,
+            "rawSquare": 1626.103836558378,
+            "square": 0.08670140988010996,
+            "above": 0,
+            "rawAbove": 37734,
+            "peak": {
+              "tick": 7928,
+              "slot": 4025,
+              "edge": 24464,
+              "v": 10.552492278576311,
+              "source": 24464,
+              "x": 45561.68750677153,
+              "z": 12278.705662343918
+            },
+            "max": 0.03955819113438795
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 251,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 10,
+            "peak": 5,
+            "seconds": 262.8666666666667,
+            "parkHits": [],
+            "gap": 0.715148955455268
+          },
+          "restarts": [
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 991,
+              "steps": 38
+            },
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 1741,
+              "steps": 38
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 42749,
+            "rawSquare": 1306.663739142633,
+            "square": 0.08141056210315602,
+            "above": 0,
+            "rawAbove": 31721,
+            "peak": {
+              "tick": 2284,
+              "slot": 7683,
+              "edge": 20941,
+              "v": 2.136956598278102,
+              "source": 20941,
+              "x": 45300.375812678685,
+              "z": 12342.138351397925
+            },
+            "max": 0.045288372705506216
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 251,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 10,
+            "peak": 6,
+            "seconds": 246.7,
+            "parkHits": [],
+            "gap": 0.7076768292861078
+          },
+          "restarts": [
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 991,
+              "steps": 45
+            },
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 1741,
+              "steps": 45
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 44008,
+            "rawSquare": 1552.0203693519381,
+            "square": 0.08189825816161755,
+            "above": 0,
+            "rawAbove": 34904,
+            "peak": {
+              "tick": 3848,
+              "slot": 4025,
+              "edge": 19415,
+              "v": 10.552492278576311,
+              "source": 19415,
+              "x": 45374.19865204091,
+              "z": 11691.846859763871
+            },
+            "max": 0.039083303205589656
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 27,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 8,
+            "peak": 5,
+            "seconds": 213.56666666666666,
+            "parkHits": [],
+            "gap": 0.7126768292808595
+          },
+          "restarts": [
+            {
+              "slot": 9647,
+              "style": "prudente",
+              "start": 1741,
+              "steps": 39
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 43529,
+            "rawSquare": 1275.30683564874,
+            "square": 0.09344435046790833,
+            "above": 0,
+            "rawAbove": 31660,
+            "peak": {
+              "tick": 5648,
+              "slot": 4025,
+              "edge": 24463,
+              "v": 10.552492278576311,
+              "source": 24463,
+              "x": 45504.739693105395,
+              "z": 12365.240626460167
+            },
+            "max": 0.039558189118857265
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 27,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 8,
+            "peak": 4,
+            "seconds": 243.03333333333333,
+            "parkHits": [],
+            "gap": 0.7076768292865421
+          },
+          "restarts": [
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 991,
+              "steps": 45
+            },
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 1741,
+              "steps": 45
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 46229,
+            "rawSquare": 1454.9262714551994,
+            "square": 0.08831844032536303,
+            "above": 0,
+            "rawAbove": 36129,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.63284023401017,
+              "source": 19417,
+              "x": 45286.5694940328,
+              "z": 11920.162479422843
+            },
+            "max": 0.039380884995061136
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 73,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 6,
+            "peak": 4,
+            "seconds": 204.26666666666665,
+            "parkHits": [],
+            "gap": 0.7151489554547369
+          },
+          "restarts": [
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 991,
+              "steps": 38
+            },
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 1741,
+              "steps": 38
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 42811,
+            "rawSquare": 1178.0788080722268,
+            "square": 0.07969558858062606,
+            "above": 0,
+            "rawAbove": 27664,
+            "peak": {
+              "tick": 5764,
+              "slot": 3844,
+              "edge": 20942,
+              "v": 2.1303805833916227,
+              "source": 20942,
+              "x": 45300.686933754594,
+              "z": 12307.707692051377
+            },
+            "max": 0.04515602529656101
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 73,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 6,
+            "peak": 4,
+            "seconds": 185.13333333333333,
+            "parkHits": [],
+            "gap": 0.7076768292862241
+          },
+          "restarts": [
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 991,
+              "steps": 45
+            },
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 1741,
+              "steps": 45
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 42420,
+            "rawSquare": 1288.395174877538,
+            "square": 0.07546925821623723,
+            "above": 0,
+            "rawAbove": 29407,
+            "peak": {
+              "tick": 8,
+              "slot": 9648,
+              "edge": -26556,
+              "v": 10.454312719456437,
+              "source": -26556,
+              "x": 45501.06560729072,
+              "z": 11968.189128927395
+            },
+            "max": 0.038719675999702864
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 809,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 9,
+            "peak": 4,
+            "seconds": 250.9,
+            "parkHits": [],
+            "gap": 0.7151489554553053
+          },
+          "restarts": [
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 991,
+              "steps": 38
+            },
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 1741,
+              "steps": 38
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 40318,
+            "rawSquare": 1300.4967542388574,
+            "square": 0.08446580744408044,
+            "above": 0,
+            "rawAbove": 30787,
+            "peak": {
+              "tick": 4568,
+              "slot": 4025,
+              "edge": 79976,
+              "v": 10.552492278576311,
+              "source": 79976,
+              "x": 45197.47155870954,
+              "z": 12205.905211869356
+            },
+            "max": 0.0391187778023692
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 809,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 9,
+            "peak": 4,
+            "seconds": 237.63333333333333,
+            "parkHits": [],
+            "gap": 0.7076768292860656
+          },
+          "restarts": [
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 991,
+              "steps": 45
+            },
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 1741,
+              "steps": 45
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 41159,
+            "rawSquare": 1430.2126272296266,
+            "square": 0.07410590230297216,
+            "above": 0,
+            "rawAbove": 31955,
+            "peak": {
+              "tick": 8,
+              "slot": 9648,
+              "edge": -26556,
+              "v": 10.454312719456437,
+              "source": -26556,
+              "x": 45488.105868364124,
+              "z": 12008.12213332319
+            },
+            "max": 0.038719675999702864
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 1547,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 8,
+            "peak": 5,
+            "seconds": 248.36666666666667,
+            "parkHits": [],
+            "gap": 0.7151489554568783
+          },
+          "restarts": [
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 991,
+              "steps": 38
+            },
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 1741,
+              "steps": 38
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 43435,
+            "rawSquare": 1314.4807405066124,
+            "square": 0.08964686281528458,
+            "above": 0,
+            "rawAbove": 31260,
+            "peak": {
+              "tick": 5528,
+              "slot": 2051,
+              "edge": 79976,
+              "v": 10.72039028800403,
+              "source": 79976,
+              "x": 45201.784363551815,
+              "z": 12195.703382388976
+            },
+            "max": 0.03970515046917044
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 1547,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 8,
+            "peak": 4,
+            "seconds": 234,
+            "parkHits": [],
+            "gap": 0.707676829285883
+          },
+          "restarts": [
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 991,
+              "steps": 45
+            },
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 1741,
+              "steps": 45
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 43798,
+            "rawSquare": 1485.819725554542,
+            "square": 0.07876479851784973,
+            "above": 0,
+            "rawAbove": 33275,
+            "peak": {
+              "tick": 8,
+              "slot": 9648,
+              "edge": -26556,
+              "v": 10.454312719456437,
+              "source": -26556,
+              "x": 45500.603393617894,
+              "z": 11969.61335365395
+            },
+            "max": 0.038719675999702864
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 113,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 8,
+            "peak": 5,
+            "seconds": 254,
+            "parkHits": [],
+            "gap": 0.7126768292809785
+          },
+          "restarts": [
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 991,
+              "steps": 38
+            },
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 1741,
+              "steps": 38
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 38608,
+            "rawSquare": 1283.716207048354,
+            "square": 0.08039020682359989,
+            "above": 0,
+            "rawAbove": 29878,
+            "peak": {
+              "tick": 8,
+              "slot": 7919,
+              "edge": -24464,
+              "v": 10.615767197114312,
+              "source": -24464,
+              "x": 45594.3606899772,
+              "z": 12222.925497685734
+            },
+            "max": 0.03959301396901982
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 113,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 8,
+            "peak": 4,
+            "seconds": 218.93333333333334,
+            "parkHits": [],
+            "gap": 0.7076768292862299
+          },
+          "restarts": [
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 991,
+              "steps": 45
+            },
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 1741,
+              "steps": 45
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 41640,
+            "rawSquare": 1335.1594744488089,
+            "square": 0.07545224416258572,
+            "above": 0,
+            "rawAbove": 28426,
+            "peak": {
+              "tick": 7688,
+              "slot": 7919,
+              "edge": 20946,
+              "v": 10.615767197114312,
+              "source": 20946,
+              "x": 45318.537861213685,
+              "z": 12225.695747386251
+            },
+            "max": 0.03959301237628918
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 8,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 9,
+            "peak": 4,
+            "seconds": 262.46666666666664,
+            "parkHits": [],
+            "gap": 0.7151489554566722
+          },
+          "restarts": [
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 991,
+              "steps": 38
+            },
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 1741,
+              "steps": 38
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 43557,
+            "rawSquare": 1305.8725186058095,
+            "square": 0.07638882634533552,
+            "above": 0,
+            "rawAbove": 30129,
+            "peak": {
+              "tick": 8,
+              "slot": 9648,
+              "edge": -26556,
+              "v": 10.454312719456437,
+              "source": -26556,
+              "x": 45496.619693121924,
+              "z": 11981.888379433254
+            },
+            "max": 0.038719675999702864
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 8,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 9,
+            "peak": 5,
+            "seconds": 250.96666666666667,
+            "parkHits": [],
+            "gap": 0.707676829285999
+          },
+          "restarts": [
+            {
+              "slot": 9019,
+              "style": "decidido",
+              "start": 991,
+              "steps": 39
+            },
+            {
+              "slot": 9019,
+              "style": "decidido",
+              "start": 1741,
+              "steps": 39
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 43679,
+            "rawSquare": 1532.842698487714,
+            "square": 0.08289258191137253,
+            "above": 0,
+            "rawAbove": 35824,
+            "peak": {
+              "tick": 8,
+              "slot": 9648,
+              "edge": -26556,
+              "v": 10.454312719456437,
+              "source": -26556,
+              "x": 45496.619693121924,
+              "z": 11981.888379433254
+            },
+            "max": 0.038719675999702864
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 41,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 8,
+            "peak": 5,
+            "seconds": 252.53333333333333,
+            "parkHits": [],
+            "gap": 0.7126768292833549
+          },
+          "restarts": [
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 991,
+              "steps": 38
+            },
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 1741,
+              "steps": 38
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 46202,
+            "rawSquare": 1361.4648802950474,
+            "square": 0.08664634154922013,
+            "above": 0,
+            "rawAbove": 32922,
+            "peak": {
+              "tick": 3608,
+              "slot": 4025,
+              "edge": 24463,
+              "v": 10.552492278576311,
+              "source": 24463,
+              "x": 45492.050733092714,
+              "z": 12384.474418479394
+            },
+            "max": 0.03955818912051212
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 41,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 8,
+            "peak": 4,
+            "seconds": 237.73333333333332,
+            "parkHits": [],
+            "gap": 0.7076768292860665
+          },
+          "restarts": [
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 991,
+              "steps": 45
+            },
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 1741,
+              "steps": 45
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 47789,
+            "rawSquare": 1470.625178202385,
+            "square": 0.09231111520784246,
+            "above": 0,
+            "rawAbove": 34837,
+            "peak": {
+              "tick": 1924,
+              "slot": 3844,
+              "edge": 76406,
+              "v": 2.1303805833916227,
+              "source": 76406,
+              "x": 45601.67113994528,
+              "z": 12225.003026156417
+            },
+            "max": 0.08239089258516813
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 931,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 9,
+            "peak": 6,
+            "seconds": 303.6333333333333,
+            "parkHits": [],
+            "gap": 0.7126768292834894
+          },
+          "restarts": [
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 991,
+              "steps": 38
+            },
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 1741,
+              "steps": 38
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 52858,
+            "rawSquare": 1237.416702802055,
+            "square": 0.09175889025509894,
+            "above": 0,
+            "rawAbove": 31410,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.63284023401017,
+              "source": 19417,
+              "x": 45277.2720465003,
+              "z": 11943.678321991098
+            },
+            "max": 0.039380884996329815
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 931,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 9,
+            "peak": 5,
+            "seconds": 259.8666666666667,
+            "parkHits": [],
+            "gap": 0.7076768292818001
+          },
+          "restarts": [
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 991,
+              "steps": 45
+            },
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 1741,
+              "steps": 45
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 55496,
+            "rawSquare": 1522.9000605264864,
+            "square": 0.09598893885693555,
+            "above": 0,
+            "rawAbove": 35849,
+            "peak": {
+              "tick": 7924,
+              "slot": 9622,
+              "edge": -26566,
+              "v": 2.105996409952641,
+              "source": -26566,
+              "x": 45675.4299639577,
+              "z": 11761.093156175864
+            },
+            "max": 0.043609322249233855
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 1777,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 7,
+            "peak": 5,
+            "seconds": 246.63333333333333,
+            "parkHits": [],
+            "gap": 0.7126768292830449
+          },
+          "restarts": [
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 991,
+              "steps": 38
+            },
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 1741,
+              "steps": 38
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 40347,
+            "rawSquare": 1112.9782114964894,
+            "square": 0.08274859553684351,
+            "above": 0,
+            "rawAbove": 26778,
+            "peak": {
+              "tick": 2528,
+              "slot": 4025,
+              "edge": 24463,
+              "v": 10.552492278576311,
+              "source": 24463,
+              "x": 45487.82527486992,
+              "z": 12390.87932357499
+            },
+            "max": 0.039558189118857265
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 1777,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 7,
+            "peak": 4,
+            "seconds": 224.03333333333333,
+            "parkHits": [],
+            "gap": 0.7076768292865159
+          },
+          "restarts": [
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 991,
+              "steps": 45
+            },
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 1741,
+              "steps": 45
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 40738,
+            "rawSquare": 1348.0094795974203,
+            "square": 0.0741737923684782,
+            "above": 0,
+            "rawAbove": 31093,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.547475601376759,
+              "source": 19417,
+              "x": 45272.79485787936,
+              "z": 11955.002382964856
+            },
+            "max": 0.03940673482945301
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 225,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 7,
+            "peak": 4,
+            "seconds": 224.46666666666667,
+            "parkHits": [],
+            "gap": 0.7151489554552098
+          },
+          "restarts": [
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 991,
+              "steps": 38
+            },
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 1741,
+              "steps": 38
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 44697,
+            "rawSquare": 1149.0700180780234,
+            "square": 0.08218709866950254,
+            "above": 0,
+            "rawAbove": 27681,
+            "peak": {
+              "tick": 8,
+              "slot": 9648,
+              "edge": -26556,
+              "v": 10.454312719456437,
+              "source": -26556,
+              "x": 45494.70601529894,
+              "z": 11987.785018659553
+            },
+            "max": 0.03871967599745686
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 225,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 7,
+            "peak": 4,
+            "seconds": 222.16666666666666,
+            "parkHits": [],
+            "gap": 0.7076768292858453
+          },
+          "restarts": [
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 991,
+              "steps": 45
+            },
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 1741,
+              "steps": 45
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 41819,
+            "rawSquare": 1382.3739681175532,
+            "square": 0.07908852153831797,
+            "above": 0,
+            "rawAbove": 30950,
+            "peak": {
+              "tick": 7208,
+              "slot": 4025,
+              "edge": 19415,
+              "v": 10.552492278576311,
+              "source": 19415,
+              "x": 45366.53758675057,
+              "z": 11711.512271454048
+            },
+            "max": 0.039083303205589656
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 3141,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 7,
+            "peak": 4,
+            "seconds": 230.36666666666667,
+            "parkHits": [],
+            "gap": 0.7126768292831515
+          },
+          "restarts": [
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 991,
+              "steps": 38
+            },
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 1741,
+              "steps": 38
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 38372,
+            "rawSquare": 999.3129943162695,
+            "square": 0.08198022539557524,
+            "above": 0,
+            "rawAbove": 24364,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.527289313737326,
+              "source": 19417,
+              "x": 45272.743896186184,
+              "z": 11955.131279325882
+            },
+            "max": 0.039331970810121596
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 3141,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 7,
+            "peak": 4,
+            "seconds": 202.83333333333334,
+            "parkHits": [],
+            "gap": 0.7076768292770146
+          },
+          "restarts": [
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 991,
+              "steps": 45
+            },
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 1741,
+              "steps": 45
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 38551,
+            "rawSquare": 1335.3567429642806,
+            "square": 0.07151013622965283,
+            "above": 0,
+            "rawAbove": 29890,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.527289313737326,
+              "source": 19417,
+              "x": 45272.743896186184,
+              "z": 11955.131279325882
+            },
+            "max": 0.039331970810121596
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 190,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 10,
+            "peak": 7,
+            "seconds": 314.1333333333333,
+            "parkHits": [],
+            "gap": 0.7126768292819107
+          },
+          "restarts": [
+            {
+              "slot": 7919,
+              "style": "prudente",
+              "start": 991,
+              "steps": 50
+            },
+            {
+              "slot": 7919,
+              "style": "prudente",
+              "start": 1741,
+              "steps": 50
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 44698,
+            "rawSquare": 1253.1707168104547,
+            "square": 0.0880913080596193,
+            "above": 0,
+            "rawAbove": 31475,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.63284023401017,
+              "source": 19417,
+              "x": 45278.42347829519,
+              "z": 11940.766029265395
+            },
+            "max": 0.039380884995061136
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 190,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 9,
+            "peak": 5,
+            "seconds": 322.9,
+            "parkHits": [],
+            "gap": 0.7076768292859061
+          },
+          "restarts": [
+            {
+              "slot": 9019,
+              "style": "decidido",
+              "start": 991,
+              "steps": 39
+            },
+            {
+              "slot": 9019,
+              "style": "decidido",
+              "start": 1741,
+              "steps": 39
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 41191,
+            "rawSquare": 1374.5397622253226,
+            "square": 0.07578351921321862,
+            "above": 0,
+            "rawAbove": 30629,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.63284023401017,
+              "source": 19417,
+              "x": 45278.42347829519,
+              "z": 11940.766029265395
+            },
+            "max": 0.039380884995061136
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 999,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 6,
+            "peak": 4,
+            "seconds": 181.6,
+            "parkHits": [],
+            "gap": 0.7126768292818623
+          },
+          "restarts": [
+            {
+              "slot": 9647,
+              "style": "prudente",
+              "start": 1741,
+              "steps": 39
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 30125,
+            "rawSquare": 947.588827798257,
+            "square": 0.07079802980090226,
+            "above": 0,
+            "rawAbove": 22883,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.63284023401017,
+              "source": 19417,
+              "x": 45278.09493872886,
+              "z": 11941.59699762441
+            },
+            "max": 0.039380884995061136
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 999,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 6,
+            "peak": 3,
+            "seconds": 189.9,
+            "parkHits": [],
+            "gap": 0.707676829286733
+          },
+          "restarts": [
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 991,
+              "steps": 45
+            },
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 1741,
+              "steps": 45
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 33155,
+            "rawSquare": 1167.9187299795992,
+            "square": 0.06411493165569539,
+            "above": 0,
+            "rawAbove": 26384,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.63284023401017,
+              "source": 19417,
+              "x": 45278.09493872886,
+              "z": 11941.59699762441
+            },
+            "max": 0.039380884995061136
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 1,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 8,
+            "peak": 5,
+            "seconds": 236.46666666666667,
+            "parkHits": [],
+            "gap": 0.7126768292809474
+          },
+          "restarts": [
+            {
+              "slot": 9647,
+              "style": "prudente",
+              "start": 1741,
+              "steps": 39
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 40528,
+            "rawSquare": 1266.0516316395488,
+            "square": 0.09026938155738137,
+            "above": 0,
+            "rawAbove": 29143,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.63284023401017,
+              "source": 19417,
+              "x": 45284.4151248026,
+              "z": 11925.611481148779
+            },
+            "max": 0.039380884995061136
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 1,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 8,
+            "peak": 5,
+            "seconds": 277.1666666666667,
+            "parkHits": [],
+            "gap": 0.7076768292857667
+          },
+          "restarts": [
+            {
+              "slot": 9019,
+              "style": "decidido",
+              "start": 991,
+              "steps": 39
+            },
+            {
+              "slot": 9019,
+              "style": "decidido",
+              "start": 1741,
+              "steps": 39
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 41699,
+            "rawSquare": 1430.6558980486416,
+            "square": 0.07997638374703978,
+            "above": 0,
+            "rawAbove": 33168,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.63284023401017,
+              "source": 19417,
+              "x": 45284.4151248026,
+              "z": 11925.611481148779
+            },
+            "max": 0.039380884995061136
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 207,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 10,
+            "peak": 5,
+            "seconds": 285.1,
+            "parkHits": [],
+            "gap": 0.7076768292767939
+          },
+          "restarts": [
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 991,
+              "steps": 38
+            },
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 1741,
+              "steps": 38
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 44610,
+            "rawSquare": 1171.5842662188093,
+            "square": 0.0851250816490242,
+            "above": 0,
+            "rawAbove": 29757,
+            "peak": {
+              "tick": 8,
+              "slot": 7919,
+              "edge": 26556,
+              "v": 10.615767197114312,
+              "source": 26556,
+              "x": 45465.25440645264,
+              "z": 12088.64192715581
+            },
+            "max": 0.03931765553559824
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 207,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 10,
+            "peak": 6,
+            "seconds": 253.66666666666666,
+            "parkHits": [],
+            "gap": 0.7076768292767939
+          },
+          "restarts": [
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 991,
+              "steps": 45
+            },
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 1741,
+              "steps": 45
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 40563,
+            "rawSquare": 1386.38161658627,
+            "square": 0.0768470747185795,
+            "above": 0,
+            "rawAbove": 32007,
+            "peak": {
+              "tick": 8,
+              "slot": 7919,
+              "edge": 26556,
+              "v": 10.615767197114312,
+              "source": 26556,
+              "x": 45465.25440645264,
+              "z": 12088.64192715581
+            },
+            "max": 0.03931765553559824
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 907,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 11,
+            "peak": 6,
+            "seconds": 272.56666666666666,
+            "parkHits": [],
+            "gap": 0.712676829281086
+          },
+          "restarts": [
+            {
+              "slot": 9647,
+              "style": "prudente",
+              "start": 1741,
+              "steps": 39
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 47425,
+            "rawSquare": 1509.9817282925976,
+            "square": 0.10166741397972504,
+            "above": 0,
+            "rawAbove": 36683,
+            "peak": {
+              "tick": 3368,
+              "slot": 4025,
+              "edge": 24463,
+              "v": 10.552492278576311,
+              "source": 24463,
+              "x": 45492.84353077006,
+              "z": 12383.272704105319
+            },
+            "max": 0.039558189118857265
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 907,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 11,
+            "peak": 6,
+            "seconds": 331.43333333333334,
+            "parkHits": [],
+            "gap": 0.7076768292802382
+          },
+          "restarts": [
+            {
+              "slot": 9019,
+              "style": "decidido",
+              "start": 991,
+              "steps": 39
+            },
+            {
+              "slot": 9019,
+              "style": "decidido",
+              "start": 1741,
+              "steps": 39
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 50335,
+            "rawSquare": 1669.7474439410682,
+            "square": 0.09873124575302293,
+            "above": 0,
+            "rawAbove": 38346,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.63284023401017,
+              "source": 19417,
+              "x": 45282.500815848085,
+              "z": 11930.453303363323
+            },
+            "max": 0.039380884995061136
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 13,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 8,
+            "peak": 4,
+            "seconds": 250.6,
+            "parkHits": [],
+            "gap": 0.715148955455479
+          },
+          "restarts": [
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 991,
+              "steps": 38
+            },
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 1741,
+              "steps": 38
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 44158,
+            "rawSquare": 1251.690461645644,
+            "square": 0.08407533363770367,
+            "above": 0,
+            "rawAbove": 28866,
+            "peak": {
+              "tick": 7328,
+              "slot": 4025,
+              "edge": 24463,
+              "v": 10.552492278576311,
+              "source": 24463,
+              "x": 45509.044814576824,
+              "z": 12358.714968650846
+            },
+            "max": 0.03955818912051212
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 13,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 8,
+            "peak": 4,
+            "seconds": 243.46666666666667,
+            "parkHits": [],
+            "gap": 0.7076768292859976
+          },
+          "restarts": [
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 991,
+              "steps": 45
+            },
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 1741,
+              "steps": 45
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 43469,
+            "rawSquare": 1537.7439932515226,
+            "square": 0.08736331500032565,
+            "above": 0,
+            "rawAbove": 35497,
+            "peak": {
+              "tick": 8288,
+              "slot": 4025,
+              "edge": 24464,
+              "v": 10.552492278576311,
+              "source": 24464,
+              "x": 45555.90209815916,
+              "z": 12287.530861922118
+            },
+            "max": 0.03955819113273091
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 436,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 9,
+            "peak": 5,
+            "seconds": 246.23333333333332,
+            "parkHits": [],
+            "gap": 0.7126768292829041
+          },
+          "restarts": [
+            {
+              "slot": 9647,
+              "style": "prudente",
+              "start": 991,
+              "steps": 39
+            },
+            {
+              "slot": 9647,
+              "style": "prudente",
+              "start": 1741,
+              "steps": 39
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 34562,
+            "rawSquare": 1125.8829559105138,
+            "square": 0.07831164551748655,
+            "above": 0,
+            "rawAbove": 25039,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.63284023401017,
+              "source": 19417,
+              "x": 45279.560677979214,
+              "z": 11937.889733524578
+            },
+            "max": 0.039380884995061136
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 436,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 9,
+            "peak": 5,
+            "seconds": 224.29999999999998,
+            "parkHits": [],
+            "gap": 0.7076768292810847
+          },
+          "restarts": [
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 991,
+              "steps": 45
+            },
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 1741,
+              "steps": 45
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 36061,
+            "rawSquare": 1354.9758498961671,
+            "square": 0.0763633609576828,
+            "above": 0,
+            "rawAbove": 29003,
+            "peak": {
+              "tick": 8,
+              "slot": 9627,
+              "edge": 19417,
+              "v": 10.63284023401017,
+              "source": 19417,
+              "x": 45279.560677979214,
+              "z": 11937.889733524578
+            },
+            "max": 0.039380884995061136
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 629,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 8,
+            "peak": 5,
+            "seconds": 252.46666666666667,
+            "parkHits": [],
+            "gap": 0.7126768292811348
+          },
+          "restarts": [
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 991,
+              "steps": 38
+            },
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 1741,
+              "steps": 38
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 41430,
+            "rawSquare": 1312.4846374398019,
+            "square": 0.0826690695405803,
+            "above": 0,
+            "rawAbove": 30963,
+            "peak": {
+              "tick": 8,
+              "slot": 9648,
+              "edge": -26556,
+              "v": 10.454312719456437,
+              "source": -26556,
+              "x": 45491.43321791076,
+              "z": 11997.869529869946
+            },
+            "max": 0.03871967599745686
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 629,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 9,
+            "peak": 5,
+            "seconds": 241.5,
+            "parkHits": [],
+            "gap": 0.707676829286249
+          },
+          "restarts": [
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 991,
+              "steps": 45
+            },
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 1741,
+              "steps": 45
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 39814,
+            "rawSquare": 1392.9445900395028,
+            "square": 0.06909907679642988,
+            "above": 0,
+            "rawAbove": 30984,
+            "peak": {
+              "tick": 5888,
+              "slot": 7919,
+              "edge": 20946,
+              "v": 10.615767197114312,
+              "source": 20946,
+              "x": 45324.44026564161,
+              "z": 12210.382388529884
+            },
+            "max": 0.03959301237628918
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 0,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 8,
+            "peak": 5,
+            "seconds": 261.3333333333333,
+            "parkHits": [],
+            "gap": 0.715148955455546
+          },
+          "restarts": [
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 991,
+              "steps": 38
+            },
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 1741,
+              "steps": 38
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 40348,
+            "rawSquare": 1182.8513371495953,
+            "square": 0.0797164642759317,
+            "above": 0,
+            "rawAbove": 28420,
+            "peak": {
+              "tick": 8,
+              "slot": 9648,
+              "edge": -26556,
+              "v": 10.454312719456437,
+              "source": -26556,
+              "x": 45498.058422652146,
+              "z": 11977.455204275948
+            },
+            "max": 0.03871967599572671
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 0,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 8,
+            "peak": 5,
+            "seconds": 271.1666666666667,
+            "parkHits": [],
+            "gap": 0.7076768292865043
+          },
+          "restarts": [
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 991,
+              "steps": 45
+            },
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 1741,
+              "steps": 45
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 40500,
+            "rawSquare": 1328.6206647899253,
+            "square": 0.07628977497961106,
+            "above": 0,
+            "rawAbove": 31699,
+            "peak": {
+              "tick": 8,
+              "slot": 9648,
+              "edge": -26556,
+              "v": 10.454312719456437,
+              "source": -26556,
+              "x": 45498.058422652146,
+              "z": 11977.455204275948
+            },
+            "max": 0.03871967599572671
+          }
+        },
+        {
+          "site": "Solar norte",
+          "seed": 3912,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 9,
+            "peak": 5,
+            "seconds": 257.6333333333333,
+            "parkHits": [],
+            "gap": 0.7126768292805269
+          },
+          "restarts": [
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 991,
+              "steps": 38
+            },
+            {
+              "slot": 9646,
+              "style": "regular",
+              "start": 1741,
+              "steps": 38
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 41339,
+            "rawSquare": 1223.4707377275363,
+            "square": 0.0924638202295304,
+            "above": 0,
+            "rawAbove": 29846,
+            "peak": {
+              "tick": 6844,
+              "slot": 7683,
+              "edge": 20942,
+              "v": 2.136956598278102,
+              "source": 20942,
+              "x": 45300.684083112494,
+              "z": 12307.785421181854
+            },
+            "max": 0.044692743888390916
+          }
+        },
+        {
+          "site": "Solar sur",
+          "seed": 3912,
+          "checks": 2250,
+          "road": {
+            "crossingPeople": 4,
+            "count": 9,
+            "peak": 5,
+            "seconds": 224.79999999999998,
+            "parkHits": [],
+            "gap": 0.7076768292770963
+          },
+          "restarts": [
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 991,
+              "steps": 45
+            },
+            {
+              "slot": 9649,
+              "style": "prudente",
+              "start": 1741,
+              "steps": 45
+            }
+          ],
+          "sub": {
+            "checks": 6750,
+            "playerContacts": [],
+            "incidents": [],
+            "samples": 41761,
+            "rawSquare": 1485.6359085751315,
+            "square": 0.07908684254702245,
+            "above": 0,
+            "rawAbove": 34575,
+            "peak": {
+              "tick": 7448,
+              "slot": 4025,
+              "edge": 24464,
+              "v": 10.552492278576311,
+              "source": 24464,
+              "x": 45571.024760676926,
+              "z": 12264.462393674674
+            },
+            "max": 0.03955819113438795
+          }
+        }
+      ]
+    }
+  },
+  "poses": {
+    "northDay": {
+      "node": 27325,
+      "counts": [
+        1,
+        2,
+        2,
+        1
+      ],
+      "styles": 2,
+      "steps": 7406,
+      "painted": 854,
+      "chat": 2806,
+      "look": 290,
+      "gap": 0.5275786904597431,
+      "other": null,
+      "posts": 4,
+      "clearance": 3.9897676502582637,
+      "blocked": 0,
+      "min": -0.0016412821963172064,
+      "max": 0.0024625788182390806,
+      "peak": {
+        "time": 56.56666666666667,
+        "u": 0.450414504021027,
+        "q": 1.9604465095606778,
+        "h": 192.8908943368731,
+        "actual": 192.88843175805485
+      },
+      "shadows": 4
+    },
+    "northNight": {
+      "node": 27325,
+      "counts": [
+        1,
+        2,
+        2,
+        1
+      ],
+      "styles": 2,
+      "steps": 7406,
+      "painted": 854,
+      "chat": 2806,
+      "look": 290,
+      "gap": 0.5275786904597431,
+      "other": null,
+      "posts": 4,
+      "clearance": 3.9897676502582637,
+      "blocked": 0,
+      "min": -0.0016412821963172064,
+      "max": 0.0024625788182390806,
+      "peak": {
+        "time": 56.56666666666667,
+        "u": 0.450414504021027,
+        "q": 1.9604465095606778,
+        "h": 192.8908943368731,
+        "actual": 192.88843175805485
+      },
+      "shadows": 4
+    },
+    "southNight": {
+      "node": 27324,
+      "counts": [
+        1,
+        1,
+        2,
+        1
+      ],
+      "styles": 2,
+      "steps": 8672,
+      "painted": 996,
+      "chat": 3342,
+      "look": 290,
+      "gap": 0.5275786904584379,
+      "other": 15.022669236646415,
+      "posts": 6,
+      "clearance": 4.770747088242205,
+      "blocked": 0,
+      "min": -0.002908701437803529,
+      "max": 0.008954722269351123,
+      "peak": {
+        "time": 37.733333333333334,
+        "u": 0.6255929341537769,
+        "q": 1.8696223018530413,
+        "h": 206.55703950106087,
+        "actual": 206.54808477879152
+      },
+      "shadows": 4
+    },
+    "southDay": {
+      "node": 27324,
+      "counts": [
+        1,
+        1,
+        2,
+        1
+      ],
+      "styles": 2,
+      "steps": 8672,
+      "painted": 996,
+      "chat": 3342,
+      "look": 290,
+      "gap": 0.5275786904584379,
+      "other": 15.022669236646415,
+      "posts": 6,
+      "clearance": 4.770747088242205,
+      "blocked": 0,
+      "min": -0.002908701437803529,
+      "max": 0.008954722269351123,
+      "peak": {
+        "time": 37.733333333333334,
+        "u": 0.6255929341537769,
+        "q": 1.8696223018530413,
+        "h": 206.55703950106087,
+        "actual": 206.54808477879152
+      },
+      "shadows": 4
+    }
+  },
+  "clock": {
+    "demand": "17:40",
+    "day": "14:38",
+    "rainNight": "22:38",
+    "walkers": 3
+  }
+}

@@ -111,7 +111,9 @@ En **Tráfico** hay cuatro ajustes rápidos y dos controles separados, uno para 
 
 Para ver más movimiento, elige **Conducción libre**, **Centro Comercial Siete Palmas**, las 18:00 y **Tráfico alto**. También puedes salir desde Hoya del Enamorado o el paseo de Pintor Felo Monzón. Repite a las 23:00 para ver la misma zona sin los refuerzos. Puedes cambiar la cantidad de coches y de peatones por separado en la pausa.
 
-Para recorrer los dos lados de la calle, busca **Recta del solar** en Hoya del Enamorado y elige **hacia el norte** o **hacia el sur**. Deja los peatones al máximo. A las 18:00 hay dos parejas y cinco personas que pasean solas, además de los dos vecinos que utilizan los pasos. A las 22:00 quedan tres paseantes. Al acercarte al final de la recta, vigila a quien pueda salir de detrás de la última fila de coches y deja libre el paso si hay cola.
+Para recorrer los dos lados de la calle, busca **Recta del solar** en Hoya del Enamorado y elige **hacia el norte** o **hacia el sur**. Deja los peatones al máximo. A las 18:00 hay dos parejas y cinco personas que pasean solas por las aceras. También hay una pareja en cada paso. A las 22:00 quedan tres paseantes y una persona por paso. Al acercarte al final de la recta, vigila a quien pueda salir de detrás de la última fila de coches y deja libre el paso si hay cola.
+
+En el **paso norte** verás a dos personas desde las 06:00 hasta antes de las 21:00 si dejas **Peatones** al 60 % o más. Para ver también la pareja del **paso sur**, sube ese control al 80 % o más y sal entre las 07:00 y las 09:30, entre las 13:00 y las 15:30 o entre las 17:00 y las 19:30. Fíjate en cómo se giran para hablar al llegar al vado y en cómo cambia quién va delante al cruzar. Espera a que pasen ambas personas.
 
 La hora de salida fija el horario de los refuerzos para toda la sesión. Adelantar el reloj del sol deja en su sitio a los coches que ya circulan. Hay más salidas de mañana y tarde en Hoya y Guillermo Santana Rivero. En el paseo también se concentra gente a media mañana. Los horarios son estimaciones para practicar.
 

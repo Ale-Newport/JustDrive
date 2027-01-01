@@ -14,7 +14,12 @@ import {
 } from "../core/vehicle.ts";
 import { payloadLabels } from "../core/payload.ts";
 
+// --wet-control repeats with wet material friction and zero standing water.
+// Integrate the magnitude of the four hydraulic drag forces separately
+// from the loss of grip caused by the water supporting part of each tyre.
+const control = process.argv.includes("--wet-control");
 function stop(index, loadout, edge, film, pedal) {
+  const wet = control || film > 0;
   const start = net.point(edge, 1 - 68 / net.len(edge), true);
   const car = vehicle(index, start, loadout);
   const spec = drivingSpec(car);
@@ -36,11 +41,13 @@ function stop(index, loadout, edge, film, pedal) {
     yaw = 0,
     hot = 0,
     hold = 0,
+    dragNs = 0,
+    maxLift = 0,
     slope;
   while (steps < 1200) {
     const road = net.contactPlane(car, edge, spec);
     slope ??= road.grade;
-    advance(car, input, road, !!film, false, false, undefined, film);
+    advance(car, input, road, wet, false, false, undefined, film);
     steps++;
     const p = cabinPose(car);
     lateral = Math.max(
@@ -51,7 +58,13 @@ function stop(index, loadout, edge, film, pedal) {
       ),
     );
     yaw = Math.max(yaw, Math.abs(angle(p.yaw - start.yaw)));
-    for (const w of car.tyres) hot = Math.max(hot, w.brakeTemp - 20);
+    for (const w of car.tyres) {
+      hot = Math.max(hot, w.brakeTemp - 20);
+      if (control) {
+        dragNs += w.waterDrag / 120;
+        if (w.load > 0) maxLift = Math.max(maxLift, w.waterLoad / w.load);
+      }
+    }
     if (!halted && car.v === 0) halted = { ...p, steps, dist: car.dist };
     if (halted) {
       hold = Math.max(hold, distance(halted, p));
@@ -73,6 +86,7 @@ function stop(index, loadout, edge, film, pedal) {
     yaw,
     hot,
     hold,
+    ...(control ? { wet, dragNs, maxLift } : {}),
   };
   assert.ok(
     [result.dist, result.time, lateral, yaw, hot, hold].every(Number.isFinite),
@@ -86,6 +100,11 @@ function stop(index, loadout, edge, film, pedal) {
       hot > 0,
     JSON.stringify(result),
   );
+  if (control) {
+    assert.ok(Number.isFinite(dragNs) && Number.isFinite(maxLift), id);
+    if (film) assert.ok(dragNs > 0 && maxLift > 0 && maxLift < 0.75, id);
+    else assert.ok(dragNs === 0 && maxLift === 0, id);
+  }
   return result;
 }
 const results = [];

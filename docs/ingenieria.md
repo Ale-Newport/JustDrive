@@ -1591,6 +1591,37 @@ done
 
 Para comparar el mismo control de velocidad conviene ejecutar las dos pasadas con el mismo código del comprobador. Conserva el orden de las pruebas, el tiempo de carga, las velocidades muestreadas y la distancia. El perfil es nuevo en cada lanzamiento pero los controladores y el sistema pueden reutilizar cachés.
 
+## Visibilidad de los centros comerciales y el relieve
+
+[DrawSpan](../apps/web/draw-span.ts) acota el principio y el final de una llamada de dibujo. En la avenida de Pintor Felo Monzón se indexan los vértices coincidentes al preparar los centros comerciales en la carga inicial. Al viajar se puede usar el orden original sin indexar. Las cajas de 768 triángulos se calculan sobre las posiciones reales en ambos casos. [El horizonte](../apps/web/horizon.ts) calcula cajas de diez por diez celdas que incluyen el borde compartido. Se publican al mismo tiempo que la malla de relevo.
+
+Cada cámara vuelve a calcular la intersección en coordenadas locales, incluida la proyección oblicua del reflejo. Hay un margen de 25 cm. El descarte por profundidad de niebla se limita al comercio y se omite en las sombras. Después de cada pasada se restituye el rango de la malla. [La comparación WebGL](../tools/span-cost.mjs) conserva las sombras, alterna el orden de las parejas de medidas y comprueba los cuatro canales de cada píxel en dos destinos de dibujo.
+
+Con el servidor de desarrollo en el puerto 5173, ejecutar una sola prueba cada vez. Para medir las otras cámaras fijas, sustituir `--mall` por `--solar-north`, `--tunnel` o dejar el lugar por defecto.
+
+```sh
+node tools/street-cost.mjs --mall --rain --night --wet-gpu
+node tools/street-cost.mjs --mall --shop-steps
+node tools/street-cost.mjs --solar-north --walk-pairs
+node tools/street-cost.mjs --solar-south --walk-pairs --rain --night
+```
+
+## Cruces en pareja y frenada con carga
+
+[Los dos residentes](../core/traffic.ts) conservan la reserva del paso y comparten el reloj de la simulación. Siguen dos trazados separados 1,08 m. Su velocidad aumenta y disminuye en el primer y último 6 % del tiempo de cruce. La ventaja entre ambos alcanza 38 cm. Las dos figuras se incorporan a la lista de personas de la escena, que se consulta también al comprobar los contactos. La dirección de la mirada está programada. La pareja todavía no elige un nuevo intervalo si el jugador incumple la cesión.
+
+[El apoyo](../apps/web/street-gait.ts) interpola las dos caras de cada franja antes de colocar la suela. [La sombra de contacto](../apps/web/sole-shade.ts) usa una sola malla con capacidad para 28 suelas, oculta la sombra de un pie al separarse 12,5 cm del suelo y reduce su opacidad entre los 20 y los 30 m de cámara. [La prueba de los vados](../tools/landing-people.mjs) contrasta las alturas con los triángulos dibujados, con la demanda fija de las 17:40 y con dos ciclos por paso.
+
+```sh
+node --import tsx tools/landing-brake.mjs --pairs
+node --import tsx tools/district-queues.mjs --solar-through --starts --substeps --pairs --strict
+node --import tsx tools/district-queues.mjs --solar --starts --substeps --pairs --strict
+node --import tsx tools/loaded-stop.mjs
+node --import tsx tools/loaded-stop.mjs --wet-control
+```
+
+Para repetir [las frenadas con carga](../tools/loaded-stop.mjs), las ruedas parten en rodadura a 40 km/h, en punto muerto, 68 m antes del extremo del tramo. Se mantiene la dirección centrada y una demanda de freno de 0,46 o 1 hasta un segundo después de la detención. La distancia integra el movimiento del centro de masa. La deriva lateral se calcula en la referencia de la carrocería para que un pasajero a un lado no cambie el punto inicial. Se incluyen las siete configuraciones y los dos sentidos del tramo 26556. El segundo comando mantiene la adherencia de firme mojado al retirar el agua. Acumula la magnitud de las cuatro fuerzas de resistencia en N·s e identifica la fracción máxima de carga soportada por el agua en cada ensayo.
+
 ## Frenada ante los pasos del solar y visibilidad del arbolado
 
 En las aproximaciones a los nodos 27324 y 27325, [Tráfico](../core/traffic.ts) reserva la línea de detención al detectar la demanda de cruce. Las colas, los semáforos y el resto de restricciones siguen limitando la velocidad por separado. [El cálculo de velocidad](../core/manners.ts) toma la distancia disponible hasta el punto de parada del centro del coche. Los perfiles usan 1,25, 1,50, 1,85 y 2,08 m/s² como valores de planificación, con una reducción del 10 % en mojado. También se respeta el límite de planificación que fijan la pendiente y el apoyo de las ruedas.

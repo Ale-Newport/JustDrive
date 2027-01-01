@@ -1,0 +1,1054 @@
+{
+  "baseline": "385c781",
+  "commit": "d6bb0da",
+  "scope": "Recorte de centros comerciales y terreno aislado antes de añadir las parejas y su sombra",
+  "scenes": {
+    "hoya": {
+      "name": "Hoya del Enamorado · Frente al IES Los Tarahales",
+      "edge": 20021,
+      "frames": 6,
+      "before": {
+        "passes": {
+          "cube": {
+            "calls": 760,
+            "triangles": 2895516
+          },
+          "roadReflection": {
+            "calls": 930,
+            "triangles": 3107280
+          },
+          "mirror": {
+            "calls": 3264,
+            "triangles": 9619038
+          },
+          "headlight": {
+            "calls": 576,
+            "triangles": 3198000
+          },
+          "main": {
+            "calls": 1644,
+            "triangles": 6683040
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        },
+        "roadReflection": {
+          "other": {
+            "calls": 102,
+            "triangles": 1070502
+          },
+          "crowns": {
+            "calls": 144,
+            "triangles": 347184
+          },
+          "walls": {
+            "calls": 162,
+            "triangles": 849624
+          },
+          "facade": {
+            "calls": 24,
+            "triangles": 164994
+          },
+          "props": {
+            "calls": 6,
+            "triangles": 12
+          },
+          "actors": {
+            "calls": 168,
+            "triangles": 288660
+          },
+          "parked": {
+            "calls": 324,
+            "triangles": 386304
+          }
+        },
+        "shared": {
+          "Peatones lejanos": {
+            "calls": 6,
+            "triangles": 3984
+          },
+          "position+normal+uv": {
+            "calls": 12,
+            "triangles": 311520
+          },
+          "position+color+normal": {
+            "calls": 6,
+            "triangles": 38148
+          },
+          "Parque Juan Pablo II": {
+            "calls": 6,
+            "triangles": 165150
+          },
+          "Pintor Felo Monzón · Centros comerciales": {
+            "calls": 30,
+            "triangles": 550812
+          },
+          "Galería · accesos y vitrinas": {
+            "calls": 12,
+            "triangles": 312
+          },
+          "Luces de los coches lejanos": {
+            "calls": 6,
+            "triangles": 0
+          },
+          "Estanques de Juan Pablo II": {
+            "calls": 6,
+            "triangles": 0
+          },
+          "position": {
+            "calls": 6,
+            "triangles": 0
+          },
+          "Pistas · Siete Palmas": {
+            "calls": 12,
+            "triangles": 576
+          }
+        }
+      },
+      "after": {
+        "passes": {
+          "cube": {
+            "calls": 760,
+            "triangles": 2661916
+          },
+          "roadReflection": {
+            "calls": 930,
+            "triangles": 2972880
+          },
+          "mirror": {
+            "calls": 3264,
+            "triangles": 9158238
+          },
+          "headlight": {
+            "calls": 576,
+            "triangles": 3198000
+          },
+          "main": {
+            "calls": 1644,
+            "triangles": 6548640
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        },
+        "roadReflection": {
+          "other": {
+            "calls": 102,
+            "triangles": 936102
+          },
+          "crowns": {
+            "calls": 144,
+            "triangles": 347184
+          },
+          "walls": {
+            "calls": 162,
+            "triangles": 849624
+          },
+          "facade": {
+            "calls": 24,
+            "triangles": 164994
+          },
+          "props": {
+            "calls": 6,
+            "triangles": 12
+          },
+          "actors": {
+            "calls": 168,
+            "triangles": 288660
+          },
+          "parked": {
+            "calls": 324,
+            "triangles": 386304
+          }
+        },
+        "shared": {
+          "Peatones lejanos": {
+            "calls": 6,
+            "triangles": 3984
+          },
+          "position+normal+uv": {
+            "calls": 12,
+            "triangles": 177120
+          },
+          "position+color+normal": {
+            "calls": 6,
+            "triangles": 38148
+          },
+          "Parque Juan Pablo II": {
+            "calls": 6,
+            "triangles": 165150
+          },
+          "Pintor Felo Monzón · Centros comerciales": {
+            "calls": 30,
+            "triangles": 550812
+          },
+          "Galería · accesos y vitrinas": {
+            "calls": 12,
+            "triangles": 312
+          },
+          "Luces de los coches lejanos": {
+            "calls": 6,
+            "triangles": 0
+          },
+          "Estanques de Juan Pablo II": {
+            "calls": 6,
+            "triangles": 0
+          },
+          "position": {
+            "calls": 6,
+            "triangles": 0
+          },
+          "Pistas · Siete Palmas": {
+            "calls": 12,
+            "triangles": 576
+          }
+        }
+      },
+      "trianglesSaved": {
+        "cube": 233600,
+        "roadReflection": 134400,
+        "mirror": 460800,
+        "headlight": 0,
+        "main": 134400,
+        "other": 0
+      },
+      "span": {
+        "front": {
+          "w": 1920,
+          "h": 1080,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "reflection": {
+          "w": 768,
+          "h": 432,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "gpu": {
+          "current": {
+            "count": 96,
+            "median": 2.1948,
+            "p95": 5.2414
+          },
+          "control": {
+            "count": 96,
+            "median": 2.1656,
+            "p95": 5.5923
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.0452,
+            "p95": 1.063
+          }
+        },
+        "originalBytes": 11566044,
+        "packedBytes": 9605772
+      }
+    },
+    "felo": {
+      "name": "Centro Comercial Siete Palmas",
+      "edge": 19416,
+      "frames": 6,
+      "before": {
+        "passes": {
+          "cube": {
+            "calls": 757,
+            "triangles": 2302238
+          },
+          "roadReflection": {
+            "calls": 2226,
+            "triangles": 3450138
+          },
+          "mirror": {
+            "calls": 1863,
+            "triangles": 9277965
+          },
+          "headlight": {
+            "calls": 594,
+            "triangles": 3454200
+          },
+          "main": {
+            "calls": 2898,
+            "triangles": 6510504
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        },
+        "roadReflection": {
+          "other": {
+            "calls": 84,
+            "triangles": 867204
+          },
+          "crowns": {
+            "calls": 96,
+            "triangles": 256464
+          },
+          "walls": {
+            "calls": 156,
+            "triangles": 914454
+          },
+          "facade": {
+            "calls": 12,
+            "triangles": 2406
+          },
+          "props": {
+            "calls": 804,
+            "triangles": 272196
+          },
+          "actors": {
+            "calls": 336,
+            "triangles": 567636
+          },
+          "parked": {
+            "calls": 738,
+            "triangles": 569778
+          }
+        },
+        "shared": {
+          "Peatones lejanos": {
+            "calls": 6,
+            "triangles": 3984
+          },
+          "position+normal+uv": {
+            "calls": 12,
+            "triangles": 311520
+          },
+          "Pintor Felo Monzón · Centros comerciales": {
+            "calls": 30,
+            "triangles": 550812
+          },
+          "Galería · accesos y vitrinas": {
+            "calls": 12,
+            "triangles": 312
+          },
+          "position": {
+            "calls": 6,
+            "triangles": 0
+          },
+          "Pistas · Siete Palmas": {
+            "calls": 12,
+            "triangles": 576
+          },
+          "Luces de los coches lejanos": {
+            "calls": 6,
+            "triangles": 0
+          }
+        }
+      },
+      "after": {
+        "passes": {
+          "cube": {
+            "calls": 757,
+            "triangles": 1981434
+          },
+          "roadReflection": {
+            "calls": 2226,
+            "triangles": 3296538
+          },
+          "mirror": {
+            "calls": 1863,
+            "triangles": 8817165
+          },
+          "headlight": {
+            "calls": 594,
+            "triangles": 2924064
+          },
+          "main": {
+            "calls": 2898,
+            "triangles": 6356904
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        },
+        "roadReflection": {
+          "other": {
+            "calls": 84,
+            "triangles": 713604
+          },
+          "crowns": {
+            "calls": 96,
+            "triangles": 256464
+          },
+          "walls": {
+            "calls": 156,
+            "triangles": 914454
+          },
+          "facade": {
+            "calls": 12,
+            "triangles": 2406
+          },
+          "props": {
+            "calls": 804,
+            "triangles": 272196
+          },
+          "actors": {
+            "calls": 336,
+            "triangles": 567636
+          },
+          "parked": {
+            "calls": 738,
+            "triangles": 569778
+          }
+        },
+        "shared": {
+          "Peatones lejanos": {
+            "calls": 6,
+            "triangles": 3984
+          },
+          "position+normal+uv": {
+            "calls": 12,
+            "triangles": 157920
+          },
+          "Pintor Felo Monzón · Centros comerciales": {
+            "calls": 30,
+            "triangles": 550812
+          },
+          "Galería · accesos y vitrinas": {
+            "calls": 12,
+            "triangles": 312
+          },
+          "position": {
+            "calls": 6,
+            "triangles": 0
+          },
+          "Pistas · Siete Palmas": {
+            "calls": 12,
+            "triangles": 576
+          },
+          "Luces de los coches lejanos": {
+            "calls": 6,
+            "triangles": 0
+          }
+        }
+      },
+      "trianglesSaved": {
+        "cube": 320804,
+        "roadReflection": 153600,
+        "mirror": 460800,
+        "headlight": 530136,
+        "main": 153600,
+        "other": 0
+      },
+      "span": {
+        "front": {
+          "w": 1920,
+          "h": 1080,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "reflection": {
+          "w": 768,
+          "h": 432,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "gpu": {
+          "current": {
+            "count": 96,
+            "median": 2.8006,
+            "p95": 6.0669
+          },
+          "control": {
+            "count": 96,
+            "median": 2.8249,
+            "p95": 6.8987
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.0503,
+            "p95": 1.2255
+          }
+        },
+        "originalBytes": 11566044,
+        "packedBytes": 9605772
+      }
+    },
+    "gc": {
+      "name": "GC-23 · Paso inferior de Escaleritas hacia el sur",
+      "edge": 56649,
+      "frames": 6,
+      "before": {
+        "passes": {
+          "cube": {
+            "calls": 562,
+            "triangles": 1614888
+          },
+          "roadReflection": {
+            "calls": 786,
+            "triangles": 2024748
+          },
+          "mirror": {
+            "calls": 1041,
+            "triangles": 5197437
+          },
+          "headlight": {
+            "calls": 384,
+            "triangles": 1461120
+          },
+          "main": {
+            "calls": 1440,
+            "triangles": 4853010
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        },
+        "roadReflection": {
+          "other": {
+            "calls": 36,
+            "triangles": 315504
+          },
+          "crowns": {
+            "calls": 132,
+            "triangles": 263520
+          },
+          "walls": {
+            "calls": 84,
+            "triangles": 280146
+          },
+          "facade": {
+            "calls": 60,
+            "triangles": 442998
+          },
+          "props": {
+            "calls": 54,
+            "triangles": 108
+          },
+          "actors": {
+            "calls": 420,
+            "triangles": 722472
+          }
+        },
+        "shared": {
+          "Peatones lejanos": {
+            "calls": 6,
+            "triangles": 3984
+          },
+          "position+normal+uv": {
+            "calls": 12,
+            "triangles": 311520
+          },
+          "Luces de los coches lejanos": {
+            "calls": 6,
+            "triangles": 0
+          },
+          "Estanques de Juan Pablo II": {
+            "calls": 6,
+            "triangles": 0
+          },
+          "position": {
+            "calls": 6,
+            "triangles": 0
+          }
+        }
+      },
+      "after": {
+        "passes": {
+          "cube": {
+            "calls": 562,
+            "triangles": 1390888
+          },
+          "roadReflection": {
+            "calls": 786,
+            "triangles": 1890348
+          },
+          "mirror": {
+            "calls": 1041,
+            "triangles": 4736637
+          },
+          "headlight": {
+            "calls": 384,
+            "triangles": 1461120
+          },
+          "main": {
+            "calls": 1440,
+            "triangles": 4718610
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        },
+        "roadReflection": {
+          "other": {
+            "calls": 36,
+            "triangles": 181104
+          },
+          "crowns": {
+            "calls": 132,
+            "triangles": 263520
+          },
+          "walls": {
+            "calls": 84,
+            "triangles": 280146
+          },
+          "facade": {
+            "calls": 60,
+            "triangles": 442998
+          },
+          "props": {
+            "calls": 54,
+            "triangles": 108
+          },
+          "actors": {
+            "calls": 420,
+            "triangles": 722472
+          }
+        },
+        "shared": {
+          "Peatones lejanos": {
+            "calls": 6,
+            "triangles": 3984
+          },
+          "position+normal+uv": {
+            "calls": 12,
+            "triangles": 177120
+          },
+          "Luces de los coches lejanos": {
+            "calls": 6,
+            "triangles": 0
+          },
+          "Estanques de Juan Pablo II": {
+            "calls": 6,
+            "triangles": 0
+          },
+          "position": {
+            "calls": 6,
+            "triangles": 0
+          }
+        }
+      },
+      "trianglesSaved": {
+        "cube": 224000,
+        "roadReflection": 134400,
+        "mirror": 460800,
+        "headlight": 0,
+        "main": 134400,
+        "other": 0
+      },
+      "span": {
+        "front": {
+          "w": 1920,
+          "h": 1080,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "reflection": {
+          "w": 768,
+          "h": 432,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "gpu": {
+          "current": {
+            "count": 96,
+            "median": 1.5133,
+            "p95": 3.3451
+          },
+          "control": {
+            "count": 96,
+            "median": 1.4787,
+            "p95": 3.1369
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": 0.0041,
+            "p95": 0.9724
+          }
+        }
+      }
+    },
+    "solar": {
+      "name": "Hoya del Enamorado · Recta del solar hacia el norte",
+      "edge": 26556,
+      "frames": 6,
+      "before": {
+        "passes": {
+          "cube": {
+            "calls": 641,
+            "triangles": 1814571
+          },
+          "roadReflection": {
+            "calls": 1092,
+            "triangles": 3534258
+          },
+          "mirror": {
+            "calls": 720,
+            "triangles": 3864912
+          },
+          "headlight": {
+            "calls": 516,
+            "triangles": 2575404
+          },
+          "main": {
+            "calls": 1812,
+            "triangles": 7282134
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        },
+        "roadReflection": {
+          "other": {
+            "calls": 120,
+            "triangles": 1614948
+          },
+          "crowns": {
+            "calls": 132,
+            "triangles": 349152
+          },
+          "facade": {
+            "calls": 36,
+            "triangles": 143226
+          },
+          "walls": {
+            "calls": 246,
+            "triangles": 1005102
+          },
+          "props": {
+            "calls": 36,
+            "triangles": 3708
+          },
+          "actors": {
+            "calls": 84,
+            "triangles": 140052
+          },
+          "parked": {
+            "calls": 438,
+            "triangles": 278070
+          }
+        },
+        "shared": {
+          "Peatones lejanos": {
+            "calls": 6,
+            "triangles": 3984
+          },
+          "position+normal+uv": {
+            "calls": 12,
+            "triangles": 311520
+          },
+          "position+color+normal": {
+            "calls": 6,
+            "triangles": 38148
+          },
+          "Ciudad Deportiva de Siete Palmas": {
+            "calls": 72,
+            "triangles": 710340
+          },
+          "Galería · accesos y vitrinas": {
+            "calls": 6,
+            "triangles": 192
+          },
+          "Pintor Felo Monzón · Centros comerciales": {
+            "calls": 6,
+            "triangles": 550764
+          },
+          "Luces de los coches lejanos": {
+            "calls": 6,
+            "triangles": 0
+          },
+          "position": {
+            "calls": 6,
+            "triangles": 0
+          }
+        }
+      },
+      "after": {
+        "passes": {
+          "cube": {
+            "calls": 641,
+            "triangles": 1546137
+          },
+          "roadReflection": {
+            "calls": 1092,
+            "triangles": 3084102
+          },
+          "mirror": {
+            "calls": 720,
+            "triangles": 3423312
+          },
+          "headlight": {
+            "calls": 516,
+            "triangles": 2575404
+          },
+          "main": {
+            "calls": 1812,
+            "triangles": 6804330
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        },
+        "roadReflection": {
+          "other": {
+            "calls": 120,
+            "triangles": 1164792
+          },
+          "crowns": {
+            "calls": 132,
+            "triangles": 349152
+          },
+          "facade": {
+            "calls": 36,
+            "triangles": 143226
+          },
+          "walls": {
+            "calls": 246,
+            "triangles": 1005102
+          },
+          "props": {
+            "calls": 36,
+            "triangles": 3708
+          },
+          "actors": {
+            "calls": 84,
+            "triangles": 140052
+          },
+          "parked": {
+            "calls": 438,
+            "triangles": 278070
+          }
+        },
+        "shared": {
+          "Peatones lejanos": {
+            "calls": 6,
+            "triangles": 3984
+          },
+          "position+normal+uv": {
+            "calls": 12,
+            "triangles": 177120
+          },
+          "position+color+normal": {
+            "calls": 6,
+            "triangles": 38148
+          },
+          "Ciudad Deportiva de Siete Palmas": {
+            "calls": 72,
+            "triangles": 710340
+          },
+          "Galería · accesos y vitrinas": {
+            "calls": 6,
+            "triangles": 192
+          },
+          "Pintor Felo Monzón · Centros comerciales": {
+            "calls": 6,
+            "triangles": 235008
+          },
+          "Luces de los coches lejanos": {
+            "calls": 6,
+            "triangles": 0
+          },
+          "position": {
+            "calls": 6,
+            "triangles": 0
+          }
+        }
+      },
+      "trianglesSaved": {
+        "cube": 268434,
+        "roadReflection": 450156,
+        "mirror": 441600,
+        "headlight": 0,
+        "main": 477804,
+        "other": 0
+      },
+      "span": {
+        "front": {
+          "w": 1920,
+          "h": 1080,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "reflection": {
+          "w": 768,
+          "h": 432,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "gpu": {
+          "current": {
+            "count": 96,
+            "median": 2.5818,
+            "p95": 5.9244
+          },
+          "control": {
+            "count": 96,
+            "median": 2.8684,
+            "p95": 6.6875
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.3235,
+            "p95": 0.8885
+          }
+        },
+        "originalBytes": 11566044,
+        "packedBytes": 9605772
+      }
+    }
+  },
+  "frontage": [
+    {
+      "x": 45296.44,
+      "z": 11861.84,
+      "gaps": [
+        0.0526,
+        0.0391,
+        0.0202
+      ],
+      "min": 0.1385,
+      "max": 0.1412
+    },
+    {
+      "x": 45290.25,
+      "z": 11877.68,
+      "gaps": [
+        0.105,
+        0.0619,
+        0.0217
+      ],
+      "min": 0.1398,
+      "max": 0.1403
+    },
+    {
+      "x": 45287.16,
+      "z": 11885.59,
+      "gaps": [
+        0.0803,
+        0.0511,
+        0.0212
+      ],
+      "min": 0.1391,
+      "max": 0.1402
+    },
+    {
+      "x": 45284.07,
+      "z": 11893.51,
+      "gaps": [
+        0.0836,
+        0.0531,
+        0.0216
+      ],
+      "min": 0.1394,
+      "max": 0.1402
+    },
+    {
+      "x": 45265.47,
+      "z": 11916.02,
+      "gaps": [
+        0.0752,
+        0.0495,
+        0.022
+      ],
+      "min": 0.1354,
+      "max": 0.1401
+    },
+    {
+      "x": 45256.34,
+      "z": 11940.39,
+      "gaps": [
+        0.0222,
+        0.0215,
+        0.0207
+      ],
+      "min": 0.1367,
+      "max": 0.14
+    },
+    {
+      "x": 45252,
+      "z": 11962.47,
+      "gaps": [
+        0.0227,
+        0.0387,
+        0.0475
+      ],
+      "min": 0.1386,
+      "max": 0.1405
+    },
+    {
+      "x": 45247.83,
+      "z": 11970.96,
+      "gaps": [
+        0.0341,
+        0.029,
+        0.0235
+      ],
+      "min": 0.1369,
+      "max": 0.1401
+    },
+    {
+      "x": 45189.69,
+      "z": 12113.73,
+      "gaps": [
+        0.0224,
+        0.0948,
+        0.1644
+      ],
+      "min": 0.1403,
+      "max": 0.1406
+    },
+    {
+      "x": 45183.14,
+      "z": 12129.42,
+      "gaps": [
+        0.0223,
+        0.0746,
+        0.1269
+      ],
+      "min": 0.1399,
+      "max": 0.14
+    },
+    {
+      "x": 45176.59,
+      "z": 12145.11,
+      "gaps": [
+        0.0222,
+        0.0745,
+        0.1283
+      ],
+      "min": 0.1374,
+      "max": 0.14
+    },
+    {
+      "x": 45173.32,
+      "z": 12152.95,
+      "gaps": [
+        0.0217,
+        0.065,
+        0.1081
+      ],
+      "min": 0.14,
+      "max": 0.1403
+    },
+    {
+      "x": 45166.77,
+      "z": 12168.64,
+      "gaps": [
+        0.0221,
+        0.0717,
+        0.1224
+      ],
+      "min": 0.1398,
+      "max": 0.1404
+    }
+  ]
+}

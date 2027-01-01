@@ -1,0 +1,4505 @@
+{
+  "before": {
+    "commit": "385c781",
+    "hoya": {
+      "new": {
+        "continuous": {
+          "worst": {
+            "startMs": 37007.4,
+            "endMs": 38015.2,
+            "frames": 114
+          },
+          "peaks": [
+            {
+              "startMs": 37967.1,
+              "ms": 39.9
+            },
+            {
+              "startMs": 37924.3,
+              "ms": 25.4
+            },
+            {
+              "startMs": 37949.7,
+              "ms": 17.4
+            },
+            {
+              "startMs": 59636.5,
+              "ms": 10.4
+            },
+            {
+              "startMs": 63136.5,
+              "ms": 10.4
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 8687,
+          "seconds": 72.429,
+          "rate": 119.94,
+          "minRate": 113.12,
+          "p95": 10,
+          "p99": 10.3,
+          "longest": 39.9,
+          "overBudget": 3,
+          "over33": 1,
+          "over50": 0
+        },
+        "work": {
+          "metrics": {
+            "span": {
+              "count": 8689,
+              "median": 8.3,
+              "p95": 10,
+              "p99": 10.3,
+              "peak": 38.5
+            },
+            "callback": {
+              "count": 8689,
+              "median": 4.7,
+              "p95": 6.3,
+              "p99": 7,
+              "peak": 10.4
+            },
+            "between": {
+              "count": 8689,
+              "median": 3.7,
+              "p95": 5.5,
+              "p99": 6.5,
+              "peak": 31.8
+            },
+            "population": {
+              "count": 72,
+              "median": 0.3,
+              "p95": 0.5,
+              "p99": 0.6,
+              "peak": 0.6
+            },
+            "decisions": {
+              "count": 2173,
+              "median": 0.5,
+              "p95": 0.6,
+              "p99": 0.7,
+              "peak": 2.3
+            },
+            "otherPhysics": {
+              "count": 8689,
+              "median": 0.1,
+              "p95": 0.3,
+              "p99": 0.3,
+              "peak": 0.7
+            },
+            "distant": {
+              "count": 8689,
+              "median": 0.3,
+              "p95": 0.4,
+              "p99": 0.5,
+              "peak": 0.8
+            },
+            "prepare": {
+              "count": 8689,
+              "median": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "peak": 0.2
+            },
+            "draw": {
+              "count": 8689,
+              "median": 4.1,
+              "p95": 5.5,
+              "p99": 6.2,
+              "peak": 8.6
+            },
+            "after": {
+              "count": 8689,
+              "median": 0,
+              "p95": 0.2,
+              "p99": 0.2,
+              "peak": 0.4
+            }
+          },
+          "over": 3,
+          "peaks": [
+            {
+              "start": 7.8,
+              "step": 131,
+              "steps": 1,
+              "span": 10,
+              "callback": 9.7,
+              "between": 0.3,
+              "population": 0,
+              "decisions": 0.5,
+              "otherPhysics": 0.3,
+              "distant": 0.2,
+              "prepare": 0.1,
+              "draw": 8.6,
+              "after": 0
+            },
+            {
+              "start": 242.4,
+              "step": 159,
+              "steps": 1,
+              "span": 8.6,
+              "callback": 6.8,
+              "between": 1.8,
+              "population": 0,
+              "decisions": 0.3,
+              "otherPhysics": 0.7,
+              "distant": 0.4,
+              "prepare": 0,
+              "draw": 5.4,
+              "after": 0
+            },
+            {
+              "start": 2617.5,
+              "step": 444,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 4.2,
+              "between": 4.1,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 3.5,
+              "after": 0.4
+            },
+            {
+              "start": 13917.5,
+              "step": 1800,
+              "steps": 1,
+              "span": 8.2,
+              "callback": 5.5,
+              "between": 2.7,
+              "population": 0.5,
+              "decisions": 0,
+              "otherPhysics": 0,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 4.8,
+              "after": 0
+            },
+            {
+              "start": 25917.8,
+              "step": 3240,
+              "steps": 1,
+              "span": 7.9,
+              "callback": 7.6,
+              "between": 0.3,
+              "population": 0.6,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 6.6,
+              "after": 0
+            },
+            {
+              "start": 34267.4,
+              "step": 4242,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 5.4,
+              "between": 3,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.3,
+              "distant": 0.8,
+              "prepare": 0,
+              "draw": 4.3,
+              "after": 0
+            },
+            {
+              "start": 34909,
+              "step": 4319,
+              "steps": 1,
+              "span": 9.4,
+              "callback": 9.3,
+              "between": 0.1,
+              "population": 0,
+              "decisions": 0.5,
+              "otherPhysics": 0.2,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 8.4,
+              "after": 0
+            },
+            {
+              "start": 35917.5,
+              "step": 4440,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 6.2,
+              "between": 2.2,
+              "population": 0.6,
+              "decisions": 0,
+              "otherPhysics": 0,
+              "distant": 0.4,
+              "prepare": 0,
+              "draw": 5.2,
+              "after": 0
+            },
+            {
+              "start": 35975.8,
+              "step": 4447,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 4.9,
+              "between": 3.4,
+              "population": 0,
+              "decisions": 0.3,
+              "otherPhysics": 0.5,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 3.8,
+              "after": 0
+            },
+            {
+              "start": 37924.4,
+              "step": 4681,
+              "steps": 1,
+              "span": 26.5,
+              "callback": 3.9,
+              "between": 22.6,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 3.6,
+              "after": 0
+            },
+            {
+              "start": 37950.9,
+              "step": 4682,
+              "steps": 3,
+              "span": 17.7,
+              "callback": 7.1,
+              "between": 10.6,
+              "population": 0,
+              "decisions": 0.4,
+              "otherPhysics": 0.3,
+              "distant": 0.4,
+              "prepare": 0,
+              "draw": 6,
+              "after": 0
+            },
+            {
+              "start": 37968.6,
+              "step": 4685,
+              "steps": 2,
+              "span": 38.5,
+              "callback": 6.7,
+              "between": 31.8,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 6.2,
+              "after": 0
+            },
+            {
+              "start": 38007.1,
+              "step": 4687,
+              "steps": 5,
+              "span": 11.1,
+              "callback": 10.4,
+              "between": 0.7,
+              "population": 0,
+              "decisions": 0.8,
+              "otherPhysics": 0.4,
+              "distant": 0.4,
+              "prepare": 0,
+              "draw": 8.6,
+              "after": 0.2
+            },
+            {
+              "start": 40875.8,
+              "step": 5035,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 6.3,
+              "between": 2,
+              "population": 0,
+              "decisions": 0.4,
+              "otherPhysics": 0.1,
+              "distant": 0.4,
+              "prepare": 0,
+              "draw": 5,
+              "after": 0.4
+            },
+            {
+              "start": 45050.8,
+              "step": 5536,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 4.7,
+              "between": 3.7,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0.2,
+              "draw": 3.9,
+              "after": 0.3
+            },
+            {
+              "start": 60113.3,
+              "step": 7344,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 6,
+              "between": 2.3,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.6,
+              "prepare": 0,
+              "draw": 5.2,
+              "after": 0
+            },
+            {
+              "start": 60604.9,
+              "step": 7403,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 7,
+              "between": 1.3,
+              "population": 0,
+              "decisions": 2.3,
+              "otherPhysics": 0.1,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 4.3,
+              "after": 0
+            },
+            {
+              "start": 63838.2,
+              "step": 7791,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 4.5,
+              "between": 3.8,
+              "population": 0,
+              "decisions": 0.5,
+              "otherPhysics": 0.5,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 3.3,
+              "after": 0
+            },
+            {
+              "start": 67461.6,
+              "step": 8226,
+              "steps": 1,
+              "span": 10.3,
+              "callback": 4.3,
+              "between": 6,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.1,
+              "prepare": 0.2,
+              "draw": 3.7,
+              "after": 0.2
+            },
+            {
+              "start": 68038.4,
+              "step": 8295,
+              "steps": 1,
+              "span": 7.9,
+              "callback": 7.8,
+              "between": 0.1,
+              "population": 0,
+              "decisions": 0.7,
+              "otherPhysics": 0.1,
+              "distant": 0.6,
+              "prepare": 0,
+              "draw": 6.4,
+              "after": 0
+            },
+            {
+              "start": 70971.6,
+              "step": 8647,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 5.4,
+              "between": 3,
+              "population": 0,
+              "decisions": 0.6,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 4.2,
+              "after": 0.3
+            },
+            {
+              "start": 71338.2,
+              "step": 8691,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 6.2,
+              "between": 2.2,
+              "population": 0,
+              "decisions": 0.8,
+              "otherPhysics": 0.2,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 5,
+              "after": 0
+            },
+            {
+              "start": 71938.3,
+              "step": 8763,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 5.4,
+              "between": 2.9,
+              "population": 0,
+              "decisions": 0.8,
+              "otherPhysics": 0,
+              "distant": 0.2,
+              "prepare": 0.1,
+              "draw": 4.3,
+              "after": 0
+            },
+            {
+              "start": 72379.9,
+              "step": 8816,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 3.6,
+              "between": 4.8,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.3,
+              "prepare": 0.2,
+              "draw": 3,
+              "after": 0
+            }
+          ]
+        },
+        "presentation": {
+          "worst": {
+            "startMs": 37041.64,
+            "endMs": 38043.13,
+            "frames": 107
+          },
+          "peaks": [
+            {
+              "startMs": 37899.97,
+              "ms": 50
+            },
+            {
+              "startMs": 37966.64,
+              "ms": 41.66
+            },
+            {
+              "startMs": 16849.99,
+              "ms": 25
+            },
+            {
+              "startMs": 24533.31,
+              "ms": 16.67
+            },
+            {
+              "startMs": 24049.98,
+              "ms": 16.67
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 8609,
+          "seconds": 72.412,
+          "rate": 118.89,
+          "minRate": 106.84,
+          "p95": 8.34,
+          "p99": 16.67,
+          "longest": 50,
+          "overBudget": 3,
+          "over33": 2,
+          "over50": 0
+        },
+        "afterStart": 0,
+        "distance": 70
+      }
+    },
+    "felo": {
+      "new": {
+        "continuous": {
+          "worst": {
+            "startMs": 42891,
+            "endMs": 43893.1,
+            "frames": 120
+          },
+          "peaks": [
+            {
+              "startMs": 60841,
+              "ms": 10.4
+            },
+            {
+              "startMs": 3399.4,
+              "ms": 10.4
+            },
+            {
+              "startMs": 13741.1,
+              "ms": 10.4
+            },
+            {
+              "startMs": 17107.7,
+              "ms": 10.4
+            },
+            {
+              "startMs": 19549.4,
+              "ms": 10.4
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 7645,
+          "seconds": 63.709,
+          "rate": 120,
+          "minRate": 119.75,
+          "p95": 9.7,
+          "p99": 10.3,
+          "longest": 10.4,
+          "overBudget": 0,
+          "over33": 0,
+          "over50": 0
+        },
+        "work": {
+          "metrics": {
+            "span": {
+              "count": 7648,
+              "median": 8.3,
+              "p95": 9.7,
+              "p99": 10.3,
+              "peak": 11.5
+            },
+            "callback": {
+              "count": 7648,
+              "median": 4.7,
+              "p95": 6.3,
+              "p99": 7,
+              "peak": 11.4
+            },
+            "between": {
+              "count": 7648,
+              "median": 3.6,
+              "p95": 5.3,
+              "p99": 6.7,
+              "peak": 8
+            },
+            "population": {
+              "count": 64,
+              "median": 0.2,
+              "p95": 0.4,
+              "p99": 0.4,
+              "peak": 0.4
+            },
+            "decisions": {
+              "count": 1912,
+              "median": 0.5,
+              "p95": 0.7,
+              "p99": 0.8,
+              "peak": 1.1
+            },
+            "otherPhysics": {
+              "count": 7648,
+              "median": 0.1,
+              "p95": 0.2,
+              "p99": 0.3,
+              "peak": 0.5
+            },
+            "distant": {
+              "count": 7648,
+              "median": 0.2,
+              "p95": 0.3,
+              "p99": 0.4,
+              "peak": 0.5
+            },
+            "prepare": {
+              "count": 7648,
+              "median": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "peak": 0.2
+            },
+            "draw": {
+              "count": 7648,
+              "median": 4.3,
+              "p95": 5.7,
+              "p99": 6.2,
+              "peak": 10.5
+            },
+            "after": {
+              "count": 7648,
+              "median": 0,
+              "p95": 0.2,
+              "p99": 0.2,
+              "peak": 0.3
+            }
+          },
+          "over": 0,
+          "peaks": [
+            {
+              "start": 1984.6,
+              "step": 355,
+              "steps": 1,
+              "span": 9,
+              "callback": 8.9,
+              "between": 0.1,
+              "population": 0,
+              "decisions": 0.6,
+              "otherPhysics": 0.2,
+              "distant": 0.4,
+              "prepare": 0,
+              "draw": 7.7,
+              "after": 0
+            },
+            {
+              "start": 6799.8,
+              "step": 933,
+              "steps": 1,
+              "span": 10.1,
+              "callback": 2.6,
+              "between": 7.5,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 2.4,
+              "after": 0
+            },
+            {
+              "start": 7751.2,
+              "step": 1047,
+              "steps": 1,
+              "span": 11.5,
+              "callback": 11.4,
+              "between": 0.1,
+              "population": 0,
+              "decisions": 0.5,
+              "otherPhysics": 0.2,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 10.5,
+              "after": 0
+            },
+            {
+              "start": 7951.3,
+              "step": 1071,
+              "steps": 1,
+              "span": 8.2,
+              "callback": 7,
+              "between": 1.2,
+              "population": 0,
+              "decisions": 1,
+              "otherPhysics": 0.2,
+              "distant": 0.1,
+              "prepare": 0,
+              "draw": 5.7,
+              "after": 0
+            },
+            {
+              "start": 8326.3,
+              "step": 1116,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 5.5,
+              "between": 2.8,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.5,
+              "prepare": 0.1,
+              "draw": 4.7,
+              "after": 0.1
+            },
+            {
+              "start": 8342.8,
+              "step": 1118,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 5.7,
+              "between": 2.7,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.5,
+              "prepare": 0,
+              "draw": 5,
+              "after": 0
+            },
+            {
+              "start": 8699.6,
+              "step": 1161,
+              "steps": 1,
+              "span": 9.4,
+              "callback": 6.2,
+              "between": 3.2,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.5,
+              "distant": 0.4,
+              "prepare": 0,
+              "draw": 5.3,
+              "after": 0
+            },
+            {
+              "start": 12026.2,
+              "step": 1560,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 6.5,
+              "between": 1.9,
+              "population": 0.4,
+              "decisions": 0,
+              "otherPhysics": 0,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 5.9,
+              "after": 0
+            },
+            {
+              "start": 13951.2,
+              "step": 1791,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 6.5,
+              "between": 1.9,
+              "population": 0,
+              "decisions": 1,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 5.2,
+              "after": 0
+            },
+            {
+              "start": 28026.3,
+              "step": 3480,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 5.5,
+              "between": 2.8,
+              "population": 0.4,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.1,
+              "prepare": 0,
+              "draw": 4.9,
+              "after": 0
+            },
+            {
+              "start": 32133,
+              "step": 3973,
+              "steps": 1,
+              "span": 10.2,
+              "callback": 2.2,
+              "between": 8,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0,
+              "distant": 0.1,
+              "prepare": 0,
+              "draw": 2.1,
+              "after": 0
+            },
+            {
+              "start": 37051.2,
+              "step": 4563,
+              "steps": 1,
+              "span": 9,
+              "callback": 8.9,
+              "between": 0.1,
+              "population": 0,
+              "decisions": 0.4,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 8.2,
+              "after": 0
+            },
+            {
+              "start": 37751.2,
+              "step": 4647,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 6.4,
+              "between": 1.9,
+              "population": 0,
+              "decisions": 1.1,
+              "otherPhysics": 0.1,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 4.9,
+              "after": 0
+            },
+            {
+              "start": 39191.2,
+              "step": 4820,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 3.8,
+              "between": 4.5,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.1,
+              "prepare": 0.2,
+              "draw": 3.4,
+              "after": 0
+            },
+            {
+              "start": 44434.5,
+              "step": 5449,
+              "steps": 1,
+              "span": 7.8,
+              "callback": 6.1,
+              "between": 1.7,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 5.5,
+              "after": 0.3
+            },
+            {
+              "start": 45701.2,
+              "step": 5601,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 5.3,
+              "between": 3,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 4.5,
+              "after": 0.3
+            },
+            {
+              "start": 46209.5,
+              "step": 5662,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 4.4,
+              "between": 3.9,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0,
+              "distant": 0.1,
+              "prepare": 0.2,
+              "draw": 4.1,
+              "after": 0
+            },
+            {
+              "start": 48876.2,
+              "step": 5982,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 5.3,
+              "between": 3,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 4.7,
+              "after": 0.3
+            },
+            {
+              "start": 52617.8,
+              "step": 6431,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 6.1,
+              "between": 2.3,
+              "population": 0,
+              "decisions": 0.4,
+              "otherPhysics": 0.4,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 4.9,
+              "after": 0.2
+            },
+            {
+              "start": 52799.5,
+              "step": 6453,
+              "steps": 1,
+              "span": 10.4,
+              "callback": 2.6,
+              "between": 7.8,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 2.4,
+              "after": 0
+            },
+            {
+              "start": 56724.5,
+              "step": 6924,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 4.2,
+              "between": 4.2,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.3,
+              "distant": 0.5,
+              "prepare": 0,
+              "draw": 3.4,
+              "after": 0
+            },
+            {
+              "start": 57026.1,
+              "step": 6960,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 5.2,
+              "between": 3.2,
+              "population": 0.4,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.1,
+              "prepare": 0,
+              "draw": 4.6,
+              "after": 0
+            },
+            {
+              "start": 57501.2,
+              "step": 7017,
+              "steps": 1,
+              "span": 7.5,
+              "callback": 4.7,
+              "between": 2.8,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0,
+              "distant": 0.2,
+              "prepare": 0.2,
+              "draw": 4.3,
+              "after": 0
+            },
+            {
+              "start": 59091.2,
+              "step": 7208,
+              "steps": 1,
+              "span": 10.4,
+              "callback": 5.6,
+              "between": 4.8,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 5.2,
+              "after": 0
+            },
+            {
+              "start": 59266.2,
+              "step": 7229,
+              "steps": 1,
+              "span": 10.4,
+              "callback": 4,
+              "between": 6.4,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 3.4,
+              "after": 0.2
+            },
+            {
+              "start": 59851.2,
+              "step": 7299,
+              "steps": 1,
+              "span": 6.7,
+              "callback": 5.1,
+              "between": 1.6,
+              "population": 0,
+              "decisions": 0.4,
+              "otherPhysics": 0.4,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 4.1,
+              "after": 0
+            },
+            {
+              "start": 62009.5,
+              "step": 7558,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 8.1,
+              "between": 0.2,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0.1,
+              "draw": 7.7,
+              "after": 0
+            }
+          ]
+        },
+        "presentation": {
+          "worst": {
+            "startMs": 55783.27,
+            "endMs": 56783.28,
+            "frames": 120
+          },
+          "peaks": [
+            {
+              "startMs": 3116.66,
+              "ms": 8.34
+            },
+            {
+              "startMs": 14024.99,
+              "ms": 8.34
+            },
+            {
+              "startMs": 49533.28,
+              "ms": 8.34
+            },
+            {
+              "startMs": 58874.94,
+              "ms": 8.34
+            },
+            {
+              "startMs": 24558.31,
+              "ms": 8.34
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 7644,
+          "seconds": 63.7,
+          "rate": 120,
+          "minRate": 120,
+          "p95": 8.34,
+          "p99": 8.34,
+          "longest": 8.34,
+          "overBudget": 0,
+          "over33": 0,
+          "over50": 0
+        },
+        "afterStart": 0,
+        "distance": 87
+      }
+    },
+    "gc": {
+      "new": {
+        "continuous": {
+          "worst": {
+            "startMs": 11416.6,
+            "endMs": 12418.7,
+            "frames": 120
+          },
+          "peaks": [
+            {
+              "startMs": 3250,
+              "ms": 10.4
+            },
+            {
+              "startMs": 4050,
+              "ms": 10.4
+            },
+            {
+              "startMs": 4500,
+              "ms": 10.4
+            },
+            {
+              "startMs": 8708.3,
+              "ms": 10.4
+            },
+            {
+              "startMs": 10783.3,
+              "ms": 10.4
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 2489,
+          "seconds": 20.742,
+          "rate": 120,
+          "minRate": 119.75,
+          "p95": 9.7,
+          "p99": 10.3,
+          "longest": 10.4,
+          "overBudget": 0,
+          "over33": 0,
+          "over50": 0
+        },
+        "work": {
+          "metrics": {
+            "span": {
+              "count": 2491,
+              "median": 8.3,
+              "p95": 9.6,
+              "p99": 10.3,
+              "peak": 10.4
+            },
+            "callback": {
+              "count": 2491,
+              "median": 4.1,
+              "p95": 5.9,
+              "p99": 6.5,
+              "peak": 8.4
+            },
+            "between": {
+              "count": 2491,
+              "median": 4.2,
+              "p95": 6,
+              "p99": 6.9,
+              "peak": 7.8
+            },
+            "population": {
+              "count": 20,
+              "median": 0.3,
+              "p95": 0.5,
+              "p99": 0.6,
+              "peak": 0.6
+            },
+            "decisions": {
+              "count": 623,
+              "median": 0.7,
+              "p95": 0.9,
+              "p99": 1,
+              "peak": 1.4
+            },
+            "otherPhysics": {
+              "count": 2491,
+              "median": 0.1,
+              "p95": 0.2,
+              "p99": 0.3,
+              "peak": 0.4
+            },
+            "distant": {
+              "count": 2491,
+              "median": 0.2,
+              "p95": 0.4,
+              "p99": 0.4,
+              "peak": 0.8
+            },
+            "prepare": {
+              "count": 2491,
+              "median": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "peak": 0.2
+            },
+            "draw": {
+              "count": 2491,
+              "median": 3.6,
+              "p95": 5.1,
+              "p99": 5.8,
+              "peak": 7.9
+            },
+            "after": {
+              "count": 2491,
+              "median": 0,
+              "p95": 0.2,
+              "p99": 0.3,
+              "peak": 0.4
+            }
+          },
+          "over": 0,
+          "peaks": [
+            {
+              "start": 1767.2,
+              "step": 341,
+              "steps": 1,
+              "span": 10.4,
+              "callback": 2.6,
+              "between": 7.8,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0,
+              "prepare": 0,
+              "draw": 2.4,
+              "after": 0
+            },
+            {
+              "start": 1951.8,
+              "step": 363,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 5.1,
+              "between": 3.3,
+              "population": 0,
+              "decisions": 1.1,
+              "otherPhysics": 0.2,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 3.5,
+              "after": 0
+            },
+            {
+              "start": 2151.8,
+              "step": 387,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 5.6,
+              "between": 2.8,
+              "population": 0,
+              "decisions": 0.7,
+              "otherPhysics": 0.4,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 4.3,
+              "after": 0
+            },
+            {
+              "start": 2543.5,
+              "step": 434,
+              "steps": 1,
+              "span": 7.7,
+              "callback": 7,
+              "between": 0.7,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 6.7,
+              "after": 0
+            },
+            {
+              "start": 3193.9,
+              "step": 512,
+              "steps": 1,
+              "span": 7.9,
+              "callback": 4.8,
+              "between": 3.1,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.8,
+              "prepare": 0,
+              "draw": 3.9,
+              "after": 0
+            },
+            {
+              "start": 3551.8,
+              "step": 555,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 4.4,
+              "between": 4,
+              "population": 0,
+              "decisions": 0.6,
+              "otherPhysics": 0.4,
+              "distant": 0.4,
+              "prepare": 0,
+              "draw": 3,
+              "after": 0
+            },
+            {
+              "start": 3618.6,
+              "step": 563,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 4.6,
+              "between": 3.7,
+              "population": 0,
+              "decisions": 0.8,
+              "otherPhysics": 0.1,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 3,
+              "after": 0.4
+            },
+            {
+              "start": 4151.9,
+              "step": 627,
+              "steps": 1,
+              "span": 6.7,
+              "callback": 4.3,
+              "between": 2.4,
+              "population": 0,
+              "decisions": 0.8,
+              "otherPhysics": 0.1,
+              "distant": 0.1,
+              "prepare": 0.2,
+              "draw": 3.1,
+              "after": 0
+            },
+            {
+              "start": 5033.5,
+              "step": 733,
+              "steps": 1,
+              "span": 10.4,
+              "callback": 2.8,
+              "between": 7.6,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 2.5,
+              "after": 0
+            },
+            {
+              "start": 6283.7,
+              "step": 883,
+              "steps": 1,
+              "span": 8.2,
+              "callback": 5.8,
+              "between": 2.4,
+              "population": 0,
+              "decisions": 1.1,
+              "otherPhysics": 0.2,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 4.2,
+              "after": 0
+            },
+            {
+              "start": 6927.2,
+              "step": 960,
+              "steps": 1,
+              "span": 7.9,
+              "callback": 4.1,
+              "between": 3.8,
+              "population": 0.5,
+              "decisions": 0,
+              "otherPhysics": 0,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 3.4,
+              "after": 0
+            },
+            {
+              "start": 7393.5,
+              "step": 1016,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 4.7,
+              "between": 3.6,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.1,
+              "prepare": 0.2,
+              "draw": 4.3,
+              "after": 0
+            },
+            {
+              "start": 8025.3,
+              "step": 1092,
+              "steps": 1,
+              "span": 10.3,
+              "callback": 2.6,
+              "between": 7.7,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 2.4,
+              "after": 0
+            },
+            {
+              "start": 12985.2,
+              "step": 1687,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 7.3,
+              "between": 1,
+              "population": 0,
+              "decisions": 0.9,
+              "otherPhysics": 0.2,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 5.9,
+              "after": 0
+            },
+            {
+              "start": 14350.2,
+              "step": 1851,
+              "steps": 1,
+              "span": 10.4,
+              "callback": 5.7,
+              "between": 4.7,
+              "population": 0,
+              "decisions": 0.7,
+              "otherPhysics": 0.2,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 4.4,
+              "after": 0.2
+            },
+            {
+              "start": 14385.2,
+              "step": 1855,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 6.6,
+              "between": 1.8,
+              "population": 0,
+              "decisions": 1.4,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 4.9,
+              "after": 0
+            },
+            {
+              "start": 15793.5,
+              "step": 2024,
+              "steps": 1,
+              "span": 8.5,
+              "callback": 8.4,
+              "between": 0.1,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 7.9,
+              "after": 0
+            },
+            {
+              "start": 17416.8,
+              "step": 2219,
+              "steps": 1,
+              "span": 10.4,
+              "callback": 5.8,
+              "between": 4.6,
+              "population": 0,
+              "decisions": 0.8,
+              "otherPhysics": 0.2,
+              "distant": 0.3,
+              "prepare": 0.1,
+              "draw": 4.4,
+              "after": 0
+            },
+            {
+              "start": 17926.9,
+              "step": 2280,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 5.1,
+              "between": 3.2,
+              "population": 0.5,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.1,
+              "prepare": 0,
+              "draw": 4.4,
+              "after": 0
+            },
+            {
+              "start": 18751.8,
+              "step": 2379,
+              "steps": 1,
+              "span": 7.4,
+              "callback": 5.5,
+              "between": 1.9,
+              "population": 0,
+              "decisions": 0.8,
+              "otherPhysics": 0.4,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 4,
+              "after": 0
+            },
+            {
+              "start": 18926.8,
+              "step": 2400,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 5.1,
+              "between": 3.3,
+              "population": 0.6,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.1,
+              "prepare": 0,
+              "draw": 4.2,
+              "after": 0
+            },
+            {
+              "start": 19375.2,
+              "step": 2454,
+              "steps": 1,
+              "span": 10.4,
+              "callback": 3.3,
+              "between": 7.1,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 3,
+              "after": 0
+            },
+            {
+              "start": 19418.5,
+              "step": 2459,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 5.3,
+              "between": 3,
+              "population": 0,
+              "decisions": 0.7,
+              "otherPhysics": 0.3,
+              "distant": 0.5,
+              "prepare": 0,
+              "draw": 3.8,
+              "after": 0
+            },
+            {
+              "start": 19485.2,
+              "step": 2467,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 8.1,
+              "between": 0.2,
+              "population": 0,
+              "decisions": 0.7,
+              "otherPhysics": 0.1,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 7,
+              "after": 0
+            },
+            {
+              "start": 19885.3,
+              "step": 2515,
+              "steps": 1,
+              "span": 8.1,
+              "callback": 5,
+              "between": 3.1,
+              "population": 0,
+              "decisions": 0.6,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 3.7,
+              "after": 0.4
+            },
+            {
+              "start": 19960.2,
+              "step": 2524,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 4.5,
+              "between": 3.9,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 3.7,
+              "after": 0.4
+            },
+            {
+              "start": 20351.9,
+              "step": 2571,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 6.1,
+              "between": 2.2,
+              "population": 0,
+              "decisions": 0.9,
+              "otherPhysics": 0.1,
+              "distant": 0.5,
+              "prepare": 0,
+              "draw": 4.6,
+              "after": 0
+            },
+            {
+              "start": 20710.1,
+              "step": 2614,
+              "steps": 1,
+              "span": 8.5,
+              "callback": 3.6,
+              "between": 4.9,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.1,
+              "prepare": 0.1,
+              "draw": 3.2,
+              "after": 0
+            }
+          ]
+        },
+        "presentation": {
+          "worst": {
+            "startMs": 15058.32,
+            "endMs": 16058.32,
+            "frames": 119
+          },
+          "peaks": [
+            {
+              "startMs": 15791.65,
+              "ms": 16.67
+            },
+            {
+              "startMs": 18149.98,
+              "ms": 8.34
+            },
+            {
+              "startMs": 5524.99,
+              "ms": 8.34
+            },
+            {
+              "startMs": 18208.32,
+              "ms": 8.34
+            },
+            {
+              "startMs": 866.66,
+              "ms": 8.34
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 2487,
+          "seconds": 20.733,
+          "rate": 119.95,
+          "minRate": 119,
+          "p95": 8.34,
+          "p99": 8.34,
+          "longest": 16.67,
+          "overBudget": 0,
+          "over33": 0,
+          "over50": 0
+        },
+        "afterStart": 0,
+        "distance": 168
+      },
+      "reuse": {
+        "continuous": {
+          "worst": {
+            "startMs": 9123.1,
+            "endMs": 10125.1,
+            "frames": 120
+          },
+          "peaks": [
+            {
+              "startMs": 9123.1,
+              "ms": 10.4
+            },
+            {
+              "startMs": 10081.4,
+              "ms": 10.4
+            },
+            {
+              "startMs": 13173.1,
+              "ms": 10.4
+            },
+            {
+              "startMs": 14106.4,
+              "ms": 10.4
+            },
+            {
+              "startMs": 19231.4,
+              "ms": 10.4
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 2486,
+          "seconds": 20.716,
+          "rate": 120,
+          "minRate": 119.76,
+          "p95": 9.7,
+          "p99": 10.3,
+          "longest": 10.4,
+          "overBudget": 0,
+          "over33": 0,
+          "over50": 0
+        },
+        "work": {
+          "metrics": {
+            "span": {
+              "count": 2487,
+              "median": 8.3,
+              "p95": 9.6,
+              "p99": 10.3,
+              "peak": 10.4
+            },
+            "callback": {
+              "count": 2487,
+              "median": 3.9,
+              "p95": 5.5,
+              "p99": 6.1,
+              "peak": 9
+            },
+            "between": {
+              "count": 2487,
+              "median": 4.4,
+              "p95": 6,
+              "p99": 6.8,
+              "peak": 8.2
+            },
+            "population": {
+              "count": 21,
+              "median": 0.3,
+              "p95": 0.4,
+              "p99": 0.4,
+              "peak": 0.4
+            },
+            "decisions": {
+              "count": 622,
+              "median": 0.7,
+              "p95": 0.9,
+              "p99": 1,
+              "peak": 1.3
+            },
+            "otherPhysics": {
+              "count": 2487,
+              "median": 0.1,
+              "p95": 0.2,
+              "p99": 0.3,
+              "peak": 0.4
+            },
+            "distant": {
+              "count": 2487,
+              "median": 0.2,
+              "p95": 0.3,
+              "p99": 0.4,
+              "peak": 0.7
+            },
+            "prepare": {
+              "count": 2487,
+              "median": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "peak": 0.2
+            },
+            "draw": {
+              "count": 2487,
+              "median": 3.4,
+              "p95": 4.7,
+              "p99": 5.4,
+              "peak": 8.6
+            },
+            "after": {
+              "count": 2487,
+              "median": 0,
+              "p95": 0.2,
+              "p99": 0.2,
+              "peak": 0.4
+            }
+          },
+          "over": 0,
+          "peaks": [
+            {
+              "start": 7.9,
+              "step": 79,
+              "steps": 1,
+              "span": 7,
+              "callback": 4.8,
+              "between": 2.2,
+              "population": 0,
+              "decisions": 1.1,
+              "otherPhysics": 0.2,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 3.3,
+              "after": 0
+            },
+            {
+              "start": 990.3,
+              "step": 197,
+              "steps": 1,
+              "span": 10,
+              "callback": 2.1,
+              "between": 7.9,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.1,
+              "prepare": 0,
+              "draw": 1.9,
+              "after": 0
+            },
+            {
+              "start": 1598.5,
+              "step": 270,
+              "steps": 1,
+              "span": 10.1,
+              "callback": 2.1,
+              "between": 8,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.1,
+              "prepare": 0,
+              "draw": 1.9,
+              "after": 0
+            },
+            {
+              "start": 2350,
+              "step": 360,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 4.4,
+              "between": 3.9,
+              "population": 0.4,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 3.3,
+              "after": 0.3
+            },
+            {
+              "start": 2508.4,
+              "step": 379,
+              "steps": 1,
+              "span": 8.2,
+              "callback": 4.3,
+              "between": 3.9,
+              "population": 0,
+              "decisions": 0.7,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0.2,
+              "draw": 3,
+              "after": 0.1
+            },
+            {
+              "start": 2549.9,
+              "step": 384,
+              "steps": 1,
+              "span": 9.1,
+              "callback": 9,
+              "between": 0.1,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 8.6,
+              "after": 0
+            },
+            {
+              "start": 3600,
+              "step": 510,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 2.5,
+              "between": 5.8,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 1.9,
+              "after": 0.4
+            },
+            {
+              "start": 3616.6,
+              "step": 512,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 3.1,
+              "between": 5.2,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.7,
+              "prepare": 0,
+              "draw": 2.3,
+              "after": 0
+            },
+            {
+              "start": 3733.2,
+              "step": 526,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 3.4,
+              "between": 4.9,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0.2,
+              "draw": 2.9,
+              "after": 0
+            },
+            {
+              "start": 4449.9,
+              "step": 612,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 2.9,
+              "between": 5.4,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 2.3,
+              "after": 0.3
+            },
+            {
+              "start": 5833.5,
+              "step": 778,
+              "steps": 1,
+              "span": 8,
+              "callback": 4.5,
+              "between": 3.5,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0.2,
+              "draw": 4,
+              "after": 0
+            },
+            {
+              "start": 5966.6,
+              "step": 794,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 5.7,
+              "between": 2.6,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.4,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 5,
+              "after": 0
+            },
+            {
+              "start": 6574.9,
+              "step": 867,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 3.9,
+              "between": 4.4,
+              "population": 0,
+              "decisions": 0.7,
+              "otherPhysics": 0.2,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 2.5,
+              "after": 0.3
+            },
+            {
+              "start": 6914.9,
+              "step": 908,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 4.2,
+              "between": 4.1,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.7,
+              "prepare": 0,
+              "draw": 3.4,
+              "after": 0
+            },
+            {
+              "start": 7474.9,
+              "step": 975,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 4.7,
+              "between": 3.6,
+              "population": 0,
+              "decisions": 0.7,
+              "otherPhysics": 0.4,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 3.3,
+              "after": 0
+            },
+            {
+              "start": 7856.5,
+              "step": 1021,
+              "steps": 1,
+              "span": 10.4,
+              "callback": 3.6,
+              "between": 6.8,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 3.2,
+              "after": 0
+            },
+            {
+              "start": 11264.9,
+              "step": 1430,
+              "steps": 1,
+              "span": 10.4,
+              "callback": 4.4,
+              "between": 6,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.2,
+              "prepare": 0.1,
+              "draw": 3.8,
+              "after": 0.1
+            },
+            {
+              "start": 11833.2,
+              "step": 1498,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 6.8,
+              "between": 1.5,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 6.3,
+              "after": 0
+            },
+            {
+              "start": 12406.7,
+              "step": 1567,
+              "steps": 1,
+              "span": 9.4,
+              "callback": 6.5,
+              "between": 2.9,
+              "population": 0,
+              "decisions": 1.1,
+              "otherPhysics": 0.2,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 5,
+              "after": 0
+            },
+            {
+              "start": 14166.7,
+              "step": 1778,
+              "steps": 1,
+              "span": 8.2,
+              "callback": 6.6,
+              "between": 1.6,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 6.3,
+              "after": 0
+            },
+            {
+              "start": 14808.3,
+              "step": 1855,
+              "steps": 1,
+              "span": 8.2,
+              "callback": 5,
+              "between": 3.2,
+              "population": 0,
+              "decisions": 1.3,
+              "otherPhysics": 0,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 3.4,
+              "after": 0
+            },
+            {
+              "start": 15908.3,
+              "step": 1987,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 7,
+              "between": 1.3,
+              "population": 0,
+              "decisions": 1,
+              "otherPhysics": 0.3,
+              "distant": 0.4,
+              "prepare": 0,
+              "draw": 5.3,
+              "after": 0
+            },
+            {
+              "start": 16031.5,
+              "step": 2002,
+              "steps": 1,
+              "span": 10.4,
+              "callback": 5.2,
+              "between": 5.2,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 4.8,
+              "after": 0
+            },
+            {
+              "start": 18349.9,
+              "step": 2280,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 4.2,
+              "between": 4.1,
+              "population": 0.4,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 3.5,
+              "after": 0
+            },
+            {
+              "start": 19098.5,
+              "step": 2370,
+              "steps": 1,
+              "span": 9.9,
+              "callback": 4.6,
+              "between": 5.3,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.4,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 4,
+              "after": 0
+            },
+            {
+              "start": 19349.9,
+              "step": 2400,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 3.9,
+              "between": 4.5,
+              "population": 0.4,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.1,
+              "prepare": 0,
+              "draw": 3,
+              "after": 0.2
+            },
+            {
+              "start": 20041.5,
+              "step": 2483,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 5.4,
+              "between": 2.9,
+              "population": 0,
+              "decisions": 0.5,
+              "otherPhysics": 0.3,
+              "distant": 0.5,
+              "prepare": 0,
+              "draw": 4.1,
+              "after": 0
+            },
+            {
+              "start": 20565.1,
+              "step": 2546,
+              "steps": 1,
+              "span": 10.2,
+              "callback": 2,
+              "between": 8.2,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.1,
+              "prepare": 0,
+              "draw": 1.8,
+              "after": 0
+            }
+          ]
+        },
+        "presentation": {
+          "worst": {
+            "startMs": 15866.66,
+            "endMs": 16866.66,
+            "frames": 120
+          },
+          "peaks": [
+            {
+              "startMs": 16033.32,
+              "ms": 8.34
+            },
+            {
+              "startMs": 18566.65,
+              "ms": 8.34
+            },
+            {
+              "startMs": 2925,
+              "ms": 8.34
+            },
+            {
+              "startMs": 4683.33,
+              "ms": 8.34
+            },
+            {
+              "startMs": 4716.66,
+              "ms": 8.34
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 2484,
+          "seconds": 20.7,
+          "rate": 120,
+          "minRate": 120,
+          "p95": 8.34,
+          "p99": 8.34,
+          "longest": 8.34,
+          "overBudget": 0,
+          "over33": 0,
+          "over50": 0
+        },
+        "afterStart": 0,
+        "distance": 167
+      }
+    }
+  },
+  "after": {
+    "commit": "d6bb0da",
+    "hoya": {
+      "new": {
+        "continuous": {
+          "worst": {
+            "startMs": 3966.5,
+            "endMs": 4968.6,
+            "frames": 120
+          },
+          "peaks": [
+            {
+              "startMs": 25686.4,
+              "ms": 11.3
+            },
+            {
+              "startMs": 56795.7,
+              "ms": 10.4
+            },
+            {
+              "startMs": 62570.7,
+              "ms": 10.4
+            },
+            {
+              "startMs": 64170.7,
+              "ms": 10.4
+            },
+            {
+              "startMs": 71445.7,
+              "ms": 10.4
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 8704,
+          "seconds": 72.506,
+          "rate": 120.05,
+          "minRate": 119.75,
+          "p95": 10.2,
+          "p99": 10.3,
+          "longest": 11.3,
+          "overBudget": 0,
+          "over33": 0,
+          "over50": 0
+        },
+        "work": {
+          "metrics": {
+            "span": {
+              "count": 8707,
+              "median": 8.3,
+              "p95": 10.1,
+              "p99": 10.3,
+              "peak": 10.8
+            },
+            "callback": {
+              "count": 8707,
+              "median": 4.7,
+              "p95": 6.1,
+              "p99": 6.8,
+              "peak": 8.1
+            },
+            "between": {
+              "count": 8707,
+              "median": 3.7,
+              "p95": 5.4,
+              "p99": 6.3,
+              "peak": 7.7
+            },
+            "population": {
+              "count": 72,
+              "median": 0.3,
+              "p95": 0.4,
+              "p99": 0.6,
+              "peak": 0.6
+            },
+            "decisions": {
+              "count": 2176,
+              "median": 0.5,
+              "p95": 0.7,
+              "p99": 0.7,
+              "peak": 2.2
+            },
+            "otherPhysics": {
+              "count": 8707,
+              "median": 0.1,
+              "p95": 0.3,
+              "p99": 0.3,
+              "peak": 0.6
+            },
+            "distant": {
+              "count": 8707,
+              "median": 0.3,
+              "p95": 0.4,
+              "p99": 0.5,
+              "peak": 0.7
+            },
+            "prepare": {
+              "count": 8707,
+              "median": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "peak": 0.2
+            },
+            "draw": {
+              "count": 8707,
+              "median": 4.1,
+              "p95": 5.4,
+              "p99": 6,
+              "peak": 7.2
+            },
+            "after": {
+              "count": 8707,
+              "median": 0,
+              "p95": 0.2,
+              "p99": 0.2,
+              "peak": 0.4
+            }
+          },
+          "over": 0,
+          "peaks": [
+            {
+              "start": 226.6,
+              "step": 157,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 4.7,
+              "between": 3.7,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.6,
+              "distant": 0.4,
+              "prepare": 0,
+              "draw": 3.7,
+              "after": 0
+            },
+            {
+              "start": 243.4,
+              "step": 159,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 5.9,
+              "between": 2.4,
+              "population": 0,
+              "decisions": 0.4,
+              "otherPhysics": 0.5,
+              "distant": 0.5,
+              "prepare": 0,
+              "draw": 4.5,
+              "after": 0
+            },
+            {
+              "start": 943.7,
+              "step": 243,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 8.1,
+              "between": 0.2,
+              "population": 0,
+              "decisions": 0.5,
+              "otherPhysics": 0.1,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 7.2,
+              "after": 0
+            },
+            {
+              "start": 3166.7,
+              "step": 510,
+              "steps": 1,
+              "span": 10.3,
+              "callback": 2.8,
+              "between": 7.5,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0.1,
+              "draw": 2.4,
+              "after": 0
+            },
+            {
+              "start": 3600,
+              "step": 562,
+              "steps": 1,
+              "span": 10.4,
+              "callback": 2.7,
+              "between": 7.7,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 2.4,
+              "after": 0
+            },
+            {
+              "start": 6201,
+              "step": 874,
+              "steps": 1,
+              "span": 9.2,
+              "callback": 3.4,
+              "between": 5.8,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0,
+              "distant": 0.2,
+              "prepare": 0.1,
+              "draw": 2.7,
+              "after": 0.4
+            },
+            {
+              "start": 21064.1,
+              "step": 2658,
+              "steps": 1,
+              "span": 7.6,
+              "callback": 7.4,
+              "between": 0.2,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 7,
+              "after": 0
+            },
+            {
+              "start": 21114.2,
+              "step": 2664,
+              "steps": 1,
+              "span": 7.8,
+              "callback": 7.6,
+              "between": 0.2,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 7.2,
+              "after": 0
+            },
+            {
+              "start": 24320.9,
+              "step": 3049,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 4.4,
+              "between": 3.9,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.7,
+              "prepare": 0,
+              "draw": 3.6,
+              "after": 0
+            },
+            {
+              "start": 25687.1,
+              "step": 3213,
+              "steps": 1,
+              "span": 10.8,
+              "callback": 4.6,
+              "between": 6.2,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 4.3,
+              "after": 0
+            },
+            {
+              "start": 26918.4,
+              "step": 3360,
+              "steps": 1,
+              "span": 6.8,
+              "callback": 5.1,
+              "between": 1.7,
+              "population": 0.5,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 4.3,
+              "after": 0
+            },
+            {
+              "start": 28743.3,
+              "step": 3579,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 4.3,
+              "between": 4.1,
+              "population": 0,
+              "decisions": 0.5,
+              "otherPhysics": 0.5,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 3,
+              "after": 0
+            },
+            {
+              "start": 34268.4,
+              "step": 4242,
+              "steps": 1,
+              "span": 6.7,
+              "callback": 4.9,
+              "between": 1.8,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.7,
+              "prepare": 0,
+              "draw": 3.9,
+              "after": 0.2
+            },
+            {
+              "start": 34910.1,
+              "step": 4319,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 7.6,
+              "between": 0.7,
+              "population": 0,
+              "decisions": 0.4,
+              "otherPhysics": 0.1,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 6.8,
+              "after": 0
+            },
+            {
+              "start": 36918.4,
+              "step": 4560,
+              "steps": 1,
+              "span": 6.9,
+              "callback": 4.3,
+              "between": 2.6,
+              "population": 0.4,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.1,
+              "prepare": 0,
+              "draw": 3.7,
+              "after": 0
+            },
+            {
+              "start": 49951.7,
+              "step": 6124,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 5,
+              "between": 3.3,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.4,
+              "prepare": 0,
+              "draw": 4,
+              "after": 0.4
+            },
+            {
+              "start": 51916.8,
+              "step": 6360,
+              "steps": 1,
+              "span": 10.2,
+              "callback": 5.2,
+              "between": 5,
+              "population": 0.6,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 4.2,
+              "after": 0
+            },
+            {
+              "start": 54580.8,
+              "step": 6680,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 4,
+              "between": 4.4,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.1,
+              "prepare": 0.2,
+              "draw": 3.6,
+              "after": 0
+            },
+            {
+              "start": 54904.2,
+              "step": 6719,
+              "steps": 1,
+              "span": 10.5,
+              "callback": 4.9,
+              "between": 5.6,
+              "population": 0,
+              "decisions": 0.4,
+              "otherPhysics": 0.3,
+              "distant": 0.4,
+              "prepare": 0,
+              "draw": 3.8,
+              "after": 0
+            },
+            {
+              "start": 58939.2,
+              "step": 7203,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 7.6,
+              "between": 0.7,
+              "population": 0,
+              "decisions": 0.5,
+              "otherPhysics": 0.2,
+              "distant": 0.4,
+              "prepare": 0,
+              "draw": 6.5,
+              "after": 0
+            },
+            {
+              "start": 60605.8,
+              "step": 7403,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 6.4,
+              "between": 2,
+              "population": 0,
+              "decisions": 2.2,
+              "otherPhysics": 0.3,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 3.7,
+              "after": 0
+            },
+            {
+              "start": 61962.5,
+              "step": 7566,
+              "steps": 1,
+              "span": 10.2,
+              "callback": 5.5,
+              "between": 4.7,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.6,
+              "prepare": 0,
+              "draw": 4.7,
+              "after": 0
+            },
+            {
+              "start": 65938.6,
+              "step": 8043,
+              "steps": 1,
+              "span": 7.3,
+              "callback": 6.1,
+              "between": 1.2,
+              "population": 0,
+              "decisions": 0.9,
+              "otherPhysics": 0,
+              "distant": 0.4,
+              "prepare": 0.1,
+              "draw": 4.7,
+              "after": 0
+            },
+            {
+              "start": 67912.4,
+              "step": 8280,
+              "steps": 1,
+              "span": 8.5,
+              "callback": 3.3,
+              "between": 5.2,
+              "population": 0.3,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 2.3,
+              "after": 0.3
+            },
+            {
+              "start": 68220.8,
+              "step": 8317,
+              "steps": 1,
+              "span": 10.5,
+              "callback": 4.2,
+              "between": 6.3,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.5,
+              "prepare": 0,
+              "draw": 3.5,
+              "after": 0.1
+            },
+            {
+              "start": 70572.7,
+              "step": 8599,
+              "steps": 1,
+              "span": 8,
+              "callback": 4.7,
+              "between": 3.3,
+              "population": 0,
+              "decisions": 0.9,
+              "otherPhysics": 0,
+              "distant": 0.3,
+              "prepare": 0.2,
+              "draw": 3.2,
+              "after": 0.1
+            },
+            {
+              "start": 71429.1,
+              "step": 8702,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 5.1,
+              "between": 3.3,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0.2,
+              "draw": 4.6,
+              "after": 0
+            },
+            {
+              "start": 72179.2,
+              "step": 8792,
+              "steps": 1,
+              "span": 10.1,
+              "callback": 2.7,
+              "between": 7.4,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 2.4,
+              "after": 0
+            }
+          ]
+        },
+        "presentation": {
+          "worst": {
+            "startMs": 23812.47,
+            "endMs": 24812.48,
+            "frames": 107
+          },
+          "peaks": [
+            {
+              "startMs": 950,
+              "ms": 16.67
+            },
+            {
+              "startMs": 17437.49,
+              "ms": 16.67
+            },
+            {
+              "startMs": 21729.1,
+              "ms": 16.67
+            },
+            {
+              "startMs": 24662.47,
+              "ms": 16.67
+            },
+            {
+              "startMs": 59445.76,
+              "ms": 16.67
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 8444,
+          "seconds": 72.487,
+          "rate": 116.49,
+          "minRate": 107,
+          "p95": 16.67,
+          "p99": 16.67,
+          "longest": 16.67,
+          "overBudget": 0,
+          "over33": 0,
+          "over50": 0
+        },
+        "afterStart": 0,
+        "distance": 71
+      }
+    },
+    "felo": {
+      "new": {
+        "continuous": {
+          "worst": {
+            "startMs": 55488.3,
+            "endMs": 56488.3,
+            "frames": 119
+          },
+          "peaks": [
+            {
+              "startMs": 56471.6,
+              "ms": 16.7
+            },
+            {
+              "startMs": 58269.9,
+              "ms": 10.5
+            },
+            {
+              "startMs": 59128.3,
+              "ms": 10.4
+            },
+            {
+              "startMs": 10286.7,
+              "ms": 10.4
+            },
+            {
+              "startMs": 11686.7,
+              "ms": 10.4
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 7642,
+          "seconds": 63.671,
+          "rate": 120.02,
+          "minRate": 119,
+          "p95": 10.1,
+          "p99": 10.3,
+          "longest": 16.7,
+          "overBudget": 0,
+          "over33": 0,
+          "over50": 0
+        },
+        "work": {
+          "metrics": {
+            "span": {
+              "count": 7645,
+              "median": 8.3,
+              "p95": 10.1,
+              "p99": 10.3,
+              "peak": 16.8
+            },
+            "callback": {
+              "count": 7645,
+              "median": 4.6,
+              "p95": 6.1,
+              "p99": 6.7,
+              "peak": 10.6
+            },
+            "between": {
+              "count": 7645,
+              "median": 3.8,
+              "p95": 5.5,
+              "p99": 6.5,
+              "peak": 13.1
+            },
+            "population": {
+              "count": 64,
+              "median": 0.3,
+              "p95": 0.4,
+              "p99": 0.5,
+              "peak": 0.5
+            },
+            "decisions": {
+              "count": 1911,
+              "median": 0.5,
+              "p95": 0.7,
+              "p99": 0.8,
+              "peak": 1
+            },
+            "otherPhysics": {
+              "count": 7645,
+              "median": 0.1,
+              "p95": 0.2,
+              "p99": 0.3,
+              "peak": 0.5
+            },
+            "distant": {
+              "count": 7645,
+              "median": 0.2,
+              "p95": 0.3,
+              "p99": 0.3,
+              "peak": 0.6
+            },
+            "prepare": {
+              "count": 7645,
+              "median": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "peak": 0.2
+            },
+            "draw": {
+              "count": 7645,
+              "median": 4.1,
+              "p95": 5.4,
+              "p99": 6,
+              "peak": 9.7
+            },
+            "after": {
+              "count": 7645,
+              "median": 0,
+              "p95": 0.2,
+              "p99": 0.2,
+              "peak": 0.4
+            }
+          },
+          "over": 1,
+          "peaks": [
+            {
+              "start": 625.3,
+              "step": 191,
+              "steps": 1,
+              "span": 7.1,
+              "callback": 5,
+              "between": 2.1,
+              "population": 0,
+              "decisions": 0.6,
+              "otherPhysics": 0.5,
+              "distant": 0.1,
+              "prepare": 0,
+              "draw": 3.8,
+              "after": 0
+            },
+            {
+              "start": 2625.8,
+              "step": 431,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 5.2,
+              "between": 3.1,
+              "population": 0,
+              "decisions": 0.5,
+              "otherPhysics": 0,
+              "distant": 0.5,
+              "prepare": 0,
+              "draw": 4.2,
+              "after": 0
+            },
+            {
+              "start": 5025.9,
+              "step": 719,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 5.7,
+              "between": 2.7,
+              "population": 0,
+              "decisions": 0.4,
+              "otherPhysics": 0.2,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 4.4,
+              "after": 0.4
+            },
+            {
+              "start": 6034.2,
+              "step": 840,
+              "steps": 1,
+              "span": 7.4,
+              "callback": 6.8,
+              "between": 0.6,
+              "population": 0.5,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.1,
+              "prepare": 0,
+              "draw": 5.8,
+              "after": 0.2
+            },
+            {
+              "start": 7092.6,
+              "step": 967,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 6.6,
+              "between": 1.7,
+              "population": 0,
+              "decisions": 1,
+              "otherPhysics": 0.3,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 5.1,
+              "after": 0
+            },
+            {
+              "start": 7825.5,
+              "step": 1055,
+              "steps": 1,
+              "span": 10.7,
+              "callback": 10.6,
+              "between": 0.1,
+              "population": 0,
+              "decisions": 0.6,
+              "otherPhysics": 0.1,
+              "distant": 0.4,
+              "prepare": 0,
+              "draw": 9.5,
+              "after": 0
+            },
+            {
+              "start": 8038.2,
+              "step": 1081,
+              "steps": 1,
+              "span": 8.5,
+              "callback": 5.7,
+              "between": 2.8,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.5,
+              "prepare": 0,
+              "draw": 4.7,
+              "after": 0.3
+            },
+            {
+              "start": 8329.9,
+              "step": 1116,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 4,
+              "between": 4.4,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.6,
+              "prepare": 0,
+              "draw": 3.2,
+              "after": 0
+            },
+            {
+              "start": 9221.7,
+              "step": 1223,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 6.1,
+              "between": 2.2,
+              "population": 0,
+              "decisions": 1,
+              "otherPhysics": 0.3,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 4.5,
+              "after": 0
+            },
+            {
+              "start": 13087.5,
+              "step": 1687,
+              "steps": 1,
+              "span": 7.7,
+              "callback": 5.3,
+              "between": 2.4,
+              "population": 0,
+              "decisions": 0.6,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 4,
+              "after": 0.4
+            },
+            {
+              "start": 13336.8,
+              "step": 1717,
+              "steps": 1,
+              "span": 10.3,
+              "callback": 3,
+              "between": 7.3,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 2.7,
+              "after": 0
+            },
+            {
+              "start": 14030.1,
+              "step": 1800,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 6.6,
+              "between": 1.7,
+              "population": 0.4,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 5.7,
+              "after": 0.2
+            },
+            {
+              "start": 14388.4,
+              "step": 1843,
+              "steps": 1,
+              "span": 9.8,
+              "callback": 9.7,
+              "between": 0.1,
+              "population": 0,
+              "decisions": 0.7,
+              "otherPhysics": 0.2,
+              "distant": 0.1,
+              "prepare": 0,
+              "draw": 8.7,
+              "after": 0
+            },
+            {
+              "start": 18455.1,
+              "step": 2331,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 5.6,
+              "between": 2.7,
+              "population": 0,
+              "decisions": 0.7,
+              "otherPhysics": 0,
+              "distant": 0.1,
+              "prepare": 0.2,
+              "draw": 4.6,
+              "after": 0
+            },
+            {
+              "start": 25538.4,
+              "step": 3181,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 3,
+              "between": 5.3,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0,
+              "distant": 0.1,
+              "prepare": 0.2,
+              "draw": 2.7,
+              "after": 0
+            },
+            {
+              "start": 26030.1,
+              "step": 3240,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 6.1,
+              "between": 2.2,
+              "population": 0.4,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 5.4,
+              "after": 0
+            },
+            {
+              "start": 37020.4,
+              "step": 4559,
+              "steps": 1,
+              "span": 10.6,
+              "callback": 10.5,
+              "between": 0.1,
+              "population": 0,
+              "decisions": 0.4,
+              "otherPhysics": 0.2,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 9.7,
+              "after": 0
+            },
+            {
+              "start": 37755,
+              "step": 4647,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 6.8,
+              "between": 1.6,
+              "population": 0,
+              "decisions": 1,
+              "otherPhysics": 0.2,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 5.4,
+              "after": 0
+            },
+            {
+              "start": 51870.1,
+              "step": 6341,
+              "steps": 1,
+              "span": 10.3,
+              "callback": 3,
+              "between": 7.3,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 2.7,
+              "after": 0
+            },
+            {
+              "start": 56471.7,
+              "step": 6893,
+              "steps": 1,
+              "span": 16.8,
+              "callback": 3.7,
+              "between": 13.1,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 3.1,
+              "after": 0.3
+            },
+            {
+              "start": 56755.3,
+              "step": 6927,
+              "steps": 1,
+              "span": 7.9,
+              "callback": 5.6,
+              "between": 2.3,
+              "population": 0,
+              "decisions": 0.3,
+              "otherPhysics": 0.4,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 4.7,
+              "after": 0
+            },
+            {
+              "start": 57530,
+              "step": 7020,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 5.3,
+              "between": 3.1,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.4,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 4.7,
+              "after": 0
+            },
+            {
+              "start": 57645.2,
+              "step": 7034,
+              "steps": 1,
+              "span": 8.2,
+              "callback": 5.3,
+              "between": 2.9,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 4.7,
+              "after": 0.3
+            },
+            {
+              "start": 58838.4,
+              "step": 7177,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 4.9,
+              "between": 3.4,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0,
+              "distant": 0.1,
+              "prepare": 0.2,
+              "draw": 4.6,
+              "after": 0
+            }
+          ]
+        },
+        "presentation": {
+          "worst": {
+            "startMs": 55495.79,
+            "endMs": 56504.12,
+            "frames": 113
+          },
+          "peaks": [
+            {
+              "startMs": 56445.79,
+              "ms": 25
+            },
+            {
+              "startMs": 55112.45,
+              "ms": 16.67
+            },
+            {
+              "startMs": 37020.81,
+              "ms": 16.67
+            },
+            {
+              "startMs": 41654.13,
+              "ms": 16.67
+            },
+            {
+              "startMs": 12487.5,
+              "ms": 16.67
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 7564,
+          "seconds": 63.654,
+          "rate": 118.83,
+          "minRate": 112.07,
+          "p95": 8.34,
+          "p99": 16.67,
+          "longest": 25,
+          "overBudget": 1,
+          "over33": 0,
+          "over50": 0
+        },
+        "afterStart": 0,
+        "distance": 87
+      }
+    },
+    "gc": {
+      "new": {
+        "continuous": {
+          "worst": {
+            "startMs": 5790,
+            "endMs": 6792.1,
+            "frames": 120
+          },
+          "peaks": [
+            {
+              "startMs": 181.7,
+              "ms": 10.4
+            },
+            {
+              "startMs": 3356.7,
+              "ms": 10.4
+            },
+            {
+              "startMs": 5498.4,
+              "ms": 10.4
+            },
+            {
+              "startMs": 5673.4,
+              "ms": 10.4
+            },
+            {
+              "startMs": 9656.7,
+              "ms": 10.4
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 2498,
+          "seconds": 20.815,
+          "rate": 120.01,
+          "minRate": 119.75,
+          "p95": 10.1,
+          "p99": 10.3,
+          "longest": 10.4,
+          "overBudget": 0,
+          "over33": 0,
+          "over50": 0
+        },
+        "work": {
+          "metrics": {
+            "span": {
+              "count": 2499,
+              "median": 8.3,
+              "p95": 10.1,
+              "p99": 10.3,
+              "peak": 10.5
+            },
+            "callback": {
+              "count": 2499,
+              "median": 4,
+              "p95": 6.1,
+              "p99": 7.1,
+              "peak": 9.2
+            },
+            "between": {
+              "count": 2499,
+              "median": 4.2,
+              "p95": 6.2,
+              "p99": 7.3,
+              "peak": 7.9
+            },
+            "population": {
+              "count": 20,
+              "median": 0.3,
+              "p95": 0.4,
+              "p99": 0.6,
+              "peak": 0.6
+            },
+            "decisions": {
+              "count": 625,
+              "median": 0.7,
+              "p95": 0.9,
+              "p99": 1,
+              "peak": 1.4
+            },
+            "otherPhysics": {
+              "count": 2499,
+              "median": 0.1,
+              "p95": 0.3,
+              "p99": 0.3,
+              "peak": 0.4
+            },
+            "distant": {
+              "count": 2499,
+              "median": 0.3,
+              "p95": 0.4,
+              "p99": 0.4,
+              "peak": 0.7
+            },
+            "prepare": {
+              "count": 2499,
+              "median": 0,
+              "p95": 0,
+              "p99": 0.1,
+              "peak": 0.2
+            },
+            "draw": {
+              "count": 2499,
+              "median": 3.4,
+              "p95": 5.1,
+              "p99": 5.8,
+              "peak": 8.5
+            },
+            "after": {
+              "count": 2499,
+              "median": 0,
+              "p95": 0.2,
+              "p99": 0.3,
+              "peak": 0.4
+            }
+          },
+          "over": 0,
+          "peaks": [
+            {
+              "start": 41.9,
+              "step": 132,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 2.8,
+              "between": 5.5,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.1,
+              "prepare": 0.2,
+              "draw": 2.4,
+              "after": 0
+            },
+            {
+              "start": 765.2,
+              "step": 219,
+              "steps": 1,
+              "span": 10.5,
+              "callback": 3.4,
+              "between": 7.1,
+              "population": 0,
+              "decisions": 0.8,
+              "otherPhysics": 0,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 2.4,
+              "after": 0
+            },
+            {
+              "start": 2550.2,
+              "step": 433,
+              "steps": 1,
+              "span": 9.7,
+              "callback": 9.2,
+              "between": 0.5,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.3,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 8.5,
+              "after": 0.2
+            },
+            {
+              "start": 3208.5,
+              "step": 512,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 3.5,
+              "between": 4.8,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.7,
+              "prepare": 0,
+              "draw": 2.7,
+              "after": 0
+            },
+            {
+              "start": 3575.1,
+              "step": 556,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 3.2,
+              "between": 5.2,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.1,
+              "prepare": 0,
+              "draw": 2.5,
+              "after": 0.4
+            },
+            {
+              "start": 4090.2,
+              "step": 618,
+              "steps": 1,
+              "span": 10.3,
+              "callback": 2.4,
+              "between": 7.9,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 2.1,
+              "after": 0
+            },
+            {
+              "start": 4448.6,
+              "step": 661,
+              "steps": 1,
+              "span": 10.2,
+              "callback": 2.4,
+              "between": 7.8,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 2.2,
+              "after": 0
+            },
+            {
+              "start": 5048.5,
+              "step": 733,
+              "steps": 1,
+              "span": 10.3,
+              "callback": 2.4,
+              "between": 7.9,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.1,
+              "prepare": 0,
+              "draw": 2.1,
+              "after": 0
+            },
+            {
+              "start": 8506.8,
+              "step": 1148,
+              "steps": 1,
+              "span": 10.5,
+              "callback": 3.9,
+              "between": 6.6,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 3.4,
+              "after": 0
+            },
+            {
+              "start": 8915.2,
+              "step": 1197,
+              "steps": 1,
+              "span": 9.7,
+              "callback": 4,
+              "between": 5.7,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 3.3,
+              "after": 0.4
+            },
+            {
+              "start": 11716.7,
+              "step": 1533,
+              "steps": 1,
+              "span": 8.5,
+              "callback": 4.5,
+              "between": 4,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.4,
+              "distant": 0.4,
+              "prepare": 0,
+              "draw": 3.7,
+              "after": 0
+            },
+            {
+              "start": 12567.2,
+              "step": 1635,
+              "steps": 1,
+              "span": 7.9,
+              "callback": 6.7,
+              "between": 1.2,
+              "population": 0,
+              "decisions": 1.1,
+              "otherPhysics": 0,
+              "distant": 0.2,
+              "prepare": 0.1,
+              "draw": 5.3,
+              "after": 0
+            },
+            {
+              "start": 13000,
+              "step": 1687,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 8.2,
+              "between": 0.1,
+              "population": 0,
+              "decisions": 0.8,
+              "otherPhysics": 0.2,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 7,
+              "after": 0
+            },
+            {
+              "start": 14400.2,
+              "step": 1855,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 7.2,
+              "between": 1.1,
+              "population": 0,
+              "decisions": 1.4,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 5.5,
+              "after": 0
+            },
+            {
+              "start": 14965.8,
+              "step": 1923,
+              "steps": 1,
+              "span": 9.6,
+              "callback": 6.7,
+              "between": 2.9,
+              "population": 0,
+              "decisions": 1.1,
+              "otherPhysics": 0.2,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 5.1,
+              "after": 0
+            },
+            {
+              "start": 15615.3,
+              "step": 2001,
+              "steps": 1,
+              "span": 8.7,
+              "callback": 6.4,
+              "between": 2.3,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.6,
+              "prepare": 0,
+              "draw": 5.6,
+              "after": 0
+            },
+            {
+              "start": 15666.6,
+              "step": 2007,
+              "steps": 1,
+              "span": 8.6,
+              "callback": 8.3,
+              "between": 0.3,
+              "population": 0,
+              "decisions": 1,
+              "otherPhysics": 0.1,
+              "distant": 0.3,
+              "prepare": 0.1,
+              "draw": 6.8,
+              "after": 0
+            },
+            {
+              "start": 15833.8,
+              "step": 2027,
+              "steps": 1,
+              "span": 8,
+              "callback": 7.1,
+              "between": 0.9,
+              "population": 0,
+              "decisions": 0.9,
+              "otherPhysics": 0.4,
+              "distant": 0.4,
+              "prepare": 0,
+              "draw": 5.4,
+              "after": 0
+            },
+            {
+              "start": 17115.2,
+              "step": 2181,
+              "steps": 1,
+              "span": 10.4,
+              "callback": 4.3,
+              "between": 6.1,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 3.8,
+              "after": 0
+            },
+            {
+              "start": 17941.8,
+              "step": 2280,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 3.7,
+              "between": 4.7,
+              "population": 0.4,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.1,
+              "prepare": 0,
+              "draw": 3,
+              "after": 0
+            },
+            {
+              "start": 18941.9,
+              "step": 2400,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 4.3,
+              "between": 4,
+              "population": 0.4,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.1,
+              "prepare": 0,
+              "draw": 3.6,
+              "after": 0
+            },
+            {
+              "start": 19481.8,
+              "step": 2465,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 4.3,
+              "between": 4.1,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.4,
+              "distant": 0.6,
+              "prepare": 0,
+              "draw": 3.1,
+              "after": 0.2
+            },
+            {
+              "start": 19700.2,
+              "step": 2491,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 4.8,
+              "between": 3.5,
+              "population": 0,
+              "decisions": 0.6,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0.2,
+              "draw": 3.7,
+              "after": 0
+            },
+            {
+              "start": 19941.9,
+              "step": 2520,
+              "steps": 1,
+              "span": 7.4,
+              "callback": 3.7,
+              "between": 3.7,
+              "population": 0.6,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 2.8,
+              "after": 0
+            },
+            {
+              "start": 20281.8,
+              "step": 2561,
+              "steps": 1,
+              "span": 8.8,
+              "callback": 3.8,
+              "between": 5,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 3.1,
+              "after": 0.3
+            },
+            {
+              "start": 20491.8,
+              "step": 2586,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 2.8,
+              "between": 5.6,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0.1,
+              "draw": 2.4,
+              "after": 0
+            },
+            {
+              "start": 20633.4,
+              "step": 2603,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 4.9,
+              "between": 3.5,
+              "population": 0,
+              "decisions": 0.6,
+              "otherPhysics": 0.4,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 3.7,
+              "after": 0
+            }
+          ]
+        },
+        "presentation": {
+          "worst": {
+            "startMs": 14874.99,
+            "endMs": 15883.32,
+            "frames": 118
+          },
+          "peaks": [
+            {
+              "startMs": 15866.66,
+              "ms": 16.67
+            },
+            {
+              "startMs": 15666.66,
+              "ms": 16.67
+            },
+            {
+              "startMs": 2550,
+              "ms": 16.67
+            },
+            {
+              "startMs": 15799.99,
+              "ms": 16.67
+            },
+            {
+              "startMs": 3958.33,
+              "ms": 16.67
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 2491,
+          "seconds": 20.8,
+          "rate": 119.76,
+          "minRate": 117.02,
+          "p95": 8.34,
+          "p99": 8.34,
+          "longest": 16.67,
+          "overBudget": 0,
+          "over33": 0,
+          "over50": 0
+        },
+        "afterStart": 0,
+        "distance": 168
+      },
+      "reuse": {
+        "continuous": {
+          "worst": {
+            "startMs": 14345.8,
+            "endMs": 15347.9,
+            "frames": 120
+          },
+          "peaks": [
+            {
+              "startMs": 9349.5,
+              "ms": 10.8
+            },
+            {
+              "startMs": 9372.5,
+              "ms": 10.8
+            },
+            {
+              "startMs": 2866.6,
+              "ms": 10.5
+            },
+            {
+              "startMs": 3666.6,
+              "ms": 10.4
+            },
+            {
+              "startMs": 5241.6,
+              "ms": 10.4
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 2491,
+          "seconds": 20.747,
+          "rate": 120.06,
+          "minRate": 119.75,
+          "p95": 9.8,
+          "p99": 10.3,
+          "longest": 10.8,
+          "overBudget": 0,
+          "over33": 0,
+          "over50": 0
+        },
+        "work": {
+          "metrics": {
+            "span": {
+              "count": 2491,
+              "median": 8.3,
+              "p95": 9.8,
+              "p99": 10.3,
+              "peak": 11.6
+            },
+            "callback": {
+              "count": 2491,
+              "median": 4,
+              "p95": 5.6,
+              "p99": 6.5,
+              "peak": 9.8
+            },
+            "between": {
+              "count": 2491,
+              "median": 4.3,
+              "p95": 6,
+              "p99": 7,
+              "peak": 8.5
+            },
+            "population": {
+              "count": 20,
+              "median": 0.3,
+              "p95": 0.4,
+              "p99": 0.6,
+              "peak": 0.6
+            },
+            "decisions": {
+              "count": 623,
+              "median": 0.7,
+              "p95": 0.9,
+              "p99": 0.9,
+              "peak": 1.3
+            },
+            "otherPhysics": {
+              "count": 2491,
+              "median": 0.1,
+              "p95": 0.2,
+              "p99": 0.3,
+              "peak": 0.4
+            },
+            "distant": {
+              "count": 2491,
+              "median": 0.2,
+              "p95": 0.4,
+              "p99": 0.4,
+              "peak": 0.9
+            },
+            "prepare": {
+              "count": 2491,
+              "median": 0,
+              "p95": 0,
+              "p99": 0.1,
+              "peak": 0.2
+            },
+            "draw": {
+              "count": 2491,
+              "median": 3.5,
+              "p95": 4.9,
+              "p99": 5.7,
+              "peak": 8.5
+            },
+            "after": {
+              "count": 2491,
+              "median": 0,
+              "p95": 0.2,
+              "p99": 0.3,
+              "peak": 0.4
+            }
+          },
+          "over": 0,
+          "peaks": [
+            {
+              "start": 392,
+              "step": 168,
+              "steps": 1,
+              "span": 10.1,
+              "callback": 2.3,
+              "between": 7.8,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 2.1,
+              "after": 0
+            },
+            {
+              "start": 2551.8,
+              "step": 427,
+              "steps": 1,
+              "span": 10,
+              "callback": 9.8,
+              "between": 0.2,
+              "population": 0,
+              "decisions": 0.8,
+              "otherPhysics": 0.2,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 8.5,
+              "after": 0
+            },
+            {
+              "start": 3260.4,
+              "step": 512,
+              "steps": 1,
+              "span": 8,
+              "callback": 3.9,
+              "between": 4.1,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.2,
+              "distant": 0.9,
+              "prepare": 0,
+              "draw": 2.8,
+              "after": 0
+            },
+            {
+              "start": 3543.3,
+              "step": 546,
+              "steps": 1,
+              "span": 7,
+              "callback": 4.4,
+              "between": 2.6,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.3,
+              "distant": 0.5,
+              "prepare": 0,
+              "draw": 3.2,
+              "after": 0.4
+            },
+            {
+              "start": 6618.5,
+              "step": 915,
+              "steps": 1,
+              "span": 8.2,
+              "callback": 4.1,
+              "between": 4.1,
+              "population": 0,
+              "decisions": 0.8,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0.2,
+              "draw": 2.8,
+              "after": 0
+            },
+            {
+              "start": 6993.4,
+              "step": 960,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 4.1,
+              "between": 4.3,
+              "population": 0.4,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 3.2,
+              "after": 0.2
+            },
+            {
+              "start": 7993.5,
+              "step": 1080,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 4.6,
+              "between": 3.7,
+              "population": 0.4,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 3.9,
+              "after": 0
+            },
+            {
+              "start": 9312.4,
+              "step": 1238,
+              "steps": 1,
+              "span": 11.6,
+              "callback": 3.5,
+              "between": 8.1,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 3.2,
+              "after": 0
+            },
+            {
+              "start": 9349.7,
+              "step": 1244,
+              "steps": 0,
+              "span": 10.8,
+              "callback": 2.3,
+              "between": 8.5,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0,
+              "distant": 0.1,
+              "prepare": 0,
+              "draw": 2.2,
+              "after": 0
+            },
+            {
+              "start": 9372.6,
+              "step": 1246,
+              "steps": 1,
+              "span": 10.9,
+              "callback": 3.2,
+              "between": 7.7,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 3,
+              "after": 0
+            },
+            {
+              "start": 9383.5,
+              "step": 1247,
+              "steps": 1,
+              "span": 8.8,
+              "callback": 5.7,
+              "between": 3.1,
+              "population": 0,
+              "decisions": 1.1,
+              "otherPhysics": 0.2,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 4.1,
+              "after": 0
+            },
+            {
+              "start": 12880.2,
+              "step": 1667,
+              "steps": 1,
+              "span": 9.3,
+              "callback": 7.9,
+              "between": 1.4,
+              "population": 0,
+              "decisions": 0.7,
+              "otherPhysics": 0.2,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 6.8,
+              "after": 0
+            },
+            {
+              "start": 14447.7,
+              "step": 1855,
+              "steps": 1,
+              "span": 8.2,
+              "callback": 5.6,
+              "between": 2.6,
+              "population": 0,
+              "decisions": 1.3,
+              "otherPhysics": 0,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 4,
+              "after": 0
+            },
+            {
+              "start": 15288,
+              "step": 1956,
+              "steps": 1,
+              "span": 10,
+              "callback": 3.1,
+              "between": 6.9,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0,
+              "distant": 0.1,
+              "prepare": 0.2,
+              "draw": 2.8,
+              "after": 0
+            },
+            {
+              "start": 15847.6,
+              "step": 2023,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 5.8,
+              "between": 2.5,
+              "population": 0,
+              "decisions": 0.7,
+              "otherPhysics": 0.4,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 4.5,
+              "after": 0
+            },
+            {
+              "start": 17298,
+              "step": 2197,
+              "steps": 1,
+              "span": 7.9,
+              "callback": 5,
+              "between": 2.9,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.5,
+              "prepare": 0,
+              "draw": 4.4,
+              "after": 0
+            },
+            {
+              "start": 18322.6,
+              "step": 2320,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 6.5,
+              "between": 1.9,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.4,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 5.8,
+              "after": 0
+            },
+            {
+              "start": 18447.6,
+              "step": 2335,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 4.9,
+              "between": 3.5,
+              "population": 0,
+              "decisions": 1,
+              "otherPhysics": 0.1,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 3.6,
+              "after": 0
+            },
+            {
+              "start": 18989.3,
+              "step": 2400,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 4.5,
+              "between": 3.8,
+              "population": 0.6,
+              "decisions": 0,
+              "otherPhysics": 0,
+              "distant": 0.1,
+              "prepare": 0,
+              "draw": 3.8,
+              "after": 0
+            },
+            {
+              "start": 19413.9,
+              "step": 2451,
+              "steps": 1,
+              "span": 7.8,
+              "callback": 7.7,
+              "between": 0.1,
+              "population": 0,
+              "decisions": 0.7,
+              "otherPhysics": 0.2,
+              "distant": 0.2,
+              "prepare": 0,
+              "draw": 6.6,
+              "after": 0
+            },
+            {
+              "start": 19421.7,
+              "step": 2452,
+              "steps": 1,
+              "span": 7.8,
+              "callback": 4.4,
+              "between": 3.4,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.3,
+              "distant": 0.5,
+              "prepare": 0,
+              "draw": 3.4,
+              "after": 0.2
+            },
+            {
+              "start": 19512.7,
+              "step": 2463,
+              "steps": 1,
+              "span": 10.2,
+              "callback": 4.3,
+              "between": 5.9,
+              "population": 0,
+              "decisions": 0.5,
+              "otherPhysics": 0.4,
+              "distant": 0.1,
+              "prepare": 0,
+              "draw": 3.3,
+              "after": 0
+            },
+            {
+              "start": 19647.6,
+              "step": 2479,
+              "steps": 1,
+              "span": 8.4,
+              "callback": 5.9,
+              "between": 2.5,
+              "population": 0,
+              "decisions": 0.8,
+              "otherPhysics": 0.1,
+              "distant": 0.4,
+              "prepare": 0,
+              "draw": 4.2,
+              "after": 0.4
+            },
+            {
+              "start": 19872.6,
+              "step": 2506,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 4,
+              "between": 4.3,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0.1,
+              "distant": 0.3,
+              "prepare": 0,
+              "draw": 3.2,
+              "after": 0.4
+            },
+            {
+              "start": 20722.7,
+              "step": 2608,
+              "steps": 1,
+              "span": 8.3,
+              "callback": 2.5,
+              "between": 5.8,
+              "population": 0,
+              "decisions": 0,
+              "otherPhysics": 0,
+              "distant": 0.1,
+              "prepare": 0.1,
+              "draw": 2.3,
+              "after": 0
+            }
+          ]
+        },
+        "presentation": {
+          "worst": {
+            "startMs": 8316.66,
+            "endMs": 9324.99,
+            "frames": 118
+          },
+          "peaks": [
+            {
+              "startMs": 9266.66,
+              "ms": 16.67
+            },
+            {
+              "startMs": 9283.33,
+              "ms": 16.67
+            },
+            {
+              "startMs": 9299.99,
+              "ms": 16.67
+            },
+            {
+              "startMs": 9400.12,
+              "ms": 12.75
+            },
+            {
+              "startMs": 9382.91,
+              "ms": 8.88
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 2486,
+          "seconds": 20.729,
+          "rate": 119.93,
+          "minRate": 117.02,
+          "p95": 8.34,
+          "p99": 8.34,
+          "longest": 16.67,
+          "overBudget": 0,
+          "over33": 0,
+          "over50": 0
+        },
+        "afterStart": 0,
+        "distance": 167
+      }
+    }
+  }
+}
