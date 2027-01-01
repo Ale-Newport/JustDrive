@@ -15,7 +15,45 @@ En las tres fases se dibujaron las 24 vistas principales y se actualizó algún 
 
 En [la simulación de cadencias](../tests/fitting.test.ts) se incluyeron un túnel y un cambio de rasante. A 120 Hz el adelanto de una captura redujo de 32 a 3 los fotogramas con ambas capturas en el modo limitado durante los últimos siete segundos. A 60 Hz el adelanto está desactivado y hay un inconveniente al circular a 1,4 m/s. Aun bajando de 454 a 357 capturas totales del asfalto y del entorno, las coincidencias subieron de 34 a 72 al activar el límite. A 18 m/s bajaron de 211 a 72.
 
-La aplicación de escritorio no se cronometró en esta revisión. El equipo seguía realizando otros trabajos gráficos durante el periodo reservado para la prueba. Siguen pendientes el pico de 126,3 ms en la GC-23 norte y la caída a 51,35 FPS en Hoya bajo carga, ambos de la [versión anterior](#alta-con-el-recorte-de-las-calles-y-el-paso-rápido-en-hoya). Al repetir, hay que alternar versiones en el mismo equipo, conservar la primera salida y la repetición, y revisar presentación, trabajo de GPU y cambios de cadencia del reflejo.
+### Cómo arrancan los coches en las colas
+
+Con lluvia y tráfico alto, se repitieron las mismas 24 semillas en tres tramos del barrio. El [ensayo de colas](colas-v80.json) busca un vehículo a menos de 3,5 m que haya estado detenido con el jugador al menos 0,8 s. El instante de reacción se mide desde que el jugador empieza a avanzar hasta la primera muestra de velocidad positiva del seguidor. La aceleración inicial es el incremento de velocidad de ese paso dividido por 1/30 s. Se mantiene por separado el tiempo hasta superar 0,05 m/s.
+
+| Perfil | Arranques actuales | Aceleración anterior en m/s² | Aceleración actual en m/s² | Reacción en segundos |
+|---|---:|---:|---:|---:|
+| Prudente | 53 | 1,59 | 0,64 | 1,37 |
+| Previsor | 28 | 1,88 | 0,88 | 1,43 |
+| Regular | 13 | 1,90 | 1,09 | 1,10 |
+| Decidido | 35 | 1,90 | 1,32 | 1,10 |
+
+Las cifras de tiempo y aceleración son medianas de la simulación. Se emparejaron 129 de los 130 arranques de la versión anterior por tramo, semilla, coche y momento de salida del jugador. Los 129 conservaron su instante de reacción. En la vuelta de Hoya con semilla 27, el coche 9626 pasó menos de 0,8 s completamente parado con el jugador en la primera espera. Se comprobó con la traza que volvió a arrancar y a los 34,03 s ya circulaba a 0,09 m/s. La distancia mínima registrada entre paragolpes pasó de 2,187 a 2,188 m. Al suavizar el arranque, la luz de freno del coche de Felo se apagó antes de superar 0,05 m/s en la prueba de retención. Se corrigió manteniendo la indicación mientras las ruedas siguen prácticamente paradas.
+
+La revisión `d953e6f` pasó las 192 simulaciones en mojado sin contactos ni errores de posición mayores de 10 cm. En las 256 aproximaciones a los pasos se mantuvieron la frenada y el margen mínimo. La mediana del retraso adicional hasta superar el umbral de salida fue de 0,033 s. En las 384 colas del paso, el máximo de espera tras quedar libre subió de 4,13 a 4,23 s. Todas se despejaron y se mantuvo la separación mínima. Los registros de las 1.344 frenadas con carga y de los cruces de ciclistas coincidieron con los anteriores. Las mediciones de FPS que siguen corresponden a la compilación previa a este cambio.
+
+### Rendimiento observado antes del ajuste de las salidas en cola
+
+El 1 de enero de 2027 se ejecutaron [ocho salidas](alta-v80.json) y [su repetición](alta-v80b.json) de `index-DUnPcQeD` en el M2 Max. Se mantuvo el [protocolo anterior](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, 1920 × 1080 de salida, tráfico alto y lluvia inicial de 3 mm. Las cifras por pareja corresponden a las dos series en ese orden. Un exceso es un intervalo mayor de 16,77 ms. La última columna usa el mismo itinerario en la [primera serie previa](alta-v79.json) y la [repetición anterior](alta-v79b.json).
+
+| Salida | Media FPS | Peor segundo FPS | p99 en ms | Máximo en ms | Excesos | Excesos previos |
+|---|---:|---:|---:|---:|---:|---:|
+| Escaleritas · primer inicio | 120,08 / 114,14 | 118,76 / 92 | 10,4 / 17,3 | 16,5 / 28,9 | 0 / 38 | 0 / 0 |
+| Escaleritas · repetición | 120,01 / 118,11 | 119,76 / 94,53 | 10,3 / 16,4 | 10,4 / 31 | 0 / 12 | 0 / 0 |
+| Doctor Juan Díaz Rodríguez · primer inicio | 118,99 / 118,55 | 105,9 / 104,84 | 9,4 / 10,4 | 124,7 / 124,9 | 1 / 4 | 0 / 1 |
+| Doctor Juan Díaz Rodríguez · repetición | 119,97 / 110,76 | 119,38 / 81,5 | 9,4 / 17,9 | 10,7 / 19,5 | 0 / 47 | 0 / 0 |
+| Hoya del Enamorado · noche | 117,27 / 114,43 | 63,68 / 66,77 | 16,6 / 17,5 | 74,9 / 85,9 | 58 / 160 | 0 / 0 |
+| Pintor Felo Monzón · noche | 113,71 / 120,09 | 72,33 / 119,3 | 17,1 / 10,4 | 59,8 / 10,9 | 108 / 0 | 60 / 0 |
+| Hoya del Enamorado · atardecer | 87,69 / 120,02 | 43 / 116,89 | 26,4 / 10,3 | 92,2 / 17,4 | 849 / 2 | 298 / 1 |
+| Pintor Felo Monzón · atardecer | 118,44 / 120,02 | 101,84 / 119,75 | 16,5 / 10,3 | 21,8 / 10,4 | 47 / 0 | 0 / 1 |
+
+En 78.412 intervalos se superaron los 16,77 ms en 1.326 ocasiones. En la versión previa fueron 361 de 80.586. La primera serie registró 1.063 excesos y la segunda 263. El peor segundo se dio al atardecer en Hoya, con 43 FPS y un cambio de escala en ese recorrido hasta 1.728 × 972. En la repetición de la misma ruta el peor segundo alcanzó 116,89 FPS. La ocupación mediana de CPU fue del 71,7 % y el 33,5 % respectivamente. Se detectó la limitación de reflejos en cinco de los dieciséis recorridos. La carga externa cambió durante las pruebas. La comparación registra una regresión y no permite aislar cuánto corresponde al juego.
+
+### Pausa al salir de la GC-23 norte
+
+Las dos primeras salidas de Doctor Juan Díaz Rodríguez tuvieron un intervalo de 124,7 y 124,9 ms a los 1,86 y 1,81 s. En las [doce salidas instrumentadas](arranque-gc-v80.json) con la versión anterior y la nueva se repitió la pausa en cuatro de las seis aperturas nuevas y en ninguna de las seis repeticiones. Las anteriores tuvieron picos de 141,1 y 116,7 ms. Las nuevas alcanzaron 882,8 y 125 ms. Estos ensayos adicionales se separan de las series de la tabla.
+
+En la peor salida, el compositor dejó 916,63 ms entre presentaciones. El intervalo del bucle de animación llegó a 882,8 ms, con 883,7 ms entre callbacks y 23,7 ms de duración máxima de un callback. La vista en la celda `290_73` llevaba 4,72 m recorridos. El intervalo de 893,1 ms entre inicios del dibujo incluyó 3 ms dentro del renderizador y 890,1 fuera. En ese momento no se había activado el límite de reflejos. El origen de la pausa sigue abierto.
+
+Con la [traza adicional de tareas](tareas-gc-v80.json), la mayor separación entre imágenes de animación en los tres primeros segundos de las cuatro salidas fue de 17,2 ms. No se reprodujo la pausa larga. En otra parte del recorrido, a los 12,37 s de la primera repetición, se observó un hueco de 54,1 ms. De ese intervalo, 44,06 ms coincidieron con la espera de presentación de macOS (`CALayerTreeCoordinator::ApplyBackpressure`). Falta averiguar si ocurre lo mismo al principio del trayecto. El diagnóstico conserva los intervalos completos de al menos 1 ms que cruzan los cinco peores huecos y el peor hueco inicial. Los eventos anidados se solapan y pueden incluir esperas. No se deben sumar. Se canceló la espera de otra pareja de mediciones al volver a ocuparse el equipo.
 
 ### Reacción en el segundo carril de Hoya
 

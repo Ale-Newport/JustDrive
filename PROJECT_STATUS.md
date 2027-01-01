@@ -26,15 +26,23 @@ Por longitud de ejes viales, el 21,13 % contiene una etiqueta numérica simple d
 
 ## Validación de la revisión
 
+### Salida progresiva de los coches en las colas
+
+El 1 de enero de 2027 se compiló la web `index-CRQdEO_y` con el código `d953e6f`. Pasaron 1.285 pruebas de Node y cuatro de Python. La distribución de escritorio sigue en la versión 0.5.0.
+
+- **Conductores.** En [129 arranques emparejados](docs/pruebas.md#cómo-arrancan-los-coches-en-las-colas) de Siete Palmas y Hoya se conservó el momento de reacción. La aceleración inicial mediana en mojado varió de 0,64 a 1,32 m/s² según el perfil. En 384 colas de prueba el máximo de espera aumentó 0,10 s. Todas se despejaron.
+- **Validación.** Las [192 simulaciones de circulación](docs/colas-v80.json) de Hoya, Felo y la GC-23 en mojado terminaron sin contactos. Se conservan las incidencias de los arranques forzados del jugador descritas debajo. El cambio afecta al acelerador de los turismos de tráfico urbano.
+- **Rendimiento pendiente.** Las mediciones de Alta de la revisión anterior se completaron cuando la gráfica quedó libre. En las [cuatro pruebas adicionales del navegador](docs/tareas-gc-v80.json) no se reprodujo la pausa inicial más larga de la GC-23. Queda por aislar su causa y medir esta compilación con el nuevo arranque de los turismos.
+
 ### Reflejos en Alta y paso norte de Hoya
 
 Revisión web del 1 de enero de 2027. El código `1b7562c` genera `index-DUnPcQeD`. Pasaron la compilación, 1.282 pruebas de Node y cuatro de Python. Las aplicaciones distribuidas para Windows y macOS siguen en la 0.5.0.
 
-- **Fluidez.** Ante retrasos repetidos, Alta con ajuste automático espacia las capturas del asfalto mojado y el entorno. En [cuatro escenas de Chrome a 1080p con lluvia](docs/pruebas.md#alta-con-reflejos-adaptativos-y-pasos-del-solar-de-hoya) se enviaron entre un 9,23 % y un 11,53 % menos de triángulos sin bajar la resolución principal ni la frecuencia de los espejos. Se simuló el reloj. A 60 Hz y paso lento se dibujaron menos vistas secundarias, pero coincidieron en más fotogramas. Siguen sin verificarse los 60 FPS estables. La actividad gráfica externa impidió aislar la prueba de Electron.
+- **Fluidez.** Ante retrasos repetidos, Alta con ajuste automático espacia las capturas del asfalto mojado y el entorno. En [cuatro escenas de Chrome a 1080p con lluvia](docs/pruebas.md#alta-con-reflejos-adaptativos-y-pasos-del-solar-de-hoya) se enviaron entre un 9,23 % y un 11,53 % menos de triángulos sin bajar la resolución principal ni la frecuencia de los espejos. Se simuló el reloj. A 60 Hz y paso lento se dibujaron menos vistas secundarias, pero coincidieron en más fotogramas. En las [16 salidas medidas posteriormente](docs/pruebas.md#rendimiento-observado-antes-del-ajuste-de-las-salidas-en-cola) hubo 1.326 excesos de 16,77 ms frente a 361 anteriores. El peor segundo fue de 43 FPS en Hoya. En una [prueba instrumentada aparte](docs/pruebas.md#pausa-al-salir-de-la-gc-23-norte) la GC-23 norte llegó a 882,8 ms de pausa.
 - **Hoya del Enamorado.** Se han reconstruido tres tramos de sendero y 17 manchas de matorral en el [extremo norte del solar](docs/media/hoya-solar-80.png), con apoyo de piedras y plantas sobre el relieve. Los dos vuelos del PNOA muestran los caminos principales. El ramal transversal se distingue con dificultad. La vegetación y las alturas son aproximaciones.
 - **Peatones.** En los [dos pasos de Hoya](docs/pruebas.md#reacción-en-el-segundo-carril-de-hoya) se reacciona antes a los arranques próximos. Si hay tiempo para despejar el segundo carril se mantiene el paso rápido. En 9.936 arranques forzados sin ceder se pasó de 188 a 139 casos con contacto. En [2.304 pruebas adicionales](docs/contramuestra-v80.json) se pasó de 71 a 54. En total se evitaron 66 contactos sin introducir otros, aunque en cinco situaciones nuevas la distancia bajó de medio metro.
 - **Tráfico y física.** Las [192 pruebas de tráfico alto en mojado](docs/pruebas.md#colas-y-frenada-con-los-cuatro-perfiles) de Hoya, Siete Palmas y GC-23 mantuvieron cero contactos. Se comprobaron los cuatro perfiles y se repitieron 1.344 frenadas con carga con registros idénticos.
-- **Siguiente comprobación.** Alternar `0faede4` y `1b7562c` al liberarse el equipo. Repetir la salida de Doctor Juan Díaz Rodríguez en la GC-23 norte entre 1,5 y 2 s, Hoya al atardecer y Felo de noche. Medir la carga al coincidir las dos capturas a paso lento en una pantalla de 60 Hz. Revisar los casos 1335 y 2294 de la primera muestra y 1466, 1909 y 2114 de la segunda, y comprobar en movimiento las sombras y los edificios del fondo del solar.
+- **Siguiente comprobación.** Aislar la pausa entre callbacks del primer arranque en Doctor Juan Díaz Rodríguez. Repetir Hoya al atardecer bajo carga comparable y medir las coincidencias de las dos capturas a paso lento con pantalla de 60 Hz. Revisar los casos 1335 y 2294 de la primera muestra y 1466, 1909 y 2114 de la segunda, y comprobar en movimiento las sombras y los edificios del fondo del solar.
 
 ### Visibilidad de las calles y reacción de los peatones de Hoya
 

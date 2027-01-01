@@ -1,0 +1,2999 @@
+{
+  "commit": "d953e6f",
+  "baseline": "1b7562c",
+  "rain": true,
+  "traffic": "alto",
+  "before": {
+    "count": 72,
+    "profiles": {
+      "prudente": {
+        "n": 53,
+        "firstMps2": 1.5899461492896079,
+        "delay": 1.3666666666666667,
+        "start": 1.3666666666666667
+      },
+      "previsor": {
+        "n": 28,
+        "firstMps2": 1.8823937179706993,
+        "delay": 1.4333333333333333,
+        "start": 1.4333333333333333
+      },
+      "regular": {
+        "n": 13,
+        "firstMps2": 1.8999999999999997,
+        "delay": 1.1,
+        "start": 1.1
+      },
+      "decidido": {
+        "n": 36,
+        "firstMps2": 1.8999999999999997,
+        "delay": 1.1,
+        "start": 1.1
+      }
+    },
+    "missing": 0,
+    "pulses": 0,
+    "n": 130,
+    "unresolved": 0,
+    "minBumperM": 2.187,
+    "restarts": [
+      {
+        "site": "Felo",
+        "seed": 42,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 42,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 42,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 42,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 42,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 991,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 42,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 17,
+        "slot": 1741,
+        "style": "prudente",
+        "start": 991,
+        "steps": 40,
+        "firstPower": 1.645001710988581,
+        "firstStep": 40
+      },
+      {
+        "site": "Felo",
+        "seed": 17,
+        "slot": 1741,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 40,
+        "firstPower": 1.645001710988581,
+        "firstStep": 40
+      },
+      {
+        "site": "Hoya",
+        "seed": 17,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 17,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 17,
+        "slot": 9626,
+        "style": "decidido",
+        "start": 991,
+        "steps": 29,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 29
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 17,
+        "slot": 9626,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 29,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 29
+      },
+      {
+        "site": "Felo",
+        "seed": 251,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 251,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 251,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Felo",
+        "seed": 27,
+        "slot": 1741,
+        "style": "prudente",
+        "start": 991,
+        "steps": 40,
+        "firstPower": 1.645001710988581,
+        "firstStep": 40
+      },
+      {
+        "site": "Felo",
+        "seed": 27,
+        "slot": 1741,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 40,
+        "firstPower": 1.645001710988581,
+        "firstStep": 40
+      },
+      {
+        "site": "Hoya",
+        "seed": 27,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 27,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 27,
+        "slot": 9626,
+        "style": "decidido",
+        "start": 991,
+        "steps": 29,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 29
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 27,
+        "slot": 9626,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 29,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 29
+      },
+      {
+        "site": "Felo",
+        "seed": 73,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 73,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 73,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 73,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 991,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 73,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 809,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 809,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 809,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 809,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 809,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 991,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 809,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 1547,
+        "slot": 6735,
+        "style": "prudente",
+        "start": 991,
+        "steps": 52,
+        "firstPower": 1.6303344644140452,
+        "firstStep": 52
+      },
+      {
+        "site": "Felo",
+        "seed": 1547,
+        "slot": 6735,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 52,
+        "firstPower": 1.6303344644140452,
+        "firstStep": 52
+      },
+      {
+        "site": "Hoya",
+        "seed": 1547,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 1547,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 1547,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 991,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 1547,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 113,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 113,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 113,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 113,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 113,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 991,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 113,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 8,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 8,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 8,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 8,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 8,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 991,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 8,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 41,
+        "slot": 9629,
+        "style": "regular",
+        "start": 991,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 41,
+        "slot": 9629,
+        "style": "regular",
+        "start": 1741,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya",
+        "seed": 41,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 41,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Felo",
+        "seed": 931,
+        "slot": 1741,
+        "style": "prudente",
+        "start": 991,
+        "steps": 40,
+        "firstPower": 1.645001710988581,
+        "firstStep": 40
+      },
+      {
+        "site": "Felo",
+        "seed": 931,
+        "slot": 1741,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 40,
+        "firstPower": 1.645001710988581,
+        "firstStep": 40
+      },
+      {
+        "site": "Hoya",
+        "seed": 931,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 931,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 931,
+        "slot": 9626,
+        "style": "decidido",
+        "start": 991,
+        "steps": 29,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 29
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 931,
+        "slot": 9626,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 29,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 29
+      },
+      {
+        "site": "Felo",
+        "seed": 1777,
+        "slot": 9629,
+        "style": "regular",
+        "start": 991,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 1777,
+        "slot": 9629,
+        "style": "regular",
+        "start": 1741,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya",
+        "seed": 1777,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 1777,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 1777,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 225,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 225,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 225,
+        "slot": 506,
+        "style": "regular",
+        "start": 991,
+        "steps": 35,
+        "firstPower": 1.857268342487514,
+        "firstStep": 35
+      },
+      {
+        "site": "Hoya",
+        "seed": 225,
+        "slot": 506,
+        "style": "regular",
+        "start": 1741,
+        "steps": 35,
+        "firstPower": 1.857268342487514,
+        "firstStep": 35
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 225,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 991,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 225,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 3141,
+        "slot": 9629,
+        "style": "regular",
+        "start": 991,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 3141,
+        "slot": 9629,
+        "style": "regular",
+        "start": 1741,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya",
+        "seed": 3141,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 3141,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 3141,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 190,
+        "slot": 9629,
+        "style": "regular",
+        "start": 991,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 190,
+        "slot": 9629,
+        "style": "regular",
+        "start": 1741,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya",
+        "seed": 190,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 190,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 190,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 999,
+        "slot": 9629,
+        "style": "regular",
+        "start": 991,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 999,
+        "slot": 9629,
+        "style": "regular",
+        "start": 1741,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya",
+        "seed": 999,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 999,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 999,
+        "slot": 9626,
+        "style": "decidido",
+        "start": 991,
+        "steps": 29,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 29
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 999,
+        "slot": 9626,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 29,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 29
+      },
+      {
+        "site": "Felo",
+        "seed": 1,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 1,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 1,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 1,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 1,
+        "slot": 9626,
+        "style": "decidido",
+        "start": 991,
+        "steps": 29,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 29
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 1,
+        "slot": 9626,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 29,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 29
+      },
+      {
+        "site": "Felo",
+        "seed": 207,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 207,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 207,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 207,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 207,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 991,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 207,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 907,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 907,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 907,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 907,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 907,
+        "slot": 9626,
+        "style": "decidido",
+        "start": 991,
+        "steps": 29,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 29
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 907,
+        "slot": 9626,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 29,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 29
+      },
+      {
+        "site": "Felo",
+        "seed": 13,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 13,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 13,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 13,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Felo",
+        "seed": 436,
+        "slot": 9629,
+        "style": "regular",
+        "start": 1741,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya",
+        "seed": 436,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 436,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 436,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 629,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 629,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 629,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 629,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 629,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 991,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 629,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 0,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 0,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 0,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 0,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 0,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 991,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 0,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 33,
+        "firstPower": 1.8999999999999997,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 3912,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 3912,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 1.8823937179706993,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 3912,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 3912,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 41,
+        "firstPower": 1.5899461492896079,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 3912,
+        "slot": 6725,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 48,
+        "firstPower": 1.6763827008288354,
+        "firstStep": 48
+      }
+    ]
+  },
+  "after": {
+    "count": 72,
+    "profiles": {
+      "prudente": {
+        "n": 53,
+        "firstMps2": 0.6436102012324333,
+        "delay": 1.3666666666666667,
+        "start": 1.4333333333333333
+      },
+      "previsor": {
+        "n": 28,
+        "firstMps2": 0.8779484300615341,
+        "delay": 1.4333333333333333,
+        "start": 1.4666666666666666
+      },
+      "regular": {
+        "n": 13,
+        "firstMps2": 1.0868,
+        "delay": 1.1,
+        "start": 1.1333333333333333
+      },
+      "decidido": {
+        "n": 35,
+        "firstMps2": 1.32088,
+        "delay": 1.1,
+        "start": 1.1333333333333333
+      }
+    },
+    "missing": 0,
+    "pulses": 0,
+    "n": 129,
+    "unresolved": 0,
+    "minBumperM": 2.188,
+    "restarts": [
+      {
+        "site": "Felo",
+        "seed": 42,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 42,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 42,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 42,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 42,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 991,
+        "steps": 34,
+        "firstPower": 1.32088,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 42,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 34,
+        "firstPower": 1.32088,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 17,
+        "slot": 1741,
+        "style": "prudente",
+        "start": 991,
+        "steps": 42,
+        "firstPower": 0.6658966926081776,
+        "firstStep": 40
+      },
+      {
+        "site": "Felo",
+        "seed": 17,
+        "slot": 1741,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 42,
+        "firstPower": 0.6658966926081776,
+        "firstStep": 40
+      },
+      {
+        "site": "Hoya",
+        "seed": 17,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 17,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 17,
+        "slot": 9626,
+        "style": "decidido",
+        "start": 991,
+        "steps": 30,
+        "firstPower": 1.32088,
+        "firstStep": 29
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 17,
+        "slot": 9626,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 30,
+        "firstPower": 1.32088,
+        "firstStep": 29
+      },
+      {
+        "site": "Felo",
+        "seed": 251,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 251,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 251,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Felo",
+        "seed": 27,
+        "slot": 1741,
+        "style": "prudente",
+        "start": 991,
+        "steps": 42,
+        "firstPower": 0.6658966926081776,
+        "firstStep": 40
+      },
+      {
+        "site": "Felo",
+        "seed": 27,
+        "slot": 1741,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 42,
+        "firstPower": 0.6658966926081776,
+        "firstStep": 40
+      },
+      {
+        "site": "Hoya",
+        "seed": 27,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 27,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 27,
+        "slot": 9626,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 30,
+        "firstPower": 1.32088,
+        "firstStep": 29
+      },
+      {
+        "site": "Felo",
+        "seed": 73,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 73,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 73,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 73,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 991,
+        "steps": 34,
+        "firstPower": 1.32088,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 73,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 34,
+        "firstPower": 1.32088,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 809,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 809,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 809,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 809,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 809,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 991,
+        "steps": 34,
+        "firstPower": 1.32088,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 809,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 34,
+        "firstPower": 1.32088,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 1547,
+        "slot": 6735,
+        "style": "prudente",
+        "start": 991,
+        "steps": 54,
+        "firstPower": 0.6599593911948055,
+        "firstStep": 52
+      },
+      {
+        "site": "Felo",
+        "seed": 1547,
+        "slot": 6735,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 54,
+        "firstPower": 0.6599593911948055,
+        "firstStep": 52
+      },
+      {
+        "site": "Hoya",
+        "seed": 1547,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 1547,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 1547,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 991,
+        "steps": 34,
+        "firstPower": 1.32088,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 1547,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 34,
+        "firstPower": 1.32088,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 113,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 113,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 113,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 113,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 113,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 991,
+        "steps": 34,
+        "firstPower": 1.32088,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 113,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 34,
+        "firstPower": 1.32088,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 8,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 8,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 8,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 8,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 8,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 991,
+        "steps": 34,
+        "firstPower": 1.32088,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 8,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 34,
+        "firstPower": 1.32088,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 41,
+        "slot": 9629,
+        "style": "regular",
+        "start": 991,
+        "steps": 34,
+        "firstPower": 1.0868,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 41,
+        "slot": 9629,
+        "style": "regular",
+        "start": 1741,
+        "steps": 34,
+        "firstPower": 1.0868,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya",
+        "seed": 41,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 41,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Felo",
+        "seed": 931,
+        "slot": 1741,
+        "style": "prudente",
+        "start": 991,
+        "steps": 42,
+        "firstPower": 0.6658966926081776,
+        "firstStep": 40
+      },
+      {
+        "site": "Felo",
+        "seed": 931,
+        "slot": 1741,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 42,
+        "firstPower": 0.6658966926081776,
+        "firstStep": 40
+      },
+      {
+        "site": "Hoya",
+        "seed": 931,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 931,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 931,
+        "slot": 9626,
+        "style": "decidido",
+        "start": 991,
+        "steps": 30,
+        "firstPower": 1.32088,
+        "firstStep": 29
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 931,
+        "slot": 9626,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 30,
+        "firstPower": 1.32088,
+        "firstStep": 29
+      },
+      {
+        "site": "Felo",
+        "seed": 1777,
+        "slot": 9629,
+        "style": "regular",
+        "start": 991,
+        "steps": 34,
+        "firstPower": 1.0868,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 1777,
+        "slot": 9629,
+        "style": "regular",
+        "start": 1741,
+        "steps": 34,
+        "firstPower": 1.0868,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya",
+        "seed": 1777,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 1777,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 1777,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 34,
+        "firstPower": 1.32088,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 225,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 225,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 225,
+        "slot": 506,
+        "style": "regular",
+        "start": 991,
+        "steps": 36,
+        "firstPower": 1.062357491902858,
+        "firstStep": 35
+      },
+      {
+        "site": "Hoya",
+        "seed": 225,
+        "slot": 506,
+        "style": "regular",
+        "start": 1741,
+        "steps": 36,
+        "firstPower": 1.062357491902858,
+        "firstStep": 35
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 225,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 991,
+        "steps": 34,
+        "firstPower": 1.32088,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 225,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 34,
+        "firstPower": 1.32088,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 3141,
+        "slot": 9629,
+        "style": "regular",
+        "start": 991,
+        "steps": 34,
+        "firstPower": 1.0868,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 3141,
+        "slot": 9629,
+        "style": "regular",
+        "start": 1741,
+        "steps": 34,
+        "firstPower": 1.0868,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya",
+        "seed": 3141,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 3141,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 3141,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 34,
+        "firstPower": 1.32088,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 190,
+        "slot": 9629,
+        "style": "regular",
+        "start": 991,
+        "steps": 34,
+        "firstPower": 1.0868,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 190,
+        "slot": 9629,
+        "style": "regular",
+        "start": 1741,
+        "steps": 34,
+        "firstPower": 1.0868,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya",
+        "seed": 190,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 190,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 190,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 34,
+        "firstPower": 1.32088,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 999,
+        "slot": 9629,
+        "style": "regular",
+        "start": 991,
+        "steps": 34,
+        "firstPower": 1.0868,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 999,
+        "slot": 9629,
+        "style": "regular",
+        "start": 1741,
+        "steps": 34,
+        "firstPower": 1.0868,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya",
+        "seed": 999,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 999,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 999,
+        "slot": 9626,
+        "style": "decidido",
+        "start": 991,
+        "steps": 30,
+        "firstPower": 1.32088,
+        "firstStep": 29
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 999,
+        "slot": 9626,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 30,
+        "firstPower": 1.32088,
+        "firstStep": 29
+      },
+      {
+        "site": "Felo",
+        "seed": 1,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 1,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 1,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 1,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 1,
+        "slot": 9626,
+        "style": "decidido",
+        "start": 991,
+        "steps": 30,
+        "firstPower": 1.32088,
+        "firstStep": 29
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 1,
+        "slot": 9626,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 30,
+        "firstPower": 1.32088,
+        "firstStep": 29
+      },
+      {
+        "site": "Felo",
+        "seed": 207,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 207,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 207,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 207,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 207,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 991,
+        "steps": 34,
+        "firstPower": 1.32088,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 207,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 34,
+        "firstPower": 1.32088,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 907,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 907,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 907,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 907,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 907,
+        "slot": 9626,
+        "style": "decidido",
+        "start": 991,
+        "steps": 30,
+        "firstPower": 1.32088,
+        "firstStep": 29
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 907,
+        "slot": 9626,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 30,
+        "firstPower": 1.32088,
+        "firstStep": 29
+      },
+      {
+        "site": "Felo",
+        "seed": 13,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 13,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 13,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 13,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Felo",
+        "seed": 436,
+        "slot": 9629,
+        "style": "regular",
+        "start": 1741,
+        "steps": 34,
+        "firstPower": 1.0868,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya",
+        "seed": 436,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 436,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 436,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 34,
+        "firstPower": 1.32088,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 629,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 629,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 629,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 629,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 629,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 991,
+        "steps": 34,
+        "firstPower": 1.32088,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 629,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 34,
+        "firstPower": 1.32088,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 0,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 0,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 0,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 0,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 0,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 991,
+        "steps": 34,
+        "firstPower": 1.32088,
+        "firstStep": 33
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 0,
+        "slot": 9625,
+        "style": "decidido",
+        "start": 1741,
+        "steps": 34,
+        "firstPower": 1.32088,
+        "firstStep": 33
+      },
+      {
+        "site": "Felo",
+        "seed": 3912,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 991,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Felo",
+        "seed": 3912,
+        "slot": 9628,
+        "style": "previsor",
+        "start": 1741,
+        "steps": 44,
+        "firstPower": 0.8779484300615341,
+        "firstStep": 43
+      },
+      {
+        "site": "Hoya",
+        "seed": 3912,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 991,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya",
+        "seed": 3912,
+        "slot": 9622,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 43,
+        "firstPower": 0.6436102012324333,
+        "firstStep": 41
+      },
+      {
+        "site": "Hoya vuelta",
+        "seed": 3912,
+        "slot": 6725,
+        "style": "prudente",
+        "start": 1741,
+        "steps": 50,
+        "firstPower": 0.6785997172955126,
+        "firstStep": 48
+      }
+    ]
+  },
+  "matched": {
+    "count": 129,
+    "unchangedReaction": 129
+  },
+  "areas": {
+    "urban": {
+      "before": {
+        "count": 72,
+        "checks": 162000,
+        "contacts": 0,
+        "subContacts": 0,
+        "over": 0,
+        "peak": 0.09851756100819482,
+        "missing": 0,
+        "pulses": 0
+      },
+      "after": {
+        "count": 72,
+        "checks": 162000,
+        "contacts": 0,
+        "subContacts": 0,
+        "over": 0,
+        "peak": 0.09851756100819482,
+        "missing": 0,
+        "pulses": 0
+      }
+    },
+    "gc": {
+      "before": {
+        "count": 24,
+        "checks": 25200,
+        "contacts": 0,
+        "subContacts": 0,
+        "over": 0,
+        "peak": 0.08053049266329564,
+        "missing": 0,
+        "pulses": 0
+      },
+      "after": {
+        "count": 24,
+        "checks": 25200,
+        "contacts": 0,
+        "subContacts": 0,
+        "over": 0,
+        "peak": 0.08053049266329564,
+        "missing": 0,
+        "pulses": 0
+      }
+    },
+    "solar": {
+      "before": {
+        "count": 48,
+        "checks": 88575,
+        "contacts": 0,
+        "subContacts": 0,
+        "over": 0,
+        "peak": 0.04020313281938172,
+        "missing": 0,
+        "pulses": 0
+      },
+      "after": {
+        "count": 48,
+        "checks": 88575,
+        "contacts": 0,
+        "subContacts": 0,
+        "over": 0,
+        "peak": 0.04020313281938172,
+        "missing": 0,
+        "pulses": 0
+      }
+    },
+    "queue": {
+      "before": {
+        "count": 48,
+        "checks": 108000,
+        "contacts": 0,
+        "subContacts": 0,
+        "over": 0,
+        "peak": 0.08239089258516813,
+        "missing": 0,
+        "pulses": 0
+      },
+      "after": {
+        "count": 48,
+        "checks": 108000,
+        "contacts": 0,
+        "subContacts": 0,
+        "over": 0,
+        "peak": 0.08239089258516813,
+        "missing": 0,
+        "pulses": 0
+      }
+    }
+  },
+  "zebra": {
+    "count": 384,
+    "same": 0,
+    "timing": {
+      "passed": {
+        "beforeMax": 15.233333333333333,
+        "afterMax": 15.4,
+        "medianDiff": 0.06666666666666643
+      },
+      "release": {
+        "beforeMax": 4.133333333333333,
+        "afterMax": 4.2333333333333325,
+        "medianDiff": 0.033333333333333215
+      }
+    }
+  },
+  "brake": {
+    "count": 256,
+    "same": 16,
+    "timing": {
+      "reaction": {
+        "beforeMax": 1.3333333333333333,
+        "afterMax": 1.4,
+        "medianDiff": 0.033333333333333326
+      }
+    }
+  },
+  "detail27": {
+    "columns": [
+      "second",
+      "leaderMps",
+      "followerMps",
+      "bumperM",
+      "brake"
+    ],
+    "slot": 9626,
+    "before": [
+      [
+        31.2,
+        0.0,
+        0.22,
+        2.35,
+        1.0
+      ],
+      [
+        31.5,
+        0.0,
+        0.17,
+        2.29,
+        1.0
+      ],
+      [
+        31.8,
+        0.0,
+        0.13,
+        2.24,
+        1.0
+      ],
+      [
+        32.1,
+        0.0,
+        0.1,
+        2.2,
+        1.0
+      ],
+      [
+        32.4,
+        0.0,
+        0.0,
+        2.19,
+        1.0
+      ],
+      [
+        32.7,
+        0.0,
+        0.0,
+        2.19,
+        1.0
+      ],
+      [
+        33.0,
+        0.0,
+        0.0,
+        2.19,
+        1.0
+      ],
+      [
+        33.3,
+        0.45,
+        0.0,
+        2.27,
+        1.0
+      ],
+      [
+        33.6,
+        0.9,
+        0.0,
+        2.48,
+        1.0
+      ],
+      [
+        33.9,
+        1.35,
+        0.0,
+        2.82,
+        1.0
+      ],
+      [
+        34.0,
+        1.5,
+        0.06,
+        2.97,
+        0.0
+      ],
+      [
+        34.2,
+        1.8,
+        0.44,
+        3.26,
+        0.0
+      ],
+      [
+        34.5,
+        2.25,
+        1.01,
+        3.69,
+        0.0
+      ],
+      [
+        34.8,
+        2.5,
+        1.58,
+        4.06,
+        0.0
+      ]
+    ],
+    "after": [
+      [
+        31.2,
+        0.0,
+        0.22,
+        2.36,
+        1.0
+      ],
+      [
+        31.5,
+        0.0,
+        0.18,
+        2.3,
+        1.0
+      ],
+      [
+        31.8,
+        0.0,
+        0.14,
+        2.25,
+        1.0
+      ],
+      [
+        32.1,
+        0.0,
+        0.11,
+        2.21,
+        1.0
+      ],
+      [
+        32.4,
+        0.0,
+        0.0,
+        2.19,
+        1.0
+      ],
+      [
+        32.7,
+        0.0,
+        0.0,
+        2.19,
+        1.0
+      ],
+      [
+        33.0,
+        0.0,
+        0.0,
+        2.19,
+        1.0
+      ],
+      [
+        33.3,
+        0.45,
+        0.0,
+        2.26,
+        1.0
+      ],
+      [
+        33.6,
+        0.9,
+        0.0,
+        2.47,
+        1.0
+      ],
+      [
+        33.9,
+        1.35,
+        0.0,
+        2.82,
+        1.0
+      ],
+      [
+        34.03,
+        1.55,
+        0.09,
+        3.01,
+        0.0
+      ],
+      [
+        34.2,
+        1.8,
+        0.35,
+        3.27,
+        0.0
+      ],
+      [
+        34.5,
+        2.25,
+        0.91,
+        3.72,
+        0.0
+      ],
+      [
+        34.8,
+        2.5,
+        1.48,
+        4.13,
+        0.0
+      ]
+    ]
+  }
+}

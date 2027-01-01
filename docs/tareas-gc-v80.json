@@ -1,0 +1,4607 @@
+{
+  "commit": "1b7562c",
+  "hardware": "Apple M2 Max",
+  "quality": "Alta",
+  "traffic": "alto",
+  "rainMm": 3,
+  "runs": [
+    {
+      "run": 1,
+      "launch": "new",
+      "continuous": {
+        "worst": {
+          "startMs": 11250.5,
+          "endMs": 12250.5,
+          "frames": 102
+        },
+        "peaks": [
+          {
+            "startMs": 3117,
+            "ms": 32.7
+          },
+          {
+            "startMs": 3258.9,
+            "ms": 25
+          },
+          {
+            "startMs": 3317.3,
+            "ms": 25
+          },
+          {
+            "startMs": 6692.2,
+            "ms": 25
+          },
+          {
+            "startMs": 3092.2,
+            "ms": 24.8
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 1601,
+        "seconds": 14.221,
+        "rate": 112.58,
+        "minRate": 102,
+        "p95": 16.5,
+        "p99": 17.1,
+        "longest": 32.7,
+        "overBudget": 32,
+        "over33": 0,
+        "over50": 0,
+        "reflectionRate": [
+          {
+            "at": 385,
+            "limited": true
+          },
+          {
+            "at": 749,
+            "limited": false
+          }
+        ]
+      },
+      "presentation": {
+        "driftMs": 0.017,
+        "tasks": {
+          "slices": 17175,
+          "windows": [
+            {
+              "startMs": 3117,
+              "ms": 32.7,
+              "matches": 55,
+              "largest": [
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 3130.959,
+                  "ms": 19.735,
+                  "overlapMs": 18.741
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 3130.961,
+                  "ms": 19.731,
+                  "overlapMs": 18.739
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 3131.402,
+                  "ms": 19.282,
+                  "overlapMs": 18.298
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 3131.405,
+                  "ms": 19.133,
+                  "overlapMs": 18.295
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 3122.916,
+                  "ms": 13.192,
+                  "overlapMs": 13.192
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 3122.988,
+                  "ms": 12.241,
+                  "overlapMs": 12.241
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 3123.007,
+                  "ms": 12.216,
+                  "overlapMs": 12.216
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 3123.009,
+                  "ms": 12.213,
+                  "overlapMs": 12.213
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 3094.942,
+                  "ms": 27.478,
+                  "overlapMs": 5.42
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 3094.943,
+                  "ms": 27.473,
+                  "overlapMs": 5.416
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 3095.357,
+                  "ms": 27.043,
+                  "overlapMs": 5.4
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 3095.361,
+                  "ms": 26.848,
+                  "overlapMs": 5.209
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 3126.163,
+                  "ms": 1.698,
+                  "overlapMs": 1.698
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 3126.166,
+                  "ms": 1.694,
+                  "overlapMs": 1.694
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "GpuChannel::ExecuteDeferredRequest",
+                  "startMs": 3126.168,
+                  "ms": 1.689,
+                  "overlapMs": 1.689
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "WebGL",
+                  "startMs": 3126.175,
+                  "ms": 1.681,
+                  "overlapMs": 1.681
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CommandBuffer::Flush",
+                  "startMs": 3126.176,
+                  "ms": 1.68,
+                  "overlapMs": 1.68
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CommandBufferStub::OnAsyncFlush",
+                  "startMs": 3126.177,
+                  "ms": 1.679,
+                  "overlapMs": 1.679
+                }
+              ]
+            },
+            {
+              "startMs": 3258.9,
+              "ms": 25,
+              "matches": 37,
+              "largest": [
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 3267.276,
+                  "ms": 17.509,
+                  "overlapMs": 16.624
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 3267.278,
+                  "ms": 17.505,
+                  "overlapMs": 16.622
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 3267.696,
+                  "ms": 17.078,
+                  "overlapMs": 16.204
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 3267.699,
+                  "ms": 16.943,
+                  "overlapMs": 16.201
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 3253.092,
+                  "ms": 12.822,
+                  "overlapMs": 7.014
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 3253.126,
+                  "ms": 12.599,
+                  "overlapMs": 6.825
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 3253.137,
+                  "ms": 12.58,
+                  "overlapMs": 6.817
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 3253.138,
+                  "ms": 12.576,
+                  "overlapMs": 6.814
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 3265.993,
+                  "ms": 6.481,
+                  "overlapMs": 6.481
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 3266.014,
+                  "ms": 6.205,
+                  "overlapMs": 6.205
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 3266.018,
+                  "ms": 6.197,
+                  "overlapMs": 6.197
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 3266.018,
+                  "ms": 6.195,
+                  "overlapMs": 6.195
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 3257.51,
+                  "ms": 6.632,
+                  "overlapMs": 5.242
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 3257.511,
+                  "ms": 6.629,
+                  "overlapMs": 5.24
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 3260.618,
+                  "ms": 3.515,
+                  "overlapMs": 3.515
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 3260.621,
+                  "ms": 3.423,
+                  "overlapMs": 3.423
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "IOSurfaceImageBacking::WaitForCommandsToBeScheduled",
+                  "startMs": 3257.519,
+                  "ms": 3.084,
+                  "overlapMs": 1.703
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "IOSurfaceImageBacking::WaitForCommandsToBeScheduled::ANGLE",
+                  "startMs": 3257.52,
+                  "ms": 3.078,
+                  "overlapMs": 1.698
+                }
+              ]
+            },
+            {
+              "startMs": 3317.3,
+              "ms": 25,
+              "matches": 30,
+              "largest": [
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 3329.273,
+                  "ms": 11.918,
+                  "overlapMs": 11.918
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 3329.274,
+                  "ms": 11.914,
+                  "overlapMs": 11.914
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 3329.748,
+                  "ms": 11.428,
+                  "overlapMs": 11.428
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 3329.75,
+                  "ms": 11.318,
+                  "overlapMs": 11.318
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 3325.129,
+                  "ms": 10.119,
+                  "overlapMs": 10.119
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 3325.175,
+                  "ms": 9.925,
+                  "overlapMs": 9.925
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 3325.193,
+                  "ms": 9.903,
+                  "overlapMs": 9.903
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 3325.195,
+                  "ms": 9.9,
+                  "overlapMs": 9.9
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 3312.684,
+                  "ms": 12.056,
+                  "overlapMs": 7.44
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 3312.685,
+                  "ms": 12.052,
+                  "overlapMs": 7.437
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 3313.071,
+                  "ms": 11.65,
+                  "overlapMs": 7.421
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 3313.073,
+                  "ms": 11.423,
+                  "overlapMs": 7.196
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 3321.03,
+                  "ms": 1.153,
+                  "overlapMs": 1.153
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 3323.325,
+                  "ms": 1.148,
+                  "overlapMs": 1.148
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 3336.508,
+                  "ms": 1.146,
+                  "overlapMs": 1.146
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 3335.364,
+                  "ms": 1.144,
+                  "overlapMs": 1.144
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 3331.955,
+                  "ms": 1.14,
+                  "overlapMs": 1.14
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 3319.89,
+                  "ms": 1.139,
+                  "overlapMs": 1.139
+                }
+              ]
+            },
+            {
+              "startMs": 6692.2,
+              "ms": 25,
+              "matches": 16,
+              "largest": [
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 6697.966,
+                  "ms": 19.763,
+                  "overlapMs": 19.234
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 6697.986,
+                  "ms": 19.07,
+                  "overlapMs": 19.07
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 6697.991,
+                  "ms": 19.056,
+                  "overlapMs": 19.056
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 6697.992,
+                  "ms": 19.052,
+                  "overlapMs": 19.052
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 6678.149,
+                  "ms": 19.672,
+                  "overlapMs": 5.621
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 6678.184,
+                  "ms": 19.486,
+                  "overlapMs": 5.47
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 6678.191,
+                  "ms": 19.475,
+                  "overlapMs": 5.466
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 6678.192,
+                  "ms": 19.472,
+                  "overlapMs": 5.464
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "ThreadPoolForegroundWorker",
+                  "type": "ThreadPool_RunTask",
+                  "startMs": 6699.429,
+                  "ms": 1.229,
+                  "overlapMs": 1.229
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 6716.145,
+                  "ms": 1.089,
+                  "overlapMs": 1.055
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 6716.145,
+                  "ms": 1.088,
+                  "overlapMs": 1.055
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "GpuChannel::ExecuteDeferredRequest",
+                  "startMs": 6716.146,
+                  "ms": 1.085,
+                  "overlapMs": 1.054
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "WebGL",
+                  "startMs": 6716.148,
+                  "ms": 1.083,
+                  "overlapMs": 1.052
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CommandBuffer::Flush",
+                  "startMs": 6716.149,
+                  "ms": 1.082,
+                  "overlapMs": 1.051
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CommandBufferStub::OnAsyncFlush",
+                  "startMs": 6716.149,
+                  "ms": 1.081,
+                  "overlapMs": 1.051
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CommandBufferService:PutChanged",
+                  "startMs": 6716.15,
+                  "ms": 1.079,
+                  "overlapMs": 1.05
+                }
+              ]
+            },
+            {
+              "startMs": 3092.2,
+              "ms": 24.8,
+              "matches": 28,
+              "largest": [
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 3094.942,
+                  "ms": 27.478,
+                  "overlapMs": 22.058
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 3094.943,
+                  "ms": 27.473,
+                  "overlapMs": 22.057
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 3095.357,
+                  "ms": 27.043,
+                  "overlapMs": 21.643
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 3095.361,
+                  "ms": 26.848,
+                  "overlapMs": 21.639
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 3092.271,
+                  "ms": 6.054,
+                  "overlapMs": 6.054
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 3092.294,
+                  "ms": 5.811,
+                  "overlapMs": 5.811
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 3092.3,
+                  "ms": 5.799,
+                  "overlapMs": 5.799
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 3092.3,
+                  "ms": 5.796,
+                  "overlapMs": 5.796
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 3096.505,
+                  "ms": 1.145,
+                  "overlapMs": 1.145
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 3095.361,
+                  "ms": 1.143,
+                  "overlapMs": 1.143
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 3115.52,
+                  "ms": 1.142,
+                  "overlapMs": 1.142
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 3099.925,
+                  "ms": 1.141,
+                  "overlapMs": 1.141
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 3109.905,
+                  "ms": 1.141,
+                  "overlapMs": 1.141
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 3113.237,
+                  "ms": 1.14,
+                  "overlapMs": 1.14
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 3098.785,
+                  "ms": 1.139,
+                  "overlapMs": 1.139
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 3112.097,
+                  "ms": 1.139,
+                  "overlapMs": 1.139
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 3114.38,
+                  "ms": 1.139,
+                  "overlapMs": 1.139
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 3108.768,
+                  "ms": 1.136,
+                  "overlapMs": 1.136
+                }
+              ]
+            },
+            {
+              "startMs": 1408.2,
+              "ms": 17.2,
+              "matches": 26,
+              "largest": [
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 1415.229,
+                  "ms": 7.119,
+                  "overlapMs": 7.119
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 1415.261,
+                  "ms": 6.817,
+                  "overlapMs": 6.817
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 1415.273,
+                  "ms": 6.797,
+                  "overlapMs": 6.797
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 1415.274,
+                  "ms": 6.794,
+                  "overlapMs": 6.794
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 1408.473,
+                  "ms": 6.516,
+                  "overlapMs": 6.516
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 1408.474,
+                  "ms": 6.514,
+                  "overlapMs": 6.514
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 1419.075,
+                  "ms": 6.451,
+                  "overlapMs": 6.325
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 1419.076,
+                  "ms": 6.449,
+                  "overlapMs": 6.324
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 1409.194,
+                  "ms": 5.787,
+                  "overlapMs": 5.787
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 1409.198,
+                  "ms": 5.695,
+                  "overlapMs": 5.695
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 1419.723,
+                  "ms": 5.795,
+                  "overlapMs": 5.677
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 1419.726,
+                  "ms": 5.704,
+                  "overlapMs": 5.674
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 1422,
+                  "ms": 1.162,
+                  "overlapMs": 1.162
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 1411.479,
+                  "ms": 1.141,
+                  "overlapMs": 1.141
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 1409.199,
+                  "ms": 1.14,
+                  "overlapMs": 1.14
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 1410.34,
+                  "ms": 1.138,
+                  "overlapMs": 1.138
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 1419.726,
+                  "ms": 1.138,
+                  "overlapMs": 1.138
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 1413.754,
+                  "ms": 1.136,
+                  "overlapMs": 1.136
+                }
+              ]
+            }
+          ]
+        },
+        "leadMs": 3.76,
+        "tailMs": 4.992,
+        "duplicates": 29,
+        "summary": {
+          "worst": {
+            "startMs": 2416.66,
+            "endMs": 3416.67,
+            "frames": 100
+          },
+          "peaks": [
+            {
+              "startMs": 3100,
+              "ms": 33.33
+            },
+            {
+              "startMs": 3133.33,
+              "ms": 25
+            },
+            {
+              "startMs": 3291.66,
+              "ms": 25
+            },
+            {
+              "startMs": 3241.66,
+              "ms": 25
+            },
+            {
+              "startMs": 6708.33,
+              "ms": 25
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 1572,
+          "seconds": 14.213,
+          "rate": 110.61,
+          "minRate": 100,
+          "p95": 16.67,
+          "p99": 16.67,
+          "longest": 33.33,
+          "overBudget": 5,
+          "over33": 0,
+          "over50": 0
+        },
+        "seconds": [
+          {
+            "second": 1,
+            "raf": {
+              "n": 110,
+              "peak": 17.2,
+              "over": 3
+            },
+            "display": {
+              "n": 110,
+              "peak": 16.668,
+              "over": 0
+            }
+          },
+          {
+            "second": 3,
+            "raf": {
+              "n": 105,
+              "peak": 32.7,
+              "over": 5
+            },
+            "display": {
+              "n": 103,
+              "peak": 33.333,
+              "over": 4
+            }
+          },
+          {
+            "second": 4,
+            "raf": {
+              "n": 115,
+              "peak": 17.7,
+              "over": 1
+            },
+            "display": {
+              "n": 113,
+              "peak": 16.667,
+              "over": 0
+            }
+          },
+          {
+            "second": 5,
+            "raf": {
+              "n": 110,
+              "peak": 17,
+              "over": 1
+            },
+            "display": {
+              "n": 111,
+              "peak": 16.668,
+              "over": 0
+            }
+          },
+          {
+            "second": 6,
+            "raf": {
+              "n": 115,
+              "peak": 25,
+              "over": 2
+            },
+            "display": {
+              "n": 113,
+              "peak": 24.997,
+              "over": 1
+            }
+          },
+          {
+            "second": 7,
+            "raf": {
+              "n": 111,
+              "peak": 17.2,
+              "over": 5
+            },
+            "display": {
+              "n": 107,
+              "peak": 16.67,
+              "over": 0
+            }
+          },
+          {
+            "second": 8,
+            "raf": {
+              "n": 108,
+              "peak": 17.2,
+              "over": 3
+            },
+            "display": {
+              "n": 107,
+              "peak": 16.667,
+              "over": 0
+            }
+          },
+          {
+            "second": 9,
+            "raf": {
+              "n": 114,
+              "peak": 17.5,
+              "over": 3
+            },
+            "display": {
+              "n": 115,
+              "peak": 16.668,
+              "over": 0
+            }
+          },
+          {
+            "second": 11,
+            "raf": {
+              "n": 106,
+              "peak": 17.1,
+              "over": 5
+            },
+            "display": {
+              "n": 103,
+              "peak": 16.668,
+              "over": 0
+            }
+          },
+          {
+            "second": 12,
+            "raf": {
+              "n": 109,
+              "peak": 17.3,
+              "over": 4
+            },
+            "display": {
+              "n": 108,
+              "peak": 16.667,
+              "over": 0
+            }
+          }
+        ],
+        "peaks": [
+          {
+            "startMs": 3103.76,
+            "ms": 33.33
+          },
+          {
+            "startMs": 3137.09,
+            "ms": 25
+          },
+          {
+            "startMs": 3295.42,
+            "ms": 25
+          },
+          {
+            "startMs": 3245.42,
+            "ms": 25
+          },
+          {
+            "startMs": 6712.09,
+            "ms": 25
+          }
+        ]
+      },
+      "pressure": {
+        "start": {
+          "state": "nominal",
+          "battery": false
+        },
+        "end": {
+          "state": "nominal",
+          "battery": false
+        },
+        "ms": 14243,
+        "events": [],
+        "host": {
+          "ms": 14243,
+          "intervals": [
+            {
+              "ms": 1002,
+              "busyPercent": 54.4
+            },
+            {
+              "ms": 2001,
+              "busyPercent": 75.2
+            },
+            {
+              "ms": 3002,
+              "busyPercent": 82.4
+            },
+            {
+              "ms": 4002,
+              "busyPercent": 74.6
+            },
+            {
+              "ms": 5003,
+              "busyPercent": 74.8
+            },
+            {
+              "ms": 6003,
+              "busyPercent": 97.8
+            },
+            {
+              "ms": 7004,
+              "busyPercent": 96.6
+            },
+            {
+              "ms": 8005,
+              "busyPercent": 99.7
+            },
+            {
+              "ms": 9006,
+              "busyPercent": 98
+            },
+            {
+              "ms": 10007,
+              "busyPercent": 99.8
+            },
+            {
+              "ms": 11007,
+              "busyPercent": 99.3
+            },
+            {
+              "ms": 12008,
+              "busyPercent": 98.7
+            },
+            {
+              "ms": 13009,
+              "busyPercent": 99.8
+            },
+            {
+              "ms": 14010,
+              "busyPercent": 98.5
+            },
+            {
+              "ms": 14243,
+              "busyPercent": 91.4
+            }
+          ]
+        }
+      },
+      "frames": [],
+      "afterStart": 0
+    },
+    {
+      "run": 1,
+      "launch": "reuse",
+      "continuous": {
+        "worst": {
+          "startMs": 4424.6,
+          "endMs": 5429.5,
+          "frames": 92
+        },
+        "peaks": [
+          {
+            "startMs": 12366.9,
+            "ms": 54.1
+          },
+          {
+            "startMs": 12325.2,
+            "ms": 41.7
+          },
+          {
+            "startMs": 4500.2,
+            "ms": 40.8
+          },
+          {
+            "startMs": 4166,
+            "ms": 34.1
+          },
+          {
+            "startMs": 12421,
+            "ms": 33.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 1618,
+        "seconds": 13.924,
+        "rate": 116.2,
+        "minRate": 91.55,
+        "p95": 9.3,
+        "p99": 17.6,
+        "longest": 54.1,
+        "overBudget": 18,
+        "over33": 4,
+        "over50": 1,
+        "reflectionRate": [
+          {
+            "at": 530,
+            "limited": true
+          },
+          {
+            "at": 979,
+            "limited": false
+          }
+        ]
+      },
+      "presentation": {
+        "driftMs": 0.012,
+        "tasks": {
+          "slices": 8564,
+          "windows": [
+            {
+              "startMs": 12366.9,
+              "ms": 54.1,
+              "matches": 58,
+              "largest": [
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 12376.623,
+                  "ms": 46.963,
+                  "overlapMs": 44.377
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 12376.624,
+                  "ms": 46.959,
+                  "overlapMs": 44.376
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 12376.938,
+                  "ms": 46.626,
+                  "overlapMs": 44.062
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 12376.942,
+                  "ms": 46.377,
+                  "overlapMs": 44.058
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 12374.776,
+                  "ms": 12.202,
+                  "overlapMs": 12.202
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 12374.853,
+                  "ms": 11.516,
+                  "overlapMs": 11.516
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 12374.878,
+                  "ms": 11.487,
+                  "overlapMs": 11.487
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 12374.881,
+                  "ms": 11.483,
+                  "overlapMs": 11.483
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 12336.249,
+                  "ms": 38.214,
+                  "overlapMs": 7.563
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 12336.25,
+                  "ms": 38.211,
+                  "overlapMs": 7.561
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 12336.818,
+                  "ms": 37.626,
+                  "overlapMs": 7.544
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 12336.82,
+                  "ms": 37.375,
+                  "overlapMs": 7.295
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 12383.626,
+                  "ms": 1.168,
+                  "overlapMs": 1.168
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 12373.044,
+                  "ms": 1.142,
+                  "overlapMs": 1.142
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 12393.874,
+                  "ms": 1.141,
+                  "overlapMs": 1.141
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 12415.368,
+                  "ms": 1.138,
+                  "overlapMs": 1.138
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 12404.041,
+                  "ms": 1.137,
+                  "overlapMs": 1.137
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 12387.063,
+                  "ms": 1.136,
+                  "overlapMs": 1.136
+                }
+              ]
+            },
+            {
+              "startMs": 12325.2,
+              "ms": 41.7,
+              "matches": 45,
+              "largest": [
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 12336.249,
+                  "ms": 38.214,
+                  "overlapMs": 30.651
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 12336.25,
+                  "ms": 38.211,
+                  "overlapMs": 30.65
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 12336.818,
+                  "ms": 37.626,
+                  "overlapMs": 30.082
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 12336.82,
+                  "ms": 37.375,
+                  "overlapMs": 30.08
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 12308.782,
+                  "ms": 22.948,
+                  "overlapMs": 6.53
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 12308.785,
+                  "ms": 22.942,
+                  "overlapMs": 6.527
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 12308.815,
+                  "ms": 22.897,
+                  "overlapMs": 6.512
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 12308.817,
+                  "ms": 22.694,
+                  "overlapMs": 6.311
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 12331.903,
+                  "ms": 5.861,
+                  "overlapMs": 5.861
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 12331.922,
+                  "ms": 5.675,
+                  "overlapMs": 5.675
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 12331.926,
+                  "ms": 5.665,
+                  "overlapMs": 5.665
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 12331.927,
+                  "ms": 5.662,
+                  "overlapMs": 5.662
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 12336.821,
+                  "ms": 1.141,
+                  "overlapMs": 1.141
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 12339.1,
+                  "ms": 1.139,
+                  "overlapMs": 1.139
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 12348.17,
+                  "ms": 1.137,
+                  "overlapMs": 1.137
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 12352.632,
+                  "ms": 1.137,
+                  "overlapMs": 1.137
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 12350.361,
+                  "ms": 1.136,
+                  "overlapMs": 1.136
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 12353.769,
+                  "ms": 1.136,
+                  "overlapMs": 1.136
+                }
+              ]
+            },
+            {
+              "startMs": 4500.2,
+              "ms": 40.8,
+              "matches": 46,
+              "largest": [
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 4507.99,
+                  "ms": 41.216,
+                  "overlapMs": 33.01
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 4507.992,
+                  "ms": 41.212,
+                  "overlapMs": 33.008
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 4508.341,
+                  "ms": 40.855,
+                  "overlapMs": 32.659
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 4508.343,
+                  "ms": 40.744,
+                  "overlapMs": 32.657
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 4505.945,
+                  "ms": 8.097,
+                  "overlapMs": 8.097
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 4505.966,
+                  "ms": 7.919,
+                  "overlapMs": 7.919
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 4505.973,
+                  "ms": 7.907,
+                  "overlapMs": 7.907
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 4505.974,
+                  "ms": 7.905,
+                  "overlapMs": 7.905
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 4491.596,
+                  "ms": 14.201,
+                  "overlapMs": 5.597
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 4491.597,
+                  "ms": 14.198,
+                  "overlapMs": 5.595
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 4492.068,
+                  "ms": 13.721,
+                  "overlapMs": 5.589
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 4492.07,
+                  "ms": 13.6,
+                  "overlapMs": 5.47
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 4527.656,
+                  "ms": 1.145,
+                  "overlapMs": 1.145
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 4515.147,
+                  "ms": 1.142,
+                  "overlapMs": 1.142
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 4526.514,
+                  "ms": 1.14,
+                  "overlapMs": 1.14
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 4503.391,
+                  "ms": 1.139,
+                  "overlapMs": 1.139
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 4523.101,
+                  "ms": 1.139,
+                  "overlapMs": 1.139
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 4532.201,
+                  "ms": 1.139,
+                  "overlapMs": 1.139
+                }
+              ]
+            },
+            {
+              "startMs": 4166,
+              "ms": 34.1,
+              "matches": 38,
+              "largest": [
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 4179.033,
+                  "ms": 21.193,
+                  "overlapMs": 21.067
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 4179.034,
+                  "ms": 21.192,
+                  "overlapMs": 21.066
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 4180.86,
+                  "ms": 19.359,
+                  "overlapMs": 19.24
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 4180.863,
+                  "ms": 19.254,
+                  "overlapMs": 19.237
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 4173.822,
+                  "ms": 8.255,
+                  "overlapMs": 8.255
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 4173.858,
+                  "ms": 8.084,
+                  "overlapMs": 8.084
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 4173.873,
+                  "ms": 8.066,
+                  "overlapMs": 8.066
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 4173.875,
+                  "ms": 8.063,
+                  "overlapMs": 8.063
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 4152.761,
+                  "ms": 20.89,
+                  "overlapMs": 7.651
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 4152.762,
+                  "ms": 20.887,
+                  "overlapMs": 7.649
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 4152.983,
+                  "ms": 20.647,
+                  "overlapMs": 7.63
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 4152.985,
+                  "ms": 20.44,
+                  "overlapMs": 7.425
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "IOSurfaceImageBacking::WaitForCommandsToBeScheduled",
+                  "startMs": 4179.042,
+                  "ms": 1.806,
+                  "overlapMs": 1.806
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "IOSurfaceImageBacking::WaitForCommandsToBeScheduled::ANGLE",
+                  "startMs": 4179.042,
+                  "ms": 1.804,
+                  "overlapMs": 1.804
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 4167.738,
+                  "ms": 1.146,
+                  "overlapMs": 1.146
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 4166.592,
+                  "ms": 1.143,
+                  "overlapMs": 1.143
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 4172.285,
+                  "ms": 1.137,
+                  "overlapMs": 1.137
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 4180.863,
+                  "ms": 1.137,
+                  "overlapMs": 1.137
+                }
+              ]
+            },
+            {
+              "startMs": 12421,
+              "ms": 33.4,
+              "matches": 39,
+              "largest": [
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 12426.685,
+                  "ms": 30.196,
+                  "overlapMs": 27.715
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 12426.686,
+                  "ms": 30.193,
+                  "overlapMs": 27.714
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 12427.178,
+                  "ms": 29.684,
+                  "overlapMs": 27.222
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 12427.18,
+                  "ms": 29.506,
+                  "overlapMs": 27.22
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 12423.913,
+                  "ms": 10.848,
+                  "overlapMs": 10.848
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 12424.109,
+                  "ms": 10.49,
+                  "overlapMs": 10.49
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 12424.133,
+                  "ms": 10.461,
+                  "overlapMs": 10.461
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 12424.134,
+                  "ms": 10.458,
+                  "overlapMs": 10.458
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 12376.623,
+                  "ms": 46.963,
+                  "overlapMs": 2.586
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 12376.624,
+                  "ms": 46.959,
+                  "overlapMs": 2.583
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 12376.938,
+                  "ms": 46.626,
+                  "overlapMs": 2.564
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 12376.942,
+                  "ms": 46.377,
+                  "overlapMs": 2.319
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 12428.317,
+                  "ms": 1.144,
+                  "overlapMs": 1.144
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 12444.197,
+                  "ms": 1.144,
+                  "overlapMs": 1.144
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 12449.878,
+                  "ms": 1.137,
+                  "overlapMs": 1.137
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 12435.122,
+                  "ms": 1.136,
+                  "overlapMs": 1.136
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 12436.259,
+                  "ms": 1.136,
+                  "overlapMs": 1.136
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 12422.18,
+                  "ms": 1.135,
+                  "overlapMs": 1.135
+                }
+              ]
+            },
+            {
+              "startMs": 32.7,
+              "ms": 9.4,
+              "matches": 11,
+              "largest": [
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 32.817,
+                  "ms": 5.575,
+                  "overlapMs": 5.575
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 32.837,
+                  "ms": 5.42,
+                  "overlapMs": 5.42
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 32.84,
+                  "ms": 5.415,
+                  "overlapMs": 5.415
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 32.841,
+                  "ms": 5.413,
+                  "overlapMs": 5.413
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 33.716,
+                  "ms": 3.788,
+                  "overlapMs": 3.788
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 33.716,
+                  "ms": 3.787,
+                  "overlapMs": 3.787
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 33.996,
+                  "ms": 3.503,
+                  "overlapMs": 3.503
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 33.997,
+                  "ms": 3.387,
+                  "overlapMs": 3.387
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 35.134,
+                  "ms": 1.136,
+                  "overlapMs": 1.136
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 33.998,
+                  "ms": 1.135,
+                  "overlapMs": 1.135
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 36.271,
+                  "ms": 1.111,
+                  "overlapMs": 1.111
+                }
+              ]
+            }
+          ]
+        },
+        "leadMs": 3.541,
+        "tailMs": 4.165,
+        "duplicates": 5,
+        "summary": {
+          "worst": {
+            "startMs": 4366.65,
+            "endMs": 5370.7,
+            "frames": 89
+          },
+          "peaks": [
+            {
+              "startMs": 12383.31,
+              "ms": 50
+            },
+            {
+              "startMs": 12341.65,
+              "ms": 41.66
+            },
+            {
+              "startMs": 4516.55,
+              "ms": 41.66
+            },
+            {
+              "startMs": 12433.31,
+              "ms": 37.74
+            },
+            {
+              "startMs": 4599.92,
+              "ms": 33.34
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 1612,
+          "seconds": 13.917,
+          "rate": 115.83,
+          "minRate": 88.64,
+          "p95": 8.35,
+          "p99": 24.97,
+          "longest": 50,
+          "overBudget": 19,
+          "over33": 4,
+          "over50": 0
+        },
+        "seconds": [
+          {
+            "second": 4,
+            "raf": {
+              "n": 94,
+              "peak": 40.8,
+              "over": 11
+            },
+            "display": {
+              "n": 93,
+              "peak": 41.658,
+              "over": 10
+            }
+          },
+          {
+            "second": 5,
+            "raf": {
+              "n": 106,
+              "peak": 25.6,
+              "over": 3
+            },
+            "display": {
+              "n": 105,
+              "peak": 33.312,
+              "over": 4
+            }
+          },
+          {
+            "second": 12,
+            "raf": {
+              "n": 104,
+              "peak": 54.1,
+              "over": 4
+            },
+            "display": {
+              "n": 105,
+              "peak": 49.996,
+              "over": 5
+            }
+          }
+        ],
+        "peaks": [
+          {
+            "startMs": 12386.851,
+            "ms": 50
+          },
+          {
+            "startMs": 12345.191,
+            "ms": 41.66
+          },
+          {
+            "startMs": 4520.091,
+            "ms": 41.66
+          },
+          {
+            "startMs": 12436.851,
+            "ms": 37.74
+          },
+          {
+            "startMs": 4603.461,
+            "ms": 33.34
+          }
+        ]
+      },
+      "pressure": {
+        "start": {
+          "state": "nominal",
+          "battery": false
+        },
+        "end": {
+          "state": "nominal",
+          "battery": false
+        },
+        "ms": 13945,
+        "events": [],
+        "host": {
+          "ms": 13946,
+          "intervals": [
+            {
+              "ms": 1001,
+              "busyPercent": 24.9
+            },
+            {
+              "ms": 2002,
+              "busyPercent": 21.8
+            },
+            {
+              "ms": 3003,
+              "busyPercent": 24.2
+            },
+            {
+              "ms": 4005,
+              "busyPercent": 54.4
+            },
+            {
+              "ms": 5007,
+              "busyPercent": 42.9
+            },
+            {
+              "ms": 6008,
+              "busyPercent": 38.4
+            },
+            {
+              "ms": 7009,
+              "busyPercent": 30.6
+            },
+            {
+              "ms": 8009,
+              "busyPercent": 37.1
+            },
+            {
+              "ms": 9011,
+              "busyPercent": 63.8
+            },
+            {
+              "ms": 10011,
+              "busyPercent": 54.8
+            },
+            {
+              "ms": 11012,
+              "busyPercent": 32.8
+            },
+            {
+              "ms": 12013,
+              "busyPercent": 44.5
+            },
+            {
+              "ms": 13015,
+              "busyPercent": 45.6
+            },
+            {
+              "ms": 13945,
+              "busyPercent": 68.5
+            }
+          ]
+        }
+      },
+      "frames": [],
+      "afterStart": 0
+    },
+    {
+      "run": 2,
+      "launch": "new",
+      "continuous": {
+        "worst": {
+          "startMs": 7563.4,
+          "endMs": 8575.7,
+          "frames": 79
+        },
+        "peaks": [
+          {
+            "startMs": 7665,
+            "ms": 18.3
+          },
+          {
+            "startMs": 7024.9,
+            "ms": 17.6
+          },
+          {
+            "startMs": 7691.6,
+            "ms": 17.5
+          },
+          {
+            "startMs": 8129.1,
+            "ms": 17.5
+          },
+          {
+            "startMs": 8266.6,
+            "ms": 17.5
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 1616,
+        "seconds": 14.334,
+        "rate": 112.74,
+        "minRate": 78.04,
+        "p95": 16,
+        "p99": 17.1,
+        "longest": 18.3,
+        "overBudget": 33,
+        "over33": 0,
+        "over50": 0,
+        "reflectionRate": []
+      },
+      "presentation": {
+        "driftMs": 0.064,
+        "tasks": {
+          "slices": 14119,
+          "windows": [
+            {
+              "startMs": 7665,
+              "ms": 18.3,
+              "matches": 28,
+              "largest": [
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 7674.22,
+                  "ms": 7.524,
+                  "overlapMs": 7.524
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 7674.222,
+                  "ms": 7.518,
+                  "overlapMs": 7.518
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 7669.971,
+                  "ms": 7.14,
+                  "overlapMs": 7.14
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 7674.731,
+                  "ms": 6.991,
+                  "overlapMs": 6.991
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 7670.016,
+                  "ms": 6.959,
+                  "overlapMs": 6.959
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 7670.026,
+                  "ms": 6.945,
+                  "overlapMs": 6.945
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 7670.028,
+                  "ms": 6.942,
+                  "overlapMs": 6.942
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 7674.733,
+                  "ms": 6.727,
+                  "overlapMs": 6.727
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 7661.621,
+                  "ms": 7.972,
+                  "overlapMs": 4.593
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 7661.623,
+                  "ms": 7.968,
+                  "overlapMs": 4.591
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 7662.679,
+                  "ms": 6.896,
+                  "overlapMs": 4.575
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 7662.681,
+                  "ms": 6.736,
+                  "overlapMs": 4.417
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 7668.262,
+                  "ms": 1.151,
+                  "overlapMs": 1.151
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 7667.109,
+                  "ms": 1.143,
+                  "overlapMs": 1.143
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 7676.915,
+                  "ms": 1.136,
+                  "overlapMs": 1.136
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 7680.321,
+                  "ms": 1.136,
+                  "overlapMs": 1.136
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 7678.051,
+                  "ms": 1.135,
+                  "overlapMs": 1.135
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 7679.187,
+                  "ms": 1.134,
+                  "overlapMs": 1.134
+                }
+              ]
+            },
+            {
+              "startMs": 7024.9,
+              "ms": 17.6,
+              "matches": 27,
+              "largest": [
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 7035.388,
+                  "ms": 7.453,
+                  "overlapMs": 7.112
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 7035.39,
+                  "ms": 7.45,
+                  "overlapMs": 7.11
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 7031.856,
+                  "ms": 7.063,
+                  "overlapMs": 7.063
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 7031.888,
+                  "ms": 6.866,
+                  "overlapMs": 6.866
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 7031.895,
+                  "ms": 6.855,
+                  "overlapMs": 6.855
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 7031.896,
+                  "ms": 6.852,
+                  "overlapMs": 6.852
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 7035.852,
+                  "ms": 6.981,
+                  "overlapMs": 6.648
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 7035.854,
+                  "ms": 6.898,
+                  "overlapMs": 6.646
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 7025.039,
+                  "ms": 6.643,
+                  "overlapMs": 6.643
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 7025.04,
+                  "ms": 6.639,
+                  "overlapMs": 6.639
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 7025.796,
+                  "ms": 5.874,
+                  "overlapMs": 5.874
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 7025.798,
+                  "ms": 5.69,
+                  "overlapMs": 5.69
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 7021.092,
+                  "ms": 8.947,
+                  "overlapMs": 5.139
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 7021.162,
+                  "ms": 8.617,
+                  "overlapMs": 4.879
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 7021.176,
+                  "ms": 8.598,
+                  "overlapMs": 4.874
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 7021.177,
+                  "ms": 8.595,
+                  "overlapMs": 4.872
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 7036.994,
+                  "ms": 1.209,
+                  "overlapMs": 1.209
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 7028.069,
+                  "ms": 1.151,
+                  "overlapMs": 1.151
+                }
+              ]
+            },
+            {
+              "startMs": 7691.6,
+              "ms": 17.5,
+              "matches": 24,
+              "largest": [
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 7698.195,
+                  "ms": 9.892,
+                  "overlapMs": 9.892
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 7698.196,
+                  "ms": 9.888,
+                  "overlapMs": 9.888
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 7698.782,
+                  "ms": 9.289,
+                  "overlapMs": 9.289
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 7698.786,
+                  "ms": 9.12,
+                  "overlapMs": 9.12
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 7695.382,
+                  "ms": 7.359,
+                  "overlapMs": 7.359
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 7695.412,
+                  "ms": 7.197,
+                  "overlapMs": 7.197
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 7695.421,
+                  "ms": 7.184,
+                  "overlapMs": 7.184
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 7695.422,
+                  "ms": 7.182,
+                  "overlapMs": 7.182
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 7687.209,
+                  "ms": 7.89,
+                  "overlapMs": 3.499
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 7687.21,
+                  "ms": 7.886,
+                  "overlapMs": 3.496
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 7690.238,
+                  "ms": 4.811,
+                  "overlapMs": 3.449
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 7690.241,
+                  "ms": 4.554,
+                  "overlapMs": 3.195
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 7706.742,
+                  "ms": 1.16,
+                  "overlapMs": 1.16
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 7698.786,
+                  "ms": 1.143,
+                  "overlapMs": 1.143
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 7699.93,
+                  "ms": 1.143,
+                  "overlapMs": 1.143
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 7705.603,
+                  "ms": 1.138,
+                  "overlapMs": 1.138
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 7692.523,
+                  "ms": 1.134,
+                  "overlapMs": 1.134
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 7693.658,
+                  "ms": 1.134,
+                  "overlapMs": 1.134
+                }
+              ]
+            },
+            {
+              "startMs": 8129.1,
+              "ms": 17.5,
+              "matches": 28,
+              "largest": [
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 8125.98,
+                  "ms": 9.995,
+                  "overlapMs": 6.875
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 8125.981,
+                  "ms": 9.993,
+                  "overlapMs": 6.874
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 8126.717,
+                  "ms": 9.243,
+                  "overlapMs": 6.86
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 8139.742,
+                  "ms": 10.79,
+                  "overlapMs": 6.858
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 8139.743,
+                  "ms": 10.788,
+                  "overlapMs": 6.857
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 8126.72,
+                  "ms": 9.107,
+                  "overlapMs": 6.727
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 8140.198,
+                  "ms": 10.325,
+                  "overlapMs": 6.402
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 8140.2,
+                  "ms": 10.223,
+                  "overlapMs": 6.4
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 8136.228,
+                  "ms": 6.048,
+                  "overlapMs": 6.048
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 8136.286,
+                  "ms": 5.834,
+                  "overlapMs": 5.834
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 8136.3,
+                  "ms": 5.817,
+                  "overlapMs": 5.817
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 8136.301,
+                  "ms": 5.815,
+                  "overlapMs": 5.815
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 8133.551,
+                  "ms": 1.139,
+                  "overlapMs": 1.139
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 8140.201,
+                  "ms": 1.139,
+                  "overlapMs": 1.139
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 8144.741,
+                  "ms": 1.138,
+                  "overlapMs": 1.138
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 8132.412,
+                  "ms": 1.137,
+                  "overlapMs": 1.137
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 8142.473,
+                  "ms": 1.136,
+                  "overlapMs": 1.136
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 8130.141,
+                  "ms": 1.135,
+                  "overlapMs": 1.135
+                }
+              ]
+            },
+            {
+              "startMs": 8266.6,
+              "ms": 17.5,
+              "matches": 26,
+              "largest": [
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 8273.471,
+                  "ms": 7.192,
+                  "overlapMs": 7.192
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 8273.529,
+                  "ms": 6.81,
+                  "overlapMs": 6.81
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 8273.541,
+                  "ms": 6.793,
+                  "overlapMs": 6.793
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 8273.543,
+                  "ms": 6.79,
+                  "overlapMs": 6.79
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 8265.673,
+                  "ms": 7.505,
+                  "overlapMs": 6.578
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 8265.674,
+                  "ms": 7.503,
+                  "overlapMs": 6.577
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 8266.168,
+                  "ms": 6.994,
+                  "overlapMs": 6.562
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 8266.17,
+                  "ms": 6.865,
+                  "overlapMs": 6.435
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 8279.362,
+                  "ms": 7.259,
+                  "overlapMs": 4.738
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 8279.364,
+                  "ms": 7.256,
+                  "overlapMs": 4.736
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 8279.7,
+                  "ms": 6.913,
+                  "overlapMs": 4.4
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 8279.702,
+                  "ms": 6.832,
+                  "overlapMs": 4.398
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 8262.861,
+                  "ms": 6.874,
+                  "overlapMs": 3.135
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 8262.894,
+                  "ms": 6.614,
+                  "overlapMs": 2.908
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 8262.905,
+                  "ms": 6.597,
+                  "overlapMs": 2.902
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 8262.906,
+                  "ms": 6.594,
+                  "overlapMs": 2.9
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 8268.443,
+                  "ms": 1.139,
+                  "overlapMs": 1.139
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 8269.582,
+                  "ms": 1.136,
+                  "overlapMs": 1.136
+                }
+              ]
+            },
+            {
+              "startMs": 2613,
+              "ms": 17,
+              "matches": 36,
+              "largest": [
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 2618.078,
+                  "ms": 8.285,
+                  "overlapMs": 8.285
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 2618.11,
+                  "ms": 8.104,
+                  "overlapMs": 8.104
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 2618.119,
+                  "ms": 8.091,
+                  "overlapMs": 8.091
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 2618.12,
+                  "ms": 8.088,
+                  "overlapMs": 8.088
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 2622.4,
+                  "ms": 7.344,
+                  "overlapMs": 7.344
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 2622.402,
+                  "ms": 7.34,
+                  "overlapMs": 7.34
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 2623.831,
+                  "ms": 5.897,
+                  "overlapMs": 5.897
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 2623.834,
+                  "ms": 5.675,
+                  "overlapMs": 5.675
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 2612.104,
+                  "ms": 5.811,
+                  "overlapMs": 4.915
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 2612.105,
+                  "ms": 5.809,
+                  "overlapMs": 4.914
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 2613.252,
+                  "ms": 4.655,
+                  "overlapMs": 4.655
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 2613.255,
+                  "ms": 4.559,
+                  "overlapMs": 4.559
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "IOSurfaceImageBacking::WaitForCommandsToBeScheduled",
+                  "startMs": 2622.418,
+                  "ms": 1.397,
+                  "overlapMs": 1.397
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "IOSurfaceImageBacking::WaitForCommandsToBeScheduled::ANGLE",
+                  "startMs": 2622.419,
+                  "ms": 1.391,
+                  "overlapMs": 1.391
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 2614.392,
+                  "ms": 1.144,
+                  "overlapMs": 1.144
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 2615.536,
+                  "ms": 1.139,
+                  "overlapMs": 1.139
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 2613.255,
+                  "ms": 1.137,
+                  "overlapMs": 1.137
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 2623.834,
+                  "ms": 1.136,
+                  "overlapMs": 1.136
+                }
+              ]
+            }
+          ]
+        },
+        "leadMs": 4.014,
+        "tailMs": 5.497,
+        "duplicates": 20,
+        "summary": {
+          "worst": {
+            "startMs": 7587.42,
+            "endMs": 8599.95,
+            "frames": 79
+          },
+          "peaks": [
+            {
+              "startMs": 837.55,
+              "ms": 25.01
+            },
+            {
+              "startMs": 8474.94,
+              "ms": 25
+            },
+            {
+              "startMs": 4354.17,
+              "ms": 18.79
+            },
+            {
+              "startMs": 7690.59,
+              "ms": 17.2
+            },
+            {
+              "startMs": 7716.39,
+              "ms": 16.8
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 1592,
+          "seconds": 14.324,
+          "rate": 111.14,
+          "minRate": 78.02,
+          "p95": 16.67,
+          "p99": 16.67,
+          "longest": 25.01,
+          "overBudget": 5,
+          "over33": 0,
+          "over50": 0
+        },
+        "seconds": [
+          {
+            "second": 0,
+            "raf": {
+              "n": 120,
+              "peak": 10.4,
+              "over": 0
+            },
+            "display": {
+              "n": 109,
+              "peak": 25.012,
+              "over": 1
+            }
+          },
+          {
+            "second": 2,
+            "raf": {
+              "n": 116,
+              "peak": 17,
+              "over": 1
+            },
+            "display": {
+              "n": 113,
+              "peak": 16.672,
+              "over": 0
+            }
+          },
+          {
+            "second": 4,
+            "raf": {
+              "n": 117,
+              "peak": 17,
+              "over": 1
+            },
+            "display": {
+              "n": 115,
+              "peak": 18.793,
+              "over": 1
+            }
+          },
+          {
+            "second": 6,
+            "raf": {
+              "n": 106,
+              "peak": 17.2,
+              "over": 4
+            },
+            "display": {
+              "n": 104,
+              "peak": 16.671,
+              "over": 0
+            }
+          },
+          {
+            "second": 7,
+            "raf": {
+              "n": 83,
+              "peak": 18.3,
+              "over": 14
+            },
+            "display": {
+              "n": 84,
+              "peak": 17.203,
+              "over": 2
+            }
+          },
+          {
+            "second": 8,
+            "raf": {
+              "n": 85,
+              "peak": 17.5,
+              "over": 11
+            },
+            "display": {
+              "n": 85,
+              "peak": 24.999,
+              "over": 1
+            }
+          },
+          {
+            "second": 9,
+            "raf": {
+              "n": 113,
+              "peak": 16.8,
+              "over": 2
+            },
+            "display": {
+              "n": 115,
+              "peak": 16.675,
+              "over": 0
+            }
+          }
+        ],
+        "peaks": [
+          {
+            "startMs": 841.564,
+            "ms": 25.01
+          },
+          {
+            "startMs": 8478.954,
+            "ms": 25
+          },
+          {
+            "startMs": 4358.184,
+            "ms": 18.79
+          },
+          {
+            "startMs": 7694.604,
+            "ms": 17.2
+          },
+          {
+            "startMs": 7720.404,
+            "ms": 16.8
+          }
+        ]
+      },
+      "pressure": {
+        "start": {
+          "state": "nominal",
+          "battery": false
+        },
+        "end": {
+          "state": "nominal",
+          "battery": false
+        },
+        "ms": 14412,
+        "events": [],
+        "host": {
+          "ms": 14400,
+          "intervals": [
+            {
+              "ms": 1002,
+              "busyPercent": 98.3
+            },
+            {
+              "ms": 2001,
+              "busyPercent": 99.7
+            },
+            {
+              "ms": 3002,
+              "busyPercent": 96.6
+            },
+            {
+              "ms": 4003,
+              "busyPercent": 96.6
+            },
+            {
+              "ms": 5004,
+              "busyPercent": 97.6
+            },
+            {
+              "ms": 6005,
+              "busyPercent": 97.5
+            },
+            {
+              "ms": 7006,
+              "busyPercent": 91.3
+            },
+            {
+              "ms": 8007,
+              "busyPercent": 68.3
+            },
+            {
+              "ms": 9009,
+              "busyPercent": 71.5
+            },
+            {
+              "ms": 10010,
+              "busyPercent": 66
+            },
+            {
+              "ms": 11011,
+              "busyPercent": 72.4
+            },
+            {
+              "ms": 12012,
+              "busyPercent": 93
+            },
+            {
+              "ms": 13013,
+              "busyPercent": 85.9
+            },
+            {
+              "ms": 14014,
+              "busyPercent": 72.9
+            },
+            {
+              "ms": 14400,
+              "busyPercent": 90.3
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "time": 19102,
+          "duration": 57,
+          "blocking": 0,
+          "scripts": []
+        }
+      ],
+      "afterStart": 0
+    },
+    {
+      "run": 2,
+      "launch": "reuse",
+      "continuous": {
+        "worst": {
+          "startMs": 10661.4,
+          "endMs": 11670.5,
+          "frames": 97
+        },
+        "peaks": [
+          {
+            "startMs": 10661.4,
+            "ms": 17.6
+          },
+          {
+            "startMs": 11094.7,
+            "ms": 17.6
+          },
+          {
+            "startMs": 11619.8,
+            "ms": 17.6
+          },
+          {
+            "startMs": 7703.2,
+            "ms": 17.5
+          },
+          {
+            "startMs": 10919.9,
+            "ms": 17.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 1675,
+        "seconds": 14.395,
+        "rate": 116.36,
+        "minRate": 96.13,
+        "p95": 9.3,
+        "p99": 16.7,
+        "longest": 17.6,
+        "overBudget": 13,
+        "over33": 0,
+        "over50": 0,
+        "reflectionRate": []
+      },
+      "presentation": {
+        "driftMs": 0.025,
+        "tasks": {
+          "slices": 14450,
+          "windows": [
+            {
+              "startMs": 10661.4,
+              "ms": 17.6,
+              "matches": 28,
+              "largest": [
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 10671.353,
+                  "ms": 8.256,
+                  "overlapMs": 7.647
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 10671.354,
+                  "ms": 8.253,
+                  "overlapMs": 7.646
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 10671.579,
+                  "ms": 8.021,
+                  "overlapMs": 7.421
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 10671.582,
+                  "ms": 7.937,
+                  "overlapMs": 7.418
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 10661.62,
+                  "ms": 6.345,
+                  "overlapMs": 6.345
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 10661.621,
+                  "ms": 6.342,
+                  "overlapMs": 6.342
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 10662.096,
+                  "ms": 5.861,
+                  "overlapMs": 5.861
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 10662.098,
+                  "ms": 5.711,
+                  "overlapMs": 5.711
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 10668.152,
+                  "ms": 4.152,
+                  "overlapMs": 4.152
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 10668.174,
+                  "ms": 3.986,
+                  "overlapMs": 3.986
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 10668.18,
+                  "ms": 3.977,
+                  "overlapMs": 3.977
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 10668.18,
+                  "ms": 3.976,
+                  "overlapMs": 3.976
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 10657.689,
+                  "ms": 5.466,
+                  "overlapMs": 1.755
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 10657.727,
+                  "ms": 5.303,
+                  "overlapMs": 1.63
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 10657.737,
+                  "ms": 5.29,
+                  "overlapMs": 1.627
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 10657.739,
+                  "ms": 5.287,
+                  "overlapMs": 1.626
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 10665.505,
+                  "ms": 1.169,
+                  "overlapMs": 1.169
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 10662.098,
+                  "ms": 1.136,
+                  "overlapMs": 1.136
+                }
+              ]
+            },
+            {
+              "startMs": 11094.7,
+              "ms": 17.6,
+              "matches": 28,
+              "largest": [
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 11103.085,
+                  "ms": 8.623,
+                  "overlapMs": 8.623
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 11103.086,
+                  "ms": 8.621,
+                  "overlapMs": 8.621
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 11103.675,
+                  "ms": 8.02,
+                  "overlapMs": 8.02
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 11103.678,
+                  "ms": 7.936,
+                  "overlapMs": 7.936
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 11094.466,
+                  "ms": 5.886,
+                  "overlapMs": 5.652
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 11094.467,
+                  "ms": 5.884,
+                  "overlapMs": 5.651
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 11094.69,
+                  "ms": 5.654,
+                  "overlapMs": 5.644
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 11094.693,
+                  "ms": 5.573,
+                  "overlapMs": 5.566
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 11100.55,
+                  "ms": 5.037,
+                  "overlapMs": 5.037
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 11100.576,
+                  "ms": 4.883,
+                  "overlapMs": 4.883
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 11100.581,
+                  "ms": 4.875,
+                  "overlapMs": 4.875
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 11100.582,
+                  "ms": 4.873,
+                  "overlapMs": 4.873
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 11091.235,
+                  "ms": 7.065,
+                  "overlapMs": 3.6
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 11091.272,
+                  "ms": 6.143,
+                  "overlapMs": 2.715
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 11091.283,
+                  "ms": 6.127,
+                  "overlapMs": 2.71
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 11091.284,
+                  "ms": 6.125,
+                  "overlapMs": 2.709
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 11099.125,
+                  "ms": 1.139,
+                  "overlapMs": 1.139
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 11097.987,
+                  "ms": 1.137,
+                  "overlapMs": 1.137
+                }
+              ]
+            },
+            {
+              "startMs": 11619.8,
+              "ms": 17.6,
+              "matches": 46,
+              "largest": [
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 11628.973,
+                  "ms": 8.367,
+                  "overlapMs": 8.367
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 11628.974,
+                  "ms": 8.365,
+                  "overlapMs": 8.365
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 11629.322,
+                  "ms": 8.01,
+                  "overlapMs": 8.01
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 11629.325,
+                  "ms": 7.931,
+                  "overlapMs": 7.931
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 11626.373,
+                  "ms": 6.16,
+                  "overlapMs": 6.16
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 11626.404,
+                  "ms": 6.002,
+                  "overlapMs": 6.002
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 11626.413,
+                  "ms": 5.99,
+                  "overlapMs": 5.99
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 11626.414,
+                  "ms": 5.988,
+                  "overlapMs": 5.988
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 11623.442,
+                  "ms": 2.753,
+                  "overlapMs": 2.753
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 11623.444,
+                  "ms": 2.75,
+                  "overlapMs": 2.75
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 11623.834,
+                  "ms": 2.354,
+                  "overlapMs": 2.354
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 11623.836,
+                  "ms": 2.272,
+                  "overlapMs": 2.272
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 11621.613,
+                  "ms": 1.827,
+                  "overlapMs": 1.827
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 11621.615,
+                  "ms": 1.824,
+                  "overlapMs": 1.824
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "GpuChannel::ExecuteDeferredRequest",
+                  "startMs": 11621.615,
+                  "ms": 1.821,
+                  "overlapMs": 1.821
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "WebGL",
+                  "startMs": 11621.619,
+                  "ms": 1.816,
+                  "overlapMs": 1.816
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CommandBuffer::Flush",
+                  "startMs": 11621.62,
+                  "ms": 1.814,
+                  "overlapMs": 1.814
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CommandBufferStub::OnAsyncFlush",
+                  "startMs": 11621.625,
+                  "ms": 1.809,
+                  "overlapMs": 1.809
+                }
+              ]
+            },
+            {
+              "startMs": 7703.2,
+              "ms": 17.5,
+              "matches": 31,
+              "largest": [
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 7710.763,
+                  "ms": 7.449,
+                  "overlapMs": 7.449
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 7710.792,
+                  "ms": 7.228,
+                  "overlapMs": 7.228
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 7710.802,
+                  "ms": 7.212,
+                  "overlapMs": 7.212
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 7710.803,
+                  "ms": 7.209,
+                  "overlapMs": 7.209
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 7705.502,
+                  "ms": 5.12,
+                  "overlapMs": 5.12
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 7705.503,
+                  "ms": 5.118,
+                  "overlapMs": 5.118
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 7714.181,
+                  "ms": 5.029,
+                  "overlapMs": 5.029
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 7714.182,
+                  "ms": 5.027,
+                  "overlapMs": 5.027
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 7714.569,
+                  "ms": 4.634,
+                  "overlapMs": 4.634
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 7714.571,
+                  "ms": 4.535,
+                  "overlapMs": 4.535
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 7701.984,
+                  "ms": 5.595,
+                  "overlapMs": 4.379
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 7702.009,
+                  "ms": 5.439,
+                  "overlapMs": 4.248
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 7702.016,
+                  "ms": 5.429,
+                  "overlapMs": 4.245
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 7702.017,
+                  "ms": 5.427,
+                  "overlapMs": 4.244
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "IOSurfaceImageBacking::WaitForCommandsToBeScheduled",
+                  "startMs": 7705.509,
+                  "ms": 2.724,
+                  "overlapMs": 2.724
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "IOSurfaceImageBacking::WaitForCommandsToBeScheduled::ANGLE",
+                  "startMs": 7705.51,
+                  "ms": 2.715,
+                  "overlapMs": 2.715
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 7708.262,
+                  "ms": 2.352,
+                  "overlapMs": 2.352
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 7708.268,
+                  "ms": 2.278,
+                  "overlapMs": 2.278
+                }
+              ]
+            },
+            {
+              "startMs": 10919.9,
+              "ms": 17.4,
+              "matches": 24,
+              "largest": [
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 10928.829,
+                  "ms": 8.31,
+                  "overlapMs": 8.31
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 10928.83,
+                  "ms": 8.307,
+                  "overlapMs": 8.307
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 10929.103,
+                  "ms": 8.024,
+                  "overlapMs": 8.024
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 10929.105,
+                  "ms": 7.935,
+                  "overlapMs": 7.935
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 10924.704,
+                  "ms": 5.789,
+                  "overlapMs": 5.789
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 10924.729,
+                  "ms": 5.576,
+                  "overlapMs": 5.576
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 10924.734,
+                  "ms": 5.567,
+                  "overlapMs": 5.567
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 10924.735,
+                  "ms": 5.565,
+                  "overlapMs": 5.565
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 10918.477,
+                  "ms": 6.08,
+                  "overlapMs": 4.657
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "Scheduler::RunTask",
+                  "startMs": 10918.478,
+                  "ms": 6.077,
+                  "overlapMs": 4.655
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "ImageTransportSurfaceOverlayMac::Present",
+                  "startMs": 10918.807,
+                  "ms": 5.741,
+                  "overlapMs": 4.648
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure",
+                  "startMs": 10918.809,
+                  "ms": 5.643,
+                  "overlapMs": 4.552
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 10921.08,
+                  "ms": 1.139,
+                  "overlapMs": 1.139
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 10919.942,
+                  "ms": 1.137,
+                  "overlapMs": 1.137
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 10922.22,
+                  "ms": 1.137,
+                  "overlapMs": 1.137
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 10934.772,
+                  "ms": 1.135,
+                  "overlapMs": 1.135
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 10929.106,
+                  "ms": 1.133,
+                  "overlapMs": 1.133
+                },
+                {
+                  "process": "GPU Process",
+                  "thread": "CrGpuMain",
+                  "type": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+                  "startMs": 10931.372,
+                  "ms": 1.133,
+                  "overlapMs": 1.133
+                }
+              ]
+            },
+            {
+              "startMs": 1776.3,
+              "ms": 10.1,
+              "matches": 4,
+              "largest": [
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "ThreadControllerImpl::RunTask",
+                  "startMs": 1776.521,
+                  "ms": 4.847,
+                  "overlapMs": 4.847
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FireAnimationFrame",
+                  "startMs": 1776.544,
+                  "ms": 4.714,
+                  "overlapMs": 4.714
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "v8.callFunction",
+                  "startMs": 1776.549,
+                  "ms": 4.707,
+                  "overlapMs": 4.707
+                },
+                {
+                  "process": "Renderer",
+                  "thread": "CrRendererMain",
+                  "type": "FunctionCall",
+                  "startMs": 1776.549,
+                  "ms": 4.706,
+                  "overlapMs": 4.706
+                }
+              ]
+            }
+          ]
+        },
+        "leadMs": 3.009,
+        "tailMs": 4.595,
+        "duplicates": 16,
+        "summary": {
+          "worst": {
+            "startMs": 10454.27,
+            "endMs": 11462.6,
+            "frames": 96
+          },
+          "peaks": [
+            {
+              "startMs": 4450.08,
+              "ms": 25
+            },
+            {
+              "startMs": 1491.74,
+              "ms": 16.67
+            },
+            {
+              "startMs": 10095.93,
+              "ms": 16.67
+            },
+            {
+              "startMs": 6779.27,
+              "ms": 16.67
+            },
+            {
+              "startMs": 9912.6,
+              "ms": 16.67
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 1657,
+          "seconds": 14.388,
+          "rate": 115.17,
+          "minRate": 95.21,
+          "p95": 15.88,
+          "p99": 16.67,
+          "longest": 25,
+          "overBudget": 1,
+          "over33": 0,
+          "over50": 0
+        },
+        "seconds": [
+          {
+            "second": 4,
+            "raf": {
+              "n": 121,
+              "peak": 9.2,
+              "over": 0
+            },
+            "display": {
+              "n": 120,
+              "peak": 25,
+              "over": 1
+            }
+          },
+          {
+            "second": 7,
+            "raf": {
+              "n": 114,
+              "peak": 17.5,
+              "over": 1
+            },
+            "display": {
+              "n": 110,
+              "peak": 16.666,
+              "over": 0
+            }
+          },
+          {
+            "second": 8,
+            "raf": {
+              "n": 119,
+              "peak": 17.3,
+              "over": 1
+            },
+            "display": {
+              "n": 118,
+              "peak": 16.667,
+              "over": 0
+            }
+          },
+          {
+            "second": 10,
+            "raf": {
+              "n": 98,
+              "peak": 17.6,
+              "over": 5
+            },
+            "display": {
+              "n": 96,
+              "peak": 16.669,
+              "over": 0
+            }
+          },
+          {
+            "second": 11,
+            "raf": {
+              "n": 101,
+              "peak": 17.6,
+              "over": 6
+            },
+            "display": {
+              "n": 100,
+              "peak": 16.668,
+              "over": 0
+            }
+          }
+        ],
+        "peaks": [
+          {
+            "startMs": 4453.089,
+            "ms": 25
+          },
+          {
+            "startMs": 1494.749,
+            "ms": 16.67
+          },
+          {
+            "startMs": 10098.939,
+            "ms": 16.67
+          },
+          {
+            "startMs": 6782.279,
+            "ms": 16.67
+          },
+          {
+            "startMs": 9915.609,
+            "ms": 16.67
+          }
+        ]
+      },
+      "pressure": {
+        "start": {
+          "state": "fair",
+          "battery": false
+        },
+        "end": {
+          "state": "fair",
+          "battery": false
+        },
+        "ms": 14415,
+        "events": [],
+        "host": {
+          "ms": 14414,
+          "intervals": [
+            {
+              "ms": 1001,
+              "busyPercent": 93.4
+            },
+            {
+              "ms": 2003,
+              "busyPercent": 100
+            },
+            {
+              "ms": 3003,
+              "busyPercent": 99.3
+            },
+            {
+              "ms": 4004,
+              "busyPercent": 99.7
+            },
+            {
+              "ms": 5006,
+              "busyPercent": 99.9
+            },
+            {
+              "ms": 6009,
+              "busyPercent": 99.9
+            },
+            {
+              "ms": 7010,
+              "busyPercent": 100
+            },
+            {
+              "ms": 8012,
+              "busyPercent": 99.4
+            },
+            {
+              "ms": 9012,
+              "busyPercent": 90.1
+            },
+            {
+              "ms": 10012,
+              "busyPercent": 95.7
+            },
+            {
+              "ms": 11013,
+              "busyPercent": 97.9
+            },
+            {
+              "ms": 12014,
+              "busyPercent": 99.7
+            },
+            {
+              "ms": 13016,
+              "busyPercent": 89.1
+            },
+            {
+              "ms": 14016,
+              "busyPercent": 96
+            },
+            {
+              "ms": 14414,
+              "busyPercent": 99.4
+            }
+          ]
+        }
+      },
+      "frames": [],
+      "afterStart": 0
+    }
+  ]
+}

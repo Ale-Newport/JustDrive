@@ -1611,6 +1611,16 @@ El [levantamiento del solar](../geo/hoya_solar.py) utiliza los dos vuelos ya reg
 
 Además de las distancias fijas, `node --import tsx tools/landing-start.mjs --mixed` simula 2.304 arranques en los dos pasos, con semilla 734275. Combina los doce vehículos con una distancia de 5,50 a 8,50 m, una presión del acelerador del 46 al 100 % y arranque entre los pasos 237 y 617 a 120 Hz desde el inicio del cruce. La prueba conserva la trayectoria del coche incluso si alcanza al peatón. Compara el reloj de marcha sin reacción y el adaptado. Para comparar revisiones se cotejan los mismos parámetros y la misma trayectoria de control en cada fila. La orden admite una semilla de 32 bits tras el argumento. Se usó `node --import tsx tools/landing-start.mjs --mixed 20270101` para validar la decisión ya fijada. Para repetir el control en `0faede4`, usar en esa copia el mismo archivo de prueba de la revisión nueva.
 
+### Arranque progresivo de los turismos
+
+En las aproximaciones urbanas con perfil de conductor, [takeUp](../core/manners.ts) modula la aceleración disponible al soltar el freno. Parte del 46 % en el perfil prudente, 53 % en el previsor, 65 % en el regular y 79 % en el decidido. En mojado la fracción inicial se multiplica por 0,88. Hasta 0,72 m/s se aproxima progresivamente al límite previo de cada conductor. El cálculo mantiene las restricciones de adherencia y pendiente, la reacción al abrirse un hueco y la frenada que pida la cola. Se conserva la indicación de freno si ya estaba aplicada al salir desde reposo y el coche aún no supera 0,05 m/s. Las maniobras de marcha atrás tienen su propio control.
+
+Para comparar, ejecutar `node --import tsx tools/district-queues.mjs --substeps --starts --strict` en cada revisión con el mismo archivo de prueba. El registro incluye la primera muestra de velocidad positiva y el primer paso por encima de 0,05 m/s. La prueba `node --import tsx tools/district-queues.mjs --trace --starts 27` permite comprobar la espera corta de Hoya en ambos sentidos.
+
+### Tareas del navegador al iniciar la marcha
+
+Con la aplicación compilada, `node tools/benchmark-desktop.mjs --gc23 --night --trace-programs --trace-presentation --trace-pressure --trace-tasks` recoge tareas completas de al menos 1 ms con la misma referencia temporal del compositor. Se limita a la salida corta norte. El [registro](../tools/frame-tasks.mjs) clasifica los 18 solapamientos mayores de cada intervalo por proceso, hilo y tipo, omitiendo argumentos, identificadores y nombres de usuario. Los eventos de inicio y fin separados quedan fuera. El coste de observación puede alterar la carga de trabajo. Hay que separar estos ensayos de los recorridos normales.
+
 ## Carga del equipo y pausas del navegador
 
 Con `--trace-pressure` se puede estudiar la carga de CPU de todo el equipo en cada segundo de captura. La [herramienta de análisis](../tools/pressure-bins.mjs) opera sobre los archivos ya cerrados y agrupa por separado las versiones y las salidas que inspeccionan el tráfico. Conserva todos los intervalos. Los umbrales del 50 % y el 80 % solo dividen la tabla. La carga incluye el juego y otras aplicaciones.
