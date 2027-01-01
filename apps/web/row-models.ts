@@ -4,7 +4,12 @@ import { cars } from "../../core/vehicle.ts";
 
 // Only references to the original vertices travel in the asset. The glass,
 // registration, contact shadow and the complete near model stay in place.
-type Selection = { count: number; indices: Uint16Array };
+type Selection = {
+  count: number;
+  indices: Uint16Array;
+  full: Uint16Array;
+  first: Uint16Array;
+};
 export type RowDetail = Selection[][];
 const surfaces = 6; // skin, fixed trim, front left/right, rear left/right
 export function decodeDetail(source: Uint8Array): RowDetail {
@@ -20,7 +25,7 @@ export function decodeDetail(source: Uint8Array): RowDetail {
   };
   if (
     bytes.byteLength % 2 ||
-    data[cursor++] !== 1 ||
+    data[cursor++] !== 2 ||
     data[cursor++] !== cars.length
   )
     invalid();
@@ -33,7 +38,21 @@ export function decodeDetail(source: Uint8Array): RowDetail {
       const indices = data.subarray(cursor, cursor + n);
       for (const id of indices) if (id >= count) invalid();
       cursor += n;
-      return { count, indices };
+      if (count % 3 || cursor + count > data.length) invalid();
+      const full = data.subarray(cursor, cursor + count);
+      cursor += count;
+      // The first appearance of each new id is always in increasing order.
+      // Keep that source position for a single linear gather per model.
+      const first = new Uint16Array(count);
+      let next = 0,
+        previous = 0;
+      for (let j = 0; j < count; j++) {
+        const id = (previous + full[j]) & 65535;
+        if (id > next) invalid();
+        if (id === next) first[next++] = j;
+        previous = full[j] = id;
+      }
+      return { count, indices, full, first: first.slice(0, next) };
     }),
   );
   if (cursor !== data.length) invalid();
@@ -70,14 +89,47 @@ export function surfacesOf(body: T.Group) {
   ];
 }
 
+// Share vertices only when every attribute is identical, including the
+// normal at a crease, the colour of the trim and the metallic finish.
+// Leave the source untouched. It also supplies the moving fleet and the
+// simplified wheel selections, whose ids refer to the unindexed mesh.
+function fullModel(src: T.BufferGeometry, selection: Selection) {
+  const dst = new T.BufferGeometry();
+  const { first, full } = selection;
+  for (const [key, a] of Object.entries(src.attributes)) {
+    const array = a.array,
+      n = a.itemSize;
+    const compact = new (array.constructor as T.TypedArrayConstructor)(
+      first.length * n,
+    );
+    for (let i = 0; i < first.length; i++) {
+      const offset = first[i] * n;
+      for (let k = 0; k < n; k++) compact[i * n + k] = array[offset + k];
+    }
+    dst.setAttribute(key, new T.BufferAttribute(compact, n, a.normalized));
+  }
+  dst.setIndex(new T.BufferAttribute(full, 1));
+  return dst;
+}
+
 // The same four wheel centres and suspension travel as the detailed car.
 // Bake the static wheel finishes with the trim. Keep enamel separate so
 // that reflections, droplets and the paint variation keep working.
-function geometry(car: T.Group, parts: T.Mesh[], pick: Selection[]) {
+function geometry(
+  car: T.Group,
+  parts: T.Mesh[],
+  pick: Selection[],
+  full: T.BufferGeometry[],
+) {
   const skin = new T.BufferGeometry();
-  for (const [name, attr] of Object.entries(parts[0].geometry.attributes))
+  for (const [name, attr] of Object.entries(full[0].attributes))
     skin.setAttribute(name, attr);
-  skin.setIndex(new T.BufferAttribute(pick[0].indices, 1));
+  skin.setIndex(
+    new T.BufferAttribute(
+      pick[0].indices.map((id) => pick[0].full[id]),
+      1,
+    ),
+  );
   const points: number[] = [],
     normals: number[] = [],
     colors: number[] = [],
@@ -146,28 +198,51 @@ function geometry(car: T.Group, parts: T.Mesh[], pick: Selection[]) {
 
 export class RowModels {
   private templates = new Map<number, ReturnType<typeof geometry>>();
+  private indexed = new Map<number, T.BufferGeometry[]>();
   private cars = new Map<T.Group, { full: T.Object3D[]; reduced: T.Group }>();
   constructor(private detail: RowDetail) {}
+  private prepare(parts: T.Mesh[], index: number) {
+    const pick = this.detail[index];
+    if (
+      !pick ||
+      parts.some(
+        (o, j) =>
+          !o ||
+          o.geometry.index ||
+          o.geometry.attributes.position.count !== pick[j].count,
+      )
+    )
+      return;
+    let full = this.indexed.get(index);
+    if (!full) {
+      full = parts.map((o, j) => fullModel(o.geometry, pick[j]));
+      this.indexed.set(index, full);
+    }
+    return full;
+  }
+  // Procedural rows have their own distant instances. Never retain the
+  // groups as they leave the short-range street cache.
+  closeOnly(car: T.Group, index: number) {
+    const parts = surfacesOf(car);
+    const full = this.prepare(parts, index);
+    if (full) parts.forEach((o, j) => (o.geometry = full[j]));
+  }
   attach(car: T.Group, index: number) {
     if (this.cars.has(car)) return;
     const parts = surfacesOf(car);
+    const packed = this.prepare(parts, index);
+    if (!packed) return;
     const travel = Array.from({ length: 4 }, (_, j) => {
       const tyre = car.getObjectByName("tyre" + j)!;
       return tyre.position.y - tyre.userData.rest;
     });
     const pick = this.detail[index];
-    if (
-      !pick ||
-      parts.some(
-        (o, j) => !o || o.geometry.attributes.position.count !== pick[j].count,
-      )
-    )
-      return;
     let cached = this.templates.get(index);
     if (!cached) {
-      cached = geometry(car, parts, pick);
+      cached = geometry(car, parts, pick, packed);
       this.templates.set(index, cached);
     }
+    parts.forEach((o, j) => (o.geometry = packed[j]));
     const reduced = new T.Group();
     reduced.name = "Fila de aparcamiento";
     for (const [i, g] of [cached.skin, cached.trim(travel)].entries()) {

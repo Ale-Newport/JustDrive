@@ -2,6 +2,8 @@
 // Run meshoptimizer offline, never in the render or physics loop.
 import { MeshoptSimplifier as simplifier } from "three/examples/jsm/libs/meshopt_simplifier.module.js";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { Float32BufferAttribute } from "three";
+import { indexRigid } from "../apps/web/pack-panels.ts";
 import { gzipSync } from "fflate";
 import { readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -12,7 +14,7 @@ import { dispose } from "../apps/web/car.ts";
 
 await simplifier.ready;
 const fleet = new ParkedFleet();
-const out = [1, cars.length];
+const out = [2, cars.length];
 for (const index of cars.keys()) {
   const car = fleet.create(index, 0, [0, 0, 0, 0]);
   let source = 0,
@@ -56,6 +58,27 @@ for (const index of cars.keys()) {
       assert.ok(first[id] >= 0);
       out.push(first[id]);
     }
+    // A separate lossless index for the full car. The low LOD above
+    // addresses the original triangle stream, not the welded vertices.
+    const exact = original.clone();
+    const finish = exact.getAttribute("finish");
+    if (finish) {
+      // Preserve the exact bytes as integers while hashing all attributes.
+      assert.ok(finish.array instanceof Uint8Array);
+      exact.setAttribute(
+        "finish",
+        new Float32BufferAttribute(finish.array, finish.itemSize),
+      );
+    }
+    indexRigid(exact);
+    assert.ok(exact.index && exact.index.count === welded.length);
+    // Small signed differences compress well for wheel ribs and body seams.
+    let previous = 0;
+    for (const id of exact.index.array) {
+      out.push((id - previous) & 65535);
+      previous = id;
+    }
+    exact.dispose();
     source += welded.length / 3;
     triangles += indices.length / 3;
     geo.dispose();

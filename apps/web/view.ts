@@ -1227,7 +1227,11 @@ export class View {
     this.streetRows.update(
       world,
       car,
-      (p) => this.parkedCar(p, place),
+      (p) => {
+        const car = this.parkedCar(p, place);
+        this.rows?.closeOnly(car, p.index);
+        return car;
+      },
       (g) => this.fleet.discard(g),
     );
     world.animate(t, car);

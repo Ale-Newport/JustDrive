@@ -63,14 +63,14 @@ test("cada carrocería conserva su pintura y las cuatro huellas en pendiente con
         const target = models[j === 0 ? 0 : 1];
         if (j < 2) assert.equal(target.material, mesh.material);
         const selection = detail[index][j];
-        assert.equal(selection.count, mesh.geometry.attributes.position.count);
+        assert.equal(selection.count, mesh.geometry.index!.count);
         count += selection.indices.length;
         source += selection.count;
         for (const id of selection.indices) {
           const k = target.geometry.index!.getX(offset++);
           a.fromBufferAttribute(
             mesh.geometry.attributes.position,
-            id,
+            mesh.geometry.index!.getX(id),
           ).applyMatrix4(mesh.matrixWorld);
           b.fromBufferAttribute(
             target.geometry.attributes.position,
@@ -131,6 +131,60 @@ test("Preparar el tráfico no cambia la numeración, las ruedas ni el acabado de
     }
   }
 });
+test("Aparcamiento · los índices detallados reconstruyen todos los atributos y conservan la malla de origen", () => {
+  const models = decodeDetail(bytes),
+    rows = new RowModels(models),
+    fleet = new ParkedFleet();
+  const scene = new T.Group();
+  for (const index of cars.keys()) {
+    const raw = fleet.create(index, 24, travel),
+      close = fleet.create(index, 87, travel),
+      kept = fleet.create(index, 91, travel);
+    scene.add(raw, close, kept);
+    rows.closeOnly(close, index);
+    rows.closeOnly(close, index);
+    rows.attach(kept, index);
+    const original = surfacesOf(raw),
+      shared = surfacesOf(kept);
+    for (const [j, m] of surfacesOf(close).entries()) {
+      const src = original[j].geometry,
+        dst = m.geometry,
+        ids = dst.index!;
+      assert.equal(src.index, null);
+      assert.equal(dst, shared[j].geometry);
+      const full = ids.count,
+        unique = dst.attributes.position.count;
+      assert.equal(src.attributes.position.count, full);
+      assert.ok(unique < 0.45 * full);
+      assert.deepEqual(
+        Object.keys(src.attributes),
+        Object.keys(dst.attributes),
+      );
+      for (const [key, a] of Object.entries(src.attributes)) {
+        const attr = dst.attributes[key];
+        assert.equal(attr.normalized, a.normalized);
+        assert.equal(attr.itemSize, a.itemSize);
+        assert.equal(attr.array.constructor, a.array.constructor);
+        for (let i = 0; i < full; i++) {
+          const from = ids.getX(i) * a.itemSize;
+          for (let k = 0; k < a.itemSize; k++)
+            if (!Object.is(a.array[i * a.itemSize + k], attr.array[from + k]))
+              assert.fail([index, j, key, i, k].join(" "));
+        }
+      }
+    }
+    const low = kept.getObjectByName(name)!;
+    assert.equal(
+      (low.children[0] as T.Mesh).geometry.attributes.position,
+      shared[0].geometry.attributes.position,
+    );
+    assert.equal(close.getObjectByName(name), undefined);
+    rows.update(190, 400, new T.Vector3());
+    assert.ok(low.visible && surfacesOf(close).every((m) => m.visible));
+  }
+  dispose(scene);
+});
+
 test("distancia al conductor y al ojo de la cámara con histéresis y cristal continuo", () => {
   const rows = new RowModels(decodeDetail(bytes)),
     g = new ParkedFleet().create(3, 202, travel);
@@ -181,6 +235,11 @@ test("rechaza datos truncados o fuera de rango y conserva el modelo completo si 
     blob.byteOffset,
     blob.byteLength / 2,
   );
+  const start = 4 + words[3];
+  const saved = words[start];
+  words[start] = 1;
+  assert.throws(() => decodeDetail(gzipSync(blob)));
+  words[start] = saved;
   words[4] = words[2];
   assert.throws(() => decodeDetail(gzipSync(blob)));
   const detail = decodeDetail(bytes);
