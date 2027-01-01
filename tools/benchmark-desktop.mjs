@@ -64,6 +64,9 @@ if (traceDisplays)
     "Usa --trace-displays con --crawl o --sunset en Alta",
   );
 const tracePresentation = process.argv.includes("--trace-presentation");
+const tracePressure = process.argv.includes("--trace-pressure");
+if (tracePressure)
+  assert.ok(tracePresentation, "Usa --trace-pressure con --trace-presentation");
 const inspectArg = process.argv.indexOf("--inspect-ms");
 if (inspectArg !== -1)
   assert.ok(
@@ -637,6 +640,11 @@ for (const launch of study
     const endPresentation = tracePresentation
       ? await (await import("./presentation.mjs")).beginPresentation(page)
       : null;
+    const pressureObserver = tracePressure
+      ? await app.evaluateHandle(
+          (await import("./thermal-observer.mjs")).beginPressure,
+        )
+      : null;
     if (traceFrames)
       await page.evaluate(() => {
         // Keep individual long frames, including a possible pause between
@@ -870,6 +878,11 @@ for (const launch of study
         assert.match(await page.innerText("#cycle"), /Conductor/);
       }
       const { times, sizes } = await page.evaluate(() => window.routeTrace());
+      if (pressureObserver) {
+        const pressure = await pressureObserver.evaluate((stop) => stop());
+        await pressureObserver.dispose();
+        console.log(JSON.stringify({ launch, pressure }));
+      }
       const continuous = measureFrames(times, sizes);
       const inspect =
         inspectArg === -1

@@ -147,6 +147,8 @@ Los 25 vehículos recrean grupos de ocupación y dejan las entradas de ambos pas
 
 Los [paseos de 194 y 183 m](../core/hoya-walk.ts) recorren las dos aceras sin atravesar la calzada. Se detienen antes de alcanzar los dos vados. En las [horas de mayor actividad](uso.md#tráfico-por-barrios-y-hora-de-salida), dos vecinos pueden cruzar juntos en cada extremo. Se ven en el [paso norte de día](media/hoya-pareja-norte.png) y en el [paso sur con los faros encendidos](media/hoya-pareja-sur.png). Para estas dos capturas de prueba se fijó la demanda de las 17:40 independientemente de la luz. El ritmo, las pausas, el número de acompañantes y la concentración junto a los bloques son decisiones de simulación. La ortofoto permite situar las hileras de árboles y coches, pero no aporta aforos por hora.
 
+Las baldosas siguen ambos lados de la recta y enlazan con los vados sin girar la trama. En la [vista con lluvia](media/solar-losas-76.png) se distinguen la cara interior del bordillo, su bisel y el brillo más débil de las juntas. La sección usa las alturas de la simulación de contacto, 12,2 cm en la acera y 14,4 cm en el bordillo. Queda por medir el perfil real.
+
 ![Sendas, vegetación baja y cascotes en el solar oriental](media/hoya-vados-solar.jpg)
 
 Las sendas de tierra y los dos apoyos se aproximan en planta a partir de la ortofoto. Los materiales, alturas, grupos de vegetación y cascotes son ilustrativos. Las posiciones de las plantas se excluyen del trazado de las sendas. Falta contrastar los portales, la ocupación horaria y la sección de calle sobre el terreno.

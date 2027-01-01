@@ -1591,6 +1591,22 @@ done
 
 Para comparar el mismo control de velocidad conviene ejecutar las dos pasadas con el mismo código del comprobador. Conserva el orden de las pruebas, el tiempo de carga, las velocidades muestreadas y la distancia. El perfil es nuevo en cada lanzamiento pero los controladores y el sistema pueden reutilizar cachés.
 
+## Espera antes de pisar el paso de Hoya
+
+En conducción libre, [Traffic](../core/traffic.ts) guarda dos demoras en segundos, una por paso. Durante los últimos 0,55 s de la mirada desde la acera, [checkLanding](../core/landing-watch.ts) vuelve a proyectar el cuerpo de cada vehículo sobre los ejes locales de las bandas. Tiene en cuenta el sentido de marcha, la anchura, los voladizos y el tiempo para despejar el carril afectado. Un vehículo parado sobre el paso también prolonga la pausa. El jugador puede frenar o seguir, de modo que se comprueba su velocidad actual en cada decisión.
+
+Un turismo simulado que termina su tramo en ese mismo paso puede reservar la parada. Para confiar en esa reserva debe poder frenar a 2,7 m/s² y conservar al menos 3,1 m más el avance de un paso de simulación. Tratarlo siempre como si fuese a mantener la velocidad produjo esperas innecesarias en 19 de 48 recorridos. La previsión se revisa hasta el inicio del cruce. Una vez en la calzada los peatones completan el trayecto. Queda por resolver el caso de un conductor que acelera después.
+
+La espera acumulada se descuenta del tiempo del paso en las dos aproximaciones, incluida la anticipación en el tramo anterior. El dibujo y los contactos usan esas mismas posiciones. La repetición guarda una copia de ambas demoras cuando alguna es positiva. Una grabación antigua sin ese dato conserva la sincronización original.
+
+## Fachadas por sectores y luz sobre el pavimento
+
+[sectorSpan](../apps/web/draw-span.ts) calcula durante la carga cajas de 128 triángulos consecutivos en lotes de calle de al menos 1.536 triángulos. Mantiene el orden, la geometría compartida y un margen de 25 cm. Se conserva desde el primer grupo que puede verse hasta el último. Cada cámara y cada sombra recuperan el intervalo original tras el dibujo. Se excluyen los lotes con grupos, intervalos o funciones de dibujo propias, así como los sectores que llegan durante la marcha. Las pruebas por parejas aconsejaron conservar el intervalo completo de estos lotes al dibujar el reflejo oblicuo de la calzada.
+
+En la [recta del solar](../apps/web/hoya-landing.ts) los dos vados y la acera usan la distancia longitudinal desde el extremo sur para colocar las juntas. El bordillo tiene dos caras verticales y un bisel de 26 mm. Las losas húmedas de Hoya y Felo reutilizan un nivel borroso de la [textura de la calzada](../apps/web/weather.ts). El brillo depende de la película de agua, el ángulo de visión y las juntas. Se atenúa entre 12 y 32 m para limitar el error de proyectar la acera sobre el plano de la carretera.
+
+Los [faros con textura](../apps/web/spotlight.ts) dejan de iluminar fuera de los límites de profundidad o de las coordenadas del proyector. Ahí aparecía la intensidad completa de la lámpara en una franja a los pies del coche. Se conserva la lectura de la textura para que el cálculo de las derivadas siga siendo válido. Se puede comparar el mismo encuadre de Pintor Felo Monzón [antes](media/felo-haz-anterior.png) y [después](media/felo-haz-76.png).
+
 ## Visibilidad de los centros comerciales y el relieve
 
 [DrawSpan](../apps/web/draw-span.ts) acota el principio y el final de una llamada de dibujo. En la avenida de Pintor Felo Monzón se indexan los vértices coincidentes al preparar los centros comerciales en la carga inicial. Al viajar se puede usar el orden original sin indexar. Las cajas de 768 triángulos se calculan sobre las posiciones reales en ambos casos. [El horizonte](../apps/web/horizon.ts) calcula cajas de diez por diez celdas que incluyen el borde compartido. Se publican al mismo tiempo que la malla de relevo.
@@ -1608,7 +1624,7 @@ node tools/street-cost.mjs --solar-south --walk-pairs --rain --night
 
 ## Cruces en pareja y frenada con carga
 
-[Los dos residentes](../core/traffic.ts) conservan la reserva del paso y comparten el reloj de la simulación. Siguen dos trazados separados 1,08 m. Su velocidad aumenta y disminuye en el primer y último 6 % del tiempo de cruce. La ventaja entre ambos alcanza 38 cm. Las dos figuras se incorporan a la lista de personas de la escena, que se consulta también al comprobar los contactos. La dirección de la mirada está programada. La pareja todavía no elige un nuevo intervalo si el jugador incumple la cesión.
+[Los dos residentes](../core/traffic.ts) conservan la reserva del paso y comparten el reloj de la simulación. Siguen dos trazados separados 1,08 m. Su velocidad aumenta y disminuye en el primer y último 6 % del tiempo de cruce. La ventaja entre ambos alcanza 38 cm. Las dos figuras se incorporan a la lista de personas de la escena, que se consulta también al comprobar los contactos. La dirección de la mirada está programada. En conducción libre, la [decisión de salir](../core/landing-watch.ts) puede alargar la última pausa si se aproxima un vehículo.
 
 [El apoyo](../apps/web/street-gait.ts) interpola las dos caras de cada franja antes de colocar la suela. [La sombra de contacto](../apps/web/sole-shade.ts) usa una sola malla con capacidad para 28 suelas, oculta la sombra de un pie al separarse 12,5 cm del suelo y reduce su opacidad entre los 20 y los 30 m de cámara. [La prueba de los vados](../tools/landing-people.mjs) contrasta las alturas con los triángulos dibujados, con la demanda fija de las 17:40 y con dos ciclos por paso.
 
@@ -2317,6 +2333,12 @@ node tools/park-front.mjs --rain --light-gpu houses
 Los componentes de color de difusión, emisión, niebla y luces, y los parámetros escalares de [materiales estándar](../apps/web/light-blocks.ts), se comparan por programa antes de entrar en las funciones genéricas de Three.js. Cada valor se conserva por componente para detectar cambios aunque se reutilice el mismo objeto de color. Al recibir un vector o un array en su lugar, se invalida la comparación para el color siguiente. Quedan fuera las matrices de uniformes y los muestreadores de texturas. Las [pruebas](../tests/programs.test.ts) cubren la sustitución del formato, la identidad de cada programa y la instalación repetida.
 
 La misma herramienta registra en `scenes[].numeric` las llamadas de dos dibujos, empezando con la caché de componentes vacía. Para cada valor repetido compara los componentes con la caché interna que habría consultado Three.js. Después desactiva la optimización numérica, vuelve a dibujar dos veces y compara los cuatro canales de cada píxel HDR. Conserva la variación de las repeticiones del mismo modo por separado. El tiempo de GPU de `--light-gpu` sigue comparando la agrupación de luces por cámara. Para las asignaciones de memoria se usa otra ejecución con `--trace-memory --memory-early`.
+
+## Estado térmico durante las pruebas de cadencia
+
+Añade `--trace-presentation --trace-pressure` a [las ocho mediciones en Alta](#repetir-las-ocho-mediciones-en-alta) para guardar el estado del sistema durante cada recorrido. El [observador](../tools/thermal-observer.mjs) se activa en el proceso principal de Electron justo antes del primer fotograma de la muestra y se desconecta después del último. Registra el estado térmico y la alimentación al inicio y al final, y recibe los cambios de estado, de alimentación y de límite de CPU que notifica el sistema. Las marcas de esos eventos cuentan milisegundos desde que se instaló el observador. El proceso de dibujo queda libre de consultas al sistema.
+
+El estado térmico es una categoría del sistema operativo. Una lectura nominal puede coincidir con cambios de frecuencia de la GPU o esperas en el compositor. Si no llegan eventos de límite de CPU se desconoce el valor numérico de ese límite. La traza sirve para detectar coincidencias, sin establecer la causa de un intervalo largo.
 
 ## Instantes de presentación del compositor
 
