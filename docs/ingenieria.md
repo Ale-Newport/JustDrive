@@ -1591,6 +1591,33 @@ done
 
 Para comparar el mismo control de velocidad conviene ejecutar las dos pasadas con el mismo código del comprobador. Conserva el orden de las pruebas, el tiempo de carga, las velocidades muestreadas y la distancia. El perfil es nuevo en cada lanzamiento pero los controladores y el sistema pueden reutilizar cachés.
 
+## Carga del equipo y pausas del navegador
+
+Con `--trace-pressure` se puede estudiar la carga de CPU de todo el equipo en cada segundo de captura. La [herramienta de análisis](../tools/pressure-bins.mjs) opera sobre los archivos ya cerrados y agrupa por separado las versiones y las salidas que inspeccionan el tráfico. Conserva todos los intervalos. Los umbrales del 50 % y el 80 % solo dividen la tabla. La carga incluye el juego y otras aplicaciones.
+
+```sh
+node tools/pressure-bins.mjs docs/alta-v79.json docs/alta-v79b.json docs/alternas-v79.json
+```
+
+Las dos series temporales se inician y terminan con unos milisegundos de diferencia. Para estimar cuál era la carga se toman todas las muestras que pueden solaparse con el segundo en que empezó el intervalo, admitiendo ese desfase y 1 ms por redondeo. Si abarcan más de una banda, la fila queda como `mixed`. Si falta un contador o el reloj de CPU abarca menos tiempo que la conducción, figura como `unknown`. Se aplica el mismo criterio a la ventana del mayor pico, conservando su duración completa. Las observaciones de CPU son medias entre dos lecturas.
+
+[El resumen de los recorridos](../tools/high-routes.mjs) conserva en `longFrames` las pausas que detectó el navegador, incluso cuando no identificó scripts. Sus tiempos empiezan al iniciar el observador. Los de `continuous.peaks` parten de la primera llamada de animación. Son mediciones distintas de un posible mismo episodio y no se suman.
+
+## Visibilidad de calles por grupos de triángulos
+
+[DrawSpan](../apps/web/draw-span.ts) construye una jerarquía al preparar los lotes estáticos con desvanecimiento por distancia. Cada hoja encierra ocho triángulos consecutivos. Los niveles superiores agrupan ocho cajas cada vez. Se guardan los mínimos y máximos en seis valores de 32 bits con 26 cm de margen. Las pruebas de los dos extremos descienden hasta las hojas. El descarte por distancia solo se aplica con traslación pura, material con niebla y sin sustitución de material.
+
+En la vista principal y los espejos se inspecciona el interior de los intervalos opacos de al menos 4.096 triángulos en bloques de 512. Para separar dos llamadas deben quedar fuera al menos tres bloques consecutivos. La primera llamada usa el intervalo de la geometría. La devolución de control después del dibujo restaura ese intervalo y envía los demás grupos con la misma cámara, material y matrices, en el orden de origen. Se reservan los grupos al preparar la calle. Las sombras conservan el recorte de extremos con el volumen de la luz. La captura de la calzada mojada conserva el lote entero.
+
+Para comparar con las cajas anteriores de 64 triángulos, arranca Vite y ejecuta una orden cada vez. [El control de píxeles](../tools/span-cost.mjs) repite cada versión y distingue los píxeles que varían al repetir la misma imagen. La opción `--street-tree` permite comprobar solo geometría e imagen en lugar de `--tree-gpu`. Los tiempos emparejados de GPU con cámara quieta excluyen navegación y simulación.
+
+```sh
+node tools/street-cost.mjs --solar-north --walk-pairs --rain --tree-gpu
+node tools/street-cost.mjs --rain --tree-gpu
+node tools/street-cost.mjs --mall --night --gallery --rain --tree-gpu
+node tools/street-cost.mjs --tunnel --night --rain --tree-gpu
+```
+
 ## Coincidencias en el dibujo de espejos y reflejos
 
 A baja velocidad una cara del mapa de entorno y un espejo podían coincidir cada ocho pasos, incluso cuando había tiempo libre entre medias. [MirrorRefresh](../apps/web/mirror.ts) detecta esa coincidencia en Alta, con la calzada mojada activa, sin reducción de calidad y cuando faltan más de dos pasos para la siguiente cara. Durante los 60 ms siguientes puede aprovechar un hueco libre para adelantar un único espejo hasta dos pasos. Mantiene el plazo de los demás y el refresco inmediato al girar la cabeza. Un salto atrás en la repetición cancela el adelanto.
@@ -1619,6 +1646,10 @@ Un turismo simulado que termina su tramo en ese mismo paso puede reservar la par
 La proyección del coche del jugador incluye hasta 2,4 s de aceleración positiva con un límite de 3,8 m/s². En el primer paso se comprueba si queda sitio para detenerse en 0,26 s. Se reservan 30 cm antes del bordillo. Si se ha bajado de la acera, solo se permite iniciar la pausa en la franja exterior de las bandas, con 80 cm hasta el carril y comprobando la separación lateral con el vehículo que se acerca. Se tarda 0,36 s en recuperar el ritmo. Dentro del carril puede cambiar de ritmo sin detenerse.
 
 Si el coche del jugador arranca en línea casi recta a menos de 19 m durante la primera parte del cruce, se estima cuándo pasarán el frontal y la zaga. La decisión considera la orientación y anchura del coche, la aceleración y el desfase entre acompañantes. En el primer carril se puede acelerar el paso. Antes del segundo se puede acortar si queda espacio hasta que pase la zaga. Si otro vehículo en movimiento se acerca al paso en el momento de decidir, se descarta la maniobra. Al soltar el embrague, la aceleración inicial puede durar poco. Antes del segundo carril se actualiza la estimación del tiempo hasta que pasa la zaga. Si el coche pierde empuje y sigue rodando, se comprueba si queda hueco por delante antes de volver a acelerar el paso. Se recupera el ritmo habitual cuando el vehículo pasa, se detiene o se aleja, al aproximarse a la otra acera o tras un máximo de 4,5 s de paso rápido o 7,5 s de paso corto. Se trata de una reacción a un arranque imprevisto, sin control del freno del jugador.
+
+La reacción empieza por encima de 0,33 m/s y 0,95 m/s². Si el primer ritmo elegido no basta para librar el frontal, el límite de velocidad de referencia pasa de 2,38 a 3,04 m/s. La distancia real por muestra de la pareja incluye la aceleración al inicio, la deceleración antes de la acera y un desfase longitudinal de hasta 19 cm. El límite de desplazamiento por muestra a 120 Hz se comprueba con la derivada máxima de ese desfase. Una pérdida de empuje con el motor en marcha debe durar al menos 0,18 s antes de replantear el cruce del segundo carril. El motor calado permite adelantar la evaluación, conservando el avance por inercia.
+
+La dirección de la mirada depende del lado de llegada del coche y del sentido de cruce. Su intensidad sigue la transición del paso y se atenúa a medida que el peatón se apresura. La inclinación del tronco alcanza 0,17 rad. Se compensa la rotación en el pantalón, se desplazan cuello, hombros y mochila y se conserva la posición de las suelas. El pantalón corto reutiliza los anillos de la pernera para formar rodilla, gemelo y tobillo con una segunda sección de color. Al cambiar de persona se restituyen los tonos y el perfil. Con Vite activo, `node tools/street-cost.mjs --solar-north --hurry` comprueba la orientación real del cráneo y del torso en las dos figuras tras dibujar la escena. Repetir con `--solar-south` y con `--night --rain`.
 
 La demora acumulada, que puede ser negativa al apresurarse, se descuenta del tiempo del paso en las dos aproximaciones, incluida la anticipación en el tramo anterior. El dibujo y los contactos usan esas mismas posiciones. La repetición guarda las demoras y, durante la frenada, la espera y la reanudación, la hora, el ritmo relativo, el estado de la pausa y la decisión de cambiar de velocidad. El reloj peatonal interpola a 120 Hz entre las decisiones de 30 Hz. Una grabación antigua sin ese dato conserva la sincronización original.
 

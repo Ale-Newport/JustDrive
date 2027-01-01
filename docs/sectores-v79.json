@@ -1,0 +1,2119 @@
+{
+  "commit": "433846a",
+  "baseline": "0d3d3c3",
+  "source": "index-qYFKoKKl",
+  "hardware": "Apple M2 Max",
+  "browser": "Chrome",
+  "rain": true,
+  "control": "triangleSpan 64",
+  "tests": {
+    "solar": {
+      "final": {
+        "name": "Hoya del Enamorado · Recta del solar hacia el norte",
+        "edge": 26556,
+        "front": {
+          "w": 1920,
+          "h": 1080,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "reflection": {
+          "w": 768,
+          "h": 432,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "gpu": {
+          "current": {
+            "count": 96,
+            "median": 2.0604,
+            "p95": 3.521
+          },
+          "control": {
+            "count": 96,
+            "median": 2.0545,
+            "p95": 3.5516
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.0082,
+            "p95": 0.4803
+          }
+        },
+        "submitted": {
+          "before": {
+            "front": {
+              "calls": 227,
+              "triangles": 821465
+            },
+            "mirror": {
+              "calls": 208,
+              "triangles": 524947
+            },
+            "reflection": {
+              "calls": 126,
+              "triangles": 466281
+            }
+          },
+          "after": {
+            "front": {
+              "calls": 239,
+              "triangles": 773261
+            },
+            "mirror": {
+              "calls": 220,
+              "triangles": 433846
+            },
+            "reflection": {
+              "calls": 126,
+              "triangles": 466281
+            }
+          }
+        },
+        "stable": {
+          "front": {
+            "changed": 0,
+            "varying": 0
+          },
+          "mirror": {
+            "changed": 0,
+            "varying": 0
+          },
+          "reflection": {
+            "changed": 0,
+            "varying": 0
+          }
+        },
+        "checks": {
+          "control": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          },
+          "candidate": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          },
+          "second": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          }
+        },
+        "mainGpu": {
+          "current": {
+            "count": 96,
+            "median": 4.6786,
+            "p95": 9.9349
+          },
+          "control": {
+            "count": 96,
+            "median": 4.8442,
+            "p95": 8.5797
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": 0.0041,
+            "p95": 3.0507
+          }
+        },
+        "rearGpu": {
+          "current": {
+            "count": 96,
+            "median": 2.8073,
+            "p95": 5.1886
+          },
+          "control": {
+            "count": 96,
+            "median": 2.7625,
+            "p95": 5.3742
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.0992,
+            "p95": 1.931
+          }
+        },
+        "blocks": 145,
+        "mirror": {
+          "w": 684,
+          "h": 180,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        }
+      },
+      "pilot": {
+        "name": "Hoya del Enamorado · Recta del solar hacia el norte",
+        "edge": 26556,
+        "front": {
+          "w": 1920,
+          "h": 1080,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "reflection": {
+          "w": 768,
+          "h": 432,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "gpu": {
+          "current": {
+            "count": 96,
+            "median": 3.4853,
+            "p95": 3.5754
+          },
+          "control": {
+            "count": 96,
+            "median": 3.488,
+            "p95": 3.5801
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": 0.0041,
+            "p95": 0.5363
+          }
+        },
+        "submitted": {
+          "before": {
+            "front": {
+              "calls": 227,
+              "triangles": 821465
+            },
+            "mirror": {
+              "calls": 208,
+              "triangles": 525811
+            },
+            "reflection": {
+              "calls": 126,
+              "triangles": 466281
+            }
+          },
+          "after": {
+            "front": {
+              "calls": 239,
+              "triangles": 773261
+            },
+            "mirror": {
+              "calls": 220,
+              "triangles": 434710
+            },
+            "reflection": {
+              "calls": 126,
+              "triangles": 466281
+            }
+          }
+        },
+        "stable": {
+          "front": {
+            "changed": 0,
+            "varying": 0
+          },
+          "mirror": {
+            "changed": 0,
+            "varying": 0
+          },
+          "reflection": {
+            "changed": 0,
+            "varying": 0
+          }
+        },
+        "checks": {
+          "control": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          },
+          "candidate": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          },
+          "second": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          }
+        },
+        "mainGpu": {
+          "current": {
+            "count": 96,
+            "median": 5.7064,
+            "p95": 9.7242
+          },
+          "control": {
+            "count": 96,
+            "median": 5.803,
+            "p95": 8.2945
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.0505,
+            "p95": 1.873
+          }
+        },
+        "rearGpu": {
+          "current": {
+            "count": 96,
+            "median": 2.9082,
+            "p95": 4.6098
+          },
+          "control": {
+            "count": 96,
+            "median": 3.0485,
+            "p95": 4.7532
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.1225,
+            "p95": 1.3696
+          }
+        },
+        "blocks": 145,
+        "mirror": {
+          "w": 684,
+          "h": 180,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        }
+      },
+      "endsOnly": {
+        "name": "Hoya del Enamorado · Recta del solar hacia el norte",
+        "edge": 26556,
+        "front": {
+          "w": 1920,
+          "h": 1080,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "reflection": {
+          "w": 768,
+          "h": 432,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "submitted": {
+          "before": {
+            "front": {
+              "calls": 227,
+              "triangles": 821465
+            },
+            "mirror": {
+              "calls": 208,
+              "triangles": 525811
+            },
+            "reflection": {
+              "calls": 126,
+              "triangles": 466281
+            }
+          },
+          "after": {
+            "front": {
+              "calls": 227,
+              "triangles": 816781
+            },
+            "mirror": {
+              "calls": 208,
+              "triangles": 523286
+            },
+            "reflection": {
+              "calls": 126,
+              "triangles": 466281
+            }
+          }
+        },
+        "stable": {
+          "front": {
+            "changed": 0,
+            "varying": 0
+          },
+          "mirror": {
+            "changed": 0,
+            "varying": 0
+          },
+          "reflection": {
+            "changed": 0,
+            "varying": 0
+          }
+        },
+        "checks": {
+          "control": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          },
+          "candidate": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          },
+          "second": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          }
+        },
+        "blocks": 145,
+        "mirror": {
+          "w": 684,
+          "h": 180,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        }
+      }
+    },
+    "hoya": {
+      "final": {
+        "name": "Hoya del Enamorado · Frente al IES Los Tarahales",
+        "edge": 20021,
+        "front": {
+          "w": 1920,
+          "h": 1080,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "reflection": {
+          "w": 768,
+          "h": 432,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "gpu": {
+          "current": {
+            "count": 96,
+            "median": 3.0642,
+            "p95": 5.3968
+          },
+          "control": {
+            "count": 96,
+            "median": 2.9951,
+            "p95": 5.1982
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": 0.0177,
+            "p95": 1.405
+          }
+        },
+        "submitted": {
+          "before": {
+            "front": {
+              "calls": 279,
+              "triangles": 1019336
+            },
+            "mirror": {
+              "calls": 273,
+              "triangles": 688513
+            },
+            "reflection": {
+              "calls": 160,
+              "triangles": 582597
+            }
+          },
+          "after": {
+            "front": {
+              "calls": 287,
+              "triangles": 993589
+            },
+            "mirror": {
+              "calls": 284,
+              "triangles": 630814
+            },
+            "reflection": {
+              "calls": 160,
+              "triangles": 582597
+            }
+          }
+        },
+        "stable": {
+          "front": {
+            "changed": 0,
+            "varying": 0
+          },
+          "mirror": {
+            "changed": 0,
+            "varying": 1
+          },
+          "reflection": {
+            "changed": 0,
+            "varying": 0
+          }
+        },
+        "checks": {
+          "control": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          },
+          "candidate": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 1,
+              "above": 0,
+              "max": 1
+            }
+          },
+          "second": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 1,
+              "above": 0,
+              "max": 1
+            }
+          }
+        },
+        "mainGpu": {
+          "current": {
+            "count": 96,
+            "median": 4.5463,
+            "p95": 9.8319
+          },
+          "control": {
+            "count": 96,
+            "median": 4.7984,
+            "p95": 9.2576
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": 0.0134,
+            "p95": 2.592
+          }
+        },
+        "rearGpu": {
+          "current": {
+            "count": 96,
+            "median": 3.2591,
+            "p95": 5.9524
+          },
+          "control": {
+            "count": 96,
+            "median": 3.1796,
+            "p95": 6.1002
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.0349,
+            "p95": 1.5133
+          }
+        },
+        "blocks": 164,
+        "mirror": {
+          "w": 684,
+          "h": 180,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        }
+      },
+      "pilot": {
+        "name": "Hoya del Enamorado · Frente al IES Los Tarahales",
+        "edge": 20021,
+        "front": {
+          "w": 1920,
+          "h": 1080,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "reflection": {
+          "w": 768,
+          "h": 432,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "gpu": {
+          "current": {
+            "count": 96,
+            "median": 3.2817,
+            "p95": 5.0474
+          },
+          "control": {
+            "count": 96,
+            "median": 3.391,
+            "p95": 4.8655
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": 0.0267,
+            "p95": 1.5419
+          }
+        },
+        "submitted": {
+          "before": {
+            "front": {
+              "calls": 279,
+              "triangles": 1019336
+            },
+            "mirror": {
+              "calls": 273,
+              "triangles": 688513
+            },
+            "reflection": {
+              "calls": 160,
+              "triangles": 582597
+            }
+          },
+          "after": {
+            "front": {
+              "calls": 287,
+              "triangles": 993589
+            },
+            "mirror": {
+              "calls": 284,
+              "triangles": 630814
+            },
+            "reflection": {
+              "calls": 160,
+              "triangles": 582597
+            }
+          }
+        },
+        "stable": {
+          "front": {
+            "changed": 0,
+            "varying": 0
+          },
+          "mirror": {
+            "changed": 0,
+            "varying": 0
+          },
+          "reflection": {
+            "changed": 0,
+            "varying": 0
+          }
+        },
+        "checks": {
+          "control": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          },
+          "candidate": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          },
+          "second": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          }
+        },
+        "mainGpu": {
+          "current": {
+            "count": 96,
+            "median": 5.3656,
+            "p95": 9.6213
+          },
+          "control": {
+            "count": 96,
+            "median": 5.8654,
+            "p95": 9.6611
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.1416,
+            "p95": 1.8262
+          }
+        },
+        "rearGpu": {
+          "current": {
+            "count": 96,
+            "median": 3.8032,
+            "p95": 6.4395
+          },
+          "control": {
+            "count": 96,
+            "median": 3.8891,
+            "p95": 6.553
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.1086,
+            "p95": 1.4224
+          }
+        },
+        "blocks": 164,
+        "mirror": {
+          "w": 684,
+          "h": 180,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        }
+      },
+      "endsOnly": {
+        "name": "Hoya del Enamorado · Frente al IES Los Tarahales",
+        "edge": 20021,
+        "front": {
+          "w": 1920,
+          "h": 1080,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "reflection": {
+          "w": 768,
+          "h": 432,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "submitted": {
+          "before": {
+            "front": {
+              "calls": 279,
+              "triangles": 1019336
+            },
+            "mirror": {
+              "calls": 273,
+              "triangles": 688513
+            },
+            "reflection": {
+              "calls": 160,
+              "triangles": 582597
+            }
+          },
+          "after": {
+            "front": {
+              "calls": 279,
+              "triangles": 1013557
+            },
+            "mirror": {
+              "calls": 273,
+              "triangles": 686110
+            },
+            "reflection": {
+              "calls": 160,
+              "triangles": 582597
+            }
+          }
+        },
+        "stable": {
+          "front": {
+            "changed": 0,
+            "varying": 0
+          },
+          "mirror": {
+            "changed": 0,
+            "varying": 0
+          },
+          "reflection": {
+            "changed": 0,
+            "varying": 0
+          }
+        },
+        "checks": {
+          "control": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          },
+          "candidate": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          },
+          "second": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          }
+        },
+        "blocks": 164,
+        "mirror": {
+          "w": 684,
+          "h": 180,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        }
+      }
+    },
+    "felo": {
+      "final": {
+        "name": "Centro Comercial Siete Palmas",
+        "edge": 19416,
+        "front": {
+          "w": 1920,
+          "h": 1080,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "reflection": {
+          "w": 768,
+          "h": 432,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "gpu": {
+          "current": {
+            "count": 96,
+            "median": 5.9174,
+            "p95": 7.583
+          },
+          "control": {
+            "count": 96,
+            "median": 5.5004,
+            "p95": 7.6639
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": 0.0094,
+            "p95": 0.96
+          }
+        },
+        "submitted": {
+          "before": {
+            "front": {
+              "calls": 497,
+              "triangles": 1093409
+            },
+            "mirror": {
+              "calls": 160,
+              "triangles": 621332
+            },
+            "reflection": {
+              "calls": 384,
+              "triangles": 646560
+            }
+          },
+          "after": {
+            "front": {
+              "calls": 504,
+              "triangles": 1071739
+            },
+            "mirror": {
+              "calls": 174,
+              "triangles": 541446
+            },
+            "reflection": {
+              "calls": 384,
+              "triangles": 646560
+            }
+          }
+        },
+        "stable": {
+          "front": {
+            "changed": 0,
+            "varying": 0
+          },
+          "mirror": {
+            "changed": 0,
+            "varying": 2
+          },
+          "reflection": {
+            "changed": 0,
+            "varying": 0
+          }
+        },
+        "checks": {
+          "control": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 2,
+              "above": 1,
+              "max": 61
+            }
+          },
+          "candidate": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          },
+          "second": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 2,
+              "above": 1,
+              "max": 61
+            }
+          }
+        },
+        "mainGpu": {
+          "current": {
+            "count": 96,
+            "median": 5.7262,
+            "p95": 7.9027
+          },
+          "control": {
+            "count": 96,
+            "median": 5.1825,
+            "p95": 9.8604
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.0584,
+            "p95": 1.7294
+          }
+        },
+        "rearGpu": {
+          "current": {
+            "count": 96,
+            "median": 2.2081,
+            "p95": 3.7228
+          },
+          "control": {
+            "count": 96,
+            "median": 2.3323,
+            "p95": 4.0236
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.1276,
+            "p95": 0.515
+          }
+        },
+        "blocks": 131,
+        "mirror": {
+          "w": 684,
+          "h": 180,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        }
+      },
+      "pilot": {
+        "name": "Centro Comercial Siete Palmas",
+        "edge": 19416,
+        "front": {
+          "w": 1920,
+          "h": 1080,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "reflection": {
+          "w": 768,
+          "h": 432,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "gpu": {
+          "current": {
+            "count": 96,
+            "median": 6.0369,
+            "p95": 7.4555
+          },
+          "control": {
+            "count": 96,
+            "median": 6.1092,
+            "p95": 7.4481
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.0231,
+            "p95": 1.2496
+          }
+        },
+        "submitted": {
+          "before": {
+            "front": {
+              "calls": 497,
+              "triangles": 1094057
+            },
+            "mirror": {
+              "calls": 160,
+              "triangles": 621332
+            },
+            "reflection": {
+              "calls": 384,
+              "triangles": 647208
+            }
+          },
+          "after": {
+            "front": {
+              "calls": 504,
+              "triangles": 1072387
+            },
+            "mirror": {
+              "calls": 174,
+              "triangles": 541446
+            },
+            "reflection": {
+              "calls": 384,
+              "triangles": 647208
+            }
+          }
+        },
+        "stable": {
+          "front": {
+            "changed": 0,
+            "varying": 0
+          },
+          "mirror": {
+            "changed": 0,
+            "varying": 1
+          },
+          "reflection": {
+            "changed": 0,
+            "varying": 0
+          }
+        },
+        "checks": {
+          "control": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          },
+          "candidate": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 1,
+              "above": 1,
+              "max": 61
+            }
+          },
+          "second": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 1,
+              "above": 1,
+              "max": 61
+            }
+          }
+        },
+        "mainGpu": {
+          "current": {
+            "count": 96,
+            "median": 5.7278,
+            "p95": 10.8133
+          },
+          "control": {
+            "count": 96,
+            "median": 5.7224,
+            "p95": 11.2604
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.0702,
+            "p95": 2.3026
+          }
+        },
+        "rearGpu": {
+          "current": {
+            "count": 96,
+            "median": 2.1445,
+            "p95": 3.6973
+          },
+          "control": {
+            "count": 96,
+            "median": 2.3875,
+            "p95": 3.6395
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.135,
+            "p95": 0.811
+          }
+        },
+        "blocks": 131,
+        "mirror": {
+          "w": 684,
+          "h": 180,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        }
+      },
+      "endsOnly": {
+        "name": "Centro Comercial Siete Palmas",
+        "edge": 19416,
+        "front": {
+          "w": 1920,
+          "h": 1080,
+          "pixels": 1,
+          "above": 0,
+          "max": 2
+        },
+        "reflection": {
+          "w": 768,
+          "h": 432,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "submitted": {
+          "before": {
+            "front": {
+              "calls": 497,
+              "triangles": 1094057
+            },
+            "mirror": {
+              "calls": 160,
+              "triangles": 621332
+            },
+            "reflection": {
+              "calls": 384,
+              "triangles": 647208
+            }
+          },
+          "after": {
+            "front": {
+              "calls": 497,
+              "triangles": 1091331
+            },
+            "mirror": {
+              "calls": 160,
+              "triangles": 616198
+            },
+            "reflection": {
+              "calls": 384,
+              "triangles": 647208
+            }
+          }
+        },
+        "stable": {
+          "front": {
+            "changed": 0,
+            "varying": 3
+          },
+          "mirror": {
+            "changed": 0,
+            "varying": 1
+          },
+          "reflection": {
+            "changed": 0,
+            "varying": 0
+          }
+        },
+        "checks": {
+          "control": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 1,
+              "above": 0,
+              "max": 2
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          },
+          "candidate": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 2,
+              "above": 0,
+              "max": 2
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 1,
+              "above": 1,
+              "max": 61
+            }
+          },
+          "second": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 2,
+              "above": 0,
+              "max": 2
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          }
+        },
+        "blocks": 131,
+        "mirror": {
+          "w": 684,
+          "h": 180,
+          "pixels": 1,
+          "above": 1,
+          "max": 61
+        }
+      }
+    },
+    "gc": {
+      "final": {
+        "name": "GC-23 · Paso inferior de Escaleritas hacia el sur",
+        "edge": 56649,
+        "front": {
+          "w": 1920,
+          "h": 1080,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "reflection": {
+          "w": 768,
+          "h": 432,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "gpu": {
+          "current": {
+            "count": 96,
+            "median": 2.1981,
+            "p95": 3.3662
+          },
+          "control": {
+            "count": 96,
+            "median": 1.9748,
+            "p95": 3.3687
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": 0.0273,
+            "p95": 0.8878
+          }
+        },
+        "submitted": {
+          "before": {
+            "front": {
+              "calls": 245,
+              "triangles": 762054
+            },
+            "mirror": {
+              "calls": 85,
+              "triangles": 391303
+            },
+            "reflection": {
+              "calls": 136,
+              "triangles": 405230
+            }
+          },
+          "after": {
+            "front": {
+              "calls": 257,
+              "triangles": 720534
+            },
+            "mirror": {
+              "calls": 87,
+              "triangles": 378791
+            },
+            "reflection": {
+              "calls": 136,
+              "triangles": 405230
+            }
+          }
+        },
+        "stable": {
+          "front": {
+            "changed": 0,
+            "varying": 0
+          },
+          "mirror": {
+            "changed": 0,
+            "varying": 0
+          },
+          "reflection": {
+            "changed": 0,
+            "varying": 0
+          }
+        },
+        "checks": {
+          "control": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          },
+          "candidate": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          },
+          "second": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          }
+        },
+        "mainGpu": {
+          "current": {
+            "count": 96,
+            "median": 3.7259,
+            "p95": 7.0287
+          },
+          "control": {
+            "count": 96,
+            "median": 4.0294,
+            "p95": 7.5391
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.1001,
+            "p95": 1.5522
+          }
+        },
+        "rearGpu": {
+          "current": {
+            "count": 96,
+            "median": 2.8527,
+            "p95": 5.0882
+          },
+          "control": {
+            "count": 96,
+            "median": 2.8786,
+            "p95": 5.2711
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.0049,
+            "p95": 1.1251
+          }
+        },
+        "blocks": 97,
+        "mirror": {
+          "w": 684,
+          "h": 180,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        }
+      },
+      "pilot": {
+        "name": "GC-23 · Paso inferior de Escaleritas hacia el sur",
+        "edge": 56649,
+        "front": {
+          "w": 1920,
+          "h": 1080,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "reflection": {
+          "w": 768,
+          "h": 432,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "gpu": {
+          "current": {
+            "count": 96,
+            "median": 1.9148,
+            "p95": 3.0838
+          },
+          "control": {
+            "count": 96,
+            "median": 1.9085,
+            "p95": 3.2107
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.041,
+            "p95": 0.8649
+          }
+        },
+        "submitted": {
+          "before": {
+            "front": {
+              "calls": 245,
+              "triangles": 762054
+            },
+            "mirror": {
+              "calls": 85,
+              "triangles": 391303
+            },
+            "reflection": {
+              "calls": 136,
+              "triangles": 405230
+            }
+          },
+          "after": {
+            "front": {
+              "calls": 257,
+              "triangles": 720534
+            },
+            "mirror": {
+              "calls": 87,
+              "triangles": 378791
+            },
+            "reflection": {
+              "calls": 136,
+              "triangles": 405230
+            }
+          }
+        },
+        "stable": {
+          "front": {
+            "changed": 0,
+            "varying": 0
+          },
+          "mirror": {
+            "changed": 0,
+            "varying": 0
+          },
+          "reflection": {
+            "changed": 0,
+            "varying": 0
+          }
+        },
+        "checks": {
+          "control": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          },
+          "candidate": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          },
+          "second": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          }
+        },
+        "mainGpu": {
+          "current": {
+            "count": 96,
+            "median": 4.4569,
+            "p95": 7.9621
+          },
+          "control": {
+            "count": 96,
+            "median": 4.4962,
+            "p95": 7.9541
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.1441,
+            "p95": 1.401
+          }
+        },
+        "rearGpu": {
+          "current": {
+            "count": 96,
+            "median": 3.1538,
+            "p95": 5.6415
+          },
+          "control": {
+            "count": 96,
+            "median": 2.9699,
+            "p95": 5.6741
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": 0.032,
+            "p95": 1.6751
+          }
+        },
+        "blocks": 97,
+        "mirror": {
+          "w": 684,
+          "h": 180,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        }
+      },
+      "endsOnly": {
+        "name": "GC-23 · Paso inferior de Escaleritas hacia el sur",
+        "edge": 56649,
+        "front": {
+          "w": 1920,
+          "h": 1080,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "reflection": {
+          "w": 768,
+          "h": 432,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        },
+        "submitted": {
+          "before": {
+            "front": {
+              "calls": 245,
+              "triangles": 762054
+            },
+            "mirror": {
+              "calls": 85,
+              "triangles": 391303
+            },
+            "reflection": {
+              "calls": 136,
+              "triangles": 405230
+            }
+          },
+          "after": {
+            "front": {
+              "calls": 245,
+              "triangles": 752790
+            },
+            "mirror": {
+              "calls": 85,
+              "triangles": 386983
+            },
+            "reflection": {
+              "calls": 136,
+              "triangles": 405230
+            }
+          }
+        },
+        "stable": {
+          "front": {
+            "changed": 0,
+            "varying": 0
+          },
+          "mirror": {
+            "changed": 0,
+            "varying": 0
+          },
+          "reflection": {
+            "changed": 0,
+            "varying": 0
+          }
+        },
+        "checks": {
+          "control": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          },
+          "candidate": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          },
+          "second": {
+            "front": {
+              "w": 1920,
+              "h": 1080,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "reflection": {
+              "w": 768,
+              "h": 432,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            },
+            "mirror": {
+              "w": 684,
+              "h": 180,
+              "pixels": 0,
+              "above": 0,
+              "max": 0
+            }
+          }
+        },
+        "blocks": 97,
+        "mirror": {
+          "w": 684,
+          "h": 180,
+          "pixels": 0,
+          "above": 0,
+          "max": 0
+        }
+      }
+    }
+  }
+}

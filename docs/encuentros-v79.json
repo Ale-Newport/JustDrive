@@ -1,0 +1,944 @@
+{
+  "commit": "433846a",
+  "hardware": "Apple M2 Max",
+  "electron": "45.8.2",
+  "traffic": "alto",
+  "rainMm": 3,
+  "quality": "alta",
+  "runs": [
+    {
+      "name": "walks",
+      "flags": "--moving --sunset --trace-walks --trace-plates --trace-programs",
+      "distance": 71,
+      "continuous": {
+        "worst": {
+          "startMs": 51012.7,
+          "endMs": 52028.2,
+          "frames": 73
+        },
+        "peaks": [
+          {
+            "startMs": 46321.7,
+            "ms": 33.5
+          },
+          {
+            "startMs": 58578.3,
+            "ms": 30.1
+          },
+          {
+            "startMs": 51058.1,
+            "ms": 28.9
+          },
+          {
+            "startMs": 30505.4,
+            "ms": 28.6
+          },
+          {
+            "startMs": 46696.8,
+            "ms": 28.3
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 6548,
+        "seconds": 73.884,
+        "rate": 88.63,
+        "minRate": 71.89,
+        "p95": 18.5,
+        "p99": 22.9,
+        "longest": 33.5,
+        "overBudget": 1126,
+        "over33": 1,
+        "over50": 0
+      },
+      "afterStart": 0,
+      "flow": {
+        "frames": 6690,
+        "checks": 2252,
+        "cars": 22,
+        "maxNear": 15,
+        "transfers": 22,
+        "leftBothRanges": 0,
+        "duplicates": 0,
+        "stale": 0,
+        "movement": {
+          "pairs": 19985,
+          "sameRaw": 13534,
+          "sameShown": 9,
+          "rawOver20cm": 3063,
+          "shownOver20cm": 289,
+          "maxRaw": 0.3421781054721435,
+          "maxShown": 0.2566214800388349,
+          "predictedFrames": 5055,
+          "byTicks": [
+            {
+              "ticks": 1,
+              "pairs": 14770,
+              "over": 0,
+              "peak": 0.11220754520045041
+            },
+            {
+              "ticks": 2,
+              "pairs": 4552,
+              "over": 0,
+              "peak": 0.17108906314908767
+            },
+            {
+              "ticks": 3,
+              "pairs": 663,
+              "over": 289,
+              "peak": 0.2566214800388349
+            }
+          ]
+        },
+        "walking": {
+          "pairs": 3464,
+          "sameRaw": 2353,
+          "sameShown": 4,
+          "rawOver3cm": 1111,
+          "shownOver3cm": 119,
+          "movingImages": 3480,
+          "byTicks": [
+            {
+              "ticks": 1,
+              "pairs": 2596,
+              "over": 0,
+              "peak": 0.011000000004518165
+            },
+            {
+              "ticks": 2,
+              "pairs": 741,
+              "over": 0,
+              "peak": 0.022000000001893765
+            },
+            {
+              "ticks": 3,
+              "pairs": 127,
+              "over": 119,
+              "peak": 0.03300000000571851
+            }
+          ]
+        },
+        "pairs": [],
+        "incidents": [],
+        "playerContacts": [],
+        "pedestrianContactSteps": 0,
+        "following": {
+          "steps": 1926,
+          "closest": {
+            "id": 9622,
+            "gap": 2.289755140465332,
+            "step": 2252,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "pedestrians": {
+          "samples": 2252,
+          "mean": 9.62,
+          "maxWalkers": 10,
+          "maxClose": 5,
+          "closest": {
+            "id": 9622,
+            "gap": 3.3664474950963053,
+            "step": 4,
+            "x": 45831.59273113085,
+            "z": 11273.151904408067
+          },
+          "overlaps": []
+        }
+      },
+      "walks": {
+        "count": 288,
+        "walls": [],
+        "missing": [],
+        "min": 0.017942654914833156,
+        "max": 0.01805419206021952,
+        "errors": [],
+        "opaqueMaps": {
+          "casing": 4
+        }
+      },
+      "plates": [
+        {
+          "frame": 141,
+          "atMs": 1362,
+          "submitMs": 0,
+          "intervals": [
+            16.6,
+            7.5,
+            9.3
+          ]
+        },
+        {
+          "frame": 731,
+          "atMs": 6709,
+          "submitMs": 0,
+          "intervals": [
+            8.2,
+            8.4,
+            8.3
+          ]
+        },
+        {
+          "frame": 1397,
+          "atMs": 12732,
+          "submitMs": 0.1,
+          "intervals": [
+            7.5,
+            8.3,
+            17.6
+          ]
+        },
+        {
+          "frame": 2137,
+          "atMs": 20121,
+          "submitMs": 0,
+          "intervals": [
+            16,
+            9,
+            7.5
+          ]
+        }
+      ]
+    },
+    {
+      "name": "mall",
+      "flags": "--mall --sunset --trace-flow --trace-plates --trace-programs",
+      "distance": 91,
+      "continuous": {
+        "worst": {
+          "startMs": 59332.2,
+          "endMs": 60335.3,
+          "frames": 78
+        },
+        "peaks": [
+          {
+            "startMs": 34211.8,
+            "ms": 167.4
+          },
+          {
+            "startMs": 53691.5,
+            "ms": 49.2
+          },
+          {
+            "startMs": 58061.4,
+            "ms": 26
+          },
+          {
+            "startMs": 2303.6,
+            "ms": 25.3
+          },
+          {
+            "startMs": 43812.4,
+            "ms": 25
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 7520,
+        "seconds": 65.704,
+        "rate": 114.45,
+        "minRate": 77.76,
+        "p95": 9.4,
+        "p99": 16.8,
+        "longest": 167.4,
+        "overBudget": 98,
+        "over33": 2,
+        "over50": 1
+      },
+      "afterStart": 0,
+      "flow": {
+        "frames": 7612,
+        "checks": 1996,
+        "cars": 22,
+        "maxNear": 20,
+        "transfers": 14,
+        "leftBothRanges": 0,
+        "duplicates": 0,
+        "stale": 0,
+        "movement": {
+          "pairs": 45623,
+          "sameRaw": 33599,
+          "sameShown": 14,
+          "rawOver20cm": 5434,
+          "shownOver20cm": 47,
+          "maxRaw": 0.33586468079806575,
+          "maxShown": 0.25189851059794904,
+          "predictedFrames": 5712,
+          "byTicks": [
+            {
+              "ticks": 1,
+              "pairs": 43204,
+              "over": 0,
+              "peak": 0.10612690701798722
+            },
+            {
+              "ticks": 2,
+              "pairs": 2317,
+              "over": 0,
+              "peak": 0.1679323404012157
+            },
+            {
+              "ticks": 3,
+              "pairs": 102,
+              "over": 47,
+              "peak": 0.25189851059794904
+            }
+          ]
+        },
+        "walking": {
+          "pairs": 14288,
+          "sameRaw": 10646,
+          "sameShown": 71,
+          "rawOver3cm": 3559,
+          "shownOver3cm": 9,
+          "movingImages": 14307,
+          "byTicks": [
+            {
+              "ticks": 1,
+              "pairs": 13968,
+              "over": 0,
+              "peak": 0.0112447447445714
+            },
+            {
+              "ticks": 2,
+              "pairs": 311,
+              "over": 0,
+              "peak": 0.021333333337870675
+            },
+            {
+              "ticks": 3,
+              "pairs": 9,
+              "over": 9,
+              "peak": 0.032000000002820495
+            }
+          ]
+        },
+        "pairs": [],
+        "incidents": [],
+        "playerContacts": [],
+        "pedestrianContactSteps": 0,
+        "following": {
+          "steps": 1806,
+          "closest": {
+            "id": 9628,
+            "gap": 2.2382077302203456,
+            "step": 1996,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "pedestrians": {
+          "samples": 1992,
+          "mean": 15.57,
+          "maxWalkers": 17,
+          "maxClose": 6,
+          "closest": {
+            "id": 1741,
+            "gap": 2.0007961730358677,
+            "step": 1416,
+            "x": 45213.469366867845,
+            "z": 12016.145156610864
+          },
+          "overlaps": []
+        }
+      },
+      "plates": [
+        {
+          "frame": 197,
+          "atMs": 1743,
+          "submitMs": 0,
+          "intervals": [
+            17.5,
+            8.3,
+            8.1
+          ]
+        },
+        {
+          "frame": 204,
+          "atMs": 1809,
+          "submitMs": 0.2,
+          "intervals": [
+            8.5,
+            8.1,
+            17.1
+          ]
+        },
+        {
+          "frame": 207,
+          "atMs": 1842,
+          "submitMs": 0,
+          "intervals": [
+            7.9,
+            8.3,
+            9.3
+          ]
+        },
+        {
+          "frame": 675,
+          "atMs": 5935,
+          "submitMs": 0,
+          "intervals": [
+            8.3,
+            8.3,
+            7.7
+          ]
+        },
+        {
+          "frame": 700,
+          "atMs": 6143,
+          "submitMs": 0,
+          "intervals": [
+            8.4,
+            8.2,
+            8.4
+          ]
+        },
+        {
+          "frame": 713,
+          "atMs": 6253,
+          "submitMs": 0.1,
+          "intervals": [
+            8.3,
+            8.3,
+            8.4
+          ]
+        },
+        {
+          "frame": 1193,
+          "atMs": 10255,
+          "submitMs": 0,
+          "intervals": [
+            8.5,
+            8.3,
+            8.3
+          ]
+        },
+        {
+          "frame": 1203,
+          "atMs": 10335,
+          "submitMs": 0,
+          "intervals": [
+            8.4,
+            8.3,
+            8.4
+          ]
+        },
+        {
+          "frame": 1649,
+          "atMs": 14053,
+          "submitMs": 0,
+          "intervals": [
+            9.1,
+            8.5,
+            8.3
+          ]
+        },
+        {
+          "frame": 2086,
+          "atMs": 17693,
+          "submitMs": 0,
+          "intervals": [
+            8.5,
+            9.1,
+            8.3
+          ]
+        },
+        {
+          "frame": 2096,
+          "atMs": 17776,
+          "submitMs": 0,
+          "intervals": [
+            8.4,
+            8.3,
+            8.3
+          ]
+        },
+        {
+          "frame": 6354,
+          "atMs": 53926,
+          "submitMs": 0,
+          "intervals": [
+            7.4,
+            9.2,
+            8
+          ]
+        },
+        {
+          "frame": 6773,
+          "atMs": 58030,
+          "submitMs": 0.1,
+          "intervals": [
+            8.1,
+            16.8,
+            7.5
+          ]
+        }
+      ]
+    },
+    {
+      "name": "south",
+      "flags": "--gc23-south --through --night --trace-flow --trace-programs",
+      "distance": 628,
+      "continuous": {
+        "worst": {
+          "startMs": 1057.4,
+          "endMs": 2058.5,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 200.1,
+            "ms": 10.4
+          },
+          {
+            "startMs": 1990.7,
+            "ms": 9.4
+          },
+          {
+            "startMs": 4115.7,
+            "ms": 9.4
+          },
+          {
+            "startMs": 5632.4,
+            "ms": 9.4
+          },
+          {
+            "startMs": 5732.4,
+            "ms": 9.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 6314,
+        "seconds": 52.617,
+        "rate": 120,
+        "minRate": 119.87,
+        "p95": 9.3,
+        "p99": 9.4,
+        "longest": 10.4,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      },
+      "afterStart": 0,
+      "flow": {
+        "frames": 6431,
+        "checks": 1611,
+        "cars": 41,
+        "maxNear": 25,
+        "transfers": 45,
+        "leftBothRanges": 0,
+        "duplicates": 0,
+        "stale": 0,
+        "movement": {
+          "pairs": 60265,
+          "sameRaw": 45214,
+          "sameShown": 27,
+          "rawOver20cm": 8559,
+          "shownOver20cm": 2,
+          "maxRaw": 0.7096446405843715,
+          "maxShown": 0.23767601414927023,
+          "predictedFrames": 4823,
+          "byTicks": [
+            {
+              "ticks": 1,
+              "pairs": 60251,
+              "over": 0,
+              "peak": 0.1778435777024729
+            },
+            {
+              "ticks": 2,
+              "pairs": 14,
+              "over": 2,
+              "peak": 0.23767601414927023
+            },
+            {
+              "ticks": 3,
+              "pairs": 0,
+              "over": 0,
+              "peak": 0
+            }
+          ]
+        },
+        "pairs": [],
+        "incidents": [],
+        "playerContacts": [],
+        "pedestrianContactSteps": 0,
+        "following": {
+          "steps": 51,
+          "closest": {
+            "id": 7922,
+            "gap": 19.294988414421404,
+            "step": 1611,
+            "playerMps": 0,
+            "followerMps": 4.3430949812911255
+          }
+        },
+        "pedestrians": {
+          "samples": 1607,
+          "mean": 2.54,
+          "maxWalkers": 5,
+          "maxClose": 0,
+          "closest": {
+            "id": 2273,
+            "gap": 1.4202042495912437,
+            "step": 228,
+            "x": 46476.15148414039,
+            "z": 11312.43534058106
+          },
+          "overlaps": []
+        }
+      },
+      "corridor": {
+        "covered": [
+          7892,
+          208466
+        ],
+        "edges": [
+          56649,
+          7892,
+          208467,
+          208466,
+          208462
+        ],
+        "changes": [
+          {
+            "at": 12054.300000071526,
+            "cell": "290_69",
+            "time": 1,
+            "z": 11128
+          },
+          {
+            "at": 20264.900000095367,
+            "cell": "290_70",
+            "time": 8212,
+            "z": 11200
+          },
+          {
+            "at": 31753.600000023842,
+            "cell": "290_71",
+            "time": 19701,
+            "z": 11360
+          },
+          {
+            "at": 43328.700000047684,
+            "cell": "290_72",
+            "time": 31276,
+            "z": 11520
+          },
+          {
+            "at": 44421.10000002384,
+            "cell": "289_72",
+            "time": 32368,
+            "z": 11534.8
+          },
+          {
+            "at": 55062.40000009537,
+            "cell": "289_73",
+            "time": 43009,
+            "z": 11680.1
+          }
+        ],
+        "slow": [],
+        "work": [],
+        "maxError": 0.09172232833952876,
+        "speed": 0,
+        "done": true
+      },
+      "instrumented": {
+        "cpu": {
+          "total": {
+            "samples": 6320,
+            "median": 4.7,
+            "p95": 6.4,
+            "p99": 7.2,
+            "peak": 9.4
+          },
+          "main": {
+            "samples": 6320,
+            "median": 1.9,
+            "p95": 2.8,
+            "p99": 3.3,
+            "peak": 4.3
+          },
+          "wet": {
+            "samples": 1582,
+            "median": 1.5,
+            "p95": 2.1,
+            "p99": 2.5,
+            "peak": 3.1
+          },
+          "probe": {
+            "samples": 3024,
+            "median": 1.4,
+            "p95": 2.4,
+            "p99": 2.7,
+            "peak": 4.2
+          },
+          "rear": {
+            "samples": 794,
+            "median": 1.6,
+            "p95": 2.1,
+            "p99": 2.2,
+            "peak": 2.8
+          },
+          "side": {
+            "samples": 1588,
+            "median": 1.5,
+            "p95": 2.1,
+            "p99": 2.4,
+            "peak": 3.4
+          },
+          "other": {
+            "samples": 6320,
+            "median": 0.1,
+            "p95": 0.1,
+            "p99": 0.2,
+            "peak": 0.2
+          }
+        },
+        "playerBody": {
+          "frames": 1588,
+          "draws": 1588,
+          "projections": 1588,
+          "unused": 0,
+          "stale": 0,
+          "ms": 24.09999907016754
+        }
+      }
+    },
+    {
+      "name": "north",
+      "flags": "--gc23 --through --night --trace-flow --trace-programs",
+      "distance": 649,
+      "continuous": {
+        "worst": {
+          "startMs": 11436.1,
+          "endMs": 12438.3,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 32.5,
+            "ms": 10.4
+          },
+          {
+            "startMs": 4082.5,
+            "ms": 10.4
+          },
+          {
+            "startMs": 6832.5,
+            "ms": 10.4
+          },
+          {
+            "startMs": 7990.8,
+            "ms": 10.4
+          },
+          {
+            "startMs": 9157.5,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 6425,
+        "seconds": 53.537,
+        "rate": 120.01,
+        "minRate": 119.74,
+        "p95": 9.7,
+        "p99": 10.3,
+        "longest": 10.4,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      },
+      "afterStart": 0,
+      "flow": {
+        "frames": 6541,
+        "checks": 1635,
+        "cars": 48,
+        "maxNear": 28,
+        "transfers": 54,
+        "leftBothRanges": 0,
+        "duplicates": 0,
+        "stale": 0,
+        "movement": {
+          "pairs": 61889,
+          "sameRaw": 46426,
+          "sameShown": 16,
+          "rawOver20cm": 10556,
+          "shownOver20cm": 0,
+          "maxRaw": 0.6955684408232226,
+          "maxShown": 0.17440547626497288,
+          "predictedFrames": 4904,
+          "byTicks": [
+            {
+              "ticks": 1,
+              "pairs": 61881,
+              "over": 0,
+              "peak": 0.17440547626497288
+            },
+            {
+              "ticks": 2,
+              "pairs": 8,
+              "over": 0,
+              "peak": 0
+            },
+            {
+              "ticks": 3,
+              "pairs": 0,
+              "over": 0,
+              "peak": 0
+            }
+          ]
+        },
+        "pairs": [],
+        "incidents": [],
+        "playerContacts": [],
+        "pedestrianContactSteps": 0,
+        "following": {
+          "steps": 26,
+          "closest": {
+            "id": 5824,
+            "gap": 23.06208955358732,
+            "step": 1635,
+            "playerMps": 0,
+            "followerMps": 5.0445257990773005
+          }
+        },
+        "pedestrians": {
+          "samples": 1635,
+          "mean": 2.61,
+          "maxWalkers": 5,
+          "maxClose": 1,
+          "closest": {
+            "id": 6612,
+            "gap": 1.7586255442013945,
+            "step": 359,
+            "x": 46556.28733092702,
+            "z": 11639.843438831418
+          },
+          "overlaps": []
+        }
+      },
+      "corridor": {
+        "covered": [
+          208423,
+          208422
+        ],
+        "edges": [
+          208424,
+          208423,
+          84871,
+          208421,
+          208422,
+          22162
+        ],
+        "changes": [
+          {
+            "at": 10273.400000095367,
+            "cell": "290_73",
+            "time": 3,
+            "z": 11765
+          },
+          {
+            "at": 18781.5,
+            "cell": "290_72",
+            "time": 8512,
+            "z": 11679.9
+          },
+          {
+            "at": 30434.700000047684,
+            "cell": "290_71",
+            "time": 20165,
+            "z": 11519.9
+          },
+          {
+            "at": 42169,
+            "cell": "290_70",
+            "time": 31899,
+            "z": 11360
+          },
+          {
+            "at": 54044,
+            "cell": "290_69",
+            "time": 43774,
+            "z": 11199.9
+          }
+        ],
+        "slow": [],
+        "work": [],
+        "maxError": 0.10632923427328933,
+        "speed": 0,
+        "done": true
+      },
+      "instrumented": {
+        "cpu": {
+          "total": {
+            "samples": 6428,
+            "median": 3.6,
+            "p95": 5.1,
+            "p99": 5.8,
+            "peak": 9.3
+          },
+          "main": {
+            "samples": 6428,
+            "median": 1.5,
+            "p95": 2.1,
+            "p99": 2.4,
+            "peak": 3.1
+          },
+          "wet": {
+            "samples": 1609,
+            "median": 1.1,
+            "p95": 1.7,
+            "p99": 1.9,
+            "peak": 2.2
+          },
+          "probe": {
+            "samples": 3098,
+            "median": 1,
+            "p95": 1.8,
+            "p99": 2,
+            "peak": 2.4
+          },
+          "rear": {
+            "samples": 807,
+            "median": 1.4,
+            "p95": 1.9,
+            "p99": 2.1,
+            "peak": 2.2
+          },
+          "side": {
+            "samples": 1614,
+            "median": 1.3,
+            "p95": 1.8,
+            "p99": 2,
+            "peak": 2.2
+          },
+          "other": {
+            "samples": 6428,
+            "median": 0,
+            "p95": 0.1,
+            "p99": 0.2,
+            "peak": 0.2
+          }
+        },
+        "playerBody": {
+          "frames": 1614,
+          "draws": 1614,
+          "projections": 1614,
+          "unused": 0,
+          "stale": 0,
+          "ms": 22.09999918937683
+        }
+      }
+    }
+  ]
+}

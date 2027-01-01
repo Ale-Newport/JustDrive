@@ -1,0 +1,1088 @@
+{
+  "reports": [
+    {
+      "file": "alta-v79.json",
+      "totals": {
+        "433846a": {
+          "below50": {
+            "frames": 39576,
+            "overBudget": 358,
+            "longest": 25.9
+          },
+          "all": {
+            "frames": 39576,
+            "overBudget": 358,
+            "longest": 25.9
+          }
+        }
+      },
+      "runs": [
+        {
+          "group": "433846a",
+          "route": "Escaleritas",
+          "launch": "new",
+          "sunset": false,
+          "extraMs": 22,
+          "all": {
+            "frames": 2487,
+            "overBudget": 0,
+            "longest": 10.4
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 2487,
+              "overBudget": 0,
+              "longest": 10.4
+            }
+          },
+          "peak": {
+            "startMs": 9190,
+            "ms": 10.4,
+            "band": "below50",
+            "min": 32.7,
+            "max": 32.7
+          }
+        },
+        {
+          "group": "433846a",
+          "route": "Escaleritas",
+          "launch": "reuse",
+          "sunset": false,
+          "extraMs": 14,
+          "all": {
+            "frames": 2491,
+            "overBudget": 0,
+            "longest": 10.4
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 2491,
+              "overBudget": 0,
+              "longest": 10.4
+            }
+          },
+          "peak": {
+            "startMs": 341.1,
+            "ms": 10.4,
+            "band": "below50",
+            "min": 22.6,
+            "max": 22.6
+          }
+        },
+        {
+          "group": "433846a",
+          "route": "Doctor Juan Díaz Rodríguez",
+          "launch": "new",
+          "sunset": false,
+          "extraMs": 14,
+          "all": {
+            "frames": 1653,
+            "overBudget": 0,
+            "longest": 10.4
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 1653,
+              "overBudget": 0,
+              "longest": 10.4
+            }
+          },
+          "peak": {
+            "startMs": 9533,
+            "ms": 10.4,
+            "band": "below50",
+            "min": 18.1,
+            "max": 18.1
+          }
+        },
+        {
+          "group": "433846a",
+          "route": "Doctor Juan Díaz Rodríguez",
+          "launch": "reuse",
+          "sunset": false,
+          "extraMs": 11,
+          "all": {
+            "frames": 1657,
+            "overBudget": 0,
+            "longest": 10.4
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 1657,
+              "overBudget": 0,
+              "longest": 10.4
+            }
+          },
+          "peak": {
+            "startMs": 1990.9,
+            "ms": 10.4,
+            "band": "below50",
+            "min": 27.7,
+            "max": 28.4
+          }
+        },
+        {
+          "group": "433846a",
+          "route": "Hoya del Enamorado",
+          "launch": "new",
+          "sunset": false,
+          "extraMs": 31,
+          "all": {
+            "frames": 8685,
+            "overBudget": 0,
+            "longest": 12.4
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 8685,
+              "overBudget": 0,
+              "longest": 12.4
+            }
+          },
+          "peak": {
+            "startMs": 50873.5,
+            "ms": 12.4,
+            "band": "below50",
+            "min": 27.7,
+            "max": 27.7
+          }
+        },
+        {
+          "group": "433846a",
+          "route": "Pintor Felo Monzón",
+          "launch": "new",
+          "sunset": false,
+          "extraMs": 36,
+          "all": {
+            "frames": 7399,
+            "overBudget": 60,
+            "longest": 24.2
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 7399,
+              "overBudget": 60,
+              "longest": 24.2
+            }
+          },
+          "peak": {
+            "startMs": 63533,
+            "ms": 24.2,
+            "band": "below50",
+            "min": 24.5,
+            "max": 24.5
+          }
+        },
+        {
+          "group": "433846a",
+          "route": "Hoya del Enamorado",
+          "launch": "new",
+          "sunset": true,
+          "extraMs": 34,
+          "all": {
+            "frames": 7530,
+            "overBudget": 298,
+            "longest": 25.9
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 7530,
+              "overBudget": 298,
+              "longest": 25.9
+            }
+          },
+          "peak": {
+            "startMs": 25380.9,
+            "ms": 25.9,
+            "band": "below50",
+            "min": 24.6,
+            "max": 24.6
+          }
+        },
+        {
+          "group": "433846a",
+          "route": "Pintor Felo Monzón",
+          "launch": "new",
+          "sunset": true,
+          "extraMs": 27,
+          "all": {
+            "frames": 7674,
+            "overBudget": 0,
+            "longest": 10.4
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 7674,
+              "overBudget": 0,
+              "longest": 10.4
+            }
+          },
+          "peak": {
+            "startMs": 2257.8,
+            "ms": 10.4,
+            "band": "below50",
+            "min": 23.1,
+            "max": 23.1
+          }
+        }
+      ]
+    },
+    {
+      "file": "alta-v79b.json",
+      "totals": {
+        "433846a": {
+          "below50": {
+            "frames": 40761,
+            "overBudget": 3,
+            "longest": 126.3
+          },
+          "all": {
+            "frames": 41010,
+            "overBudget": 3,
+            "longest": 126.3
+          },
+          "mixed": {
+            "frames": 240,
+            "overBudget": 0,
+            "longest": 10.3
+          },
+          "unknown": {
+            "frames": 9,
+            "overBudget": 0,
+            "longest": 8.4
+          }
+        }
+      },
+      "runs": [
+        {
+          "group": "433846a",
+          "route": "Escaleritas",
+          "launch": "new",
+          "sunset": false,
+          "extraMs": 18,
+          "all": {
+            "frames": 2489,
+            "overBudget": 0,
+            "longest": 10.4
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 2489,
+              "overBudget": 0,
+              "longest": 10.4
+            }
+          },
+          "peak": {
+            "startMs": 5824.4,
+            "ms": 10.4,
+            "band": "below50",
+            "min": 25.3,
+            "max": 25.3
+          }
+        },
+        {
+          "group": "433846a",
+          "route": "Escaleritas",
+          "launch": "reuse",
+          "sunset": false,
+          "extraMs": 11,
+          "all": {
+            "frames": 2492,
+            "overBudget": 0,
+            "longest": 10.4
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 2492,
+              "overBudget": 0,
+              "longest": 10.4
+            }
+          },
+          "peak": {
+            "startMs": 12883.1,
+            "ms": 10.4,
+            "band": "below50",
+            "min": 18.3,
+            "max": 18.3
+          }
+        },
+        {
+          "group": "433846a",
+          "route": "Doctor Juan Díaz Rodríguez",
+          "launch": "new",
+          "sunset": false,
+          "extraMs": 16,
+          "all": {
+            "frames": 1641,
+            "overBudget": 1,
+            "longest": 126.3
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 1641,
+              "overBudget": 1,
+              "longest": 126.3
+            }
+          },
+          "peak": {
+            "startMs": 1816.8,
+            "ms": 126.3,
+            "band": "below50",
+            "min": 38.5,
+            "max": 38.5
+          }
+        },
+        {
+          "group": "433846a",
+          "route": "Doctor Juan Díaz Rodríguez",
+          "launch": "reuse",
+          "sunset": false,
+          "extraMs": 17,
+          "all": {
+            "frames": 1657,
+            "overBudget": 0,
+            "longest": 10.4
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 1657,
+              "overBudget": 0,
+              "longest": 10.4
+            }
+          },
+          "peak": {
+            "startMs": 2848.8,
+            "ms": 10.4,
+            "band": "below50",
+            "min": 18.1,
+            "max": 18.1
+          }
+        },
+        {
+          "group": "433846a",
+          "route": "Hoya del Enamorado",
+          "launch": "new",
+          "sunset": false,
+          "extraMs": 34,
+          "all": {
+            "frames": 8685,
+            "overBudget": 0,
+            "longest": 10.4
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 8685,
+              "overBudget": 0,
+              "longest": 10.4
+            }
+          },
+          "peak": {
+            "startMs": 58631.4,
+            "ms": 10.4,
+            "band": "below50",
+            "min": 26.6,
+            "max": 26.6
+          }
+        },
+        {
+          "group": "433846a",
+          "route": "Pintor Felo Monzón",
+          "launch": "new",
+          "sunset": false,
+          "extraMs": 32,
+          "all": {
+            "frames": 7653,
+            "overBudget": 0,
+            "longest": 10.4
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 7653,
+              "overBudget": 0,
+              "longest": 10.4
+            }
+          },
+          "peak": {
+            "startMs": 59233,
+            "ms": 10.4,
+            "band": "below50",
+            "min": 19.5,
+            "max": 19.5
+          }
+        },
+        {
+          "group": "433846a",
+          "route": "Hoya del Enamorado",
+          "launch": "new",
+          "sunset": true,
+          "extraMs": 29,
+          "all": {
+            "frames": 8704,
+            "overBudget": 1,
+            "longest": 26.6
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 8464,
+              "overBudget": 1,
+              "longest": 26.6
+            },
+            "mixed": {
+              "frames": 240,
+              "overBudget": 0,
+              "longest": 10.3
+            }
+          },
+          "peak": {
+            "startMs": 7072.9,
+            "ms": 26.6,
+            "band": "below50",
+            "min": 19.1,
+            "max": 19.1
+          }
+        },
+        {
+          "group": "433846a",
+          "route": "Pintor Felo Monzón",
+          "launch": "new",
+          "sunset": true,
+          "extraMs": 39,
+          "all": {
+            "frames": 7689,
+            "overBudget": 1,
+            "longest": 18.1
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 7680,
+              "overBudget": 1,
+              "longest": 18.1
+            },
+            "unknown": {
+              "frames": 9,
+              "overBudget": 0,
+              "longest": 8.4
+            }
+          },
+          "peak": {
+            "startMs": 13241,
+            "ms": 18.1,
+            "band": "below50",
+            "min": 28.5,
+            "max": 28.5
+          }
+        }
+      ]
+    },
+    {
+      "file": "alternas-v79.json",
+      "totals": {
+        "0d3d3c3": {
+          "below50": {
+            "frames": 32966,
+            "overBudget": 57,
+            "longest": 25.7
+          },
+          "all": {
+            "frames": 41785,
+            "overBudget": 1264,
+            "longest": 33.7
+          },
+          "mixed": {
+            "frames": 2351,
+            "overBudget": 188,
+            "longest": 33.3
+          },
+          "atLeast80": {
+            "frames": 3832,
+            "overBudget": 927,
+            "longest": 33.7
+          },
+          "from50to80": {
+            "frames": 2636,
+            "overBudget": 92,
+            "longest": 33.5
+          }
+        },
+        "433846a": {
+          "below50": {
+            "frames": 30969,
+            "overBudget": 0,
+            "longest": 13.5
+          },
+          "mixed": {
+            "frames": 2252,
+            "overBudget": 488,
+            "longest": 34.7
+          },
+          "from50to80": {
+            "frames": 1973,
+            "overBudget": 571,
+            "longest": 38.3
+          },
+          "unknown": {
+            "frames": 71,
+            "overBudget": 0,
+            "longest": 10.4
+          },
+          "all": {
+            "frames": 39706,
+            "overBudget": 2506,
+            "longest": 43
+          },
+          "atLeast80": {
+            "frames": 4441,
+            "overBudget": 1447,
+            "longest": 43
+          }
+        },
+        "0d3d3c3-flow": {
+          "below50": {
+            "frames": 10576,
+            "overBudget": 0,
+            "longest": 11.3
+          },
+          "all": {
+            "frames": 12859,
+            "overBudget": 0,
+            "longest": 11.3
+          },
+          "from50to80": {
+            "frames": 842,
+            "overBudget": 0,
+            "longest": 10.1
+          },
+          "mixed": {
+            "frames": 1441,
+            "overBudget": 0,
+            "longest": 9.4
+          }
+        },
+        "433846a-flow": {
+          "below50": {
+            "frames": 8345,
+            "overBudget": 0,
+            "longest": 10.6
+          },
+          "all": {
+            "frames": 12929,
+            "overBudget": 2,
+            "longest": 133
+          },
+          "mixed": {
+            "frames": 2863,
+            "overBudget": 2,
+            "longest": 133
+          },
+          "from50to80": {
+            "frames": 120,
+            "overBudget": 0,
+            "longest": 9.3
+          },
+          "atLeast80": {
+            "frames": 1601,
+            "overBudget": 0,
+            "longest": 9.4
+          }
+        }
+      },
+      "runs": [
+        {
+          "group": "0d3d3c3",
+          "route": "north",
+          "round": 1,
+          "extraMs": 25,
+          "all": {
+            "frames": 6424,
+            "overBudget": 0,
+            "longest": 10.4
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 6424,
+              "overBudget": 0,
+              "longest": 10.4
+            }
+          },
+          "peak": {
+            "startMs": 20957.4,
+            "ms": 10.4,
+            "band": "below50",
+            "min": 28.1,
+            "max": 28.1
+          }
+        },
+        {
+          "group": "433846a",
+          "route": "north",
+          "round": 1,
+          "extraMs": 20,
+          "all": {
+            "frames": 6431,
+            "overBudget": 0,
+            "longest": 10.4
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 5879,
+              "overBudget": 0,
+              "longest": 10.4
+            },
+            "mixed": {
+              "frames": 241,
+              "overBudget": 0,
+              "longest": 10.4
+            },
+            "from50to80": {
+              "frames": 240,
+              "overBudget": 0,
+              "longest": 10.4
+            },
+            "unknown": {
+              "frames": 71,
+              "overBudget": 0,
+              "longest": 10.4
+            }
+          },
+          "peak": {
+            "startMs": 465.5,
+            "ms": 10.4,
+            "band": "below50",
+            "min": 20.5,
+            "max": 20.5
+          }
+        },
+        {
+          "group": "0d3d3c3-flow",
+          "route": "flow",
+          "round": 1,
+          "extraMs": 22,
+          "all": {
+            "frames": 6426,
+            "overBudget": 0,
+            "longest": 11
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 6426,
+              "overBudget": 0,
+              "longest": 11
+            }
+          },
+          "peak": {
+            "startMs": 8294.1,
+            "ms": 11,
+            "band": "below50",
+            "min": 26.4,
+            "max": 26.4
+          }
+        },
+        {
+          "group": "433846a-flow",
+          "route": "flow",
+          "round": 1,
+          "extraMs": 19,
+          "all": {
+            "frames": 6425,
+            "overBudget": 0,
+            "longest": 10.4
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 6425,
+              "overBudget": 0,
+              "longest": 10.4
+            }
+          },
+          "peak": {
+            "startMs": 32.5,
+            "ms": 10.4,
+            "band": "below50",
+            "min": 19.9,
+            "max": 19.9
+          }
+        },
+        {
+          "group": "0d3d3c3",
+          "route": "hoya",
+          "round": 1,
+          "extraMs": 35,
+          "all": {
+            "frames": 8698,
+            "overBudget": 2,
+            "longest": 23.4
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 8698,
+              "overBudget": 2,
+              "longest": 23.4
+            }
+          },
+          "peak": {
+            "startMs": 6616.6,
+            "ms": 23.4,
+            "band": "below50",
+            "min": 17.7,
+            "max": 17.7
+          }
+        },
+        {
+          "group": "433846a",
+          "route": "hoya",
+          "round": 1,
+          "extraMs": 28,
+          "all": {
+            "frames": 8688,
+            "overBudget": 0,
+            "longest": 10.4
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 8688,
+              "overBudget": 0,
+              "longest": 10.4
+            }
+          },
+          "peak": {
+            "startMs": 59031.6,
+            "ms": 10.4,
+            "band": "below50",
+            "min": 18.9,
+            "max": 18.9
+          }
+        },
+        {
+          "group": "0d3d3c3",
+          "route": "felo",
+          "round": 1,
+          "extraMs": 23,
+          "all": {
+            "frames": 7658,
+            "overBudget": 0,
+            "longest": 14.5
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 7658,
+              "overBudget": 0,
+              "longest": 14.5
+            }
+          },
+          "peak": {
+            "startMs": 30718.9,
+            "ms": 14.5,
+            "band": "below50",
+            "min": 27.1,
+            "max": 27.1
+          }
+        },
+        {
+          "group": "433846a",
+          "route": "felo",
+          "round": 1,
+          "extraMs": 29,
+          "all": {
+            "frames": 7661,
+            "overBudget": 0,
+            "longest": 10.5
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 7661,
+              "overBudget": 0,
+              "longest": 10.5
+            }
+          },
+          "peak": {
+            "startMs": 4631.7,
+            "ms": 10.5,
+            "band": "below50",
+            "min": 18.3,
+            "max": 18.3
+          }
+        },
+        {
+          "group": "433846a",
+          "route": "felo",
+          "round": 2,
+          "extraMs": 27,
+          "all": {
+            "frames": 7658,
+            "overBudget": 0,
+            "longest": 13.5
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 7658,
+              "overBudget": 0,
+              "longest": 13.5
+            }
+          },
+          "peak": {
+            "startMs": 63632.4,
+            "ms": 13.5,
+            "band": "below50",
+            "min": 20.4,
+            "max": 20.4
+          }
+        },
+        {
+          "group": "0d3d3c3",
+          "route": "felo",
+          "round": 2,
+          "extraMs": 24,
+          "all": {
+            "frames": 7429,
+            "overBudget": 55,
+            "longest": 25.7
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 7067,
+              "overBudget": 55,
+              "longest": 25.7
+            },
+            "mixed": {
+              "frames": 362,
+              "overBudget": 0,
+              "longest": 9.4
+            }
+          },
+          "peak": {
+            "startMs": 56136.8,
+            "ms": 25.7,
+            "band": "below50",
+            "min": 27.9,
+            "max": 27.9
+          }
+        },
+        {
+          "group": "433846a",
+          "route": "hoya",
+          "round": 2,
+          "extraMs": 39,
+          "all": {
+            "frames": 5348,
+            "overBudget": 1685,
+            "longest": 43
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 1083,
+              "overBudget": 0,
+              "longest": 10.5
+            },
+            "mixed": {
+              "frames": 1356,
+              "overBudget": 312,
+              "longest": 34.7
+            },
+            "atLeast80": {
+              "frames": 2242,
+              "overBudget": 1012,
+              "longest": 43
+            },
+            "from50to80": {
+              "frames": 667,
+              "overBudget": 361,
+              "longest": 38.3
+            }
+          },
+          "peak": {
+            "startMs": 56105.7,
+            "ms": 43,
+            "band": "atLeast80",
+            "min": 90.2,
+            "max": 90.2
+          }
+        },
+        {
+          "group": "0d3d3c3",
+          "route": "hoya",
+          "round": 2,
+          "extraMs": 53,
+          "all": {
+            "frames": 5135,
+            "overBudget": 1207,
+            "longest": 33.7
+          },
+          "byLoad": {
+            "atLeast80": {
+              "frames": 3712,
+              "overBudget": 927,
+              "longest": 33.7
+            },
+            "mixed": {
+              "frames": 909,
+              "overBudget": 188,
+              "longest": 33.3
+            },
+            "from50to80": {
+              "frames": 514,
+              "overBudget": 92,
+              "longest": 33.5
+            }
+          },
+          "peak": {
+            "startMs": 22174.8,
+            "ms": 33.7,
+            "band": "atLeast80",
+            "min": 87.5,
+            "max": 87.5
+          }
+        },
+        {
+          "group": "433846a-flow",
+          "route": "flow",
+          "round": 2,
+          "extraMs": 37,
+          "all": {
+            "frames": 6504,
+            "overBudget": 2,
+            "longest": 133
+          },
+          "byLoad": {
+            "mixed": {
+              "frames": 2863,
+              "overBudget": 2,
+              "longest": 133
+            },
+            "from50to80": {
+              "frames": 120,
+              "overBudget": 0,
+              "longest": 9.3
+            },
+            "below50": {
+              "frames": 1920,
+              "overBudget": 0,
+              "longest": 10.6
+            },
+            "atLeast80": {
+              "frames": 1601,
+              "overBudget": 0,
+              "longest": 9.4
+            }
+          },
+          "peak": {
+            "startMs": 1675.9,
+            "ms": 133,
+            "band": "from50to80",
+            "min": 63.9,
+            "max": 63.9
+          }
+        },
+        {
+          "group": "0d3d3c3-flow",
+          "route": "flow",
+          "round": 2,
+          "extraMs": 13,
+          "all": {
+            "frames": 6433,
+            "overBudget": 0,
+            "longest": 11.3
+          },
+          "byLoad": {
+            "from50to80": {
+              "frames": 842,
+              "overBudget": 0,
+              "longest": 10.1
+            },
+            "mixed": {
+              "frames": 1441,
+              "overBudget": 0,
+              "longest": 9.4
+            },
+            "below50": {
+              "frames": 4150,
+              "overBudget": 0,
+              "longest": 11.3
+            }
+          },
+          "peak": {
+            "startMs": 28874.8,
+            "ms": 11.3,
+            "band": "below50",
+            "min": 42.5,
+            "max": 42.5
+          }
+        },
+        {
+          "group": "433846a",
+          "route": "north",
+          "round": 2,
+          "extraMs": 30,
+          "all": {
+            "frames": 3920,
+            "overBudget": 821,
+            "longest": 33.4
+          },
+          "byLoad": {
+            "atLeast80": {
+              "frames": 2199,
+              "overBudget": 435,
+              "longest": 26.1
+            },
+            "mixed": {
+              "frames": 655,
+              "overBudget": 176,
+              "longest": 31.7
+            },
+            "from50to80": {
+              "frames": 1066,
+              "overBudget": 210,
+              "longest": 33.4
+            }
+          },
+          "peak": {
+            "startMs": 46938.2,
+            "ms": 33.4,
+            "band": "from50to80",
+            "min": 76.9,
+            "max": 76.9
+          }
+        },
+        {
+          "group": "0d3d3c3",
+          "route": "north",
+          "round": 2,
+          "extraMs": 27,
+          "all": {
+            "frames": 6441,
+            "overBudget": 0,
+            "longest": 10.6
+          },
+          "byLoad": {
+            "below50": {
+              "frames": 3119,
+              "overBudget": 0,
+              "longest": 10.6
+            },
+            "mixed": {
+              "frames": 1080,
+              "overBudget": 0,
+              "longest": 9.4
+            },
+            "from50to80": {
+              "frames": 2122,
+              "overBudget": 0,
+              "longest": 10
+            },
+            "atLeast80": {
+              "frames": 120,
+              "overBudget": 0,
+              "longest": 9.2
+            }
+          },
+          "peak": {
+            "startMs": 9967.6,
+            "ms": 10.6,
+            "band": "below50",
+            "min": 23.4,
+            "max": 23.4
+          }
+        }
+      ]
+    }
+  ]
+}

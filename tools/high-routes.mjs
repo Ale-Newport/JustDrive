@@ -208,6 +208,30 @@ export function readLaunches(
       }
       system = { pressure: state, bins };
     }
+    // Keep the browser's long animation frames alongside the rAF gaps.
+    // Their time origin is the observer start, slightly before the first
+    // rAF timestamp. Preserve even an empty list of attributed scripts.
+    const longFrames = data.some((r) => r.frames !== undefined)
+      ? one("frames")
+      : undefined;
+    if (longFrames !== undefined) assert.ok(Array.isArray(longFrames));
+    const events = longFrames?.map(({ time, duration, blocking, scripts }) => {
+      assert.ok(
+        [time, duration, blocking].every((x) => Number.isFinite(x) && x >= 0),
+      );
+      assert.ok(Array.isArray(scripts));
+      return {
+        time,
+        duration,
+        blocking,
+        scripts: scripts.map(({ duration, layout, name, offset }) => ({
+          duration,
+          layout,
+          name,
+          offset,
+        })),
+      };
+    });
     assert.ok(Number.isInteger(one("afterStart")) && one("afterStart") >= 0);
     return {
       start,
@@ -225,6 +249,7 @@ export function readLaunches(
       ...(sunset ? { dippedAtSample: one("dippedAtSample") } : {}),
       braking: one("braking"),
       ...system,
+      ...(events ? { longFrames: events } : {}),
       continuous,
     };
   });

@@ -246,3 +246,25 @@ test("Comparar el estado térmico sin mezclar la traza de presentación ni perde
   rows.at(-1).bins.pop();
   assert.throws(() => readLaunches(log(rows), routes[0], opts));
 });
+
+test("Cadencia · se conservan las pausas sin script y se separan los dos inicios", () => {
+  const event = { time: 1821, duration: 141, blocking: 0, scripts: [] };
+  const rows = [
+    ...pass("new"),
+    ...pass("reuse"),
+    { launch: "new", frames: [event] },
+    { launch: "reuse", frames: [] },
+  ];
+  const [cold, warm] = readLaunches(log(rows), routes[0]);
+  assert.deepEqual(cold.longFrames, [event]);
+  assert.deepEqual(warm.longFrames, []);
+  const script = { duration: 52, layout: 3, name: "draw", offset: 73 };
+  event.scripts.push({ ...script, url: "local" });
+  assert.deepEqual(
+    readLaunches(log(rows), routes[0])[0].longFrames[0].scripts,
+    [script],
+  );
+  assert.throws(() => readLaunches(log([...rows, rows.at(-1)]), routes[0]));
+  event.duration = -1;
+  assert.throws(() => readLaunches(log(rows), routes[0]));
+});

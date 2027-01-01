@@ -1,5 +1,78 @@
 # Validación de JustDrive
 
+## Alta con el recorte de las calles y el paso rápido en Hoya
+
+El 1 de enero de 2027 se ejecutaron [ocho salidas](alta-v79.json) y [su repetición](alta-v79b.json) de `index-qYFKoKKl` en el M2 Max. Se mantuvo el [protocolo anterior](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, 1920 × 1080 de salida, tráfico alto y lluvia inicial de 3 mm. Las cifras por pareja corresponden a las dos series en ese orden. Un exceso es un intervalo mayor de 16,77 ms. La última columna usa el mismo itinerario en la [primera serie previa](alta-v78c.json) y la [repetición anterior](alta-v78d.json).
+
+| Salida | Media FPS | Peor segundo FPS | p99 en ms | Máximo en ms | Excesos | Excesos previos |
+|---|---:|---:|---:|---:|---:|---:|
+| Escaleritas · primer inicio | 120 / 120 | 119,75 / 119,75 | 10,3 / 10,3 | 10,4 / 10,4 | 0 / 0 | 0 / 0 |
+| Escaleritas · repetición | 120 / 120 | 119,75 / 119,76 | 10,2 / 10,3 | 10,4 / 10,4 | 0 / 0 | 0 / 0 |
+| Doctor Juan Díaz Rodríguez · primer inicio | 120 / 118,91 | 119,76 / 104,8 | 10,3 / 10,3 | 10,4 / 126,3 | 0 / 1 | 0 / 24 |
+| Doctor Juan Díaz Rodríguez · repetición | 120 / 120 | 119,76 / 119,76 | 10,3 / 10,3 | 10,4 / 10,4 | 0 / 0 | 0 / 29 |
+| Hoya del Enamorado · noche | 120,03 / 120 | 119,27 / 119,76 | 10,3 / 10,3 | 12,4 / 10,4 | 0 / 0 | 204 / 267 |
+| Pintor Felo Monzón · noche | 116,38 / 120 | 101,83 / 119,75 | 16,7 / 10,3 | 24,2 / 10,4 | 60 / 0 | 187 / 352 |
+| Hoya del Enamorado · atardecer | 104,06 / 120 | 81,11 / 117,76 | 17,7 / 10,3 | 25,9 / 26,6 | 298 / 1 | 440 / 528 |
+| Pintor Felo Monzón · atardecer | 120,05 / 119,99 | 119,72 / 118,76 | 10,3 / 10,4 | 10,4 / 18,1 | 0 / 1 | 224 / 173 |
+
+**Sigue pendiente la fluidez a 60 FPS.** Se registraron 361 excesos en 80.586 intervalos y un peor segundo de 81,11 FPS, frente a 2.428 en 73.452 y 83,63 FPS en las dos series anteriores. Las dieciséis salidas ordinarias mantuvieron 1080p sin enlaces de programas durante la conducción. Las condiciones del equipo variaron entre recorridos. El estado térmico pasó a `fair` durante Felo de noche en la primera serie y siguió así en Hoya al atardecer. Las medias de carga de CPU de esas dos salidas fueron del 23,4 % y el 23,3 %. No se puede atribuir la diferencia de cadencia al recorte de geometría.
+
+En el segundo lote hubo una pausa de **126,3 ms** a los 1,817 s del primer inicio de Doctor Juan Díaz Rodríguez. La CPU del equipo marcaba el 38,5 % y el estado térmico era nominal. El navegador registró 141 ms a los 1,821 s sin identificar script bloqueante. En [otra travesía instrumentada hacia el norte](alternas-v79.json) apareció un intervalo de 133 ms a los 1,676 s. Entre el inicio de dos dibujos transcurrieron 139,5 ms y el envío del primero a WebGL ocupó 3,5 ms. El observador registró 147 ms sin script atribuido. La coincidencia al inicio del trayecto merece investigación. El registro no identifica la causa de las pausas.
+
+### Contraste de carga y cadencia
+
+En [las salidas alternadas](alternas-v79.json), descontando las dos observaciones adicionales del tráfico de cada versión, la base `0d3d3c3` tuvo 1.264 excesos en 41.785 intervalos y la nueva `433846a`, 2.506 en 39.706. En la segunda vuelta el peor segundo de la nueva cayó a **51,35 FPS en Hoya** y **58,26 en la GC-23 norte**. Hoya llegó a 1382 × 778 de resolución interna. La base cayó a 56,19 FPS en Hoya. Se esperó a que quedara libre la aplicación gráfica antes de cada lanzamiento. Durante la serie se registraron cambios de carga y, al acabar, otra aplicación 3D y varios procesos de cálculo estaban activos.
+
+[Desglose de los mismos intervalos](carga-v79.json) según las muestras de CPU del equipo en cada segundo. Cada celda muestra excesos sobre intervalos. Se conservan las transiciones y las muestras sin lectura según el [criterio de asignación](ingenieria.md#carga-del-equipo-y-pausas-del-navegador).
+
+| Versión | Menos del 50 % | Del 50 a menos del 80 % | 80 % o más | Varias bandas | Sin dato |
+|---|---:|---:|---:|---:|---:|
+| Anterior | 57 / 32.966 | 92 / 2.636 | 927 / 3.832 | 188 / 2.351 | 0 / 0 |
+| Actual | 0 / 30.969 | 571 / 1.973 | 1.447 / 4.441 | 488 / 2.252 | 0 / 71 |
+
+En esta alternancia la versión actual tuvo peor cadencia con carga alta. La proporción de tiempo en cada banda y los tramos recorridos también cambiaron. El resultado bajo el 50 % no se reproduce en las dos series ordinarias, cuyos 361 excesos también pertenecen a esa banda.
+
+Se completó el [contraste pendiente de las dos versiones previas](contraste-v79.json) entre `ae9def1` y `0d3d3c3`. En Hoya al atardecer ambas quedaron sin excesos de presentación. En Felo de noche bajaron de 16 a 5 y en el primer arranque de la GC-23 de 2 a 0. Los fotogramas con reflejo de carrocería y algún espejo pasaron de 523 a 153 en Felo y de 38 a 46 en Hoya. El estado térmico inicial de Felo y de la GC-23 también cambió entre versiones.
+
+En [cuatro recorridos de observación del tráfico](encuentros-v79.json) hubo 27.274 intervalos, 7.494 comprobaciones y 135 cambios de tramo, sin contactos ni duplicados. Se observaron hasta 10 peatones en Hoya y 17 junto al centro comercial. En las travesías de la GC-23 se recorrieron 628 y 649 m con un máximo de 10,4 ms. En Hoya y Felo hubo picos de 33,5 y 167,4 ms respectivamente. Estas salidas con seguimiento de agentes se contabilizan por separado.
+
+### Geometría visible de la calzada
+
+[Comparación de cuatro escenas fijas](sectores-v79.json) con lluvia en Chrome. Para cada cámara se indica el número de triángulos que se dejan de enviar respecto a las cajas de 64, las llamadas adicionales y la mediana de la diferencia de tiempo de GPU en 96 pares. Una diferencia negativa favorece al [recorte de sectores](ingenieria.md#visibilidad-de-calles-por-grupos-de-triángulos).
+
+| Lugar | Triángulos de frente | Llamadas | Δ ms | Triángulos del espejo | Llamadas | Δ ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Hoya, recta del solar | 48.204 | +12 | +0,0041 | 91.101 | +12 | −0,0992 |
+| Hoya, IES | 25.747 | +8 | +0,0134 | 57.699 | +11 | −0,0349 |
+| Felo, centro comercial | 21.670 | +7 | −0,0584 | 79.886 | +14 | −0,1276 |
+| GC-23, Escaleritas | 41.520 | +12 | −0,1001 | 12.512 | +2 | −0,0049 |
+
+Ningún píxel estable cambió en las doce vistas. En el espejo del IES varió un píxel entre repeticiones de la misma versión y en Felo variaron dos. La captura del suelo mojado conservó todas las llamadas y los triángulos. La primera prueba, que solo afinaba los extremos, dejó fuera como máximo 9.264 triángulos en las vistas evaluadas. Con huecos interiores se reduce más la geometría, a cambio de más llamadas. El tiempo en el frontal de Hoya creció ligeramente en la segunda medición. La mejora temporal no es uniforme.
+
+### Respuesta a un arranque en los pasos de Hoya
+
+Se repitieron [los mismos 7.632 arranques](esperas-v79.json) con las posiciones, los vehículos y los pedales del [ensayo anterior](esperas-v78.json). El conductor acelera sin ceder el paso. La prueba mantiene la trayectoria incluso si un contorno llega a tocar a una persona y solo contabiliza una vez cada caso. Compara los contactos a 120 Hz en seco y con 3 mm de agua. La columna anterior usa la reacción de `0d3d3c3`, guardada en `baselineHit`. En el fichero, `before` representa el cruce sin reacción.
+
+| Inicio de la aceleración desde que se empieza a cruzar | Casos | Con contacto antes | Con contacto ahora |
+|---|---:|---:|---:|
+| 0,10 a 0,32 s | 432 | 0 | 0 |
+| 0,50 a 1 s | 432 | 0 | 0 |
+| 2 a 3 s | 432 | 4 | 0 |
+| 2,10 a 5,075 s, dos posiciones de acelerador | 1.728 | 94 | 20 |
+| 2,17 a 4,54 s, doce modelos | 4.608 | 227 | 98 |
+
+Los contactos bajaron de 325 a **118**. Se evitaron 207 sin introducir ninguno en casos antes libres. Los 20 de la cuarta serie se dieron a 6,5 m y los 98 de la quinta a 6 m. Quedan riesgos al arrancar demasiado cerca. Se completaron los cruces sin retrocesos ni discrepancias del reloj reproducido. El avance máximo observado en una muestra fue de 28,21 mm. Estas situaciones forzadas no representan la frecuencia de accidentes en circulación normal.
+
+Una primera corrección reaccionaba a una caída fugaz del empuje como si el coche fuese a detenerse. En el ensayo parcial quedaban dos contactos a 17 m. Exigir una pausa de empuje también con el motor calado creó dos contactos a 6 m. Se descartó esa variante. Con el motor apagado se vuelve a estimar de inmediato el avance por inercia. En marcha se espera al menos 0,18 s antes de reconsiderar el hueco.
+
+En [la comprobación visual](media/hoya-paso-79.png) se midieron las matrices de la cabeza y el tronco de los dos peatones en Chrome, tanto de día como con lluvia nocturna en cada extremo. Se conservaron la mirada, el paso y la inclinación durante la repetición de la decisión. Los 7.406 apoyos del norte y 8.672 del sur por iluminación quedaron a menos de 9 mm del firme. El paso habitual y el apresurado usan las mismas posiciones de las suelas para la misma distancia recorrida.
+
+### Tráfico y frenada en mojado
+
+En las 256 aproximaciones a 8,4 m/s con dos personas se mantuvieron las diferencias de perfil. A 41 m, los previsores empezaron a frenar a 39,28 m de mediana, los prudentes a 36,59 m, los regulares a 34,01 m y los decididos a 32,64 m. Tras la espera, los tiempos de reacción respectivos fueron de 0,83, 1,12, 0,73 y 0,45 s. Se despejaron las 384 colas de prueba y se evitaron los contactos de las 216 incursiones simuladas antes de iniciar el cruce.
+
+Los [48 recorridos y 48 colas del solar](esperas-v79.json), junto con las [24 salidas del sur de la GC-23 y las 72 colas urbanas](movimiento-v79.json), sumaron 192 casos en mojado. Hubo cero contactos y cero errores de proyección mayores de 10 cm. En las 72 colas urbanas se midieron 130 reanudaciones de marcha de cuatro perfiles y ninguna luz de freno ausente. Se observaron además 87 cruces y 101 giros de ciclistas sin contacto. Los registros de los dos lotes de 672 frenadas con carga coincidieron byte por byte con los anteriores.
+
 ## Alta con los retrovisores y los cambios de ritmo en Hoya
 
 El 1 de enero de 2027 se ejecutaron [ocho salidas](alta-v78c.json) y [su repetición](alta-v78d.json) de `index-B4tiAQCN` en el M2 Max. Se mantuvo el [protocolo anterior](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, 1920 × 1080 de salida, tráfico alto y lluvia inicial de 3 mm. Las cifras por pareja corresponden a las dos series en ese orden. Un exceso es un intervalo mayor de 16,77 ms. La última columna usa el mismo itinerario en la [primera serie previa](alta-v77.json) y la [repetición anterior](alta-v77b.json).

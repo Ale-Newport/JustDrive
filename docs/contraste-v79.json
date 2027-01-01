@@ -1,0 +1,6316 @@
+{
+  "commit": "0d3d3c3",
+  "baseline": "ae9def1",
+  "hardware": "Apple M2 Max",
+  "quality": "alta",
+  "traffic": "alto",
+  "rainMm": 3,
+  "runs": [
+    {
+      "name": "a-hoya",
+      "launch": "new",
+      "commit": "ae9def1",
+      "continuous": {
+        "worst": {
+          "startMs": 13614.7,
+          "endMs": 14616.8,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 3306.3,
+            "ms": 10.5
+          },
+          {
+            "startMs": 61935.5,
+            "ms": 10.4
+          },
+          {
+            "startMs": 62160.5,
+            "ms": 10.4
+          },
+          {
+            "startMs": 62910.5,
+            "ms": 10.4
+          },
+          {
+            "startMs": 64585.5,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8698,
+        "seconds": 72.469,
+        "rate": 120.02,
+        "minRate": 119.75,
+        "p95": 10.1,
+        "p99": 10.4,
+        "longest": 10.5,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      },
+      "presentation": {
+        "worst": {
+          "startMs": 54704.15,
+          "endMs": 55712.48,
+          "frames": 112
+        },
+        "peaks": [
+          {
+            "startMs": 24595.71,
+            "ms": 16.67
+          },
+          {
+            "startMs": 57179.15,
+            "ms": 16.67
+          },
+          {
+            "startMs": 61120.81,
+            "ms": 16.67
+          },
+          {
+            "startMs": 62554.14,
+            "ms": 16.67
+          },
+          {
+            "startMs": 49945.82,
+            "ms": 16.67
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8511,
+        "seconds": 72.462,
+        "rate": 117.45,
+        "minRate": 111.07,
+        "p95": 8.34,
+        "p99": 16.67,
+        "longest": 16.67,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      },
+      "pressure": {
+        "start": {
+          "state": "nominal",
+          "battery": false
+        },
+        "end": {
+          "state": "nominal",
+          "battery": false
+        },
+        "ms": 72508,
+        "events": [],
+        "host": {
+          "ms": 72508,
+          "intervals": [
+            {
+              "ms": 1001,
+              "busyPercent": 23
+            },
+            {
+              "ms": 2002,
+              "busyPercent": 19.2
+            },
+            {
+              "ms": 3003,
+              "busyPercent": 20.4
+            },
+            {
+              "ms": 4005,
+              "busyPercent": 19.8
+            },
+            {
+              "ms": 5007,
+              "busyPercent": 17.8
+            },
+            {
+              "ms": 6009,
+              "busyPercent": 19.7
+            },
+            {
+              "ms": 7009,
+              "busyPercent": 19.9
+            },
+            {
+              "ms": 8012,
+              "busyPercent": 20.8
+            },
+            {
+              "ms": 9014,
+              "busyPercent": 19.6
+            },
+            {
+              "ms": 10016,
+              "busyPercent": 19.4
+            },
+            {
+              "ms": 11018,
+              "busyPercent": 19.9
+            },
+            {
+              "ms": 12019,
+              "busyPercent": 18
+            },
+            {
+              "ms": 13021,
+              "busyPercent": 19.9
+            },
+            {
+              "ms": 14022,
+              "busyPercent": 23.1
+            },
+            {
+              "ms": 15024,
+              "busyPercent": 18.1
+            },
+            {
+              "ms": 16025,
+              "busyPercent": 19.3
+            },
+            {
+              "ms": 17028,
+              "busyPercent": 19.6
+            },
+            {
+              "ms": 18030,
+              "busyPercent": 23
+            },
+            {
+              "ms": 19031,
+              "busyPercent": 27.9
+            },
+            {
+              "ms": 20034,
+              "busyPercent": 30.4
+            },
+            {
+              "ms": 21036,
+              "busyPercent": 31.6
+            },
+            {
+              "ms": 22037,
+              "busyPercent": 30
+            },
+            {
+              "ms": 23040,
+              "busyPercent": 28.3
+            },
+            {
+              "ms": 24042,
+              "busyPercent": 32.2
+            },
+            {
+              "ms": 25044,
+              "busyPercent": 28
+            },
+            {
+              "ms": 26046,
+              "busyPercent": 28.2
+            },
+            {
+              "ms": 27048,
+              "busyPercent": 29.4
+            },
+            {
+              "ms": 28050,
+              "busyPercent": 29.1
+            },
+            {
+              "ms": 29050,
+              "busyPercent": 26.3
+            },
+            {
+              "ms": 30050,
+              "busyPercent": 27.6
+            },
+            {
+              "ms": 31052,
+              "busyPercent": 29.9
+            },
+            {
+              "ms": 32053,
+              "busyPercent": 28.1
+            },
+            {
+              "ms": 33055,
+              "busyPercent": 28.2
+            },
+            {
+              "ms": 34057,
+              "busyPercent": 32.1
+            },
+            {
+              "ms": 35060,
+              "busyPercent": 27.7
+            },
+            {
+              "ms": 36061,
+              "busyPercent": 28.7
+            },
+            {
+              "ms": 37063,
+              "busyPercent": 26.4
+            },
+            {
+              "ms": 38064,
+              "busyPercent": 29.4
+            },
+            {
+              "ms": 39066,
+              "busyPercent": 27.5
+            },
+            {
+              "ms": 40068,
+              "busyPercent": 29.6
+            },
+            {
+              "ms": 41069,
+              "busyPercent": 26.9
+            },
+            {
+              "ms": 42071,
+              "busyPercent": 20
+            },
+            {
+              "ms": 43073,
+              "busyPercent": 19.9
+            },
+            {
+              "ms": 44075,
+              "busyPercent": 23.3
+            },
+            {
+              "ms": 45078,
+              "busyPercent": 18.1
+            },
+            {
+              "ms": 46079,
+              "busyPercent": 19.8
+            },
+            {
+              "ms": 47081,
+              "busyPercent": 19.9
+            },
+            {
+              "ms": 48083,
+              "busyPercent": 19.6
+            },
+            {
+              "ms": 49083,
+              "busyPercent": 19.9
+            },
+            {
+              "ms": 50085,
+              "busyPercent": 18.6
+            },
+            {
+              "ms": 51086,
+              "busyPercent": 21.6
+            },
+            {
+              "ms": 52087,
+              "busyPercent": 19.5
+            },
+            {
+              "ms": 53088,
+              "busyPercent": 20.2
+            },
+            {
+              "ms": 54091,
+              "busyPercent": 23.2
+            },
+            {
+              "ms": 55093,
+              "busyPercent": 20.4
+            },
+            {
+              "ms": 56095,
+              "busyPercent": 19.7
+            },
+            {
+              "ms": 57097,
+              "busyPercent": 24.8
+            },
+            {
+              "ms": 58097,
+              "busyPercent": 27.1
+            },
+            {
+              "ms": 59098,
+              "busyPercent": 29.2
+            },
+            {
+              "ms": 60100,
+              "busyPercent": 28.2
+            },
+            {
+              "ms": 61101,
+              "busyPercent": 30.6
+            },
+            {
+              "ms": 62102,
+              "busyPercent": 29.3
+            },
+            {
+              "ms": 63104,
+              "busyPercent": 33.4
+            },
+            {
+              "ms": 64105,
+              "busyPercent": 31.8
+            },
+            {
+              "ms": 65108,
+              "busyPercent": 30.8
+            },
+            {
+              "ms": 66109,
+              "busyPercent": 33.7
+            },
+            {
+              "ms": 67110,
+              "busyPercent": 32.3
+            },
+            {
+              "ms": 68112,
+              "busyPercent": 30.2
+            },
+            {
+              "ms": 69114,
+              "busyPercent": 28.1
+            },
+            {
+              "ms": 70116,
+              "busyPercent": 26.5
+            },
+            {
+              "ms": 71118,
+              "busyPercent": 30.4
+            },
+            {
+              "ms": 72120,
+              "busyPercent": 26.6
+            },
+            {
+              "ms": 72508,
+              "busyPercent": 30.7
+            }
+          ]
+        }
+      },
+      "cpu": {
+        "total": {
+          "samples": 8729,
+          "median": 4.5,
+          "p95": 5.8,
+          "p99": 6.4,
+          "peak": 8.5
+        },
+        "main": {
+          "samples": 8729,
+          "median": 2.2,
+          "p95": 3,
+          "p99": 3.4,
+          "peak": 4.5
+        },
+        "wet": {
+          "samples": 2185,
+          "median": 1.6,
+          "p95": 2.1,
+          "p99": 2.3,
+          "peak": 2.6
+        },
+        "probe": {
+          "samples": 2102,
+          "median": 1.3,
+          "p95": 1.9,
+          "p99": 2.2,
+          "peak": 2.8
+        },
+        "rear": {
+          "samples": 1098,
+          "median": 1.8,
+          "p95": 2.3,
+          "p99": 2.5,
+          "peak": 2.6
+        },
+        "side": {
+          "samples": 2197,
+          "median": 1.8,
+          "p95": 2.3,
+          "p99": 2.5,
+          "peak": 2.7
+        },
+        "other": {
+          "samples": 8729,
+          "median": 0,
+          "p95": 0.1,
+          "p99": 0.2,
+          "peak": 0.2
+        }
+      },
+      "coincide": 38,
+      "gpu": {
+        "invalid": 0,
+        "skipped": 0,
+        "passes": {
+          "wet": {
+            "samples": 546,
+            "median": 3.775,
+            "p95": 6.079,
+            "p99": 7.325,
+            "peak": 8.09
+          },
+          "main": {
+            "samples": 2182,
+            "median": 7.061,
+            "p95": 13.506,
+            "p99": 17.845,
+            "peak": 26.224
+          },
+          "probe": {
+            "samples": 525,
+            "median": 3.602,
+            "p95": 5.932,
+            "p99": 8.009,
+            "peak": 11.561
+          },
+          "rear": {
+            "samples": 274,
+            "median": 3.477,
+            "p95": 6.381,
+            "p99": 8.326,
+            "peak": 19.326
+          },
+          "side": {
+            "samples": 549,
+            "median": 2.995,
+            "p95": 5.775,
+            "p99": 6.931,
+            "peak": 8.672
+          }
+        },
+        "byViewSet": {
+          "wet+probe": {
+            "frames": 19,
+            "span": {
+              "samples": 19,
+              "median": 7.7,
+              "p95": 9.8,
+              "p99": 9.8,
+              "peak": 9.8
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 19,
+              "median": 5,
+              "p95": 7.7,
+              "p99": 7.7,
+              "peak": 7.7
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "wet": {
+                "samples": 3,
+                "median": 3.423,
+                "p95": 4.366,
+                "p99": 4.366,
+                "peak": 4.366
+              },
+              "main": {
+                "samples": 5,
+                "median": 7.24,
+                "p95": 8.693,
+                "p99": 8.693,
+                "peak": 8.693
+              },
+              "probe": {
+                "samples": 5,
+                "median": 2.342,
+                "p95": 3.478,
+                "p99": 3.478,
+                "peak": 3.478
+              }
+            }
+          },
+          "side": {
+            "frames": 2153,
+            "span": {
+              "samples": 2153,
+              "median": 8.4,
+              "p95": 10.2,
+              "p99": 10.7,
+              "peak": 61
+            },
+            "over": 1,
+            "cpu": {
+              "samples": 2153,
+              "median": 4.9,
+              "p95": 6.1,
+              "p99": 6.7,
+              "peak": 8.5
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 534,
+                "median": 6.616,
+                "p95": 13.482,
+                "p99": 17.985,
+                "peak": 21.73
+              },
+              "side": {
+                "samples": 538,
+                "median": 2.971,
+                "p95": 5.775,
+                "p99": 6.931,
+                "peak": 8.672
+              }
+            }
+          },
+          "mainOnly": {
+            "frames": 1216,
+            "span": {
+              "samples": 1216,
+              "median": 8.2,
+              "p95": 9.9,
+              "p99": 10.7,
+              "peak": 11.2
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 1216,
+              "median": 3.4,
+              "p95": 4.4,
+              "p99": 5.1,
+              "peak": 6.1
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 304,
+                "median": 7.371,
+                "p95": 12.97,
+                "p99": 19.915,
+                "peak": 21.754
+              }
+            }
+          },
+          "wet": {
+            "frames": 2154,
+            "span": {
+              "samples": 2153,
+              "median": 8.1,
+              "p95": 9.8,
+              "p99": 10.3,
+              "peak": 10.8
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 2154,
+              "median": 4.5,
+              "p95": 5.6,
+              "p99": 6.1,
+              "peak": 6.9
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "wet": {
+                "samples": 541,
+                "median": 3.777,
+                "p95": 6.079,
+                "p99": 7.325,
+                "peak": 8.09
+              },
+              "main": {
+                "samples": 539,
+                "median": 7.051,
+                "p95": 12.7,
+                "p99": 16.33,
+                "peak": 26.224
+              }
+            }
+          },
+          "rear": {
+            "frames": 1092,
+            "span": {
+              "samples": 1092,
+              "median": 8.3,
+              "p95": 10.1,
+              "p99": 10.4,
+              "peak": 10.6
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 1092,
+              "median": 4.8,
+              "p95": 6,
+              "p99": 6.4,
+              "peak": 7.4
+            },
+            "rearCpu": {
+              "samples": 1092,
+              "median": 1.8,
+              "p95": 2.3,
+              "p99": 2.5,
+              "peak": 2.6
+            },
+            "passes": {
+              "main": {
+                "samples": 274,
+                "median": 7.117,
+                "p95": 14.554,
+                "p99": 17.845,
+                "peak": 19.224
+              },
+              "rear": {
+                "samples": 274,
+                "median": 3.477,
+                "p95": 6.381,
+                "p99": 8.326,
+                "peak": 19.326
+              }
+            }
+          },
+          "probe": {
+            "frames": 2045,
+            "span": {
+              "samples": 2045,
+              "median": 8.4,
+              "p95": 10.2,
+              "p99": 10.7,
+              "peak": 11
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 2045,
+              "median": 4.1,
+              "p95": 5.4,
+              "p99": 6.1,
+              "peak": 7.1
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 514,
+                "median": 7.362,
+                "p95": 13.927,
+                "p99": 17.553,
+                "peak": 18.886
+              },
+              "probe": {
+                "samples": 510,
+                "median": 3.623,
+                "p95": 5.939,
+                "p99": 8.009,
+                "peak": 11.561
+              }
+            }
+          },
+          "probe+side": {
+            "frames": 32,
+            "span": {
+              "samples": 32,
+              "median": 8.3,
+              "p95": 9.7,
+              "p99": 10.1,
+              "peak": 10.1
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 32,
+              "median": 4.7,
+              "p95": 6.3,
+              "p99": 7.2,
+              "peak": 7.2
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 8,
+                "median": 5.93,
+                "p95": 8.095,
+                "p99": 8.095,
+                "peak": 8.095
+              },
+              "probe": {
+                "samples": 8,
+                "median": 1.998,
+                "p95": 5.214,
+                "p99": 5.214,
+                "peak": 5.214
+              },
+              "side": {
+                "samples": 9,
+                "median": 3.459,
+                "p95": 5.778,
+                "p99": 5.778,
+                "peak": 5.778
+              }
+            }
+          },
+          "wet+side": {
+            "frames": 12,
+            "span": {
+              "samples": 12,
+              "median": 8.8,
+              "p95": 10.7,
+              "p99": 10.7,
+              "peak": 10.7
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 12,
+              "median": 5.3,
+              "p95": 6.3,
+              "p99": 6.3,
+              "peak": 6.3
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "wet": {
+                "samples": 2,
+                "median": 2.693,
+                "p95": 3.786,
+                "p99": 3.786,
+                "peak": 3.786
+              },
+              "main": {
+                "samples": 3,
+                "median": 6.875,
+                "p95": 7.233,
+                "p99": 7.233,
+                "peak": 7.233
+              },
+              "side": {
+                "samples": 2,
+                "median": 2.929,
+                "p95": 4.414,
+                "p99": 4.414,
+                "peak": 4.414
+              }
+            }
+          },
+          "probe+rear": {
+            "frames": 6,
+            "span": {
+              "samples": 6,
+              "median": 8.3,
+              "p95": 8.5,
+              "p99": 8.5,
+              "peak": 8.5
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 6,
+              "median": 5.2,
+              "p95": 5.9,
+              "p99": 5.9,
+              "peak": 5.9
+            },
+            "rearCpu": {
+              "samples": 6,
+              "median": 1.3,
+              "p95": 1.5,
+              "p99": 1.5,
+              "peak": 1.5
+            },
+            "passes": {
+              "main": {
+                "samples": 1,
+                "median": 6.409,
+                "p95": 6.409,
+                "p99": 6.409,
+                "peak": 6.409
+              },
+              "probe": {
+                "samples": 2,
+                "median": 1.933,
+                "p95": 3.304,
+                "p99": 3.304,
+                "peak": 3.304
+              }
+            }
+          }
+        },
+        "sampling": "stratified"
+      }
+    },
+    {
+      "name": "b-hoya",
+      "launch": "new",
+      "commit": "0d3d3c3",
+      "continuous": {
+        "worst": {
+          "startMs": 9132.6,
+          "endMs": 10134.7,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 66799.1,
+            "ms": 10.4
+          },
+          {
+            "startMs": 71457.4,
+            "ms": 10.4
+          },
+          {
+            "startMs": 8216,
+            "ms": 10.4
+          },
+          {
+            "startMs": 10124.3,
+            "ms": 10.4
+          },
+          {
+            "startMs": 16561.8,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8746,
+        "seconds": 72.874,
+        "rate": 120.01,
+        "minRate": 119.75,
+        "p95": 9.9,
+        "p99": 10.3,
+        "longest": 10.4,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      },
+      "presentation": {
+        "worst": {
+          "startMs": 20170.79,
+          "endMs": 21174.12,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 21159.31,
+            "ms": 14.81
+          },
+          {
+            "startMs": 21143.7,
+            "ms": 12.97
+          },
+          {
+            "startMs": 14752.51,
+            "ms": 9.52
+          },
+          {
+            "startMs": 21182.84,
+            "ms": 8.54
+          },
+          {
+            "startMs": 14762.03,
+            "ms": 8.53
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8745,
+        "seconds": 72.866,
+        "rate": 120.01,
+        "minRate": 119.6,
+        "p95": 8.34,
+        "p99": 8.34,
+        "longest": 14.81,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      },
+      "pressure": {
+        "start": {
+          "state": "nominal",
+          "battery": false
+        },
+        "end": {
+          "state": "nominal",
+          "battery": false
+        },
+        "ms": 72911,
+        "events": [],
+        "host": {
+          "ms": 72911,
+          "intervals": [
+            {
+              "ms": 1002,
+              "busyPercent": 20.4
+            },
+            {
+              "ms": 2004,
+              "busyPercent": 21.8
+            },
+            {
+              "ms": 3007,
+              "busyPercent": 21
+            },
+            {
+              "ms": 4007,
+              "busyPercent": 17.2
+            },
+            {
+              "ms": 5008,
+              "busyPercent": 19.1
+            },
+            {
+              "ms": 6011,
+              "busyPercent": 45.5
+            },
+            {
+              "ms": 7013,
+              "busyPercent": 30.5
+            },
+            {
+              "ms": 8015,
+              "busyPercent": 28.1
+            },
+            {
+              "ms": 9016,
+              "busyPercent": 30.2
+            },
+            {
+              "ms": 10016,
+              "busyPercent": 26.4
+            },
+            {
+              "ms": 11018,
+              "busyPercent": 28.4
+            },
+            {
+              "ms": 12020,
+              "busyPercent": 27.2
+            },
+            {
+              "ms": 13027,
+              "busyPercent": 28.6
+            },
+            {
+              "ms": 14027,
+              "busyPercent": 27.8
+            },
+            {
+              "ms": 15029,
+              "busyPercent": 26.4
+            },
+            {
+              "ms": 16031,
+              "busyPercent": 30.6
+            },
+            {
+              "ms": 17032,
+              "busyPercent": 28.1
+            },
+            {
+              "ms": 18033,
+              "busyPercent": 28.7
+            },
+            {
+              "ms": 19032,
+              "busyPercent": 31.3
+            },
+            {
+              "ms": 20035,
+              "busyPercent": 28.7
+            },
+            {
+              "ms": 21035,
+              "busyPercent": 29.1
+            },
+            {
+              "ms": 22037,
+              "busyPercent": 28.7
+            },
+            {
+              "ms": 23039,
+              "busyPercent": 28.7
+            },
+            {
+              "ms": 24041,
+              "busyPercent": 28.4
+            },
+            {
+              "ms": 25043,
+              "busyPercent": 29
+            },
+            {
+              "ms": 26044,
+              "busyPercent": 33
+            },
+            {
+              "ms": 27046,
+              "busyPercent": 29.3
+            },
+            {
+              "ms": 28048,
+              "busyPercent": 29
+            },
+            {
+              "ms": 29050,
+              "busyPercent": 30.1
+            },
+            {
+              "ms": 30050,
+              "busyPercent": 24
+            },
+            {
+              "ms": 31053,
+              "busyPercent": 20.6
+            },
+            {
+              "ms": 32055,
+              "busyPercent": 20.8
+            },
+            {
+              "ms": 33057,
+              "busyPercent": 20.2
+            },
+            {
+              "ms": 34059,
+              "busyPercent": 18.3
+            },
+            {
+              "ms": 35060,
+              "busyPercent": 20.3
+            },
+            {
+              "ms": 36061,
+              "busyPercent": 21.4
+            },
+            {
+              "ms": 37062,
+              "busyPercent": 20.3
+            },
+            {
+              "ms": 38064,
+              "busyPercent": 20.4
+            },
+            {
+              "ms": 39065,
+              "busyPercent": 23.8
+            },
+            {
+              "ms": 40067,
+              "busyPercent": 24.1
+            },
+            {
+              "ms": 41067,
+              "busyPercent": 24.3
+            },
+            {
+              "ms": 42068,
+              "busyPercent": 19.7
+            },
+            {
+              "ms": 43070,
+              "busyPercent": 27.4
+            },
+            {
+              "ms": 44072,
+              "busyPercent": 28.6
+            },
+            {
+              "ms": 45075,
+              "busyPercent": 27.4
+            },
+            {
+              "ms": 46078,
+              "busyPercent": 30.4
+            },
+            {
+              "ms": 47079,
+              "busyPercent": 28.5
+            },
+            {
+              "ms": 48080,
+              "busyPercent": 27.8
+            },
+            {
+              "ms": 49081,
+              "busyPercent": 29.3
+            },
+            {
+              "ms": 50083,
+              "busyPercent": 27.7
+            },
+            {
+              "ms": 51085,
+              "busyPercent": 29.2
+            },
+            {
+              "ms": 52088,
+              "busyPercent": 28.5
+            },
+            {
+              "ms": 53090,
+              "busyPercent": 29.2
+            },
+            {
+              "ms": 54091,
+              "busyPercent": 28.3
+            },
+            {
+              "ms": 55093,
+              "busyPercent": 28.5
+            },
+            {
+              "ms": 56095,
+              "busyPercent": 31.2
+            },
+            {
+              "ms": 57097,
+              "busyPercent": 28.5
+            },
+            {
+              "ms": 58098,
+              "busyPercent": 31.3
+            },
+            {
+              "ms": 59100,
+              "busyPercent": 43.3
+            },
+            {
+              "ms": 60099,
+              "busyPercent": 43.6
+            },
+            {
+              "ms": 61102,
+              "busyPercent": 43.6
+            },
+            {
+              "ms": 62102,
+              "busyPercent": 41.6
+            },
+            {
+              "ms": 63102,
+              "busyPercent": 42.1
+            },
+            {
+              "ms": 64104,
+              "busyPercent": 41.5
+            },
+            {
+              "ms": 65106,
+              "busyPercent": 42
+            },
+            {
+              "ms": 66108,
+              "busyPercent": 39.6
+            },
+            {
+              "ms": 67110,
+              "busyPercent": 35.2
+            },
+            {
+              "ms": 68111,
+              "busyPercent": 35.7
+            },
+            {
+              "ms": 69113,
+              "busyPercent": 35.8
+            },
+            {
+              "ms": 70114,
+              "busyPercent": 36.1
+            },
+            {
+              "ms": 71115,
+              "busyPercent": 36.1
+            },
+            {
+              "ms": 72116,
+              "busyPercent": 34.1
+            },
+            {
+              "ms": 72911,
+              "busyPercent": 36.4
+            }
+          ]
+        }
+      },
+      "cpu": {
+        "total": {
+          "samples": 8776,
+          "median": 4.6,
+          "p95": 6.2,
+          "p99": 6.8,
+          "peak": 11.5
+        },
+        "main": {
+          "samples": 8776,
+          "median": 2.3,
+          "p95": 3.2,
+          "p99": 3.6,
+          "peak": 8.3
+        },
+        "wet": {
+          "samples": 2196,
+          "median": 1.6,
+          "p95": 2.2,
+          "p99": 2.4,
+          "peak": 3.4
+        },
+        "probe": {
+          "samples": 2101,
+          "median": 1.3,
+          "p95": 2,
+          "p99": 2.3,
+          "peak": 3.2
+        },
+        "rear": {
+          "samples": 1109,
+          "median": 1.8,
+          "p95": 2.4,
+          "p99": 2.5,
+          "peak": 2.9
+        },
+        "side": {
+          "samples": 2216,
+          "median": 1.9,
+          "p95": 2.4,
+          "p99": 2.6,
+          "peak": 2.9
+        },
+        "other": {
+          "samples": 8776,
+          "median": 0,
+          "p95": 0.1,
+          "p99": 0.2,
+          "peak": 0.2
+        }
+      },
+      "coincide": 46,
+      "gpu": {
+        "invalid": 0,
+        "skipped": 0,
+        "passes": {
+          "wet": {
+            "samples": 549,
+            "median": 4.044,
+            "p95": 7.02,
+            "p99": 8.468,
+            "peak": 10.242
+          },
+          "main": {
+            "samples": 2194,
+            "median": 6.913,
+            "p95": 13.577,
+            "p99": 19.321,
+            "peak": 26.755
+          },
+          "rear": {
+            "samples": 277,
+            "median": 3.609,
+            "p95": 6.838,
+            "p99": 8.1,
+            "peak": 9.493
+          },
+          "side": {
+            "samples": 554,
+            "median": 2.808,
+            "p95": 5.945,
+            "p99": 7.258,
+            "peak": 8.662
+          },
+          "probe": {
+            "samples": 525,
+            "median": 3.805,
+            "p95": 6.46,
+            "p99": 8.962,
+            "peak": 11.194
+          }
+        },
+        "byViewSet": {
+          "wet": {
+            "frames": 2174,
+            "span": {
+              "samples": 2174,
+              "median": 8.3,
+              "p95": 9.8,
+              "p99": 10.4,
+              "peak": 11.2
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 2174,
+              "median": 4.5,
+              "p95": 5.9,
+              "p99": 6.4,
+              "peak": 7.5
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "wet": {
+                "samples": 545,
+                "median": 4.053,
+                "p95": 6.905,
+                "p99": 8.468,
+                "peak": 10.242
+              },
+              "main": {
+                "samples": 540,
+                "median": 7.169,
+                "p95": 12.765,
+                "p99": 20.099,
+                "peak": 26.755
+              }
+            }
+          },
+          "side": {
+            "frames": 2172,
+            "span": {
+              "samples": 2172,
+              "median": 8.2,
+              "p95": 9.6,
+              "p99": 10.4,
+              "peak": 12
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 2172,
+              "median": 5.2,
+              "p95": 6.6,
+              "p99": 7.1,
+              "peak": 11.5
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 550,
+                "median": 6.381,
+                "p95": 12.771,
+                "p99": 16.884,
+                "peak": 22.557
+              },
+              "side": {
+                "samples": 543,
+                "median": 2.828,
+                "p95": 5.945,
+                "p99": 7.258,
+                "peak": 8.662
+              }
+            }
+          },
+          "rear": {
+            "frames": 1105,
+            "span": {
+              "samples": 1105,
+              "median": 8.3,
+              "p95": 9.9,
+              "p99": 10.4,
+              "peak": 10.8
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 1105,
+              "median": 4.9,
+              "p95": 6.3,
+              "p99": 6.7,
+              "peak": 7.8
+            },
+            "rearCpu": {
+              "samples": 1105,
+              "median": 1.8,
+              "p95": 2.4,
+              "p99": 2.5,
+              "peak": 2.9
+            },
+            "passes": {
+              "main": {
+                "samples": 277,
+                "median": 6.989,
+                "p95": 14.423,
+                "p99": 20.07,
+                "peak": 20.814
+              },
+              "rear": {
+                "samples": 276,
+                "median": 3.587,
+                "p95": 6.769,
+                "p99": 7.862,
+                "peak": 9.493
+              }
+            }
+          },
+          "mainOnly": {
+            "frames": 1223,
+            "span": {
+              "samples": 1222,
+              "median": 8.1,
+              "p95": 9.5,
+              "p99": 10.5,
+              "peak": 59.2
+            },
+            "over": 1,
+            "cpu": {
+              "samples": 1223,
+              "median": 3.6,
+              "p95": 4.7,
+              "p99": 5.1,
+              "peak": 6.2
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 298,
+                "median": 6.99,
+                "p95": 12.533,
+                "p99": 19.889,
+                "peak": 25.251
+              }
+            }
+          },
+          "probe": {
+            "frames": 2035,
+            "span": {
+              "samples": 2035,
+              "median": 8.5,
+              "p95": 10,
+              "p99": 10.7,
+              "peak": 11.2
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 2035,
+              "median": 4.3,
+              "p95": 5.8,
+              "p99": 6.4,
+              "peak": 8.1
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 509,
+                "median": 7.057,
+                "p95": 14.062,
+                "p99": 19.703,
+                "peak": 22.878
+              },
+              "probe": {
+                "samples": 505,
+                "median": 3.805,
+                "p95": 6.448,
+                "p99": 8.322,
+                "peak": 11.194
+              }
+            }
+          },
+          "wet+probe": {
+            "frames": 20,
+            "span": {
+              "samples": 20,
+              "median": 8.8,
+              "p95": 10,
+              "p99": 10.4,
+              "peak": 10.4
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 20,
+              "median": 4.8,
+              "p95": 6,
+              "p99": 7.4,
+              "peak": 7.4
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "wet": {
+                "samples": 4,
+                "median": 3.662,
+                "p95": 7.381,
+                "p99": 7.381,
+                "peak": 7.381
+              },
+              "main": {
+                "samples": 5,
+                "median": 7.088,
+                "p95": 9.848,
+                "p99": 9.848,
+                "peak": 9.848
+              },
+              "probe": {
+                "samples": 6,
+                "median": 4.157,
+                "p95": 6.877,
+                "p99": 6.877,
+                "peak": 6.877
+              }
+            }
+          },
+          "wet+side": {
+            "frames": 1,
+            "span": {
+              "samples": 1,
+              "median": 8.1,
+              "p95": 8.1,
+              "p99": 8.1,
+              "peak": 8.1
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 1,
+              "median": 5.7,
+              "p95": 5.7,
+              "p99": 5.7,
+              "peak": 5.7
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 1,
+                "median": 13.44,
+                "p95": 13.44,
+                "p99": 13.44,
+                "peak": 13.44
+              }
+            }
+          },
+          "probe+side": {
+            "frames": 42,
+            "span": {
+              "samples": 42,
+              "median": 8.7,
+              "p95": 10.1,
+              "p99": 10.8,
+              "peak": 10.8
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 42,
+              "median": 5.2,
+              "p95": 7.3,
+              "p99": 7.4,
+              "peak": 7.4
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 12,
+                "median": 6.414,
+                "p95": 7.981,
+                "p99": 7.981,
+                "peak": 7.981
+              },
+              "side": {
+                "samples": 11,
+                "median": 2.315,
+                "p95": 5.213,
+                "p99": 5.213,
+                "peak": 5.213
+              },
+              "probe": {
+                "samples": 13,
+                "median": 3.802,
+                "p95": 9.434,
+                "p99": 9.434,
+                "peak": 9.434
+              }
+            }
+          },
+          "probe+rear": {
+            "frames": 3,
+            "span": {
+              "samples": 3,
+              "median": 8.6,
+              "p95": 8.8,
+              "p99": 8.8,
+              "peak": 8.8
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 3,
+              "median": 4.4,
+              "p95": 5.6,
+              "p99": 5.6,
+              "peak": 5.6
+            },
+            "rearCpu": {
+              "samples": 3,
+              "median": 1,
+              "p95": 1,
+              "p99": 1,
+              "peak": 1
+            },
+            "passes": {
+              "main": {
+                "samples": 1,
+                "median": 5.795,
+                "p95": 5.795,
+                "p99": 5.795,
+                "peak": 5.795
+              },
+              "rear": {
+                "samples": 1,
+                "median": 8.1,
+                "p95": 8.1,
+                "p99": 8.1,
+                "peak": 8.1
+              },
+              "probe": {
+                "samples": 1,
+                "median": 2.905,
+                "p95": 2.905,
+                "p99": 2.905,
+                "peak": 2.905
+              }
+            }
+          },
+          "wet+probe+rear+side": {
+            "frames": 1,
+            "span": {
+              "samples": 1,
+              "median": 10.1,
+              "p95": 10.1,
+              "p99": 10.1,
+              "peak": 10.1
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 1,
+              "median": 9.4,
+              "p95": 9.4,
+              "p99": 9.4,
+              "peak": 9.4
+            },
+            "rearCpu": {
+              "samples": 1,
+              "median": 1.2,
+              "p95": 1.2,
+              "p99": 1.2,
+              "peak": 1.2
+            },
+            "passes": {
+              "main": {
+                "samples": 1,
+                "median": 16.765,
+                "p95": 16.765,
+                "p99": 16.765,
+                "peak": 16.765
+              }
+            }
+          }
+        },
+        "sampling": "stratified"
+      }
+    },
+    {
+      "name": "b-felo",
+      "launch": "new",
+      "commit": "0d3d3c3",
+      "continuous": {
+        "worst": {
+          "startMs": 62521.9,
+          "endMs": 63538.7,
+          "frames": 103
+        },
+        "peaks": [
+          {
+            "startMs": 57886.8,
+            "ms": 18.7
+          },
+          {
+            "startMs": 62386.8,
+            "ms": 18.7
+          },
+          {
+            "startMs": 50728.8,
+            "ms": 18.4
+          },
+          {
+            "startMs": 50912.1,
+            "ms": 18.3
+          },
+          {
+            "startMs": 50436.9,
+            "ms": 18.3
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 7430,
+        "seconds": 63.797,
+        "rate": 116.46,
+        "minRate": 101.3,
+        "p95": 10.3,
+        "p99": 16.7,
+        "longest": 18.7,
+        "overBudget": 57,
+        "over33": 0,
+        "over50": 0
+      },
+      "presentation": {
+        "worst": {
+          "startMs": 62095.67,
+          "endMs": 63112.17,
+          "frames": 101
+        },
+        "peaks": [
+          {
+            "startMs": 56352.57,
+            "ms": 18.11
+          },
+          {
+            "startMs": 54869.8,
+            "ms": 17.05
+          },
+          {
+            "startMs": 51636.82,
+            "ms": 16.94
+          },
+          {
+            "startMs": 34141.23,
+            "ms": 16.87
+          },
+          {
+            "startMs": 53237.08,
+            "ms": 16.8
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 7265,
+        "seconds": 63.787,
+        "rate": 113.89,
+        "minRate": 99.36,
+        "p95": 16.67,
+        "p99": 16.67,
+        "longest": 18.11,
+        "overBudget": 5,
+        "over33": 0,
+        "over50": 0
+      },
+      "pressure": {
+        "start": {
+          "state": "nominal",
+          "battery": false
+        },
+        "end": {
+          "state": "fair",
+          "battery": false
+        },
+        "ms": 63831,
+        "events": [
+          {
+            "ms": 46977,
+            "state": "fair"
+          }
+        ],
+        "host": {
+          "ms": 63831,
+          "intervals": [
+            {
+              "ms": 1002,
+              "busyPercent": 30.9
+            },
+            {
+              "ms": 2004,
+              "busyPercent": 26.9
+            },
+            {
+              "ms": 3005,
+              "busyPercent": 28.6
+            },
+            {
+              "ms": 4007,
+              "busyPercent": 28.2
+            },
+            {
+              "ms": 5009,
+              "busyPercent": 29.5
+            },
+            {
+              "ms": 6010,
+              "busyPercent": 32.6
+            },
+            {
+              "ms": 7011,
+              "busyPercent": 31.4
+            },
+            {
+              "ms": 8012,
+              "busyPercent": 29.4
+            },
+            {
+              "ms": 9014,
+              "busyPercent": 28.2
+            },
+            {
+              "ms": 10016,
+              "busyPercent": 28.3
+            },
+            {
+              "ms": 11018,
+              "busyPercent": 31.7
+            },
+            {
+              "ms": 12020,
+              "busyPercent": 27.5
+            },
+            {
+              "ms": 13022,
+              "busyPercent": 35.1
+            },
+            {
+              "ms": 14024,
+              "busyPercent": 29.4
+            },
+            {
+              "ms": 15026,
+              "busyPercent": 29.6
+            },
+            {
+              "ms": 16027,
+              "busyPercent": 29.2
+            },
+            {
+              "ms": 17029,
+              "busyPercent": 27.4
+            },
+            {
+              "ms": 18031,
+              "busyPercent": 27.4
+            },
+            {
+              "ms": 19033,
+              "busyPercent": 19.6
+            },
+            {
+              "ms": 20035,
+              "busyPercent": 18
+            },
+            {
+              "ms": 21037,
+              "busyPercent": 22.6
+            },
+            {
+              "ms": 22039,
+              "busyPercent": 18.7
+            },
+            {
+              "ms": 23040,
+              "busyPercent": 20.6
+            },
+            {
+              "ms": 24042,
+              "busyPercent": 20.7
+            },
+            {
+              "ms": 25045,
+              "busyPercent": 19.9
+            },
+            {
+              "ms": 26045,
+              "busyPercent": 18.4
+            },
+            {
+              "ms": 27046,
+              "busyPercent": 22.2
+            },
+            {
+              "ms": 28047,
+              "busyPercent": 27.3
+            },
+            {
+              "ms": 29050,
+              "busyPercent": 26.5
+            },
+            {
+              "ms": 30049,
+              "busyPercent": 27.4
+            },
+            {
+              "ms": 31052,
+              "busyPercent": 29.3
+            },
+            {
+              "ms": 32053,
+              "busyPercent": 27.4
+            },
+            {
+              "ms": 33054,
+              "busyPercent": 27.5
+            },
+            {
+              "ms": 34055,
+              "busyPercent": 28.8
+            },
+            {
+              "ms": 35057,
+              "busyPercent": 27.6
+            },
+            {
+              "ms": 36058,
+              "busyPercent": 29.2
+            },
+            {
+              "ms": 37058,
+              "busyPercent": 27.7
+            },
+            {
+              "ms": 38060,
+              "busyPercent": 29.8
+            },
+            {
+              "ms": 39061,
+              "busyPercent": 27.5
+            },
+            {
+              "ms": 40062,
+              "busyPercent": 27.4
+            },
+            {
+              "ms": 41064,
+              "busyPercent": 30.4
+            },
+            {
+              "ms": 42066,
+              "busyPercent": 26.6
+            },
+            {
+              "ms": 43066,
+              "busyPercent": 26.9
+            },
+            {
+              "ms": 44068,
+              "busyPercent": 29.2
+            },
+            {
+              "ms": 45069,
+              "busyPercent": 27.8
+            },
+            {
+              "ms": 46069,
+              "busyPercent": 27.4
+            },
+            {
+              "ms": 47069,
+              "busyPercent": 26.4
+            },
+            {
+              "ms": 48070,
+              "busyPercent": 27.4
+            },
+            {
+              "ms": 49073,
+              "busyPercent": 24.8
+            },
+            {
+              "ms": 50074,
+              "busyPercent": 17.4
+            },
+            {
+              "ms": 51076,
+              "busyPercent": 20.8
+            },
+            {
+              "ms": 52077,
+              "busyPercent": 17.6
+            },
+            {
+              "ms": 53078,
+              "busyPercent": 18.1
+            },
+            {
+              "ms": 54079,
+              "busyPercent": 19.3
+            },
+            {
+              "ms": 55081,
+              "busyPercent": 18.7
+            },
+            {
+              "ms": 56083,
+              "busyPercent": 19.2
+            },
+            {
+              "ms": 57083,
+              "busyPercent": 17.1
+            },
+            {
+              "ms": 58084,
+              "busyPercent": 17.9
+            },
+            {
+              "ms": 59084,
+              "busyPercent": 18.7
+            },
+            {
+              "ms": 60086,
+              "busyPercent": 23.7
+            },
+            {
+              "ms": 61085,
+              "busyPercent": 28.8
+            },
+            {
+              "ms": 62087,
+              "busyPercent": 27.1
+            },
+            {
+              "ms": 63087,
+              "busyPercent": 25.4
+            },
+            {
+              "ms": 63831,
+              "busyPercent": 28.7
+            }
+          ]
+        }
+      },
+      "cpu": {
+        "total": {
+          "samples": 7460,
+          "median": 4.5,
+          "p95": 6.2,
+          "p99": 7.2,
+          "peak": 10.3
+        },
+        "main": {
+          "samples": 7460,
+          "median": 2.4,
+          "p95": 3.4,
+          "p99": 3.8,
+          "peak": 4.3
+        },
+        "wet": {
+          "samples": 1954,
+          "median": 1.8,
+          "p95": 2.6,
+          "p99": 2.9,
+          "peak": 3.7
+        },
+        "probe": {
+          "samples": 1847,
+          "median": 1,
+          "p95": 2.1,
+          "p99": 2.8,
+          "peak": 3.2
+        },
+        "rear": {
+          "samples": 1081,
+          "median": 1.4,
+          "p95": 1.9,
+          "p99": 2.1,
+          "peak": 2.4
+        },
+        "side": {
+          "samples": 1966,
+          "median": 1.4,
+          "p95": 2,
+          "p99": 2.3,
+          "peak": 2.7
+        },
+        "other": {
+          "samples": 7460,
+          "median": 0,
+          "p95": 0.1,
+          "p99": 0.2,
+          "peak": 0.3
+        }
+      },
+      "coincide": 153,
+      "gpu": {
+        "invalid": 0,
+        "skipped": 1,
+        "passes": {
+          "wet": {
+            "samples": 488,
+            "median": 4.783,
+            "p95": 9.747,
+            "p99": 12.137,
+            "peak": 28.772
+          },
+          "main": {
+            "samples": 1864,
+            "median": 8.795,
+            "p95": 17.731,
+            "p99": 28.068,
+            "peak": 54.307
+          },
+          "side": {
+            "samples": 492,
+            "median": 4.877,
+            "p95": 10.145,
+            "p99": 11.363,
+            "peak": 14.156
+          },
+          "rear": {
+            "samples": 270,
+            "median": 5.449,
+            "p95": 10.714,
+            "p99": 11.533,
+            "peak": 13.001
+          },
+          "probe": {
+            "samples": 462,
+            "median": 5.155,
+            "p95": 9.512,
+            "p99": 11.442,
+            "peak": 14.689
+          }
+        },
+        "byViewSet": {
+          "wet": {
+            "frames": 1891,
+            "span": {
+              "samples": 1890,
+              "median": 8.4,
+              "p95": 11.2,
+              "p99": 13,
+              "peak": 58.1
+            },
+            "over": 3,
+            "cpu": {
+              "samples": 1891,
+              "median": 4.7,
+              "p95": 6.2,
+              "p99": 6.9,
+              "peak": 9
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "wet": {
+                "samples": 470,
+                "median": 4.704,
+                "p95": 9.747,
+                "p99": 12.137,
+                "peak": 28.772
+              },
+              "main": {
+                "samples": 459,
+                "median": 8.451,
+                "p95": 16.382,
+                "p99": 20.685,
+                "peak": 30.837
+              }
+            }
+          },
+          "side": {
+            "frames": 1652,
+            "span": {
+              "samples": 1652,
+              "median": 8.3,
+              "p95": 10.9,
+              "p99": 13.3,
+              "peak": 15.4
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 1652,
+              "median": 4.8,
+              "p95": 6.3,
+              "p99": 6.7,
+              "peak": 10.3
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 429,
+                "median": 8.955,
+                "p95": 17.092,
+                "p99": 21.533,
+                "peak": 28.986
+              },
+              "side": {
+                "samples": 411,
+                "median": 4.147,
+                "p95": 10.287,
+                "p99": 11.154,
+                "peak": 13.039
+              }
+            }
+          },
+          "probe+side": {
+            "frames": 86,
+            "span": {
+              "samples": 86,
+              "median": 8.8,
+              "p95": 11.1,
+              "p99": 13.8,
+              "peak": 13.8
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 86,
+              "median": 6.4,
+              "p95": 7.9,
+              "p99": 8.2,
+              "peak": 8.2
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 22,
+                "median": 13.652,
+                "p95": 23.767,
+                "p99": 28.186,
+                "peak": 28.186
+              },
+              "side": {
+                "samples": 23,
+                "median": 9.184,
+                "p95": 9.975,
+                "p99": 14.156,
+                "peak": 14.156
+              },
+              "probe": {
+                "samples": 21,
+                "median": 8.881,
+                "p95": 12.958,
+                "p99": 14.689,
+                "peak": 14.689
+              }
+            }
+          },
+          "rear": {
+            "frames": 803,
+            "span": {
+              "samples": 803,
+              "median": 8.4,
+              "p95": 10.5,
+              "p99": 11.5,
+              "peak": 14.7
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 803,
+              "median": 4.5,
+              "p95": 6,
+              "p99": 6.5,
+              "peak": 7.9
+            },
+            "rearCpu": {
+              "samples": 803,
+              "median": 1.4,
+              "p95": 1.9,
+              "p99": 2.2,
+              "peak": 2.4
+            },
+            "passes": {
+              "main": {
+                "samples": 191,
+                "median": 9.749,
+                "p95": 20.45,
+                "p99": 33.667,
+                "peak": 37.307
+              },
+              "rear": {
+                "samples": 200,
+                "median": 5.415,
+                "p95": 10.951,
+                "p99": 11.383,
+                "peak": 13.001
+              }
+            }
+          },
+          "mainOnly": {
+            "frames": 1026,
+            "span": {
+              "samples": 1026,
+              "median": 7.9,
+              "p95": 10.2,
+              "p99": 11.8,
+              "peak": 16.2
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 1026,
+              "median": 3.6,
+              "p95": 4.8,
+              "p99": 5,
+              "peak": 6.9
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 258,
+                "median": 8.364,
+                "p95": 16.386,
+                "p99": 30.087,
+                "peak": 34.959
+              }
+            }
+          },
+          "probe": {
+            "frames": 1677,
+            "span": {
+              "samples": 1677,
+              "median": 8.8,
+              "p95": 10.8,
+              "p99": 11.8,
+              "peak": 13.9
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 1677,
+              "median": 4.1,
+              "p95": 5.7,
+              "p99": 6.6,
+              "peak": 9.3
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 424,
+                "median": 8.445,
+                "p95": 17.635,
+                "p99": 30.077,
+                "peak": 36.134
+              },
+              "probe": {
+                "samples": 424,
+                "median": 4.929,
+                "p95": 9.373,
+                "p99": 10.614,
+                "peak": 12.462
+              }
+            }
+          },
+          "wet+probe": {
+            "frames": 17,
+            "span": {
+              "samples": 17,
+              "median": 8.8,
+              "p95": 12.1,
+              "p99": 12.1,
+              "peak": 12.1
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 17,
+              "median": 6.2,
+              "p95": 8.8,
+              "p99": 8.8,
+              "peak": 8.8
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "wet": {
+                "samples": 4,
+                "median": 6.167,
+                "p95": 10.661,
+                "p99": 10.661,
+                "peak": 10.661
+              },
+              "main": {
+                "samples": 4,
+                "median": 14.527,
+                "p95": 16.615,
+                "p99": 16.615,
+                "peak": 16.615
+              },
+              "probe": {
+                "samples": 5,
+                "median": 7.517,
+                "p95": 8.944,
+                "p99": 8.944,
+                "peak": 8.944
+              }
+            }
+          },
+          "probe+rear": {
+            "frames": 65,
+            "span": {
+              "samples": 65,
+              "median": 8.4,
+              "p95": 11,
+              "p99": 13.5,
+              "peak": 13.5
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 65,
+              "median": 5.2,
+              "p95": 7.5,
+              "p99": 8.1,
+              "peak": 8.1
+            },
+            "rearCpu": {
+              "samples": 65,
+              "median": 1,
+              "p95": 1.5,
+              "p99": 1.6,
+              "peak": 1.6
+            },
+            "passes": {
+              "main": {
+                "samples": 11,
+                "median": 13.065,
+                "p95": 26.944,
+                "p99": 26.944,
+                "peak": 26.944
+              },
+              "rear": {
+                "samples": 17,
+                "median": 6.471,
+                "p95": 11.734,
+                "p99": 11.734,
+                "peak": 11.734
+              },
+              "probe": {
+                "samples": 12,
+                "median": 6.011,
+                "p95": 9.183,
+                "p99": 9.183,
+                "peak": 9.183
+              }
+            }
+          },
+          "wet+rear": {
+            "frames": 15,
+            "span": {
+              "samples": 15,
+              "median": 8.9,
+              "p95": 10.3,
+              "p99": 10.3,
+              "peak": 10.3
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 15,
+              "median": 5.6,
+              "p95": 8.1,
+              "p99": 8.1,
+              "peak": 8.1
+            },
+            "rearCpu": {
+              "samples": 15,
+              "median": 1,
+              "p95": 1.5,
+              "p99": 1.5,
+              "peak": 1.5
+            },
+            "passes": {
+              "wet": {
+                "samples": 4,
+                "median": 7.101,
+                "p95": 8.7,
+                "p99": 8.7,
+                "peak": 8.7
+              },
+              "main": {
+                "samples": 5,
+                "median": 13.621,
+                "p95": 17.049,
+                "p99": 17.049,
+                "peak": 17.049
+              },
+              "rear": {
+                "samples": 4,
+                "median": 7.912,
+                "p95": 9.6,
+                "p99": 9.6,
+                "peak": 9.6
+              }
+            }
+          },
+          "wet+side": {
+            "frames": 30,
+            "span": {
+              "samples": 30,
+              "median": 8.8,
+              "p95": 11.6,
+              "p99": 13.3,
+              "peak": 13.3
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 30,
+              "median": 6.7,
+              "p95": 8.4,
+              "p99": 8.5,
+              "peak": 8.5
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "wet": {
+                "samples": 10,
+                "median": 6.271,
+                "p95": 8.819,
+                "p99": 8.819,
+                "peak": 8.819
+              },
+              "main": {
+                "samples": 11,
+                "median": 13.891,
+                "p95": 17.845,
+                "p99": 17.845,
+                "peak": 17.845
+              },
+              "side": {
+                "samples": 9,
+                "median": 6.977,
+                "p95": 9.652,
+                "p99": 9.652,
+                "peak": 9.652
+              }
+            }
+          },
+          "rear+side": {
+            "frames": 196,
+            "span": {
+              "samples": 196,
+              "median": 8.3,
+              "p95": 10.3,
+              "p99": 10.8,
+              "peak": 11.5
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 196,
+              "median": 5.5,
+              "p95": 7,
+              "p99": 7.3,
+              "peak": 7.6
+            },
+            "rearCpu": {
+              "samples": 196,
+              "median": 1.5,
+              "p95": 1.9,
+              "p99": 2,
+              "peak": 2.1
+            },
+            "passes": {
+              "main": {
+                "samples": 50,
+                "median": 9.349,
+                "p95": 20.145,
+                "p99": 54.307,
+                "peak": 54.307
+              },
+              "side": {
+                "samples": 49,
+                "median": 5.82,
+                "p95": 8.652,
+                "p99": 11.813,
+                "peak": 11.813
+              },
+              "rear": {
+                "samples": 49,
+                "median": 4.927,
+                "p95": 8.517,
+                "p99": 10.404,
+                "peak": 10.404
+              }
+            }
+          },
+          "probe+rear+side": {
+            "frames": 1,
+            "span": {
+              "samples": 1,
+              "median": 11.4,
+              "p95": 11.4,
+              "p99": 11.4,
+              "peak": 11.4
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 1,
+              "median": 6.8,
+              "p95": 6.8,
+              "p99": 6.8,
+              "peak": 6.8
+            },
+            "rearCpu": {
+              "samples": 1,
+              "median": 1.1,
+              "p95": 1.1,
+              "p99": 1.1,
+              "peak": 1.1
+            },
+            "passes": {}
+          },
+          "wet+probe+rear+side": {
+            "frames": 1,
+            "span": {
+              "samples": 1,
+              "median": 7.3,
+              "p95": 7.3,
+              "p99": 7.3,
+              "peak": 7.3
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 1,
+              "median": 7,
+              "p95": 7,
+              "p99": 7,
+              "peak": 7
+            },
+            "rearCpu": {
+              "samples": 1,
+              "median": 0.9,
+              "p95": 0.9,
+              "p99": 0.9,
+              "peak": 0.9
+            },
+            "passes": {}
+          }
+        },
+        "sampling": "stratified"
+      }
+    },
+    {
+      "name": "a-felo",
+      "launch": "new",
+      "commit": "ae9def1",
+      "continuous": {
+        "worst": {
+          "startMs": 14621.9,
+          "endMs": 15632.5,
+          "frames": 85
+        },
+        "peaks": [
+          {
+            "startMs": 49416.6,
+            "ms": 23.9
+          },
+          {
+            "startMs": 14687.4,
+            "ms": 23.6
+          },
+          {
+            "startMs": 15196.3,
+            "ms": 19.8
+          },
+          {
+            "startMs": 44633.2,
+            "ms": 19.2
+          },
+          {
+            "startMs": 24833.1,
+            "ms": 19
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 6937,
+        "seconds": 63.7,
+        "rate": 108.9,
+        "minRate": 84.11,
+        "p95": 16.6,
+        "p99": 17,
+        "longest": 23.9,
+        "overBudget": 173,
+        "over33": 0,
+        "over50": 0
+      },
+      "presentation": {
+        "worst": {
+          "startMs": 14615.63,
+          "endMs": 15623.98,
+          "frames": 85
+        },
+        "peaks": [
+          {
+            "startMs": 20604.2,
+            "ms": 25
+          },
+          {
+            "startMs": 49058.7,
+            "ms": 18.14
+          },
+          {
+            "startMs": 44195.25,
+            "ms": 17.5
+          },
+          {
+            "startMs": 19806.82,
+            "ms": 17.47
+          },
+          {
+            "startMs": 18678.58,
+            "ms": 17.24
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 6859,
+        "seconds": 63.684,
+        "rate": 107.7,
+        "minRate": 84.3,
+        "p95": 16.67,
+        "p99": 16.67,
+        "longest": 25,
+        "overBudget": 16,
+        "over33": 0,
+        "over50": 0
+      },
+      "pressure": {
+        "start": {
+          "state": "fair",
+          "battery": false
+        },
+        "end": {
+          "state": "fair",
+          "battery": false
+        },
+        "ms": 63724,
+        "events": [],
+        "host": {
+          "ms": 63724,
+          "intervals": [
+            {
+              "ms": 1002,
+              "busyPercent": 28.4
+            },
+            {
+              "ms": 2004,
+              "busyPercent": 28.3
+            },
+            {
+              "ms": 3006,
+              "busyPercent": 26.8
+            },
+            {
+              "ms": 4008,
+              "busyPercent": 26.5
+            },
+            {
+              "ms": 5010,
+              "busyPercent": 26.3
+            },
+            {
+              "ms": 6013,
+              "busyPercent": 18.7
+            },
+            {
+              "ms": 7014,
+              "busyPercent": 18.4
+            },
+            {
+              "ms": 8016,
+              "busyPercent": 22.1
+            },
+            {
+              "ms": 9017,
+              "busyPercent": 19.5
+            },
+            {
+              "ms": 10019,
+              "busyPercent": 32.3
+            },
+            {
+              "ms": 11020,
+              "busyPercent": 19.2
+            },
+            {
+              "ms": 12021,
+              "busyPercent": 21.6
+            },
+            {
+              "ms": 13022,
+              "busyPercent": 18.4
+            },
+            {
+              "ms": 14024,
+              "busyPercent": 20.1
+            },
+            {
+              "ms": 15026,
+              "busyPercent": 19.2
+            },
+            {
+              "ms": 16028,
+              "busyPercent": 17
+            },
+            {
+              "ms": 17029,
+              "busyPercent": 17.9
+            },
+            {
+              "ms": 18031,
+              "busyPercent": 19.2
+            },
+            {
+              "ms": 19033,
+              "busyPercent": 20.9
+            },
+            {
+              "ms": 20034,
+              "busyPercent": 28
+            },
+            {
+              "ms": 21036,
+              "busyPercent": 27.2
+            },
+            {
+              "ms": 22037,
+              "busyPercent": 28.1
+            },
+            {
+              "ms": 23038,
+              "busyPercent": 27.4
+            },
+            {
+              "ms": 24038,
+              "busyPercent": 25.9
+            },
+            {
+              "ms": 25040,
+              "busyPercent": 29.2
+            },
+            {
+              "ms": 26041,
+              "busyPercent": 24.9
+            },
+            {
+              "ms": 27043,
+              "busyPercent": 27
+            },
+            {
+              "ms": 28044,
+              "busyPercent": 29.6
+            },
+            {
+              "ms": 29045,
+              "busyPercent": 27.8
+            },
+            {
+              "ms": 30047,
+              "busyPercent": 26.5
+            },
+            {
+              "ms": 31049,
+              "busyPercent": 26.6
+            },
+            {
+              "ms": 32051,
+              "busyPercent": 26.3
+            },
+            {
+              "ms": 33052,
+              "busyPercent": 26
+            },
+            {
+              "ms": 34055,
+              "busyPercent": 24.5
+            },
+            {
+              "ms": 35057,
+              "busyPercent": 30.1
+            },
+            {
+              "ms": 36058,
+              "busyPercent": 27.5
+            },
+            {
+              "ms": 37061,
+              "busyPercent": 25.9
+            },
+            {
+              "ms": 38062,
+              "busyPercent": 28.9
+            },
+            {
+              "ms": 39063,
+              "busyPercent": 29.2
+            },
+            {
+              "ms": 40065,
+              "busyPercent": 26
+            },
+            {
+              "ms": 41067,
+              "busyPercent": 27.7
+            },
+            {
+              "ms": 42067,
+              "busyPercent": 25.1
+            },
+            {
+              "ms": 43069,
+              "busyPercent": 18
+            },
+            {
+              "ms": 44070,
+              "busyPercent": 18.3
+            },
+            {
+              "ms": 45072,
+              "busyPercent": 19.5
+            },
+            {
+              "ms": 46074,
+              "busyPercent": 17.4
+            },
+            {
+              "ms": 47075,
+              "busyPercent": 17.6
+            },
+            {
+              "ms": 48075,
+              "busyPercent": 18.3
+            },
+            {
+              "ms": 49076,
+              "busyPercent": 18.9
+            },
+            {
+              "ms": 50077,
+              "busyPercent": 19.9
+            },
+            {
+              "ms": 51078,
+              "busyPercent": 17
+            },
+            {
+              "ms": 52078,
+              "busyPercent": 19.2
+            },
+            {
+              "ms": 53078,
+              "busyPercent": 17.6
+            },
+            {
+              "ms": 54080,
+              "busyPercent": 16.7
+            },
+            {
+              "ms": 55079,
+              "busyPercent": 21
+            },
+            {
+              "ms": 56079,
+              "busyPercent": 16.8
+            },
+            {
+              "ms": 57080,
+              "busyPercent": 17.7
+            },
+            {
+              "ms": 58081,
+              "busyPercent": 20.6
+            },
+            {
+              "ms": 59083,
+              "busyPercent": 19.9
+            },
+            {
+              "ms": 60086,
+              "busyPercent": 25.5
+            },
+            {
+              "ms": 61087,
+              "busyPercent": 25.8
+            },
+            {
+              "ms": 62087,
+              "busyPercent": 29.1
+            },
+            {
+              "ms": 63089,
+              "busyPercent": 27.8
+            },
+            {
+              "ms": 63724,
+              "busyPercent": 26.7
+            }
+          ]
+        }
+      },
+      "cpu": {
+        "total": {
+          "samples": 6962,
+          "median": 4.6,
+          "p95": 6.6,
+          "p99": 7.6,
+          "peak": 11.6
+        },
+        "main": {
+          "samples": 6962,
+          "median": 2.4,
+          "p95": 3.4,
+          "p99": 3.9,
+          "peak": 4.4
+        },
+        "wet": {
+          "samples": 2037,
+          "median": 1.8,
+          "p95": 2.7,
+          "p99": 2.9,
+          "peak": 3.3
+        },
+        "probe": {
+          "samples": 1808,
+          "median": 1,
+          "p95": 2.3,
+          "p99": 2.9,
+          "peak": 3.7
+        },
+        "rear": {
+          "samples": 1014,
+          "median": 1.3,
+          "p95": 2,
+          "p99": 2.2,
+          "peak": 2.5
+        },
+        "side": {
+          "samples": 2011,
+          "median": 1.4,
+          "p95": 2.1,
+          "p99": 2.3,
+          "peak": 3.6
+        },
+        "other": {
+          "samples": 6962,
+          "median": 0,
+          "p95": 0.1,
+          "p99": 0.2,
+          "peak": 0.2
+        }
+      },
+      "coincide": 523,
+      "gpu": {
+        "invalid": 0,
+        "skipped": 1,
+        "passes": {
+          "wet": {
+            "samples": 509,
+            "median": 7.837,
+            "p95": 10.892,
+            "p99": 12.583,
+            "peak": 19.22
+          },
+          "main": {
+            "samples": 1740,
+            "median": 12.965,
+            "p95": 23.06,
+            "p99": 31.323,
+            "peak": 51.663
+          },
+          "rear": {
+            "samples": 253,
+            "median": 8.449,
+            "p95": 11.383,
+            "p99": 14.428,
+            "peak": 15.758
+          },
+          "side": {
+            "samples": 503,
+            "median": 8.445,
+            "p95": 11.899,
+            "p99": 13.601,
+            "peak": 15.698
+          },
+          "probe": {
+            "samples": 452,
+            "median": 7.992,
+            "p95": 10.783,
+            "p99": 12.878,
+            "peak": 14.436
+          }
+        },
+        "byViewSet": {
+          "side": {
+            "frames": 1524,
+            "span": {
+              "samples": 1524,
+              "median": 8.8,
+              "p95": 12.3,
+              "p99": 14.1,
+              "peak": 17.1
+            },
+            "over": 1,
+            "cpu": {
+              "samples": 1524,
+              "median": 4.7,
+              "p95": 6.5,
+              "p99": 6.8,
+              "peak": 7.8
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 384,
+                "median": 13.23,
+                "p95": 21.991,
+                "p99": 30.216,
+                "peak": 35.101
+              },
+              "side": {
+                "samples": 394,
+                "median": 8.336,
+                "p95": 11.804,
+                "p99": 13.496,
+                "peak": 15.698
+              }
+            }
+          },
+          "mainOnly": {
+            "frames": 788,
+            "span": {
+              "samples": 788,
+              "median": 8.7,
+              "p95": 12.3,
+              "p99": 14.5,
+              "peak": 49
+            },
+            "over": 2,
+            "cpu": {
+              "samples": 788,
+              "median": 3.3,
+              "p95": 4.7,
+              "p99": 5,
+              "peak": 5.5
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 193,
+                "median": 11.827,
+                "p95": 18.837,
+                "p99": 29.581,
+                "peak": 34.517
+              }
+            }
+          },
+          "wet": {
+            "frames": 1884,
+            "span": {
+              "samples": 1884,
+              "median": 9.1,
+              "p95": 12.6,
+              "p99": 14.6,
+              "peak": 18.9
+            },
+            "over": 6,
+            "cpu": {
+              "samples": 1884,
+              "median": 4.8,
+              "p95": 6.5,
+              "p99": 7.1,
+              "peak": 10.9
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "wet": {
+                "samples": 470,
+                "median": 7.817,
+                "p95": 10.845,
+                "p99": 12.583,
+                "peak": 19.22
+              },
+              "main": {
+                "samples": 470,
+                "median": 13.027,
+                "p95": 20.713,
+                "p99": 29.616,
+                "peak": 51.663
+              }
+            }
+          },
+          "rear": {
+            "frames": 817,
+            "span": {
+              "samples": 817,
+              "median": 8.7,
+              "p95": 12.4,
+              "p99": 14.2,
+              "peak": 18.5
+            },
+            "over": 4,
+            "cpu": {
+              "samples": 817,
+              "median": 4.4,
+              "p95": 6.2,
+              "p99": 6.6,
+              "peak": 9.4
+            },
+            "rearCpu": {
+              "samples": 817,
+              "median": 1.4,
+              "p95": 2,
+              "p99": 2.2,
+              "peak": 2.5
+            },
+            "passes": {
+              "main": {
+                "samples": 212,
+                "median": 13.379,
+                "p95": 21.727,
+                "p99": 33.389,
+                "peak": 41.932
+              },
+              "rear": {
+                "samples": 196,
+                "median": 8.306,
+                "p95": 11.215,
+                "p99": 12.223,
+                "peak": 12.726
+              }
+            }
+          },
+          "probe": {
+            "frames": 1270,
+            "span": {
+              "samples": 1269,
+              "median": 8.6,
+              "p95": 11.7,
+              "p99": 13.5,
+              "peak": 17.2
+            },
+            "over": 2,
+            "cpu": {
+              "samples": 1270,
+              "median": 4.2,
+              "p95": 6.2,
+              "p99": 7,
+              "peak": 11.6
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 310,
+                "median": 12.453,
+                "p95": 26.315,
+                "p99": 32.539,
+                "peak": 40.811
+              },
+              "probe": {
+                "samples": 321,
+                "median": 7.808,
+                "p95": 10.602,
+                "p99": 12.499,
+                "peak": 14.436
+              }
+            }
+          },
+          "probe+side": {
+            "frames": 373,
+            "span": {
+              "samples": 373,
+              "median": 8.9,
+              "p95": 12.2,
+              "p99": 14.1,
+              "peak": 16.9
+            },
+            "over": 1,
+            "cpu": {
+              "samples": 373,
+              "median": 5.8,
+              "p95": 7.7,
+              "p99": 8.7,
+              "peak": 9.2
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 91,
+                "median": 13.819,
+                "p95": 25.793,
+                "p99": 32.752,
+                "peak": 32.752
+              },
+              "side": {
+                "samples": 85,
+                "median": 8.728,
+                "p95": 12.216,
+                "p99": 14.439,
+                "peak": 14.439
+              },
+              "probe": {
+                "samples": 97,
+                "median": 8.319,
+                "p95": 12.697,
+                "p99": 14.174,
+                "peak": 14.174
+              }
+            }
+          },
+          "wet+side": {
+            "frames": 90,
+            "span": {
+              "samples": 90,
+              "median": 9.1,
+              "p95": 12.3,
+              "p99": 13.6,
+              "peak": 13.6
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 90,
+              "median": 6.4,
+              "p95": 8.2,
+              "p99": 8.6,
+              "peak": 8.6
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "wet": {
+                "samples": 26,
+                "median": 8.558,
+                "p95": 12.572,
+                "p99": 14.869,
+                "peak": 14.869
+              },
+              "main": {
+                "samples": 24,
+                "median": 13.123,
+                "p95": 17.595,
+                "p99": 18.565,
+                "peak": 18.565
+              },
+              "side": {
+                "samples": 17,
+                "median": 8.696,
+                "p95": 15.451,
+                "p99": 15.451,
+                "peak": 15.451
+              }
+            }
+          },
+          "wet+probe": {
+            "frames": 15,
+            "span": {
+              "samples": 15,
+              "median": 9.4,
+              "p95": 12.1,
+              "p99": 12.1,
+              "peak": 12.1
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 15,
+              "median": 5.7,
+              "p95": 7.7,
+              "p99": 7.7,
+              "peak": 7.7
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "wet": {
+                "samples": 5,
+                "median": 8.78,
+                "p95": 10.606,
+                "p99": 10.606,
+                "peak": 10.606
+              },
+              "main": {
+                "samples": 4,
+                "median": 15.37,
+                "p95": 15.92,
+                "p99": 15.92,
+                "peak": 15.92
+              },
+              "probe": {
+                "samples": 1,
+                "median": 2.178,
+                "p95": 2.178,
+                "p99": 2.178,
+                "peak": 2.178
+              }
+            }
+          },
+          "probe+rear": {
+            "frames": 137,
+            "span": {
+              "samples": 137,
+              "median": 9.3,
+              "p95": 12.8,
+              "p99": 15.1,
+              "peak": 15.4
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 137,
+              "median": 5.8,
+              "p95": 7.5,
+              "p99": 8.3,
+              "peak": 9.4
+            },
+            "rearCpu": {
+              "samples": 137,
+              "median": 1.2,
+              "p95": 1.6,
+              "p99": 1.6,
+              "peak": 1.6
+            },
+            "passes": {
+              "main": {
+                "samples": 37,
+                "median": 15.256,
+                "p95": 27.768,
+                "p99": 30.875,
+                "peak": 30.875
+              },
+              "rear": {
+                "samples": 41,
+                "median": 9.118,
+                "p95": 11.574,
+                "p99": 15.262,
+                "peak": 15.262
+              },
+              "probe": {
+                "samples": 31,
+                "median": 8.538,
+                "p95": 11.606,
+                "p99": 12.517,
+                "peak": 12.517
+              }
+            }
+          },
+          "wet+rear": {
+            "frames": 40,
+            "span": {
+              "samples": 40,
+              "median": 9,
+              "p95": 12.5,
+              "p99": 13.2,
+              "peak": 13.2
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 40,
+              "median": 6.7,
+              "p95": 7.8,
+              "p99": 8.3,
+              "peak": 8.3
+            },
+            "rearCpu": {
+              "samples": 40,
+              "median": 1.2,
+              "p95": 1.5,
+              "p99": 1.6,
+              "peak": 1.6
+            },
+            "passes": {
+              "wet": {
+                "samples": 8,
+                "median": 7.241,
+                "p95": 8.658,
+                "p99": 8.658,
+                "peak": 8.658
+              },
+              "main": {
+                "samples": 8,
+                "median": 13.59,
+                "p95": 20.902,
+                "p99": 20.902,
+                "peak": 20.902
+              },
+              "rear": {
+                "samples": 10,
+                "median": 9.602,
+                "p95": 15.758,
+                "p99": 15.758,
+                "peak": 15.758
+              }
+            }
+          },
+          "probe+rear+side": {
+            "frames": 8,
+            "span": {
+              "samples": 8,
+              "median": 11.1,
+              "p95": 16.7,
+              "p99": 16.7,
+              "peak": 16.7
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 8,
+              "median": 8.1,
+              "p95": 9.3,
+              "p99": 9.3,
+              "peak": 9.3
+            },
+            "rearCpu": {
+              "samples": 8,
+              "median": 1.3,
+              "p95": 1.6,
+              "p99": 1.6,
+              "peak": 1.6
+            },
+            "passes": {
+              "main": {
+                "samples": 3,
+                "median": 39.769,
+                "p95": 47.076,
+                "p99": 47.076,
+                "peak": 47.076
+              },
+              "rear": {
+                "samples": 2,
+                "median": 10.653,
+                "p95": 11.061,
+                "p99": 11.061,
+                "peak": 11.061
+              },
+              "side": {
+                "samples": 2,
+                "median": 6.293,
+                "p95": 12.723,
+                "p99": 12.723,
+                "peak": 12.723
+              },
+              "probe": {
+                "samples": 1,
+                "median": 11.583,
+                "p95": 11.583,
+                "p99": 11.583,
+                "peak": 11.583
+              }
+            }
+          },
+          "wet+probe+side": {
+            "frames": 4,
+            "span": {
+              "samples": 4,
+              "median": 9.2,
+              "p95": 12.3,
+              "p99": 12.3,
+              "peak": 12.3
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 4,
+              "median": 7.7,
+              "p95": 8.7,
+              "p99": 8.7,
+              "peak": 8.7
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 1,
+                "median": 19.063,
+                "p95": 19.063,
+                "p99": 19.063,
+                "peak": 19.063
+              },
+              "side": {
+                "samples": 1,
+                "median": 9.187,
+                "p95": 9.187,
+                "p99": 9.187,
+                "peak": 9.187
+              },
+              "probe": {
+                "samples": 1,
+                "median": 8.656,
+                "p95": 8.656,
+                "p99": 8.656,
+                "peak": 8.656
+              }
+            }
+          },
+          "wet+rear+side": {
+            "frames": 3,
+            "span": {
+              "samples": 3,
+              "median": 9.3,
+              "p95": 13.1,
+              "p99": 13.1,
+              "peak": 13.1
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 3,
+              "median": 8,
+              "p95": 8.5,
+              "p99": 8.5,
+              "peak": 8.5
+            },
+            "rearCpu": {
+              "samples": 3,
+              "median": 1.2,
+              "p95": 1.3,
+              "p99": 1.3,
+              "peak": 1.3
+            },
+            "passes": {
+              "rear": {
+                "samples": 1,
+                "median": 6.434,
+                "p95": 6.434,
+                "p99": 6.434,
+                "peak": 6.434
+              }
+            }
+          },
+          "rear+side": {
+            "frames": 8,
+            "span": {
+              "samples": 8,
+              "median": 10.6,
+              "p95": 15.1,
+              "p99": 15.1,
+              "peak": 15.1
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 8,
+              "median": 6.3,
+              "p95": 7.8,
+              "p99": 7.8,
+              "peak": 7.8
+            },
+            "rearCpu": {
+              "samples": 8,
+              "median": 1.7,
+              "p95": 2.2,
+              "p99": 2.2,
+              "peak": 2.2
+            },
+            "passes": {
+              "main": {
+                "samples": 2,
+                "median": 13.391,
+                "p95": 14.9,
+                "p99": 14.9,
+                "peak": 14.9
+              },
+              "rear": {
+                "samples": 3,
+                "median": 9.513,
+                "p95": 11.132,
+                "p99": 11.132,
+                "peak": 11.132
+              },
+              "side": {
+                "samples": 4,
+                "median": 10.875,
+                "p95": 11.719,
+                "p99": 11.719,
+                "peak": 11.719
+              }
+            }
+          },
+          "wet+probe+rear+side": {
+            "frames": 1,
+            "span": {
+              "samples": 1,
+              "median": 8.3,
+              "p95": 8.3,
+              "p99": 8.3,
+              "peak": 8.3
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 1,
+              "median": 7.8,
+              "p95": 7.8,
+              "p99": 7.8,
+              "peak": 7.8
+            },
+            "rearCpu": {
+              "samples": 1,
+              "median": 1,
+              "p95": 1,
+              "p99": 1,
+              "peak": 1
+            },
+            "passes": {
+              "main": {
+                "samples": 1,
+                "median": 19.095,
+                "p95": 19.095,
+                "p99": 19.095,
+                "peak": 19.095
+              }
+            }
+          }
+        },
+        "sampling": "stratified"
+      }
+    },
+    {
+      "name": "a-gc",
+      "launch": "new",
+      "commit": "ae9def1",
+      "continuous": {
+        "worst": {
+          "startMs": 9642.7,
+          "endMs": 10647,
+          "frames": 110
+        },
+        "peaks": [
+          {
+            "startMs": 8858,
+            "ms": 18.3
+          },
+          {
+            "startMs": 10529.8,
+            "ms": 17.4
+          },
+          {
+            "startMs": 10446.9,
+            "ms": 17
+          },
+          {
+            "startMs": 11405.2,
+            "ms": 17
+          },
+          {
+            "startMs": 11763.5,
+            "ms": 17
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 1630,
+        "seconds": 13.814,
+        "rate": 118,
+        "minRate": 109.53,
+        "p95": 10.2,
+        "p99": 15.9,
+        "longest": 18.3,
+        "overBudget": 6,
+        "over33": 0,
+        "over50": 0
+      },
+      "presentation": {
+        "worst": {
+          "startMs": 10174.99,
+          "endMs": 11179.13,
+          "frames": 110
+        },
+        "peaks": [
+          {
+            "startMs": 3483.33,
+            "ms": 33.33
+          },
+          {
+            "startMs": 10278.72,
+            "ms": 16.87
+          },
+          {
+            "startMs": 11820.81,
+            "ms": 16.67
+          },
+          {
+            "startMs": 2008.33,
+            "ms": 16.67
+          },
+          {
+            "startMs": 9308.32,
+            "ms": 16.67
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 1618,
+        "seconds": 13.804,
+        "rate": 117.21,
+        "minRate": 109.55,
+        "p95": 8.34,
+        "p99": 16.67,
+        "longest": 33.33,
+        "overBudget": 2,
+        "over33": 0,
+        "over50": 0
+      },
+      "pressure": {
+        "start": {
+          "state": "fair",
+          "battery": false
+        },
+        "end": {
+          "state": "fair",
+          "battery": false
+        },
+        "ms": 13833,
+        "events": [],
+        "host": {
+          "ms": 13832,
+          "intervals": [
+            {
+              "ms": 1001,
+              "busyPercent": 25.6
+            },
+            {
+              "ms": 2002,
+              "busyPercent": 26.7
+            },
+            {
+              "ms": 3003,
+              "busyPercent": 25.8
+            },
+            {
+              "ms": 4004,
+              "busyPercent": 26.5
+            },
+            {
+              "ms": 5007,
+              "busyPercent": 29.6
+            },
+            {
+              "ms": 6009,
+              "busyPercent": 25.9
+            },
+            {
+              "ms": 7011,
+              "busyPercent": 17.5
+            },
+            {
+              "ms": 8012,
+              "busyPercent": 20.5
+            },
+            {
+              "ms": 9013,
+              "busyPercent": 18.4
+            },
+            {
+              "ms": 10014,
+              "busyPercent": 17.3
+            },
+            {
+              "ms": 11016,
+              "busyPercent": 17.3
+            },
+            {
+              "ms": 12018,
+              "busyPercent": 16.8
+            },
+            {
+              "ms": 13018,
+              "busyPercent": 16.6
+            },
+            {
+              "ms": 13832,
+              "busyPercent": 15.8
+            }
+          ]
+        }
+      },
+      "cpu": {
+        "total": {
+          "samples": 1638,
+          "median": 3.5,
+          "p95": 4.9,
+          "p99": 5.6,
+          "peak": 8.8
+        },
+        "main": {
+          "samples": 1638,
+          "median": 1.5,
+          "p95": 2.2,
+          "p99": 2.5,
+          "peak": 3.1
+        },
+        "wet": {
+          "samples": 421,
+          "median": 1.1,
+          "p95": 1.6,
+          "p99": 1.8,
+          "peak": 2.3
+        },
+        "probe": {
+          "samples": 750,
+          "median": 0.9,
+          "p95": 1.5,
+          "p99": 1.8,
+          "peak": 2.1
+        },
+        "rear": {
+          "samples": 212,
+          "median": 1.1,
+          "p95": 1.6,
+          "p99": 1.7,
+          "peak": 1.8
+        },
+        "side": {
+          "samples": 424,
+          "median": 1.1,
+          "p95": 1.6,
+          "p99": 1.8,
+          "peak": 2
+        },
+        "other": {
+          "samples": 1638,
+          "median": 0,
+          "p95": 0.1,
+          "p99": 0.2,
+          "peak": 0.2
+        }
+      },
+      "coincide": 203,
+      "gpu": {
+        "invalid": 0,
+        "skipped": 0,
+        "passes": {
+          "wet": {
+            "samples": 105,
+            "median": 2.779,
+            "p95": 9.883,
+            "p99": 11.828,
+            "peak": 11.997
+          },
+          "main": {
+            "samples": 409,
+            "median": 8.147,
+            "p95": 18.152,
+            "p99": 27.939,
+            "peak": 35.651
+          },
+          "side": {
+            "samples": 106,
+            "median": 3.43,
+            "p95": 9.775,
+            "p99": 10.809,
+            "peak": 12.744
+          },
+          "probe": {
+            "samples": 188,
+            "median": 3.282,
+            "p95": 8.545,
+            "p99": 9.277,
+            "peak": 9.348
+          },
+          "rear": {
+            "samples": 53,
+            "median": 4.793,
+            "p95": 8.926,
+            "p99": 9.35,
+            "peak": 9.35
+          }
+        },
+        "byViewSet": {
+          "side": {
+            "frames": 257,
+            "span": {
+              "samples": 257,
+              "median": 8.3,
+              "p95": 10.3,
+              "p99": 11.8,
+              "peak": 13.6
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 257,
+              "median": 3.6,
+              "p95": 4.6,
+              "p99": 5.2,
+              "peak": 8.8
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 63,
+                "median": 7.525,
+                "p95": 17.822,
+                "p99": 29.343,
+                "peak": 29.343
+              },
+              "side": {
+                "samples": 62,
+                "median": 3.44,
+                "p95": 9.566,
+                "p99": 12.744,
+                "peak": 12.744
+              }
+            }
+          },
+          "wet": {
+            "frames": 395,
+            "span": {
+              "samples": 395,
+              "median": 7.7,
+              "p95": 10,
+              "p99": 11.3,
+              "peak": 13.8
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 395,
+              "median": 3.5,
+              "p95": 4.5,
+              "p99": 5,
+              "peak": 6
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "wet": {
+                "samples": 97,
+                "median": 2.583,
+                "p95": 9.954,
+                "p99": 11.997,
+                "peak": 11.997
+              },
+              "main": {
+                "samples": 97,
+                "median": 7.536,
+                "p95": 17.575,
+                "p99": 29.162,
+                "peak": 29.162
+              }
+            }
+          },
+          "probe": {
+            "frames": 531,
+            "span": {
+              "samples": 531,
+              "median": 8.4,
+              "p95": 10.6,
+              "p99": 11.8,
+              "peak": 18.2
+            },
+            "over": 1,
+            "cpu": {
+              "samples": 531,
+              "median": 3.3,
+              "p95": 4.7,
+              "p99": 5.1,
+              "peak": 5.5
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 134,
+                "median": 7.516,
+                "p95": 17.931,
+                "p99": 30.892,
+                "peak": 35.651
+              },
+              "probe": {
+                "samples": 133,
+                "median": 2.961,
+                "p95": 8.471,
+                "p99": 8.944,
+                "peak": 8.995
+              }
+            }
+          },
+          "mainOnly": {
+            "frames": 61,
+            "span": {
+              "samples": 60,
+              "median": 8.5,
+              "p95": 10.3,
+              "p99": 10.7,
+              "peak": 10.7
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 61,
+              "median": 2.5,
+              "p95": 3.1,
+              "p99": 3.3,
+              "peak": 3.3
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 14,
+                "median": 12.755,
+                "p95": 17.483,
+                "p99": 17.483,
+                "peak": 17.483
+              }
+            }
+          },
+          "rear": {
+            "frames": 171,
+            "span": {
+              "samples": 171,
+              "median": 8.3,
+              "p95": 9.8,
+              "p99": 10.4,
+              "peak": 10.5
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 171,
+              "median": 3.5,
+              "p95": 4.5,
+              "p99": 4.9,
+              "peak": 5
+            },
+            "rearCpu": {
+              "samples": 171,
+              "median": 1.1,
+              "p95": 1.6,
+              "p99": 1.7,
+              "peak": 1.8
+            },
+            "passes": {
+              "main": {
+                "samples": 42,
+                "median": 6.685,
+                "p95": 17.545,
+                "p99": 20.715,
+                "peak": 20.715
+              },
+              "rear": {
+                "samples": 42,
+                "median": 2.799,
+                "p95": 8.309,
+                "p99": 9.049,
+                "peak": 9.049
+              }
+            }
+          },
+          "wet+probe": {
+            "frames": 16,
+            "span": {
+              "samples": 16,
+              "median": 8.7,
+              "p95": 10.6,
+              "p99": 10.6,
+              "peak": 10.6
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 16,
+              "median": 3.7,
+              "p95": 5.5,
+              "p99": 5.5,
+              "peak": 5.5
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "wet": {
+                "samples": 5,
+                "median": 8.31,
+                "p95": 8.699,
+                "p99": 8.699,
+                "peak": 8.699
+              },
+              "main": {
+                "samples": 3,
+                "median": 14.113,
+                "p95": 14.149,
+                "p99": 14.149,
+                "peak": 14.149
+              },
+              "probe": {
+                "samples": 4,
+                "median": 2.433,
+                "p95": 7.603,
+                "p99": 7.603,
+                "peak": 7.603
+              }
+            }
+          },
+          "probe+side": {
+            "frames": 161,
+            "span": {
+              "samples": 161,
+              "median": 9.2,
+              "p95": 10.9,
+              "p99": 11.5,
+              "peak": 11.9
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 161,
+              "median": 4.3,
+              "p95": 5.6,
+              "p99": 7.1,
+              "peak": 8
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 43,
+                "median": 7.031,
+                "p95": 21.037,
+                "p99": 21.545,
+                "peak": 21.545
+              },
+              "side": {
+                "samples": 43,
+                "median": 2.427,
+                "p95": 10.169,
+                "p99": 10.542,
+                "peak": 10.542
+              },
+              "probe": {
+                "samples": 43,
+                "median": 2.774,
+                "p95": 8.733,
+                "p99": 9.277,
+                "peak": 9.277
+              }
+            }
+          },
+          "probe+rear": {
+            "frames": 35,
+            "span": {
+              "samples": 35,
+              "median": 8.4,
+              "p95": 12.2,
+              "p99": 12.5,
+              "peak": 12.5
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 35,
+              "median": 4,
+              "p95": 5.4,
+              "p99": 5.6,
+              "peak": 5.6
+            },
+            "rearCpu": {
+              "samples": 35,
+              "median": 0.9,
+              "p95": 1.3,
+              "p99": 1.4,
+              "peak": 1.4
+            },
+            "passes": {
+              "main": {
+                "samples": 10,
+                "median": 13.831,
+                "p95": 19.511,
+                "p99": 19.511,
+                "peak": 19.511
+              },
+              "probe": {
+                "samples": 6,
+                "median": 7.897,
+                "p95": 9.348,
+                "p99": 9.348,
+                "peak": 9.348
+              },
+              "rear": {
+                "samples": 10,
+                "median": 8.495,
+                "p95": 9.35,
+                "p99": 9.35,
+                "peak": 9.35
+              }
+            }
+          },
+          "wet+probe+side": {
+            "frames": 3,
+            "span": {
+              "samples": 3,
+              "median": 8.9,
+              "p95": 9.8,
+              "p99": 9.8,
+              "peak": 9.8
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 3,
+              "median": 4.6,
+              "p95": 6.2,
+              "p99": 6.2,
+              "peak": 6.2
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "wet": {
+                "samples": 1,
+                "median": 7.682,
+                "p95": 7.682,
+                "p99": 7.682,
+                "peak": 7.682
+              },
+              "side": {
+                "samples": 1,
+                "median": 7.853,
+                "p95": 7.853,
+                "p99": 7.853,
+                "peak": 7.853
+              }
+            }
+          },
+          "wet+probe+rear": {
+            "frames": 3,
+            "span": {
+              "samples": 3,
+              "median": 9.6,
+              "p95": 9.8,
+              "p99": 9.8,
+              "peak": 9.8
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 3,
+              "median": 5.9,
+              "p95": 5.9,
+              "p99": 5.9,
+              "peak": 5.9
+            },
+            "rearCpu": {
+              "samples": 3,
+              "median": 1,
+              "p95": 1,
+              "p99": 1,
+              "peak": 1
+            },
+            "passes": {
+              "wet": {
+                "samples": 1,
+                "median": 7.995,
+                "p95": 7.995,
+                "p99": 7.995,
+                "peak": 7.995
+              },
+              "main": {
+                "samples": 1,
+                "median": 11.156,
+                "p95": 11.156,
+                "p99": 11.156,
+                "peak": 11.156
+              },
+              "probe": {
+                "samples": 2,
+                "median": 7.483,
+                "p95": 8.266,
+                "p99": 8.266,
+                "peak": 8.266
+              },
+              "rear": {
+                "samples": 1,
+                "median": 6.829,
+                "p95": 6.829,
+                "p99": 6.829,
+                "peak": 6.829
+              }
+            }
+          },
+          "wet+side": {
+            "frames": 2,
+            "span": {
+              "samples": 2,
+              "median": 7.8,
+              "p95": 9.6,
+              "p99": 9.6,
+              "peak": 9.6
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 2,
+              "median": 4.3,
+              "p95": 4.7,
+              "p99": 4.7,
+              "peak": 4.7
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "wet": {
+                "samples": 1,
+                "median": 8.895,
+                "p95": 8.895,
+                "p99": 8.895,
+                "peak": 8.895
+              }
+            }
+          },
+          "probe+rear+side": {
+            "frames": 1,
+            "span": {
+              "samples": 1,
+              "median": 6.9,
+              "p95": 6.9,
+              "p99": 6.9,
+              "peak": 6.9
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 1,
+              "median": 6,
+              "p95": 6,
+              "p99": 6,
+              "peak": 6
+            },
+            "rearCpu": {
+              "samples": 1,
+              "median": 1.2,
+              "p95": 1.2,
+              "p99": 1.2,
+              "peak": 1.2
+            },
+            "passes": {
+              "main": {
+                "samples": 1,
+                "median": 13.002,
+                "p95": 13.002,
+                "p99": 13.002,
+                "peak": 13.002
+              }
+            }
+          },
+          "wet+rear": {
+            "frames": 2,
+            "span": {
+              "samples": 2,
+              "median": 7.2,
+              "p95": 7.2,
+              "p99": 7.2,
+              "peak": 7.2
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 2,
+              "median": 4,
+              "p95": 5.1,
+              "p99": 5.1,
+              "peak": 5.1
+            },
+            "rearCpu": {
+              "samples": 2,
+              "median": 0.9,
+              "p95": 1.1,
+              "p99": 1.1,
+              "peak": 1.1
+            },
+            "passes": {
+              "main": {
+                "samples": 1,
+                "median": 15.838,
+                "p95": 15.838,
+                "p99": 15.838,
+                "peak": 15.838
+              }
+            }
+          }
+        },
+        "sampling": "stratified"
+      }
+    },
+    {
+      "name": "a-gc",
+      "launch": "reuse",
+      "commit": "ae9def1",
+      "continuous": {
+        "worst": {
+          "startMs": 12599.5,
+          "endMs": 13601.6,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 1082.8,
+            "ms": 10.4
+          },
+          {
+            "startMs": 2232.8,
+            "ms": 10.4
+          },
+          {
+            "startMs": 4657.8,
+            "ms": 10.4
+          },
+          {
+            "startMs": 5657.8,
+            "ms": 10.4
+          },
+          {
+            "startMs": 10349.5,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 1653,
+        "seconds": 13.775,
+        "rate": 120,
+        "minRate": 119.75,
+        "p95": 9.8,
+        "p99": 10.3,
+        "longest": 10.4,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      },
+      "presentation": {
+        "worst": {
+          "startMs": 8866.66,
+          "endMs": 9866.67,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 1025,
+            "ms": 8.34
+          },
+          {
+            "startMs": 12574.99,
+            "ms": 8.34
+          },
+          {
+            "startMs": 13416.66,
+            "ms": 8.34
+          },
+          {
+            "startMs": 225,
+            "ms": 8.34
+          },
+          {
+            "startMs": 691.67,
+            "ms": 8.34
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 1652,
+        "seconds": 13.767,
+        "rate": 120,
+        "minRate": 120,
+        "p95": 8.34,
+        "p99": 8.34,
+        "longest": 8.34,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      },
+      "pressure": {
+        "start": {
+          "state": "fair",
+          "battery": false
+        },
+        "end": {
+          "state": "fair",
+          "battery": false
+        },
+        "ms": 13787,
+        "events": [],
+        "host": {
+          "ms": 13787,
+          "intervals": [
+            {
+              "ms": 1001,
+              "busyPercent": 37
+            },
+            {
+              "ms": 2003,
+              "busyPercent": 30.5
+            },
+            {
+              "ms": 3004,
+              "busyPercent": 26
+            },
+            {
+              "ms": 4007,
+              "busyPercent": 26.6
+            },
+            {
+              "ms": 5009,
+              "busyPercent": 24.6
+            },
+            {
+              "ms": 6011,
+              "busyPercent": 24.8
+            },
+            {
+              "ms": 7012,
+              "busyPercent": 29
+            },
+            {
+              "ms": 8015,
+              "busyPercent": 27.1
+            },
+            {
+              "ms": 9016,
+              "busyPercent": 24.5
+            },
+            {
+              "ms": 10017,
+              "busyPercent": 27
+            },
+            {
+              "ms": 11018,
+              "busyPercent": 20
+            },
+            {
+              "ms": 12019,
+              "busyPercent": 18.2
+            },
+            {
+              "ms": 13022,
+              "busyPercent": 16.6
+            },
+            {
+              "ms": 13787,
+              "busyPercent": 16.3
+            }
+          ]
+        }
+      },
+      "cpu": {
+        "total": {
+          "samples": 1661,
+          "median": 3.4,
+          "p95": 4.4,
+          "p99": 4.9,
+          "peak": 8.8
+        },
+        "main": {
+          "samples": 1661,
+          "median": 1.4,
+          "p95": 2.1,
+          "p99": 2.4,
+          "peak": 3
+        },
+        "wet": {
+          "samples": 416,
+          "median": 1,
+          "p95": 1.5,
+          "p99": 1.6,
+          "peak": 1.8
+        },
+        "probe": {
+          "samples": 756,
+          "median": 0.8,
+          "p95": 1.4,
+          "p99": 1.6,
+          "peak": 1.9
+        },
+        "rear": {
+          "samples": 209,
+          "median": 1.2,
+          "p95": 1.6,
+          "p99": 1.7,
+          "peak": 1.8
+        },
+        "side": {
+          "samples": 417,
+          "median": 1.1,
+          "p95": 1.5,
+          "p99": 1.8,
+          "peak": 1.9
+        },
+        "other": {
+          "samples": 1661,
+          "median": 0,
+          "p95": 0.1,
+          "p99": 0.2,
+          "peak": 0.2
+        }
+      },
+      "coincide": 185,
+      "gpu": {
+        "invalid": 0,
+        "skipped": 1,
+        "passes": {
+          "wet": {
+            "samples": 104,
+            "median": 2.371,
+            "p95": 4.89,
+            "p99": 5.647,
+            "peak": 6.223
+          },
+          "main": {
+            "samples": 414,
+            "median": 6.475,
+            "p95": 10.786,
+            "p99": 14.262,
+            "peak": 18.658
+          },
+          "probe": {
+            "samples": 189,
+            "median": 1.843,
+            "p95": 4.477,
+            "p99": 5.284,
+            "peak": 5.295
+          },
+          "rear": {
+            "samples": 52,
+            "median": 1.994,
+            "p95": 3.606,
+            "p99": 5.808,
+            "peak": 5.808
+          },
+          "side": {
+            "samples": 104,
+            "median": 1.873,
+            "p95": 4.152,
+            "p99": 4.749,
+            "peak": 5.096
+          }
+        },
+        "byViewSet": {
+          "wet+probe": {
+            "frames": 6,
+            "span": {
+              "samples": 6,
+              "median": 8.3,
+              "p95": 9.7,
+              "p99": 9.7,
+              "peak": 9.7
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 6,
+              "median": 3.6,
+              "p95": 6.3,
+              "p99": 6.3,
+              "peak": 6.3
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "wet": {
+                "samples": 2,
+                "median": 1.773,
+                "p95": 2.189,
+                "p99": 2.189,
+                "peak": 2.189
+              },
+              "main": {
+                "samples": 1,
+                "median": 7.31,
+                "p95": 7.31,
+                "p99": 7.31,
+                "peak": 7.31
+              },
+              "probe": {
+                "samples": 1,
+                "median": 2.162,
+                "p95": 2.162,
+                "p99": 2.162,
+                "peak": 2.162
+              }
+            }
+          },
+          "side": {
+            "frames": 234,
+            "span": {
+              "samples": 234,
+              "median": 7.6,
+              "p95": 9.5,
+              "p99": 10.1,
+              "peak": 11.4
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 234,
+              "median": 3.7,
+              "p95": 4.4,
+              "p99": 4.9,
+              "peak": 8.8
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 57,
+                "median": 6.284,
+                "p95": 9.415,
+                "p99": 13.044,
+                "peak": 13.044
+              },
+              "side": {
+                "samples": 58,
+                "median": 1.556,
+                "p95": 2.998,
+                "p99": 4.282,
+                "peak": 4.282
+              }
+            }
+          },
+          "mainOnly": {
+            "frames": 54,
+            "span": {
+              "samples": 53,
+              "median": 8.1,
+              "p95": 10.2,
+              "p99": 10.6,
+              "peak": 10.6
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 54,
+              "median": 2.6,
+              "p95": 3.5,
+              "p99": 4,
+              "peak": 4
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 15,
+                "median": 7.148,
+                "p95": 18.658,
+                "p99": 18.658,
+                "peak": 18.658
+              }
+            }
+          },
+          "wet": {
+            "frames": 410,
+            "span": {
+              "samples": 410,
+              "median": 8.3,
+              "p95": 9.7,
+              "p99": 10.3,
+              "peak": 16.1
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 410,
+              "median": 3.2,
+              "p95": 4.1,
+              "p99": 4.4,
+              "peak": 5.3
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "wet": {
+                "samples": 102,
+                "median": 2.401,
+                "p95": 4.89,
+                "p99": 5.647,
+                "peak": 6.223
+              },
+              "main": {
+                "samples": 103,
+                "median": 6.901,
+                "p95": 11.352,
+                "p99": 13.289,
+                "peak": 14.189
+              }
+            }
+          },
+          "rear": {
+            "frames": 207,
+            "span": {
+              "samples": 207,
+              "median": 7.5,
+              "p95": 9.2,
+              "p99": 9.9,
+              "peak": 11.2
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 207,
+              "median": 3.7,
+              "p95": 4.4,
+              "p99": 4.5,
+              "peak": 6
+            },
+            "rearCpu": {
+              "samples": 207,
+              "median": 1.2,
+              "p95": 1.6,
+              "p99": 1.7,
+              "peak": 1.8
+            },
+            "passes": {
+              "main": {
+                "samples": 51,
+                "median": 6.382,
+                "p95": 11.625,
+                "p99": 11.841,
+                "peak": 11.841
+              },
+              "rear": {
+                "samples": 52,
+                "median": 1.994,
+                "p95": 3.606,
+                "p99": 5.808,
+                "peak": 5.808
+              }
+            }
+          },
+          "probe": {
+            "frames": 565,
+            "span": {
+              "samples": 565,
+              "median": 8.9,
+              "p95": 10.1,
+              "p99": 11.2,
+              "peak": 13.8
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 565,
+              "median": 3.1,
+              "p95": 4.3,
+              "p99": 4.7,
+              "peak": 5.9
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 141,
+                "median": 6.438,
+                "p95": 9.712,
+                "p99": 12.842,
+                "peak": 14.262
+              },
+              "probe": {
+                "samples": 141,
+                "median": 1.597,
+                "p95": 4.068,
+                "p99": 5.284,
+                "peak": 5.295
+              }
+            }
+          },
+          "probe+side": {
+            "frames": 183,
+            "span": {
+              "samples": 183,
+              "median": 8.3,
+              "p95": 9.5,
+              "p99": 10.4,
+              "peak": 10.5
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 183,
+              "median": 3.9,
+              "p95": 4.9,
+              "p99": 5.9,
+              "peak": 6.5
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 45,
+                "median": 6.745,
+                "p95": 15.271,
+                "p99": 17.549,
+                "peak": 17.549
+              },
+              "probe": {
+                "samples": 46,
+                "median": 2.831,
+                "p95": 4.732,
+                "p99": 4.895,
+                "peak": 4.895
+              },
+              "side": {
+                "samples": 46,
+                "median": 2.923,
+                "p95": 4.544,
+                "p99": 5.096,
+                "peak": 5.096
+              }
+            }
+          },
+          "probe+rear": {
+            "frames": 2,
+            "span": {
+              "samples": 2,
+              "median": 7.5,
+              "p95": 9.8,
+              "p99": 9.8,
+              "peak": 9.8
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 2,
+              "median": 3.8,
+              "p95": 4.7,
+              "p99": 4.7,
+              "peak": 4.7
+            },
+            "rearCpu": {
+              "samples": 2,
+              "median": 0.8,
+              "p95": 1,
+              "p99": 1,
+              "peak": 1
+            },
+            "passes": {
+              "main": {
+                "samples": 1,
+                "median": 6.432,
+                "p95": 6.432,
+                "p99": 6.432,
+                "peak": 6.432
+              },
+              "probe": {
+                "samples": 1,
+                "median": 1.428,
+                "p95": 1.428,
+                "p99": 1.428,
+                "peak": 1.428
+              }
+            }
+          }
+        },
+        "sampling": "stratified"
+      }
+    },
+    {
+      "name": "b-gc",
+      "launch": "new",
+      "commit": "0d3d3c3",
+      "continuous": {
+        "worst": {
+          "startMs": 2914.6,
+          "endMs": 3916.6,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 4197.9,
+            "ms": 10.4
+          },
+          {
+            "startMs": 4997.9,
+            "ms": 10.4
+          },
+          {
+            "startMs": 5072.9,
+            "ms": 10.4
+          },
+          {
+            "startMs": 5397.9,
+            "ms": 10.4
+          },
+          {
+            "startMs": 6681.2,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 1663,
+        "seconds": 13.857,
+        "rate": 120.02,
+        "minRate": 119.76,
+        "p95": 10.1,
+        "p99": 10.4,
+        "longest": 10.4,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      },
+      "presentation": {
+        "worst": {
+          "startMs": 983.33,
+          "endMs": 1983.33,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 12324.99,
+            "ms": 8.34
+          },
+          {
+            "startMs": 933.33,
+            "ms": 8.34
+          },
+          {
+            "startMs": 1533.33,
+            "ms": 8.34
+          },
+          {
+            "startMs": 1658.33,
+            "ms": 8.34
+          },
+          {
+            "startMs": 2558.33,
+            "ms": 8.34
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 1662,
+        "seconds": 13.85,
+        "rate": 120,
+        "minRate": 120,
+        "p95": 8.34,
+        "p99": 8.34,
+        "longest": 8.34,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      },
+      "pressure": {
+        "start": {
+          "state": "nominal",
+          "battery": false
+        },
+        "end": {
+          "state": "nominal",
+          "battery": false
+        },
+        "ms": 13878,
+        "events": [],
+        "host": {
+          "ms": 13877,
+          "intervals": [
+            {
+              "ms": 1000,
+              "busyPercent": 25.8
+            },
+            {
+              "ms": 2003,
+              "busyPercent": 27.7
+            },
+            {
+              "ms": 3004,
+              "busyPercent": 28.4
+            },
+            {
+              "ms": 4007,
+              "busyPercent": 27.8
+            },
+            {
+              "ms": 5008,
+              "busyPercent": 27.2
+            },
+            {
+              "ms": 6010,
+              "busyPercent": 24.7
+            },
+            {
+              "ms": 7013,
+              "busyPercent": 36.6
+            },
+            {
+              "ms": 8014,
+              "busyPercent": 45
+            },
+            {
+              "ms": 9017,
+              "busyPercent": 31.1
+            },
+            {
+              "ms": 10019,
+              "busyPercent": 24.5
+            },
+            {
+              "ms": 11019,
+              "busyPercent": 25.6
+            },
+            {
+              "ms": 12020,
+              "busyPercent": 30
+            },
+            {
+              "ms": 13022,
+              "busyPercent": 28.2
+            },
+            {
+              "ms": 13877,
+              "busyPercent": 23.4
+            }
+          ]
+        }
+      },
+      "cpu": {
+        "total": {
+          "samples": 1671,
+          "median": 3.5,
+          "p95": 4.8,
+          "p99": 5.5,
+          "peak": 9.6
+        },
+        "main": {
+          "samples": 1671,
+          "median": 1.5,
+          "p95": 2.2,
+          "p99": 2.6,
+          "peak": 2.8
+        },
+        "wet": {
+          "samples": 419,
+          "median": 1.1,
+          "p95": 1.5,
+          "p99": 1.7,
+          "peak": 2.3
+        },
+        "probe": {
+          "samples": 761,
+          "median": 0.9,
+          "p95": 1.5,
+          "p99": 1.7,
+          "peak": 2
+        },
+        "rear": {
+          "samples": 211,
+          "median": 1.2,
+          "p95": 1.6,
+          "p99": 1.8,
+          "peak": 1.9
+        },
+        "side": {
+          "samples": 421,
+          "median": 1.2,
+          "p95": 1.7,
+          "p99": 1.9,
+          "peak": 2
+        },
+        "other": {
+          "samples": 1671,
+          "median": 0,
+          "p95": 0.1,
+          "p99": 0.2,
+          "peak": 0.2
+        }
+      },
+      "coincide": 186,
+      "gpu": {
+        "invalid": 0,
+        "skipped": 1,
+        "passes": {
+          "wet": {
+            "samples": 105,
+            "median": 2.35,
+            "p95": 4.947,
+            "p99": 5.737,
+            "peak": 6.308
+          },
+          "main": {
+            "samples": 417,
+            "median": 6.481,
+            "p95": 10.3,
+            "p99": 13.061,
+            "peak": 15.993
+          },
+          "probe": {
+            "samples": 190,
+            "median": 1.72,
+            "p95": 4.132,
+            "p99": 5.156,
+            "peak": 5.256
+          },
+          "rear": {
+            "samples": 53,
+            "median": 2.055,
+            "p95": 3.716,
+            "p99": 6.954,
+            "peak": 6.954
+          },
+          "side": {
+            "samples": 105,
+            "median": 2.1,
+            "p95": 4.11,
+            "p99": 6.051,
+            "peak": 6.069
+          }
+        },
+        "byViewSet": {
+          "probe": {
+            "frames": 571,
+            "span": {
+              "samples": 571,
+              "median": 8.4,
+              "p95": 10.2,
+              "p99": 11,
+              "peak": 11.3
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 571,
+              "median": 3.3,
+              "p95": 4.5,
+              "p99": 5,
+              "peak": 5.9
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 142,
+                "median": 6.426,
+                "p95": 9.808,
+                "p99": 12.574,
+                "peak": 15.993
+              },
+              "probe": {
+                "samples": 142,
+                "median": 1.595,
+                "p95": 4.022,
+                "p99": 4.482,
+                "peak": 5.256
+              }
+            }
+          },
+          "wet": {
+            "frames": 413,
+            "span": {
+              "samples": 413,
+              "median": 8.3,
+              "p95": 9.8,
+              "p99": 10.3,
+              "peak": 18.1
+            },
+            "over": 1,
+            "cpu": {
+              "samples": 413,
+              "median": 3.3,
+              "p95": 4.4,
+              "p99": 4.9,
+              "peak": 5.3
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "wet": {
+                "samples": 102,
+                "median": 2.324,
+                "p95": 4.947,
+                "p99": 5.737,
+                "peak": 6.308
+              },
+              "main": {
+                "samples": 102,
+                "median": 6.827,
+                "p95": 11.354,
+                "p99": 14.285,
+                "peak": 14.662
+              }
+            }
+          },
+          "side": {
+            "frames": 235,
+            "span": {
+              "samples": 235,
+              "median": 8.3,
+              "p95": 10.5,
+              "p99": 11,
+              "peak": 11.4
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 235,
+              "median": 3.8,
+              "p95": 5,
+              "p99": 5.5,
+              "peak": 5.8
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 55,
+                "median": 6.481,
+                "p95": 9.858,
+                "p99": 12.25,
+                "peak": 12.25
+              },
+              "side": {
+                "samples": 59,
+                "median": 2.1,
+                "p95": 4.747,
+                "p99": 6.069,
+                "peak": 6.069
+              }
+            }
+          },
+          "rear": {
+            "frames": 209,
+            "span": {
+              "samples": 209,
+              "median": 8.2,
+              "p95": 10.7,
+              "p99": 11,
+              "peak": 13.7
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 209,
+              "median": 3.6,
+              "p95": 4.8,
+              "p99": 5.2,
+              "peak": 9.6
+            },
+            "rearCpu": {
+              "samples": 209,
+              "median": 1.2,
+              "p95": 1.6,
+              "p99": 1.8,
+              "peak": 1.9
+            },
+            "passes": {
+              "main": {
+                "samples": 54,
+                "median": 6.555,
+                "p95": 9.967,
+                "p99": 14.199,
+                "peak": 14.199
+              },
+              "rear": {
+                "samples": 51,
+                "median": 2.055,
+                "p95": 3.716,
+                "p99": 6.954,
+                "peak": 6.954
+              }
+            }
+          },
+          "mainOnly": {
+            "frames": 51,
+            "span": {
+              "samples": 50,
+              "median": 8.2,
+              "p95": 9.8,
+              "p99": 11.2,
+              "peak": 11.2
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 51,
+              "median": 2.7,
+              "p95": 3.6,
+              "p99": 4.9,
+              "peak": 4.9
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 13,
+                "median": 6.687,
+                "p95": 10.977,
+                "p99": 10.977,
+                "peak": 10.977
+              }
+            }
+          },
+          "probe+rear": {
+            "frames": 2,
+            "span": {
+              "samples": 2,
+              "median": 7.4,
+              "p95": 7.5,
+              "p99": 7.5,
+              "peak": 7.5
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 2,
+              "median": 4.1,
+              "p95": 5.1,
+              "p99": 5.1,
+              "peak": 5.1
+            },
+            "rearCpu": {
+              "samples": 2,
+              "median": 0.6,
+              "p95": 1.2,
+              "p99": 1.2,
+              "peak": 1.2
+            },
+            "passes": {
+              "main": {
+                "samples": 1,
+                "median": 6.073,
+                "p95": 6.073,
+                "p99": 6.073,
+                "peak": 6.073
+              },
+              "probe": {
+                "samples": 1,
+                "median": 1.364,
+                "p95": 1.364,
+                "p99": 1.364,
+                "peak": 1.364
+              },
+              "rear": {
+                "samples": 2,
+                "median": 1.691,
+                "p95": 2.289,
+                "p99": 2.289,
+                "peak": 2.289
+              }
+            }
+          },
+          "wet+side": {
+            "frames": 2,
+            "span": {
+              "samples": 2,
+              "median": 7.4,
+              "p95": 8.3,
+              "p99": 8.3,
+              "peak": 8.3
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 2,
+              "median": 4.6,
+              "p95": 5.6,
+              "p99": 5.6,
+              "peak": 5.6
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 2,
+                "median": 6.082,
+                "p95": 6.636,
+                "p99": 6.636,
+                "peak": 6.636
+              }
+            }
+          },
+          "probe+side": {
+            "frames": 184,
+            "span": {
+              "samples": 184,
+              "median": 7.9,
+              "p95": 9.6,
+              "p99": 10.4,
+              "peak": 10.4
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 184,
+              "median": 4.2,
+              "p95": 5.5,
+              "p99": 6.2,
+              "peak": 6.2
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 46,
+                "median": 6.438,
+                "p95": 11.507,
+                "p99": 12.414,
+                "peak": 12.414
+              },
+              "probe": {
+                "samples": 47,
+                "median": 2.483,
+                "p95": 4.385,
+                "p99": 5.156,
+                "peak": 5.156
+              },
+              "side": {
+                "samples": 46,
+                "median": 2.086,
+                "p95": 3.821,
+                "p99": 4.412,
+                "peak": 4.412
+              }
+            }
+          },
+          "wet+probe": {
+            "frames": 4,
+            "span": {
+              "samples": 4,
+              "median": 8.2,
+              "p95": 8.5,
+              "p99": 8.5,
+              "peak": 8.5
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 4,
+              "median": 3.6,
+              "p95": 4.6,
+              "p99": 4.6,
+              "peak": 4.6
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "wet": {
+                "samples": 3,
+                "median": 4.003,
+                "p95": 4.747,
+                "p99": 4.747,
+                "peak": 4.747
+              },
+              "main": {
+                "samples": 2,
+                "median": 7.139,
+                "p95": 9.244,
+                "p99": 9.244,
+                "peak": 9.244
+              }
+            }
+          }
+        },
+        "sampling": "stratified"
+      }
+    },
+    {
+      "name": "b-gc",
+      "launch": "reuse",
+      "commit": "0d3d3c3",
+      "continuous": {
+        "worst": {
+          "startMs": 2966.5,
+          "endMs": 3968.5,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 9308.1,
+            "ms": 10.4
+          },
+          {
+            "startMs": 4191.5,
+            "ms": 10.4
+          },
+          {
+            "startMs": 5191.5,
+            "ms": 10.4
+          },
+          {
+            "startMs": 5766.5,
+            "ms": 10.4
+          },
+          {
+            "startMs": 8316.5,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 1657,
+        "seconds": 13.808,
+        "rate": 120,
+        "minRate": 119.76,
+        "p95": 9.8,
+        "p99": 10.3,
+        "longest": 10.4,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      },
+      "presentation": {
+        "worst": {
+          "startMs": 7666.66,
+          "endMs": 8666.66,
+          "frames": 119
+        },
+        "peaks": [
+          {
+            "startMs": 7916.66,
+            "ms": 16.67
+          },
+          {
+            "startMs": 550,
+            "ms": 8.34
+          },
+          {
+            "startMs": 4691.66,
+            "ms": 8.34
+          },
+          {
+            "startMs": 12766.66,
+            "ms": 8.34
+          },
+          {
+            "startMs": 475,
+            "ms": 8.34
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 1655,
+        "seconds": 13.8,
+        "rate": 119.93,
+        "minRate": 119,
+        "p95": 8.34,
+        "p99": 8.34,
+        "longest": 16.67,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      },
+      "pressure": {
+        "start": {
+          "state": "nominal",
+          "battery": false
+        },
+        "end": {
+          "state": "nominal",
+          "battery": false
+        },
+        "ms": 13826,
+        "events": [],
+        "host": {
+          "ms": 13826,
+          "intervals": [
+            {
+              "ms": 1002,
+              "busyPercent": 18.7
+            },
+            {
+              "ms": 2004,
+              "busyPercent": 17.8
+            },
+            {
+              "ms": 3005,
+              "busyPercent": 17.4
+            },
+            {
+              "ms": 4007,
+              "busyPercent": 18.1
+            },
+            {
+              "ms": 5010,
+              "busyPercent": 21.2
+            },
+            {
+              "ms": 6010,
+              "busyPercent": 15.9
+            },
+            {
+              "ms": 7010,
+              "busyPercent": 18.1
+            },
+            {
+              "ms": 8012,
+              "busyPercent": 20.2
+            },
+            {
+              "ms": 9013,
+              "busyPercent": 19
+            },
+            {
+              "ms": 10015,
+              "busyPercent": 25.2
+            },
+            {
+              "ms": 11016,
+              "busyPercent": 24.6
+            },
+            {
+              "ms": 12018,
+              "busyPercent": 25.9
+            },
+            {
+              "ms": 13018,
+              "busyPercent": 27.4
+            },
+            {
+              "ms": 13826,
+              "busyPercent": 28.7
+            }
+          ]
+        }
+      },
+      "cpu": {
+        "total": {
+          "samples": 1666,
+          "median": 3.3,
+          "p95": 4.5,
+          "p99": 5.1,
+          "peak": 8.9
+        },
+        "main": {
+          "samples": 1666,
+          "median": 1.4,
+          "p95": 2.1,
+          "p99": 2.5,
+          "peak": 2.9
+        },
+        "wet": {
+          "samples": 418,
+          "median": 1,
+          "p95": 1.5,
+          "p99": 1.7,
+          "peak": 2.2
+        },
+        "probe": {
+          "samples": 758,
+          "median": 0.8,
+          "p95": 1.5,
+          "p99": 1.7,
+          "peak": 2.1
+        },
+        "rear": {
+          "samples": 210,
+          "median": 1,
+          "p95": 1.5,
+          "p99": 1.6,
+          "peak": 1.6
+        },
+        "side": {
+          "samples": 421,
+          "median": 1,
+          "p95": 1.5,
+          "p99": 1.6,
+          "peak": 1.9
+        },
+        "other": {
+          "samples": 1666,
+          "median": 0,
+          "p95": 0.1,
+          "p99": 0.2,
+          "peak": 0.2
+        }
+      },
+      "coincide": 187,
+      "gpu": {
+        "invalid": 0,
+        "skipped": 2,
+        "passes": {
+          "wet": {
+            "samples": 104,
+            "median": 2.167,
+            "p95": 3.631,
+            "p99": 4.714,
+            "peak": 6.211
+          },
+          "main": {
+            "samples": 416,
+            "median": 6.413,
+            "p95": 10.622,
+            "p99": 14.338,
+            "peak": 17.683
+          },
+          "rear": {
+            "samples": 52,
+            "median": 2.048,
+            "p95": 4.254,
+            "p99": 6.134,
+            "peak": 6.134
+          },
+          "side": {
+            "samples": 105,
+            "median": 2.113,
+            "p95": 4.112,
+            "p99": 5.266,
+            "peak": 6.044
+          },
+          "probe": {
+            "samples": 190,
+            "median": 1.178,
+            "p95": 3.681,
+            "p99": 4.955,
+            "peak": 5.877
+          }
+        },
+        "byViewSet": {
+          "wet": {
+            "frames": 413,
+            "span": {
+              "samples": 412,
+              "median": 9,
+              "p95": 10.6,
+              "p99": 11.1,
+              "peak": 13.8
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 413,
+              "median": 3.1,
+              "p95": 4.2,
+              "p99": 4.5,
+              "peak": 5.5
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "wet": {
+                "samples": 101,
+                "median": 2.181,
+                "p95": 3.631,
+                "p99": 4.714,
+                "peak": 6.211
+              },
+              "main": {
+                "samples": 104,
+                "median": 6.655,
+                "p95": 10.7,
+                "p99": 13.149,
+                "peak": 14.338
+              }
+            }
+          },
+          "side": {
+            "frames": 235,
+            "span": {
+              "samples": 235,
+              "median": 8.3,
+              "p95": 9.7,
+              "p99": 10.3,
+              "peak": 10.6
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 235,
+              "median": 3.4,
+              "p95": 4.4,
+              "p99": 4.7,
+              "peak": 5
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 58,
+                "median": 6.2,
+                "p95": 13.095,
+                "p99": 17.163,
+                "peak": 17.163
+              },
+              "side": {
+                "samples": 57,
+                "median": 1.924,
+                "p95": 4.011,
+                "p99": 6.044,
+                "peak": 6.044
+              }
+            }
+          },
+          "rear": {
+            "frames": 208,
+            "span": {
+              "samples": 208,
+              "median": 8.3,
+              "p95": 9.9,
+              "p99": 10.6,
+              "peak": 10.7
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 208,
+              "median": 3.2,
+              "p95": 4.2,
+              "p99": 4.7,
+              "peak": 6.1
+            },
+            "rearCpu": {
+              "samples": 208,
+              "median": 1,
+              "p95": 1.5,
+              "p99": 1.6,
+              "peak": 1.6
+            },
+            "passes": {
+              "main": {
+                "samples": 53,
+                "median": 6.425,
+                "p95": 13.014,
+                "p99": 17.683,
+                "peak": 17.683
+              },
+              "rear": {
+                "samples": 50,
+                "median": 2.018,
+                "p95": 4.254,
+                "p99": 6.134,
+                "peak": 6.134
+              }
+            }
+          },
+          "mainOnly": {
+            "frames": 51,
+            "span": {
+              "samples": 51,
+              "median": 8.2,
+              "p95": 10.1,
+              "p99": 10.6,
+              "peak": 10.6
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 51,
+              "median": 2.5,
+              "p95": 3.2,
+              "p99": 3.4,
+              "peak": 3.4
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 12,
+                "median": 6.761,
+                "p95": 10.381,
+                "p99": 10.381,
+                "peak": 10.381
+              }
+            }
+          },
+          "probe+rear": {
+            "frames": 2,
+            "span": {
+              "samples": 2,
+              "median": 7.2,
+              "p95": 8.3,
+              "p99": 8.3,
+              "peak": 8.3
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 2,
+              "median": 3.8,
+              "p95": 4.3,
+              "p99": 4.3,
+              "peak": 4.3
+            },
+            "rearCpu": {
+              "samples": 2,
+              "median": 0.6,
+              "p95": 0.7,
+              "p99": 0.7,
+              "peak": 0.7
+            },
+            "passes": {
+              "main": {
+                "samples": 1,
+                "median": 10.107,
+                "p95": 10.107,
+                "p99": 10.107,
+                "peak": 10.107
+              },
+              "rear": {
+                "samples": 2,
+                "median": 2.536,
+                "p95": 2.666,
+                "p99": 2.666,
+                "peak": 2.666
+              }
+            }
+          },
+          "probe": {
+            "frames": 567,
+            "span": {
+              "samples": 567,
+              "median": 7.8,
+              "p95": 9.3,
+              "p99": 9.9,
+              "peak": 15.8
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 567,
+              "median": 3.3,
+              "p95": 4.4,
+              "p99": 5,
+              "peak": 5.4
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 141,
+                "median": 6.321,
+                "p95": 9.362,
+                "p99": 12.546,
+                "peak": 14.621
+              },
+              "probe": {
+                "samples": 143,
+                "median": 1.092,
+                "p95": 3.419,
+                "p99": 4.47,
+                "peak": 5.877
+              }
+            }
+          },
+          "wet+probe": {
+            "frames": 4,
+            "span": {
+              "samples": 4,
+              "median": 8.7,
+              "p95": 9.5,
+              "p99": 9.5,
+              "peak": 9.5
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 4,
+              "median": 3.5,
+              "p95": 4.4,
+              "p99": 4.4,
+              "peak": 4.4
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "wet": {
+                "samples": 3,
+                "median": 1.718,
+                "p95": 2.309,
+                "p99": 2.309,
+                "peak": 2.309
+              },
+              "main": {
+                "samples": 1,
+                "median": 6.16,
+                "p95": 6.16,
+                "p99": 6.16,
+                "peak": 6.16
+              },
+              "probe": {
+                "samples": 1,
+                "median": 3.148,
+                "p95": 3.148,
+                "p99": 3.148,
+                "peak": 3.148
+              }
+            }
+          },
+          "wet+side": {
+            "frames": 1,
+            "span": {
+              "samples": 1,
+              "median": 9,
+              "p95": 9,
+              "p99": 9,
+              "peak": 9
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 1,
+              "median": 3.7,
+              "p95": 3.7,
+              "p99": 3.7,
+              "peak": 3.7
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {}
+          },
+          "probe+side": {
+            "frames": 185,
+            "span": {
+              "samples": 185,
+              "median": 8.3,
+              "p95": 9.6,
+              "p99": 10.3,
+              "peak": 10.5
+            },
+            "over": 0,
+            "cpu": {
+              "samples": 185,
+              "median": 3.8,
+              "p95": 5.1,
+              "p99": 5.6,
+              "peak": 8.9
+            },
+            "rearCpu": {
+              "samples": 0
+            },
+            "passes": {
+              "main": {
+                "samples": 46,
+                "median": 6.413,
+                "p95": 10.26,
+                "p99": 11.452,
+                "peak": 11.452
+              },
+              "side": {
+                "samples": 48,
+                "median": 2.224,
+                "p95": 4.335,
+                "p99": 5.266,
+                "peak": 5.266
+              },
+              "probe": {
+                "samples": 46,
+                "median": 1.959,
+                "p95": 4.464,
+                "p99": 4.955,
+                "peak": 4.955
+              }
+            }
+          }
+        },
+        "sampling": "stratified"
+      }
+    }
+  ]
+}
