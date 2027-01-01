@@ -1,7 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import { skipUnlitSpotlights, skipDarkSun } from "../apps/web/spotlight.ts";
+import {
+  clipProjectors,
+  skipUnlitSpotlights,
+  skipDarkSun,
+} from "../apps/web/spotlight.ts";
 import { skipDarkSpots } from "../tools/beam-source.ts";
 import {
   prepareVehicleUniforms,
@@ -199,4 +203,27 @@ test("Al anochecer se evita la sombra del sol apagado sin tocar las demás luces
     stock.slice(0, stock.indexOf("getShadow( directionalShadowMap")),
   ])
     assert.equal(skipDarkSun(bad), bad);
+});
+
+test("Faros · el borde de un proyector con mapa no deja pasar la intensidad completa", () => {
+  const base = skipUnlitSpotlights(
+    skipDarkSun(T.ShaderChunk.lights_fragment_begin),
+  );
+  const result = clipProjectors(base);
+  assert.notEqual(result, base);
+  assert.ok(
+    result.includes(
+      "inSpotLightMap ? directLight.color * spotColor.rgb : vec3( 0.0 );",
+    ),
+  );
+  assert.equal(
+    result.replace(
+      "spotColor.rgb : vec3( 0.0 );",
+      "spotColor.rgb : directLight.color;",
+    ),
+    base,
+  );
+  assert.equal(clipProjectors(result), result);
+  assert.equal(clipProjectors(base + base), base + base);
+  assert.equal(clipProjectors("sin mapa"), "sin mapa");
 });

@@ -4,6 +4,8 @@ import { distance } from "../core/network.ts";
 import { at } from "../core/light-frame.ts";
 import { crossingGround, streetGait } from "../apps/web/street-gait.ts";
 import { outfit } from "../apps/web/pedestrian.ts";
+import { Traffic } from "../core/traffic.ts";
+import { vehicle } from "../core/vehicle.ts";
 import { meshProbe } from "./check-hill.mjs";
 
 // Exercise the actors returned to the renderer and the 120 Hz collision
@@ -95,7 +97,45 @@ export function checkLanding(view, edge) {
       }
     }
   }
+  // Keep the car on the stripes for two seconds beyond the scheduled
+  // departure. Reapply the same delay as a recorded incident would.
+  const scheduled = edge < 0 ? 34 : 16;
+  const traffic = new Traffic(net, 0, 42, true, 17 + 40 / 60);
+  const car = vehicle(0, { ...r.world(0, 1.58), yaw: r.yaw });
+  const old = world.landingDelay;
+  world.landingDelay = traffic.landingDelay;
+  const members = (time) =>
+    world.pedestrians(time, r, 18).filter((p) => p.landing === node);
+  let snapshot, waiting, playing;
+  for (let k = 0; k <= 180; k++) {
+    const t = scheduled - 1 + k / 30;
+    if (k === 90) Object.assign(car, r.world(18, 1.58));
+    traffic.tick(1 / 30, t, car, edge);
+    if (k === 75) {
+      snapshot = [...traffic.landingDelay];
+      waiting = members(t);
+    }
+    if (k === 165) playing = members(t);
+  }
+  world.landingDelay = snapshot;
+  const replay = members(scheduled + 1.5);
+  world.landingDelay = old;
+  if (
+    waiting.length !== 2 ||
+    playing.length !== 2 ||
+    replay.length !== 2 ||
+    waiting.some((p) => !p.resting || p.action !== "look") ||
+    playing.some((p) => !p.walking) ||
+    replay.some(
+      (p, i) => distance(p, waiting[i]) > 1e-8 || p.style !== waiting[i].style,
+    )
+  )
+    throw Error("La espera en el vado no coincide en la repetición");
   return {
+    yieldDelay: traffic.landingDelay[node - 27324],
+    waiting: waiting.length,
+    resumed: playing.length,
+    replayed: replay.length,
     node,
     counts,
     styles: styles.size,

@@ -298,6 +298,7 @@ import {
   yieldTriangle,
   zebraAt,
 } from "../../core/paint.ts";
+import { landingClock, type LandingDelay } from "../../core/landing-watch.ts";
 import { crossingGround } from "./street-gait.ts";
 import { SoleShade } from "./sole-shade.ts";
 import { Crowd } from "./crowd.ts";
@@ -375,7 +376,12 @@ import {
   landingParking,
 } from "../../core/hoya-landing.ts";
 import { hoyaLot, lotFinish } from "./hoya-lot.ts";
-import { landingPanels, landingZebra, landingBar } from "./hoya-landing.ts";
+import {
+  solarPaving,
+  landingPanels,
+  landingZebra,
+  landingBar,
+} from "./hoya-landing.ts";
 import rada from "../../core/pablo-rada.json";
 import { bankCover } from "./reina-bank.ts";
 import { countryRoad, pylons, terrace } from "./tamaraceite.ts";
@@ -410,7 +416,7 @@ import {
 import { lateralSpace, falla } from "../../core/formation.ts";
 import { hoyaBay, offset, type Bay, type Parked } from "../../core/parking.ts";
 import * as T from "three";
-import { shopSpan } from "./draw-span.ts";
+import { shopSpan, sectorSpan } from "./draw-span.ts";
 import { packPanels } from "./pack-panels.ts";
 import { streetBounds, divideStreet } from "./street-bounds.ts";
 import { strFromU8 } from "fflate";
@@ -821,6 +827,9 @@ export class Batch {
           `#include <color_fragment>
      ${road ? asphaltGrain : ""}
      vec2 surface=gcPosition.xz+.6*gcPosition.yy;
+     #ifdef WET_STREET
+       float gcSlabSheen=0.;
+     #endif
      #ifdef LOCAL_TERRAIN
      vec2 gcAcross=dFdx(gcPosition.xz),gcAlong=dFdy(gcPosition.xz);
      #endif
@@ -1083,7 +1092,13 @@ export class Batch {
        if(abs(gcPaving.x+2.)>.1){
          float joint=gcTileJoint(grid,tileSpan);
          float detail=1.-smoothstep(.1,.77,length(tileSpan));
-         diffuseColor.rgb*=(.99-.34*joint)*(.98+.14*detail*(hash2(floor(paving+.5))-.5));
+         float tileTone=detail*(hash2(floor(paving+.5))-.5);
+         diffuseColor.rgb*=(.99-.34*joint)*(.98+.14*tileTone);
+         #ifdef WET_STREET
+           // These slabs follow the street frame, including the bays
+           // with wall clearance stored in code 11.
+           if(onHoya || inFelo) gcSlabSheen=(.56+.43*tileTone)*(1.-.84*joint);
+         #endif
        }
        // Cement tiles trodden for years, with the marks of the rain.
        float trodden=gcNoise(surface*.83)*.55+gcNoise(surface*3.7)*.45;
@@ -4049,12 +4064,23 @@ export class World {
             }
             if (endRamp && end >= l - approachSpan) {
               if (d < l - approachSpan)
-                landingPanels(b, net, endRamp, -1, sign, l - d);
+                landingPanels(
+                  b,
+                  net,
+                  endRamp,
+                  -1,
+                  sign,
+                  l - d,
+                  i === 26556 ? l : 0,
+                );
               continue;
             }
             const outer = q + sign * (hoya ? 4.85 : 2.1);
-            panel(d, end, q, outer, 0.122, stone);
-            panel(d, end, q, q + sign * 0.22, 0.144, 0xd4cfc5);
+            if (i === 26556) solarPaving(b, f, d, end, q, sign);
+            else {
+              panel(d, end, q, outer, 0.122, stone);
+              panel(d, end, q, q + sign * 0.22, 0.144, 0xd4cfc5);
+            }
             panel(d, end, q - sign * 0.18, q, 0.018, 0x76746e);
             b.quad(
               f(d, outer, -0.72),
@@ -4101,13 +4127,14 @@ export class World {
                 );
               props.beam(f(d, off, 1.52), f(end, off, 1.52), 0.034, 0x3e4746);
             }
-            b.quad(
-              f(d, q),
-              f(d, q, 0.13),
-              f(end, q, 0.13),
-              f(end, q),
-              0xe2ded0,
-            );
+            if (i !== 26556)
+              b.quad(
+                f(d, q),
+                f(d, q, 0.13),
+                f(end, q, 0.13),
+                f(end, q),
+                0xe2ded0,
+              );
             if (!city && sign === 1) {
               const off = q + 2.35;
               const [x, y, z] = f(d, off);
@@ -4844,6 +4871,12 @@ export class World {
       if (this.reflection) mesh.layers.set(1);
       group.add(mesh);
     }
+    // Build bounds only during the loading screen. Do not scan large
+    // vertex arrays on the driving thread as new sectors arrive.
+    if (!travelling && this.quality > 0)
+      group.traverse((o) => {
+        if (o instanceof T.Mesh) sectorSpan(o);
+      });
     return group;
   }
   animate(t: number, p: Point) {
@@ -4967,6 +5000,7 @@ export class World {
   // Traffic setting that also sets how many people go out.
   crowdLevel = 0;
   districtHour?: number;
+  landingDelay?: LandingDelay;
   // People between two crossings in the surveyed streets.
   resting: Rest[] = [];
   private outing(end: Walker): [number, number] {
@@ -5154,7 +5188,9 @@ export class World {
         control?.[1] === 352930539
       )
         continue;
-      const clock = t + (controlled(control) ? this.signalOffset : 0);
+      const clock =
+        landingClock(n, t, this.landingDelay) +
+        (controlled(control) ? this.signalOffset : 0);
       const pair = landingPair(
         this.net,
         i,

@@ -388,6 +388,7 @@ export const pavementShader = `
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.132,.103,.071),(.21+.21*lower)*smoothstep(.58,.88,patchStone*.54+aggregate*.46));
    #ifdef WET_STREET
      diffuseColor.rgb*=.87-.21*lower-.115*patchStone;
+     gcSlabSheen=(.45+.26*block)*(1.-.85*recess)*(1.-lower);
    #endif
  }else if(gcPaving.x<-.5 || gcPaving.x>11.5){
    bool arcade=gcPaving.x>11.5;
@@ -448,6 +449,10 @@ export const pavementShader = `
      }
      #ifdef WET_STREET
        diffuseColor.rgb*=.67;
+       // The arcade is sheltered. On the exposed pavers water gathers
+       // unevenly and the open joint breaks the reflection at each edge.
+       if(!arcade && gcPaving.x> -3.5)
+         gcSlabSheen=(.22+.46*mottling+.26*variation)*(1.-.84*joint)*(gcPaving.x< -2.5?.6:1.);
      #endif
    }
  }else if(gcPaving.x>10.5){

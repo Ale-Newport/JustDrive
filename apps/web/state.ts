@@ -164,6 +164,7 @@ export function save() {
 export type Frame = {
   signalOffset?: number;
   districtHour?: number;
+  landingDelay?: import("../../core/landing-watch.ts").LandingDelay;
   crowdLevel?: number;
   time: number;
   car: Vehicle;

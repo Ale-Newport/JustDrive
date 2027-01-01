@@ -67,6 +67,10 @@ export class DrawSpan {
     const { start, count } = g.drawRange;
     const reset = () => g.setDrawRange(start, count);
     mesh.onBeforeRender = (_gl, scene, camera) => {
+      // The wet-road camera already clips at the plane of the road.
+      // Scanning the local blocks there costs more than the small
+      // reduction in submitted geometry on the dense approaches.
+      if (mesh.userData.sectorSpan && camera.userData.wetRoad) return;
       const fog = scene.fog;
       const end =
         landmark && fog instanceof T.Fog
@@ -86,20 +90,46 @@ export class DrawSpan {
 // The shopping centre is generated in frontage order. Keep the two
 // buildings, arcades and all their glazing in the same submission.
 export function shopSpan(mesh: T.Mesh) {
+  triangleSpan(mesh, 768, true);
+}
+
+// Near streets, pavements and building fronts are emitted in order.
+// Keep that order for depth ties, texture coordinates and shadows.
+// Do not take over a mesh with an existing LOD or partial draw.
+export function sectorSpan(mesh: T.Mesh) {
+  const g = mesh.geometry;
+  if (
+    !mesh.userData.streetBatch ||
+    g.groups.length ||
+    g.drawRange.start ||
+    Number.isFinite(g.drawRange.count) ||
+    mesh.onBeforeRender !== T.Object3D.prototype.onBeforeRender ||
+    mesh.onBeforeShadow !== T.Object3D.prototype.onBeforeShadow ||
+    mesh.onAfterRender !== T.Object3D.prototype.onAfterRender ||
+    mesh.onAfterShadow !== T.Object3D.prototype.onAfterShadow
+  )
+    return;
+  const n = g.index?.count ?? g.attributes.position.count;
+  if (n < 3 * 1536) return;
+  triangleSpan(mesh, 128, false);
+  mesh.userData.sectorSpan = true;
+}
+
+function triangleSpan(mesh: T.Mesh, triangles: number, landmark: boolean) {
   const ranges = new DrawSpan();
   const g = mesh.geometry,
     p = g.getAttribute("position"),
     ids = g.index?.array;
   const count = ids?.length ?? p.count;
   const point = new T.Vector3();
-  for (let start = 0; start < count; start += 3 * 768) {
+  for (let start = 0; start < count; start += 3 * triangles) {
     const box = new T.Box3(),
-      end = Math.min(start + 3 * 768, count);
+      end = Math.min(start + 3 * triangles, count);
     for (let i = start; i < end; i++)
       box.expandByPoint(point.fromBufferAttribute(p, ids ? ids[i] : i));
     ranges.strips.push({ start, end, boxes: [box.expandByScalar(margin)] });
   }
-  ranges.bind(mesh, true);
+  ranges.bind(mesh, landmark);
 }
 
 // The terrain is stored in row order. Split each strip into smaller boxes

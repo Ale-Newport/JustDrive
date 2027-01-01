@@ -228,6 +228,12 @@ import { ringWay, inJunction } from "./lazaro.ts";
 import { approachLane, onStripes } from "./roundabout.ts";
 import { ParkCrossing, type Walker } from "./crossing.ts";
 import { outing, strolling, type Rest } from "./rest-walk.ts";
+import {
+  landingClock,
+  checkLanding,
+  landingTurn,
+  type LandingDelay,
+} from "./landing-watch.ts";
 import { hoyaLanding, hoyaCrossing, landingSetback } from "./hoya-landing.ts";
 import { hoyaAxis } from "./parking.ts";
 import { activity } from "./district-demand.ts";
@@ -433,15 +439,7 @@ function passageTurn(net: Network, i: number, time: number): Turn | undefined {
   const id = net.to(i);
   const node = net.controls.get(id)?.[1];
   const landing = hoyaLanding(net, id);
-  if (landing) {
-    const south = id === 27324;
-    return turnOf(
-      time + (south ? 7 : 19),
-      south ? 41 : 35,
-      0,
-      landing.span / (south ? 1.19 : 1.39),
-    );
-  }
+  if (landing) return landingTurn(landing, id, time);
   if (node && arenaCrossings.some((s) => s.node === node)) return;
   if (node === upperRoad.node || flickWalk(node))
     return turnOf(time + (id % 27), 41, 0, 12.8 / 1.35);
@@ -1086,8 +1084,22 @@ export class Traffic {
     }
     return orbit;
   }
+  readonly landingDelay: LandingDelay = [0, 0];
+  walkTime(edge: number, time: number) {
+    return landingClock(this.net.to(edge), time, this.landingDelay);
+  }
   tick(dt: number, time: number, player: Pose, playerEdge = 0) {
     const net = this.net;
+    if (this.departureHour !== undefined)
+      checkLanding(
+        net,
+        this.landingDelay,
+        dt,
+        time,
+        player,
+        this.agents,
+        this.service.runs.length ? this.service.actors : undefined,
+      );
     this.cycles.tick(
       net,
       dt,
@@ -1137,7 +1149,7 @@ export class Traffic {
         (this.cycles.outer.node !== undefined &&
           applies(net, edge)?.[1] === this.cycles.outer.node) ||
         requested(applies(net, edge)?.[1]) ||
-        passage(net, edge, time) !== null ||
+        passage(net, edge, this.walkTime(edge, time)) !== null ||
         (controlled(applies(net, edge)) &&
           (juanBar(edge)
             ? signalPhase(net, edge, time) !== "green"
@@ -1952,7 +1964,13 @@ export class Traffic {
           (crossing &&
             ((requested(ahead?.[1]) &&
               (!schoolCrossing(ahead?.[1]) || distance > 5.4)) ||
-              crossingDemand(net, a.next, time, distance, a.v)))
+              crossingDemand(
+                net,
+                a.next,
+                this.walkTime(a.next, time),
+                distance,
+                a.v,
+              )))
         )
           // A very short STOP approach must still be entered for the dwell
           // timer on that edge to run. Limit entry to a walking pace.
@@ -2010,7 +2028,7 @@ export class Traffic {
           !anticipateWalk(control?.[1]) &&
           ((requested(control?.[1]) &&
             d > (refuge || avenueWalk || schoolWalk ? 5.4 : 7.5)) ||
-            crossingDemand(net, i, time, d, a.v)))
+            crossingDemand(net, i, this.walkTime(i, time), d, a.v)))
       ) {
         const stopAt =
           d -

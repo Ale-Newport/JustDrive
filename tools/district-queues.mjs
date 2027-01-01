@@ -69,7 +69,8 @@ const through = process.argv.includes("--solar-through");
 const solar = through || process.argv.includes("--solar");
 const companions = process.argv.includes("--pairs");
 assert.ok(!companions || solar, "Las parejas requieren los pasos del solar");
-function crossingPeople(i, time) {
+function crossingPeople(driver, i, time) {
+  time = driver.walkTime(i, time);
   if (!companions) return [resident(net, i, time, () => 0)];
   const group = landingPair(net, i, time, hour, 3);
   if (group?.length !== 2) throw Error("Falta la pareja en el paso");
@@ -154,7 +155,7 @@ for (const seed of seeds)
         const soon =
           left < 34 &&
           Array.from({ length: 7 }, (_, i) => time + i * 0.6).some((when) =>
-            walker(net, edge, when),
+            walker(net, edge, driver.walkTime(edge, when)),
           );
         if (soon && left > 5.3) free = left - 7.55;
       }
@@ -186,7 +187,12 @@ for (const seed of seeds)
       );
       if (player.v < 0.05) {
         stopped++;
-        if (edge === leg && left < 12 && walker(net, edge, time)) held++;
+        if (
+          edge === leg &&
+          left < 12 &&
+          walker(net, edge, driver.walkTime(edge, time))
+        )
+          held++;
       }
     };
     // Three starts after waiting in a queue. Limit speed to 9 km/h, hold a
@@ -271,7 +277,7 @@ for (const seed of seeds)
           ...driver.commercial.walkers,
           driver.crossing?.person,
           ...(solar
-            ? [26555, 26556].flatMap((i) => crossingPeople(i, time))
+            ? [26555, 26556].flatMap((i) => crossingPeople(driver, i, time))
             : []),
         ]
           .filter(Boolean)
@@ -290,7 +296,7 @@ for (const seed of seeds)
             z: center.z + d * Math.sin(center.yaw),
           };
           for (const i of [26555, 26556]) {
-            for (const foot of crossingPeople(i, now + j / 120))
+            for (const foot of crossingPeople(driver, i, now + j / 120))
               if (foot) {
                 const gap = hullDistance(p, cars[0], foot, {
                   length: 0.39,
@@ -434,7 +440,9 @@ for (const seed of seeds)
         ...(solar
           ? {
               road: {
-                ...(companions ? { crossingPeople: 4 } : {}),
+                ...(companions
+                  ? { crossingPeople: 4, delay: driver.landingDelay }
+                  : {}),
                 ...(through
                   ? {
                       travelled,

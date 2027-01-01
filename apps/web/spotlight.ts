@@ -1,5 +1,20 @@
 import { ShaderChunk } from "three";
 
+// Every mapped spot in JustDrive projects a photometric pattern. Outside
+// its valid depth or UV range there is no beam. Falling back to the
+// unmodulated lamp there can put full power on a thin strip of asphalt.
+// Keep the texture read unconditional so implicit derivatives are valid.
+export function clipProjectors(source: string) {
+  const expression =
+    "inSpotLightMap ? directLight.color * spotColor.rgb : directLight.color;";
+  const at = source.indexOf(expression);
+  if (at < 0 || at !== source.lastIndexOf(expression)) return source;
+  return source.replace(
+    expression,
+    "inSpotLightMap ? directLight.color * spotColor.rgb : vec3( 0.0 );",
+  );
+}
+
 // Most fragments are outside most headlight and streetlamp cones. Three
 // already sets visible=false when incident RGB is zero. Keep projected
 // textures and shadow sampling in their original control flow (implicit
@@ -62,6 +77,6 @@ export function skipDarkSun(source: string) {
 // views, including materials with custom glazing, paint and wet surfaces.
 export function installSpotlightFilter() {
   ShaderChunk.lights_fragment_begin = skipUnlitSpotlights(
-    skipDarkSun(ShaderChunk.lights_fragment_begin),
+    clipProjectors(skipDarkSun(ShaderChunk.lights_fragment_begin)),
   );
 }

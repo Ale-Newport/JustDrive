@@ -61,6 +61,7 @@ export function landingPanels(
   dir: number,
   side: number,
   end: number,
+  origin = 0,
 ) {
   // The two halves share the bisector of the bend. The terminal row
   // joins the normal sidewalk perpendicular to its own edge.
@@ -96,8 +97,8 @@ export function landingPanels(
       );
       if (!lip) {
         const [q, t] = dir * side > 0 ? [left, right] : [right, left];
-        const from = dir * rows[i - 1],
-          to = dir * (i === rows.length - 1 ? end : rows[i]);
+        const from = origin + dir * rows[i - 1],
+          to = origin + dir * (i === rows.length - 1 ? end : rows[i]);
         b.pavement.panel(
           b.xyz.length,
           left === rampEdge && i === 1 ? -3 : -2,
@@ -137,4 +138,54 @@ export function landingPanels(
         0xb3ada2,
       );
   }
+}
+
+// Straight sidewalk between the two ramps. Keep the 12.2 cm walking
+// surface and the 14.4 cm kerb used by tyre contact. Close both vertical
+// faces instead of leaving a gap between the two horizontal decks.
+export function solarPaving(
+  b: Batch,
+  f: (s: number, q: number, h: number) => V,
+  from: number,
+  to: number,
+  q: number,
+  side: number,
+) {
+  const at = (s: number, v: number, h: number) => f(s, q + side * v, h);
+  const piece = (
+    a: number,
+    h: number,
+    c: number,
+    H: number,
+    color: number,
+    low: number,
+    high: number,
+  ) => {
+    const start = b.xyz.length;
+    b.quad(at(from, a, h), at(to, a, h), at(to, c, H), at(from, c, H), color);
+    b.pavement.kerb(start, b.xyz.length, from, to, low, high, true);
+  };
+  piece(0, 0, 0, 0.118, 0xb5b0a7, -0.118, 0);
+  piece(0, 0.118, 0.026, 0.144, 0xd3cfc5, 0, 0.026);
+  piece(0.026, 0.144, rampEdge, 0.144, 0xd4cfc5, 0.026, rampEdge);
+  piece(rampEdge, 0.144, rampEdge, 0.122, 0xa49d90, rampEdge, rampEdge + 0.022);
+  const start = b.xyz.length;
+  b.quad(
+    at(from, rampEdge, 0.122),
+    at(to, rampEdge, 0.122),
+    at(to, footway, 0.122),
+    at(from, footway, 0.122),
+    0xaaa79f,
+  );
+  if (b.xyz.length - start === 18)
+    b.pavement.panel(
+      b.xyz.length,
+      -2,
+      from,
+      to,
+      rampEdge,
+      rampEdge,
+      footway,
+      footway,
+    );
 }

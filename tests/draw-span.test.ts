@@ -1,7 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import { DrawSpan, terrainSpan, shopSpan } from "../apps/web/draw-span.ts";
+import {
+  DrawSpan,
+  terrainSpan,
+  shopSpan,
+  sectorSpan,
+} from "../apps/web/draw-span.ts";
 import { clipBasin } from "../apps/web/weather.ts";
 import { packPanels } from "../apps/web/pack-panels.ts";
 
@@ -134,5 +139,50 @@ test("Centros comerciales · los escaparates a la vista conservan ambos extremos
     mesh.onBeforeRender(...args);
     assert.deepEqual(g.drawRange, { start: 0, count: 6912 });
     mesh.onAfterRender(...args);
+  }
+});
+
+test("Sectores · al cambiar de cámara y origen recorta sólo lo invisible y conserva rangos y callbacks ajenos", () => {
+  for (const indexed of [true, false]) {
+    const plane = new T.PlaneGeometry(200, 200, 32, 32);
+    const g = indexed ? plane : plane.toNonIndexed();
+    const mesh = new T.Mesh(g, new T.MeshBasicMaterial());
+    mesh.castShadow = true;
+    mesh.userData.streetBatch = true;
+    const scene = new T.Scene();
+    scene.fog = new T.Fog(0xffffff, 0.1, 1);
+    const cam = new T.OrthographicCamera(-16, 16, 16, -16, 1, 100);
+    cam.position.set(0, 83, 10);
+    cam.updateMatrixWorld();
+    const gl = {} as T.WebGLRenderer;
+    const args = [gl, scene, cam, g, mesh.material, new T.Group()] as const;
+    const normal = mesh.onBeforeRender;
+    g.setDrawRange(3, 1800);
+    sectorSpan(mesh);
+    assert.equal(mesh.onBeforeRender, normal);
+    g.setDrawRange(0, Infinity);
+    const hook = mesh.onAfterShadow;
+    mesh.onAfterShadow = () => {};
+    sectorSpan(mesh);
+    assert.equal(mesh.onBeforeRender, normal);
+    mesh.onAfterShadow = hook;
+    sectorSpan(mesh);
+    assert.notEqual(mesh.onBeforeRender, normal);
+    for (const dy of [0, 166, 320, 0]) {
+      mesh.position.y = dy;
+      mesh.updateMatrixWorld();
+      mesh.onBeforeRender(...args);
+      const { start, count } = g.drawRange;
+      assert.ok(count < 3 * 2048);
+      if (!dy) assert.ok(count > 0 && start === 0);
+      else if (dy === 166) assert.ok(start > 0 && start + count === 3 * 2048);
+      else assert.equal(count, 0);
+      mesh.onAfterRender(...args);
+      assert.deepEqual(g.drawRange, { start: 0, count: Infinity });
+      mesh.onBeforeShadow(gl, scene, cam, cam, g, mesh.material, new T.Group());
+      assert.deepEqual(g.drawRange, { start, count });
+      mesh.onAfterShadow(gl, scene, cam, cam, g, mesh.material, new T.Group());
+      assert.deepEqual(g.drawRange, { start: 0, count: Infinity });
+    }
   }
 });

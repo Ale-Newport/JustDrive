@@ -3,7 +3,7 @@ import { pairedDraws, pairedStats } from "./paired-gpu.mjs";
 
 // A fixed scene and identical shadow maps. Compare every texel sent to
 // the puddles, then the main view using its corresponding reflection.
-export async function compareSpans(view) {
+export async function compareSpans(view, sectors = false) {
   const { world, renderer, scene, cam } = view;
   const gl = renderer.getContext();
   const timer = gl.getExtension("EXT_disjoint_timer_query_webgl2");
@@ -11,8 +11,17 @@ export async function compareSpans(view) {
   const wet = world.reflection;
   if (!wet || !view.horizon)
     throw Error("La prueba de reflejos requiere lluvia y calidad Alta");
-  const mall = world.shops?.children.find((o) => o.userData.streetBatch);
-  const meshes = [view.horizon.mesh, ...(mall ? [mall] : [])];
+  const mall = sectors
+    ? undefined
+    : world.shops?.children.find((o) => o.userData.streetBatch);
+  const meshes = sectors ? [] : [view.horizon.mesh, ...(mall ? [mall] : [])];
+  if (sectors) {
+    for (const root of world.sectors.values())
+      root.traverse((o) => {
+        if (o.userData.sectorSpan) meshes.push(o);
+      });
+    if (!meshes.length) throw Error("Sin bloques de prueba");
+  }
   const full = mall?.geometry.index
     ? mall.geometry.toNonIndexed()
     : mall?.geometry;
@@ -25,6 +34,9 @@ export async function compareSpans(view) {
     shadows = renderer.shadowMap.autoUpdate,
     cabin = view.cabin.visible;
   const main = new T.WebGLRenderTarget(1920, 1080);
+  const rear = sectors
+    ? new T.WebGLRenderTarget(view.mirror.width, view.mirror.height)
+    : null;
   function setup(reduced) {
     for (const s of states) {
       s.mesh.onBeforeRender = reduced
@@ -69,16 +81,50 @@ export async function compareSpans(view) {
     view.cabin.visible = false;
     draw(reduced);
     const reflection = read(wet.target);
+    let mirror;
+    if (rear) {
+      renderer.setRenderTarget(rear);
+      renderer.render(scene, view.rear);
+      mirror = read(rear);
+    }
     view.rows?.finishPreview();
     view.cabin.visible = cabin;
     renderer.setRenderTarget(main);
     renderer.render(scene, cam);
-    return { reflection, front: read(main) };
+    return { reflection, front: read(main), mirror };
   };
   try {
     renderer.shadowMap.autoUpdate = false;
     const control = sample(false),
-      current = sample(true);
+      current = sample(true),
+      repeated = sectors ? sample(true) : undefined,
+      replicate = sectors ? sample(false) : undefined;
+    // Keep the unfiltered readbacks as well as a strict count where
+    // both identical draws agree and the two versions disagree.
+    const stable = (key) => {
+      const a = control[key],
+        b = current[key],
+        x = replicate[key],
+        y = repeated[key];
+      let changed = 0,
+        varying = 0;
+      for (let i = 0; i < a.length; i += 4) {
+        let different = false,
+          jitter = false;
+        for (let j = i; j < i + 4; j++) {
+          different ||= a[j] !== b[j];
+          jitter ||= a[j] !== x[j] || b[j] !== y[j];
+        }
+        if (jitter) varying++;
+        else if (different) changed++;
+      }
+      return { changed, varying };
+    };
+    const checks = (a, b) => ({
+      front: compare(main, a.front, b.front),
+      reflection: compare(wet.target, a.reflection, b.reflection),
+      mirror: compare(rear, a.mirror, b.mirror),
+    });
     const reflection = compare(
       wet.target,
       control.reflection,
@@ -88,6 +134,21 @@ export async function compareSpans(view) {
     view.rows?.preview(-view.root.position.x, -view.root.position.z);
     view.cabin.visible = false;
     const gpu = pairedStats(await pairedDraws(gl, timer, draw));
+    let mainGpu, rearGpu;
+    if (rear) {
+      const sampleCamera = async (target, eye) =>
+        pairedStats(
+          await pairedDraws(gl, timer, (reduced) => {
+            setup(reduced);
+            renderer.setRenderTarget(target);
+            renderer.render(scene, eye);
+          }),
+        );
+      rearGpu = await sampleCamera(rear, view.rear);
+      view.rows?.finishPreview();
+      view.cabin.visible = cabin;
+      mainGpu = await sampleCamera(main, cam);
+    }
     const bytes = (g) =>
       Object.values(g.attributes).reduce(
         (n, a) => n + a.array.byteLength,
@@ -97,6 +158,24 @@ export async function compareSpans(view) {
       front,
       reflection,
       gpu,
+      ...(sectors
+        ? {
+            stable: {
+              front: stable("front"),
+              mirror: stable("mirror"),
+              reflection: stable("reflection"),
+            },
+            checks: {
+              control: checks(control, replicate),
+              candidate: checks(current, repeated),
+              second: checks(replicate, repeated),
+            },
+            mainGpu,
+            rearGpu,
+            blocks: meshes.length,
+            mirror: compare(rear, control.mirror, current.mirror),
+          }
+        : {}),
       ...(mall
         ? { originalBytes: bytes(full), packedBytes: bytes(states[1].geometry) }
         : {}),
@@ -108,6 +187,7 @@ export async function compareSpans(view) {
     if (full && full !== mall.geometry) full.dispose();
     renderer.setRenderTarget(old);
     renderer.shadowMap.autoUpdate = shadows;
+    rear?.dispose();
     main.dispose();
   }
 }

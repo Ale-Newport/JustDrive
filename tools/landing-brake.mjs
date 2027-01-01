@@ -43,22 +43,22 @@ for (const edge of [26556, -26556]) {
           stop = Infinity;
         let demand = 0,
           moved;
-        for (let k = 0; k < 600 && a.edge === edge; k++) {
+        for (let k = 0; k < 900 && a.edge === edge; k++) {
           const now = (edge < 0 ? 34 : 16) + k * dt;
           const before = a.v;
           sim.tick(dt, now, observer);
           const decel = (before - a.v) / dt;
-          const foot = walker(net, edge, now);
-          if (!foot) {
+          const clock = sim.walkTime(edge, now);
+          const foot = walker(net, edge, clock);
+          // Count the approach even if the pair has to wait on the kerb.
+          if (!foot && clock >= (edge < 0 ? 34 : 16)) {
             if (held && moved === undefined && a.v > 0.05) moved = k;
             continue;
           }
           demand = k;
           assert.equal(a.edge, edge);
-          if (a.v === 0) {
-            held++;
-            if (!a.braking) unlit++;
-          }
+          if (!a.v && !a.braking) unlit++;
+          if (foot && !a.v) held++;
           const remaining = (1 - a.t) * net.len(edge);
           if (decel > 0.74 && onset === undefined) onset = remaining;
           peak = Math.max(peak, decel);
@@ -67,8 +67,9 @@ for (const edge of [26556, -26556]) {
             stop,
             remaining - body.length / 2 - landingSetback(edge),
           );
+          if (!foot) continue;
           const people = pairs
-            ? landingPair(net, edge, now, 17 + 40 / 60, 3)
+            ? landingPair(net, edge, clock, 17 + 40 / 60, 3)
             : [foot];
           if (pairs && (people?.length !== 2 || people.some((p) => !p.walking)))
             throw Error("Falta la pareja en el paso");
@@ -85,6 +86,7 @@ for (const edge of [26556, -26556]) {
           slot,
           profile: manner(slot).profile,
           pedestrians: pairs ? 2 : 1,
+          delay: sim.landingDelay[net.to(edge) - 27324],
           onset,
           peak,
           hard,

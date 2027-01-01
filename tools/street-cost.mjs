@@ -50,11 +50,28 @@ try {
     low: process.argv.includes("--low"),
     canopyGPU: process.argv.includes("--canopy-gpu"),
     wetGPU: process.argv.includes("--wet-gpu"),
+    blocksGPU: process.argv.includes("--blocks-gpu"),
     pairs: process.argv.includes("--walk-pairs"),
     checkMall: process.argv.includes("--shop-steps"),
+    pavers: process.argv.includes("--pavers"),
+    beam: process.argv.includes("--beam-edge"),
+    full: process.argv.includes("--full-projector"),
   };
   const data = await page.evaluate(
-    async ({ name, night, rain, low, canopyGPU, wetGPU, pairs, checkMall }) => {
+    async ({
+      name,
+      night,
+      rain,
+      low,
+      canopyGPU,
+      wetGPU,
+      blocksGPU,
+      pavers,
+      beam,
+      full,
+      pairs,
+      checkMall,
+    }) => {
       const { load } = await import("/core/network.ts");
       const { vehicle, cars, advance } = await import("/core/vehicle.ts");
       const { View } = await import("/apps/web/view.ts");
@@ -84,6 +101,16 @@ try {
         view.world.crowdLevel = 3;
       }
       await view.world.update(c);
+      const optics = beam ? await import("/tools/beam-edge.mjs") : undefined;
+      if (full) optics.fullProjector();
+      if (pavers || beam) {
+        view.mode = 2;
+        view.look = 0.73;
+        view.tilt = -0.17;
+      }
+      const study = pavers
+        ? (await import("/tools/paving-cost.mjs")).pavingStudy(view)
+        : undefined;
       if (!view.rows) {
         const { loadDetail } = await import("/apps/web/row-models.ts");
         if (!(await loadDetail()))
@@ -232,9 +259,15 @@ try {
       const comparison = canopyGPU
         ? await (await import("/tools/canopy-cost.mjs")).compareCanopies(view)
         : undefined;
-      const span = wetGPU
-        ? await (await import("/tools/span-cost.mjs")).compareSpans(view)
-        : undefined;
+      const span =
+        wetGPU || blocksGPU
+          ? await (
+              await import("/tools/span-cost.mjs")
+            ).compareSpans(view, blocksGPU)
+          : undefined;
+      const paving = await study?.();
+      if (study) draw(12);
+      const nearBeam = optics?.beamEdge(view, c, tr.participants);
       const pairData = pairs
         ? (await import("/tools/landing-people.mjs")).checkLanding(view, edge)
         : undefined;
@@ -256,6 +289,8 @@ try {
             }
           : {}),
         shops,
+        nearBeam,
+        paving,
         comparison,
         span,
         name: venue.name,
@@ -285,6 +320,25 @@ try {
     assert.ok(data.comparison?.above <= 5, JSON.stringify(data.comparison));
   console.log(JSON.stringify(data));
   assert.deepEqual(errors, []);
+  if (opts.beam) {
+    const p = data.nearBeam;
+    assert.ok(p.lit > 300, JSON.stringify(p));
+    if (!opts.full) assert.equal(p.bright, 0, JSON.stringify(p));
+  }
+  if (opts.pavers) {
+    assert.ok(
+      data.paving.depth > 0 && data.paving.damp.above > 250,
+      JSON.stringify(data.paving),
+    );
+    assert.ok(data.paving.empty.above < 6, JSON.stringify(data.paving.empty));
+  }
+  if (opts.blocksGPU)
+    for (const k of ["reflection", "front", "mirror"]) {
+      const stable = data.span.stable[k];
+      const { w, h } = data.span[k];
+      assert.equal(stable.changed, 0, k);
+      assert.ok(stable.varying <= w * h * 0.00005, JSON.stringify(stable));
+    }
   if (opts.pairs) {
     const p = data.pairData;
     assert.deepEqual(p.counts, p.node === 27324 ? [1, 1, 2, 1] : [1, 2, 2, 1]);
@@ -324,12 +378,14 @@ try {
       ) < 1e-5,
     );
   }
-  if (!opts.canopyGPU && !opts.wetGPU)
+  if (!opts.canopyGPU && !opts.wetGPU && !opts.blocksGPU)
     await page.screenshot({
       path:
         ".cache/cost-" +
         data.edge +
         (opts.pairs ? "-pairs" : "") +
+        (opts.pavers ? "-pavers" : "") +
+        (opts.beam ? (opts.full ? "-full" : "-edge") : "") +
         (opts.night ? "-night" : "") +
         (opts.rain ? "-rain" : "") +
         (opts.low ? "-low" : "") +

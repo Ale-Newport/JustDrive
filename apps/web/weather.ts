@@ -444,6 +444,7 @@ export class WetReflection {
   private rotation = new T.Quaternion();
   private anchor = new T.Vector3();
   constructor(private quality: number) {
+    this.view.userData.wetRoad = true;
     this.view.userData.streetOverview = 28;
     this.target = new T.WebGLRenderTarget(
       quality === 2 ? 768 : 416,
@@ -563,6 +564,25 @@ export class WetReflection {
 }
 
 export const wetRoad = `
+  // A broad, low-contrast lobe on rough cement, broken up by the joints.
+  // Read only an existing mip of the wet-road target. The raised pavement
+  // is above its reference plane, so fade out the approximation locally.
+  if(gcSlabSheen>0. && gcFilm>.001){
+    vec4 projected=gcProjection*vec4(gcPosition,1.);
+    vec2 uv=projected.xy/max(.01,projected.w)*.5+.5;
+    float margin=min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y));
+    float rangeGC=length(vViewPosition);
+    float strength=smoothstep(.15,.55,projected.w)*smoothstep(.015,.1,margin)
+      *(1.-smoothstep(12.,32.,rangeGC))*smoothstep(.01,.9,gcFilm);
+    if(strength>0.){
+      float top=smoothstep(.78,.97,abs(transformNormalByInverseViewMatrix(normal,viewMatrix).y));
+      float grazing=clamp(1.-abs(dot(normal,normalize(vViewPosition))),0.,1.);
+      float lobe=.035+.25*grazing*grazing*grazing;
+      float lod=log2(max(1.,float(textureSize(gcReflection,0).y)*.027))+.72*(1.-gcSlabSheen);
+      vec3 surroundings=textureLod(gcReflection,uv,lod).rgb;
+      outgoingLight=mix(outgoingLight,surroundings,strength*top*lobe*gcSlabSheen);
+    }
+  }
   // 20 + lane width describes asphalt with wheel tracks. 4–7 are
   // unsealed surfaces. The colour alone cannot tell them apart.
   if((gcPaving.x<3.5 || gcPaving.x>19.5) && distance(vColor.rgb,vec3(.034,.044,.051))<.009){
