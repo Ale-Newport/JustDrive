@@ -811,6 +811,7 @@ export class View {
       this.world.root.add(pedestrian.mesh);
     }
     pedestrian.prepare(true);
+    this.world.shoeShade.prepare(true);
     const pause = () => new Promise<void>((done) => setTimeout(done, 0));
     await prepareOutlines(pause);
     if (this.s.quality === 2 && this.s.density > 0)
@@ -872,6 +873,7 @@ export class View {
       this.stage = undefined;
       this.finishes.visible = false;
       pedestrian.prepare(false);
+      this.world.shoeShade.prepare(false);
       for (const speck of specks) speck.visible = false;
       if (this.world.departure.alongMotorway) this.world.showWindow(car);
       this.mode = mode;

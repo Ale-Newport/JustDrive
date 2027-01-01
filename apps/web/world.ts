@@ -299,6 +299,7 @@ import {
   zebraAt,
 } from "../../core/paint.ts";
 import { crossingGround } from "./street-gait.ts";
+import { SoleShade } from "./sole-shade.ts";
 import { Crowd } from "./crowd.ts";
 import { slopes } from "./embankments.ts";
 import { Roadside } from "../../core/roadside.ts";
@@ -409,6 +410,7 @@ import {
 import { lateralSpace, falla } from "../../core/formation.ts";
 import { hoyaBay, offset, type Bay, type Parked } from "../../core/parking.ts";
 import * as T from "three";
+import { shopSpan } from "./draw-span.ts";
 import { packPanels } from "./pack-panels.ts";
 import { streetBounds, divideStreet } from "./street-bounds.ts";
 import { strFromU8 } from "fflate";
@@ -431,6 +433,7 @@ import {
   controlled,
   signalPhase,
   pedestrianPhase,
+  landingPair,
   resident,
 } from "../../core/traffic.ts";
 import { dispose } from "./car.ts";
@@ -2174,7 +2177,7 @@ export class World {
     this.quality = q;
     if (q > 0) this.sky = new Skylight(net);
     this.wet = wet;
-    this.root.add(this.crowd.mesh);
+    this.root.add(this.crowd.mesh, this.shoeShade.mesh);
     if (wet && q > 0) this.reflection = new WetReflection(q);
     this.bay = hoyaBay(net);
     this.parked = [
@@ -2495,6 +2498,8 @@ export class World {
             this.shopReflection,
           );
           mesh.castShadow = this.quality > 0;
+          if (!travelling) packPanels(mesh.geometry);
+          shopSpan(mesh);
           group.name = "Pintor Felo Monzón · Centros comerciales";
           group.add(mesh);
           this.footprints.set("comercio", colliders);
@@ -4875,6 +4880,7 @@ export class World {
       .map((pos) => ({ pos, d: distance(pos, p) }))
       .sort((a, b) => a.d - b.d);
     this.crowd.begin();
+    this.shoeShade.begin();
     let detailed = 0;
     for (const { pos, d } of near) {
       const elevation =
@@ -4925,16 +4931,20 @@ export class World {
         stair?.pitch,
         d < 26,
         "crossingNode" in pos || "leg" in pos
-          ? crossingGround(pos, this.height, originY)
+          ? crossingGround(pos, this.height, originY, this.net)
           : undefined,
+        this.shoeShade,
+        clamp((30 - d) / 10, 0, 1),
       );
     }
     this.crowd.end();
+    this.shoeShade.end();
     this.people.forEach((g, i) => {
       if (i >= detailed) g.standby();
     });
   }
   private readonly crowd = new Crowd();
+  readonly shoeShade = new SoleShade();
   // Heights of the routes, asked for once as people walk along them.
   private readonly levels = new WeakMap<Stroll, Float32Array>();
   private readonly hoyaSlabs = new HoyaSlabs();
@@ -5145,6 +5155,18 @@ export class World {
       )
         continue;
       const clock = t + (controlled(control) ? this.signalOffset : 0);
+      const pair = landingPair(
+        this.net,
+        i,
+        clock,
+        this.districtHour,
+        this.crowdLevel,
+      );
+      if (pair) {
+        for (const member of pair)
+          if (distance(member, p) <= reach) active.push(member);
+        continue;
+      }
       const pos = resident(this.net, i, clock, (at, dir) =>
         this.freeWalk(n, at, dir),
       );

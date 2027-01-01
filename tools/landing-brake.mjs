@@ -2,13 +2,14 @@
 // pedestrian stop from following, parking and junction reservations.
 import assert from "node:assert/strict";
 import { net } from "./load-network.mjs";
-import { Traffic, walker } from "../core/traffic.ts";
+import { Traffic, walker, landingPair } from "../core/traffic.ts";
 import { manner } from "../core/manners.ts";
 import { hoyaLanding, landingSetback } from "../core/hoya-landing.ts";
 import { hullDistance, trafficModel } from "../core/contact.ts";
 import { cars } from "../core/vehicle.ts";
 
 const dt = 1 / 30;
+const pairs = process.argv.includes("--pairs");
 for (const edge of [26556, -26556]) {
   const approach = hoyaLanding(net, net.to(edge));
   const observer = { ...approach.world(12, 21), yaw: 0 };
@@ -66,10 +67,16 @@ for (const edge of [26556, -26556]) {
             stop,
             remaining - body.length / 2 - landingSetback(edge),
           );
-          clearance = Math.min(
-            clearance,
-            hullDistance(a, body, foot, { length: 0.59, width: 0.62 }),
-          );
+          const people = pairs
+            ? landingPair(net, edge, now, 17 + 40 / 60, 3)
+            : [foot];
+          if (pairs && (people?.length !== 2 || people.some((p) => !p.walking)))
+            throw Error("Falta la pareja en el paso");
+          for (const person of people)
+            clearance = Math.min(
+              clearance,
+              hullDistance(a, body, person, { length: 0.59, width: 0.62 }),
+            );
         }
         const data = {
           edge,
@@ -77,6 +84,7 @@ for (const edge of [26556, -26556]) {
           distance,
           slot,
           profile: manner(slot).profile,
+          pedestrians: pairs ? 2 : 1,
           onset,
           peak,
           hard,

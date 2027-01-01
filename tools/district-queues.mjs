@@ -5,7 +5,7 @@ import { net } from "./load-network.mjs";
 import { Fleet } from "../core/fleet.ts";
 import { Loops } from "../core/loops.ts";
 import { landingParking } from "../core/hoya-landing.ts";
-import { Traffic, resident, walker } from "../core/traffic.ts";
+import { Traffic, resident, walker, landingPair } from "../core/traffic.ts";
 import { approach } from "../core/venues.ts";
 import { busBody } from "../core/transit.ts";
 import {
@@ -67,6 +67,14 @@ const starts = process.argv.includes("--starts"),
 let failures = 0;
 const through = process.argv.includes("--solar-through");
 const solar = through || process.argv.includes("--solar");
+const companions = process.argv.includes("--pairs");
+assert.ok(!companions || solar, "Las parejas requieren los pasos del solar");
+function crossingPeople(i, time) {
+  if (!companions) return [resident(net, i, time, () => 0)];
+  const group = landingPair(net, i, time, hour, 3);
+  if (group?.length !== 2) throw Error("Falta la pareja en el paso");
+  return group;
+}
 const launch = (edge) =>
   through
     ? {
@@ -133,6 +141,7 @@ for (const seed of seeds)
     let travelled = 0,
       stopped = 0,
       walkGap = Infinity,
+      restGap = Infinity,
       held = 0;
     const full = net.len(leg) + 18;
     // Drive the entire straight between points 9 m outside both crossings.
@@ -262,7 +271,7 @@ for (const seed of seeds)
           ...driver.commercial.walkers,
           driver.crossing?.person,
           ...(solar
-            ? [26555, 26556].map((i) => resident(net, i, time, () => 0))
+            ? [26555, 26556].flatMap((i) => crossingPeople(i, time))
             : []),
         ]
           .filter(Boolean)
@@ -281,12 +290,15 @@ for (const seed of seeds)
             z: center.z + d * Math.sin(center.yaw),
           };
           for (const i of [26555, 26556]) {
-            const foot = walker(net, i, now + j / 120);
-            if (foot)
-              walkGap = Math.min(
-                walkGap,
-                hullDistance(p, cars[0], foot, { length: 0.39, width: 0.46 }),
-              );
+            for (const foot of crossingPeople(i, now + j / 120))
+              if (foot) {
+                const gap = hullDistance(p, cars[0], foot, {
+                  length: 0.39,
+                  width: 0.46,
+                });
+                if (foot.resting) restGap = Math.min(restGap, gap);
+                else walkGap = Math.min(walkGap, gap);
+              }
           }
         }
       const walkers = watch(now);
@@ -399,6 +411,8 @@ for (const seed of seeds)
           !held ||
           !Number.isFinite(walkGap) ||
           walkGap <= 0 ||
+          restGap <= 0 ||
+          (companions && !Number.isFinite(restGap)) ||
           stats?.above)) ||
       parkHits.size ||
       stats?.walking?.playerShown ||
@@ -420,7 +434,16 @@ for (const seed of seeds)
         ...(solar
           ? {
               road: {
-                ...(through ? { travelled, stopped, held, walkGap } : {}),
+                ...(companions ? { crossingPeople: 4 } : {}),
+                ...(through
+                  ? {
+                      travelled,
+                      stopped,
+                      held,
+                      walkGap,
+                      ...(Number.isFinite(restGap) ? { restGap } : {}),
+                    }
+                  : {}),
                 count: passes.size,
                 peak,
                 seconds: seen * dt,

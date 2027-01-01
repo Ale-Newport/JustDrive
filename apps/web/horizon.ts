@@ -1,4 +1,5 @@
 import * as T from "three";
+import { DrawSpan, terrainSpan } from "./draw-span.ts";
 import type { Network, Point } from "../../core/network.ts";
 import {
   groundSample,
@@ -142,10 +143,13 @@ export class Horizon {
     });
     this.mesh = new T.Mesh(geometry, material);
     this.mesh.frustumCulled = false;
+    this.span.bind(this.mesh);
   }
   // Build rows on a CPU-only copy. Do not send partially updated
   // mountains to the mirrors or the main camera. Keep the same grid
   // and vertex normals for both a cold start and an ordinary crossing.
+  private span = new DrawSpan();
+  private staged: ReturnType<typeof terrainSpan> = [];
   private next?: T.PlaneGeometry;
   private nx = NaN;
   private nz = NaN;
@@ -197,6 +201,7 @@ export class Horizon {
       if (!crossing) return;
     }
     if (this.row === 161) {
+      this.staged = terrainSpan(next);
       next.computeBoundingSphere();
       this.row++;
     }
@@ -208,6 +213,7 @@ export class Horizon {
       attribute.needsUpdate = true;
     }
     (g.boundingSphere ??= new T.Sphere()).copy(next.boundingSphere!);
+    this.span.strips = this.staged;
     this.x = cx;
     this.z = cz;
   }

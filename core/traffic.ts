@@ -3038,7 +3038,8 @@ function across(
   i: number,
   u: number,
 ):
-  | (Pose & Pick<Walker, "distanceWalked" | "elevation" | "crossingNode">)
+  | (Pose &
+      Pick<Walker, "distanceWalked" | "elevation" | "crossingNode" | "landing">)
   | undefined {
   const landing = hoyaLanding(net, net.to(i));
   if (landing) {
@@ -3046,6 +3047,7 @@ function across(
     return {
       ...p,
       yaw: landing.yaw + Math.PI / 2,
+      landing: net.to(i),
       distanceWalked: u * landing.span,
       crossingNode: net.controls.get(net.to(i))?.[1],
     };
@@ -3084,6 +3086,69 @@ function across(
 }
 
 export type Resident = Walker & { style: number; resting: boolean };
+// Each pair shares the same reserved crossing interval as the lone
+// resident. Separate tracks on the ramp and a small changing lead keep
+// their feet and strides apart. Turns happen on the landing, where they
+// face one another and check the road before taking the next step.
+export function landingPair(
+  net: Network,
+  i: number,
+  time: number,
+  hour: number | undefined,
+  crowd: number,
+): [Resident, Resident] | undefined {
+  if (hour === undefined || crowd < 1.8) return;
+  const node = net.to(i);
+  if (!hoyaCrossing(node)) return;
+  const demand = activity("hoya", hour);
+  if (node === 27324 ? demand < 3 || crowd < 2.4 : demand < 2) return;
+  const r = hoyaLanding(net, node)!;
+  const { turn, since, duration, period } = passageTurn(net, i, time)!;
+  const crossingNode = net.controls.get(node)?.[1];
+  const direction = turn % 2 === 0 ? 1 : -1;
+  const walking = since < duration;
+  const u = Math.min(1, since / duration);
+  // Linear pace in the middle, eased over the first and last 6%.
+  const end = Math.min(u, 1 - u),
+    ramp = 0.06;
+  const run =
+    (end < ramp ? (end * end) / (2 * ramp) : end - ramp / 2) / (1 - ramp);
+  const fraction = u < 0.5 ? run : 1 - run;
+  const wave = Math.sin(Math.PI * fraction) ** 2;
+  const smooth = (t: number) => {
+    const a = clamp(t, 0, 1);
+    return a * a * (3 - 2 * a);
+  };
+  const walkYaw = r.yaw + (direction * Math.PI) / 2;
+  const style = ((node * 2654435761) >>> 0) % 4096;
+  function person(side: number): Resident {
+    const walked = fraction * r.span + direction * side * 0.19 * wave;
+    const pos = r.world(side * 0.54, direction * (walked - r.span / 2));
+    const pause = side > 0 ? 0.31 : 0.08;
+    const look = period - since < 2.25 + pause;
+    const turnIn = smooth((since - duration - pause) / 0.88);
+    const turnOut = smooth((since - period + 2.25 + pause) / 0.94);
+    return {
+      ...pos,
+      // Keep the second outfit outside the original resident pool.
+      style: side < 0 ? style : style + 4240,
+      landing: node,
+      crossingNode,
+      yaw: walkYaw + direction * side * (Math.PI / 2) * (turnIn + turnOut),
+      walking,
+      resting: !walking,
+      elevation: r.level(pos) ?? 0,
+      progress: walked / r.span,
+      distanceWalked: walked,
+      leg: { length: r.span, distance: walked, turn: 0 },
+      action: walking ? undefined : look ? "look" : "chat",
+      pace: walking ? Math.min(1, end / ramp) : 0,
+      gaze: walking ? direction * side * 0.27 * wave : 0,
+    };
+  }
+  return [person(-1), person(1)];
+}
+
 // The person who uses a crossing. After reaching the other side they stroll
 // along that pavement and come back for the next cycle, always the same one.
 // `free` tells how far the pavement continues from the kerb.

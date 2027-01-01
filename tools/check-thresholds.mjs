@@ -93,8 +93,8 @@ export function checkShops(world) {
   const { check } = meshProbe(world, 45140, 45320, 11820, 12200, true);
   const rows = [];
   world.shops.traverseVisible((o) => {
-    const p = o.geometry?.getAttribute("position");
-    if (!p || o.geometry.index) return;
+    const p = corners(o.geometry, "position");
+    if (!p) return;
     for (let i = 12; i + 5 < p.count; i += 6) {
       const y = p.getY(i);
       if (

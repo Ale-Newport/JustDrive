@@ -49,9 +49,12 @@ try {
     rain: process.argv.includes("--rain"),
     low: process.argv.includes("--low"),
     canopyGPU: process.argv.includes("--canopy-gpu"),
+    wetGPU: process.argv.includes("--wet-gpu"),
+    pairs: process.argv.includes("--walk-pairs"),
+    checkMall: process.argv.includes("--shop-steps"),
   };
   const data = await page.evaluate(
-    async ({ name, night, rain, low, canopyGPU }) => {
+    async ({ name, night, rain, low, canopyGPU, wetGPU, pairs, checkMall }) => {
       const { load } = await import("/core/network.ts");
       const { vehicle, cars, advance } = await import("/core/vehicle.ts");
       const { View } = await import("/apps/web/view.ts");
@@ -62,7 +65,7 @@ try {
       await net.loadSurface();
       const venue = venues.find((v) => v.name.includes(name));
       const { edge, t } = approach(net, venue.name);
-      const start = net.point(edge, t, true);
+      const start = net.point(edge, pairs ? 1 - 15 / net.len(edge) : t, true);
       const c = vehicle(0, start);
       const view = new View(net, {
         ...settings,
@@ -76,6 +79,10 @@ try {
       });
       view.mode = 1;
       view.edge = edge;
+      if (pairs) {
+        view.world.districtHour = 17 + 40 / 60;
+        view.world.crowdLevel = 3;
+      }
       await view.world.update(c);
       if (!view.rows) {
         const { loadDetail } = await import("/apps/web/row-models.ts");
@@ -96,6 +103,8 @@ try {
       const measure = () => {
         const total = {},
           parts = {},
+          roadReflection = {},
+          shared = {},
           passes = {};
         function add(o, k, n) {
           const p = (o[k] ??= { calls: 0, triangles: 0 });
@@ -138,10 +147,23 @@ try {
                     : "other";
           add(total, k, count);
           add(passes, pass, count);
+          if (pass === "roadReflection") {
+            add(roadReflection, k, count);
+            if (k === "other") {
+              let name = object.name || mat.name;
+              for (let p = object.parent; p && !name; p = p.parent)
+                name = p.name;
+              add(
+                shared,
+                name || Object.keys(geometry.attributes).join("+"),
+                count,
+              );
+            }
+          }
           if (k === "parked")
             add(parts, object.material.name || object.name || "axles", count);
         };
-        return { total, parts, passes };
+        return { total, parts, passes, roadReflection, shared };
       };
       const draw = (i) =>
         view.render(c, tr.participants, 1 + i / 30, night || rain);
@@ -210,8 +232,32 @@ try {
       const comparison = canopyGPU
         ? await (await import("/tools/canopy-cost.mjs")).compareCanopies(view)
         : undefined;
+      const span = wetGPU
+        ? await (await import("/tools/span-cost.mjs")).compareSpans(view)
+        : undefined;
+      const pairData = pairs
+        ? (await import("/tools/landing-people.mjs")).checkLanding(view, edge)
+        : undefined;
+      if (pairs)
+        view.render(c, tr.participants, edge > 0 ? 20.5 : 39.5, night || rain);
+      // Load all 13 thresholds, including the two ends of the frontage.
+      if (checkMall)
+        await view.world.update((await import("/core/mall.ts")).mallOrigin);
+      const shops = checkMall
+        ? (await import("/tools/check-thresholds.mjs")).checkShops(view.world)
+        : undefined;
       return {
+        ...(pairData
+          ? {
+              pairData: {
+                ...pairData,
+                shadows: view.world.shoeShade.mesh.count,
+              },
+            }
+          : {}),
+        shops,
         comparison,
+        span,
         name: venue.name,
         edge,
         parked: view.parked.size,
@@ -230,10 +276,41 @@ try {
     opts,
   );
   assert.equal(replaced, control);
+  if (opts.wetGPU)
+    assert.ok(
+      data.span?.front.above === 0 && data.span.reflection.above === 0,
+      JSON.stringify(data.span),
+    );
   if (opts.canopyGPU)
     assert.ok(data.comparison?.above <= 5, JSON.stringify(data.comparison));
   console.log(JSON.stringify(data));
   assert.deepEqual(errors, []);
+  if (opts.pairs) {
+    const p = data.pairData;
+    assert.deepEqual(p.counts, p.node === 27324 ? [1, 1, 2, 1] : [1, 2, 2, 1]);
+    assert.ok(
+      p.shadows >= 4 &&
+        p.styles === 2 &&
+        p.gap > 0.45 &&
+        p.clearance > 0.6 &&
+        !p.blocked &&
+        p.steps > 7000 &&
+        p.chat &&
+        p.look,
+      JSON.stringify(p),
+    );
+    assert.ok(p.min > -0.012 && p.max < 0.012, JSON.stringify(p.peak));
+  }
+  if (opts.checkMall) {
+    assert.equal(data.shops.length, 13);
+    for (const shop of data.shops)
+      assert.ok(
+        shop.min > 0.12 &&
+          shop.max < 0.16 &&
+          shop.gaps.every((g) => g > 0.01 && g < 0.18),
+        JSON.stringify(shop),
+      );
+  }
   if (!data.sun) assert.equal(data.passes.sun, undefined);
   if (data.sun > 0 && !opts.low) assert.ok(data.passes.sun?.calls > 0);
   assert.ok(data.passes.main.calls > 0);
@@ -247,11 +324,12 @@ try {
       ) < 1e-5,
     );
   }
-  if (!opts.canopyGPU)
+  if (!opts.canopyGPU && !opts.wetGPU)
     await page.screenshot({
       path:
         ".cache/cost-" +
         data.edge +
+        (opts.pairs ? "-pairs" : "") +
         (opts.night ? "-night" : "") +
         (opts.rain ? "-rain" : "") +
         (opts.low ? "-low" : "") +

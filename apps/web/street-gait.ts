@@ -8,7 +8,8 @@ import { albahacaWalk, albahacaLevel } from "../../core/albahaca-norte.ts";
 import { mallFoot } from "../../core/mall.ts";
 import type { Walker } from "../../core/crossing.ts";
 import { indexPaint } from "../../core/markings.ts";
-import type { Point } from "../../core/network.ts";
+import type { Network, Point } from "../../core/network.ts";
+import { hoyaLanding } from "../../core/hoya-landing.ts";
 import { pilarMarks, pilarWalks, rampLevel } from "../../core/pilar.ts";
 import { at } from "../../core/light-frame.ts";
 import { stepLength, walkCycle } from "../../core/walk-motion.ts";
@@ -38,7 +39,37 @@ export function crossingGround(
   p: Walker,
   height: (x: number, z: number) => number,
   origin: number,
+  net?: Network,
 ): Support | undefined {
+  const landing =
+    net && p.landing !== undefined ? hoyaLanding(net, p.landing) : undefined;
+  if (landing)
+    return (forward, lateral) => {
+      const point = at(forward, lateral, p);
+      const { u, q } = landing.local(point);
+      // The paint is a pair of triangles spanning the whole stripe.
+      // Interpolate across their common diagonal, including on the slope.
+      if (Math.abs(u) <= 2 && Math.abs(q) < 5) {
+        const strip = landing.bands[Math.floor(q + 5)];
+        const left = strip.a[1] - strip.width / 2;
+        if (q >= left && q <= left + strip.width) {
+          const x = (u + 2) / 4,
+            y = (q - left) / strip.width;
+          const top = (a: number, b: number) => {
+            const v = landing.world(a, left + b * strip.width);
+            return height(v.x, v.z);
+          };
+          const h =
+            top(-2, 0) * (1 - Math.max(x, y)) +
+            top(2, 1) * Math.min(x, y) +
+            (x > y ? top(2, 0) : top(-2, 1)) * Math.abs(x - y);
+          return h + 0.049 - origin;
+        }
+      }
+      return (
+        height(point.x, point.z) + (landing.level(point) ?? 0) + 0.002 - origin
+      );
+    };
   const boulevard = p.leg?.boulevard;
   if (boulevard !== undefined)
     return (forward, lateral) => {

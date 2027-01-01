@@ -1,3 +1,4 @@
+import type { SoleShade } from "./sole-shade.ts";
 import { streetGait, legLength, type Support } from "./street-gait.ts";
 import { Trousers } from "./trousers.ts";
 import { stepGait } from "../../core/palm-steps.ts";
@@ -228,6 +229,8 @@ export class Pedestrian {
     stepHeight = 0,
     detail = true,
     ground?: Support,
+    shadows?: SoleShade,
+    fade = 1,
   ) {
     this.mesh.visible = true;
     if (this.warming) {
@@ -278,6 +281,10 @@ export class Pedestrian {
             ground,
             "leg" in p ? p.leg : undefined,
           );
+    if (shadows && ground && street && size === 1 && !street.turn) {
+      shadows.add(p, y, street.left, width, height, ground, fade);
+      shadows.add(p, y, street.right, width, height, ground, fade);
+    }
     if (street) street.swing *= pace;
     if (street) this.mesh.rotation.y -= street.turn;
     const cycles = stride

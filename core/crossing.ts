@@ -36,6 +36,7 @@ export type Walker = Pose & {
   action?: "phone" | "chat" | "look";
   gaze?: number;
   crossingNode?: number;
+  landing?: number;
   steps?: { fraction: number; stride: number; up: boolean };
 };
 export type CrossingAttempt = {
