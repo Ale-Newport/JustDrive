@@ -1,5 +1,79 @@
 # Validación de JustDrive
 
+## Alta con los retrovisores y los cambios de ritmo en Hoya
+
+El 1 de enero de 2027 se ejecutaron [ocho salidas](alta-v78c.json) y [su repetición](alta-v78d.json) de `index-B4tiAQCN` en el M2 Max. Se mantuvo el [protocolo anterior](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, 1920 × 1080 de salida, tráfico alto y lluvia inicial de 3 mm. Las cifras por pareja corresponden a las dos series en ese orden. Un exceso es un intervalo mayor de 16,77 ms. La última columna usa el mismo itinerario en la [primera serie previa](alta-v77.json) y la [repetición anterior](alta-v77b.json).
+
+| Salida | Media FPS | Peor segundo FPS | p99 en ms | Máximo en ms | Excesos | Excesos previos |
+|---|---:|---:|---:|---:|---:|---:|
+| Escaleritas · primer inicio | 120 / 120 | 119,87 / 119,87 | 9,4 / 9,4 | 9,4 / 9,4 | 0 / 0 | 0 / 0 |
+| Escaleritas · repetición | 120 / 119,99 | 119,87 / 119,87 | 9,4 / 9,4 | 9,5 / 9,4 | 0 / 0 | 0 / 0 |
+| Doctor Juan Díaz Rodríguez · primer inicio | 120 / 114,3 | 119,87 / 100,37 | 9,4 / 16,9 | 9,4 / 18,8 | 0 / 24 | 0 / 0 |
+| Doctor Juan Díaz Rodríguez · repetición | 120 / 112,3 | 119,87 / 95,51 | 9,4 / 17,1 | 9,4 / 21,9 | 0 / 29 | 0 / 0 |
+| Hoya del Enamorado · noche | 110,62 / 105,29 | 83,63 / 91,32 | 17,4 / 17,6 | 25,2 / 25 | 204 / 267 | 0 / 0 |
+| Pintor Felo Monzón · noche | 109,62 / 102,91 | 92,97 / 88,79 | 17,5 / 18,7 | 20,6 / 25 | 187 / 352 | 35 / 0 |
+| Hoya del Enamorado · atardecer | 100,79 / 98,85 | 85,28 / 88,95 | 18,5 / 18,8 | 25 / 25,2 | 440 / 528 | 284 / 0 |
+| Pintor Felo Monzón · atardecer | 106,08 / 109,4 | 88,65 / 94,22 | 17,5 / 17,2 | 25 / 25,1 | 224 / 173 | 0 / 0 |
+
+En las dos series se midieron 2.428 intervalos por encima de 16,77 ms de 73.452, un 3,31 %. La revisión anterior había dado 319 de 80.927, un 0,39 %. El peor segundo de la nueva fue de 83,63 FPS y el intervalo máximo de 25,2 ms. Hubo 53 excesos en la GC-23, todos al salir desde Doctor Juan Díaz Rodríguez en la segunda serie. Las 16 salidas se mantuvieron a 1920 × 1080 y no enlazaron programas durante la conducción. El objetivo de 60 FPS sin tirones sigue abierto.
+
+En esta revisión se añadió `--trace-pressure` a los comandos y `--pressure` al resumen. La tabla compara salidas iguales en momentos diferentes. Cambiaron la instrumentación y la carga del equipo. En la primera serie se registró un cambio de estado térmico durante Felo de noche. Las dos salidas al atardecer de Hoya se iniciaron en estado `fair`, con ocupación mediana de CPU del equipo de 34,9 y 32,1 %. Una repetición de Escaleritas no tuvo excesos pese a una mediana del 88,4 %. Estos registros no permiten aislar el tiempo de GPU ni atribuir la diferencia al código.
+
+En el primer intento, con `3f53b7b` y sin el nuevo registro de CPU, hubo [68 excesos en 40.586 intervalos](alta-v78.json) y [2.714 en 34.580](alta-v78b.json). Se detectó otra aplicación 3D con carga de CPU en paralelo al final del segundo lote. Se interrumpió el primer intento de comparación alternada. Las dos series completas se conservan como referencia. Tras la corrección de los arranques se aplazó la nueva comparación alternada porque persistía una carga gráfica externa. Queda por repetirla y medir la presentación del compositor en las mismas condiciones.
+
+### Reparto de las vistas
+
+En las [cuatro mediciones de vistas](vistas-v78.json) se usó el mismo observador sobre `ae9def1` y `3f53b7b`. Los ajustes posteriores del arranque en pendiente no intervienen en el código de los espejos.
+
+| Fotogramas con la combinación indicada | Antes | Después |
+|---|---:|---:|
+| Hoya al atardecer, solo cara del entorno y espejo central además de la vista principal | 523 | 14 |
+| Felo de noche, solo cara del entorno y espejo lateral además de la vista principal | 637 | 13 |
+| Hoya, cara del entorno y algún espejo, incluidas otras vistas | 564 | 116 |
+| Felo, cara del entorno y algún espejo, incluidas otras vistas | 639 | 38 |
+
+Al reordenar el trabajo se redujeron las coincidencias con las caras del entorno. En Hoya aparecieron 19 combinaciones de calzada y espejo lateral y 17 de calzada y central, sin la cara del entorno. La mediana de las muestras de GPU del espejo central **subió** de 4,464 a 5,200 ms en Hoya y de 3,501 a 4,435 ms en Felo. En la última medición de Hoya hubo 27 excesos de animación frente a cero. No se demostró una reducción del coste de GPU por el cambio de orden.
+
+### Reacción al arranque con los doce vehículos
+
+Se repitieron los mismos movimientos de coche con la respuesta anterior y la actual en los [dos pasos del solar](esperas-v78.json). Se integró la física a 120 Hz en seco y con 3 mm de agua. El jugador insiste en acelerar sin ceder el paso. Se comprobó el contorno de cada persona, sin desviar el coche por el contacto. Una fila cuenta una situación una sola vez, aunque afecte a ambos acompañantes.
+
+| Comienzo de la aceleración desde que se inicia el cruce | Casos | Con contacto antes | Con contacto ahora |
+|---|---:|---:|---:|
+| 0,10 a 0,32 s | 432 | 0 | 0 |
+| 0,50 a 1 s | 432 | 0 | 0 |
+| 2 a 3 s | 432 | 225 | 4 |
+| 2,10 a 5,075 s, dos posiciones de acelerador | 1.728 | 681 | 94 |
+| 2,17 a 4,54 s, doce modelos | 4.608 | 1.472 | 227 |
+
+Las tres primeras series combinan el compacto de escuela automático, el SUV grande y el eléctrico urbano a 7, 11 y 15 m, con el pedal al 72 %. La cuarta usa esos coches a 6,5, 10 y 16,5 m al 50 o al 93 %. La quinta arranca a 6, 12 y 17 m con el pedal al 48 o al 99 %. Se probaron ambos sentidos del cruce a pie, en solitario y en pareja. En los manuales se seleccionó primera y se soltó el embrague en 97 pasos de física.
+
+En el primer intento con los otros nueve modelos aparecieron **19 contactos nuevos en 3.456 arranques**. Una pérdida de empuje dejaba a la persona andando despacio cuando ya podía despejar el carril. También podía acelerarse demasiado pronto ante un coche que aún no había pasado. Al actualizar la previsión de paso de la zaga y comprobar de nuevo el espacio frente al coche se eliminaron esos contactos nuevos. Entre los 4.608 arranques de la flota hubo 816 calados. En 96 casos el coche ni siquiera alcanzó la línea. Se conservan en el denominador de ambas versiones.
+
+En conjunto pasaron de 2.378 a 325 los casos con contacto en 7.632 simulaciones. Ninguna situación antes libre de contacto pasó a tenerlo. Se completaron los cruces sin retrocesos ni discrepancias del reloj en la repetición. Persisten casos de impacto, sobre todo a corta distancia. Estas pruebas fuerzan una salida peligrosa y no estiman una frecuencia de accidentes en conducción normal.
+
+```sh
+node --import tsx tools/landing-start.mjs
+node --import tsx tools/landing-start.mjs --later
+node --import tsx tools/landing-start.mjs --committed
+node --import tsx tools/landing-start.mjs --sweep
+node --import tsx tools/landing-start.mjs --fleet
+```
+
+En 48 colas junto al solar se pasó de 17 a 8 con demoras de peatones. La mayor espera acumulada fue de 2,10 s. En otras 48 pasadas completas se conservaron al menos 4,71 m hasta los peatones. En 256 aproximaciones con los cuatro perfiles de conductor, la deceleración máxima fue 2,28 m/s² y la separación mínima hasta la pareja, 3,87 m. Se despejaron las 384 colas de la prueba de bloqueo del paso y se evitaron los contactos en las 216 incursiones anteriores al inicio del cruce.
+
+En [24 salidas del sur de la GC-23 y 72 colas urbanas](movimiento-v78.json) se observaron 130 reanudaciones de marcha de cuatro perfiles. Entre esos 96 recorridos y los 96 del solar no hubo contactos ni errores de proyección mayores de 10 cm en mojado. Se repitieron los dos lotes de 672 frenadas con carga. Los registros coincidieron con los de la revisión anterior.
+
+En Chrome se probó la marcha de las parejas al acelerar y al acortar el paso, de día y con lluvia nocturna en ambos extremos. Al repetir las decisiones se recuperaron las posiciones intermedias de ambas personas. En los 7.406 apoyos del norte y 8.672 del sur por iluminación, el error vertical absoluto máximo fue inferior a 9 mm. En las dos galerías de Felo se revisaron once recorridos y 26.591 apoyos por condición, en seco y con lluvia. No hubo bloqueos y el error de apoyo se mantuvo por debajo de 11,57 mm.
+
+### Balcones y escaparates
+
+En Hoya se compararon los tres bloques junto a las pistas. Las dos distancias de dibujo conservan la posición de las 294 ventanas de balcón y los 140 huecos superiores o de patio. Los áticos de fachada mantienen la identidad de la habitación y el borde inferior de la persiana. De cerca se ven las guías, el cajón y las lamas inclinadas. En Felo se mezclan las prendas de manga corta con sobrecamisas de manga larga, solapas, forro y botones. La distribución y los acabados son ilustrativos.
+
+![Áticos sobre los balcones de Hoya del Enamorado](media/aticos-hoya-78.jpg)
+
+![Sobrecamisas y camisetas desde el paseo de Felo Monzón](media/escaparates-felo-78.png)
+
 ## Alta con los escaparates de Felo y la reacción al arranque en Hoya
 
 El 1 de enero de 2027 se ejecutaron [ocho salidas](alta-v77.json) y [su repetición](alta-v77b.json) de `index-BT7ipv0F` en el M2 Max. Se mantuvo el [protocolo anterior](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, 1920 × 1080 de salida, tráfico alto y lluvia inicial de 3 mm. Las cifras por pareja corresponden a las dos series en ese orden. Un exceso es un intervalo mayor de 16,77 ms. La última columna usa el mismo itinerario en la [primera serie previa](alta-v76.json) y la [repetición anterior](alta-v76b.json).

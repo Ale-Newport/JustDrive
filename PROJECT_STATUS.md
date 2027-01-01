@@ -26,6 +26,17 @@ Por longitud de ejes viales, el 21,13 % contiene una etiqueta numérica simple d
 
 ## Validación de la revisión
 
+### Ritmo de cruce en Hoya y carga gráfica en Alta
+
+Revisión de la web del 1 de enero de 2027 con `index-B4tiAQCN` y código del juego `dc199ce`. Pasaron la compilación, 1.267 pruebas de Node y cuatro de Python. Las descargas de Windows y macOS permanecen en la 0.5.0.
+
+- **Rendimiento.** En el M2 Max, Alta a 1080p con lluvia y tráfico alto, el peor segundo fue de 83,63 FPS. [Los intervalos por encima de 16,77 ms](docs/pruebas.md#alta-con-los-retrovisores-y-los-cambios-de-ritmo-en-hoya) aumentaron de 319 de 80.927 a 2.428 de 73.452. El máximo fue de 25,2 ms. De esos excesos, 53 se produjeron en la GC-23 desde Doctor Juan Díaz Rodríguez. Hubo carga externa y un cambio de estado térmico. Falta aislar la causa. **Los 60 FPS sin tirones siguen pendientes.**
+- **Espejos.** A baja velocidad se adelanta una actualización cuando coincide repetidamente con los reflejos. En [el ensayo de las vistas](docs/pruebas.md#reparto-de-las-vistas) bajaron los fotogramas que dibujaban tanto los espejos como una cara del mapa de entorno. Subió la mediana de tiempo de GPU del retrovisor central en ambas zonas.
+- **Hoya del Enamorado.** Se corrigieron las vacilaciones de la curva norte. Las colas con alguna espera peatonal volvieron de 17 a 8 de 48. Si el coche arranca cuando la persona ya está cruzando, puede apresurarse o acortar el paso antes del segundo carril. Se revisa la maniobra si el coche pierde empuje en la cuesta. En [7.632 arranques forzados](docs/pruebas.md#reacción-al-arranque-con-los-doce-vehículos) los casos con contacto bajaron de 2.378 a 325 sin casos nuevos respecto a la versión anterior. Los 325 restantes siguen abiertos.
+- **Tráfico y física.** En 192 pruebas en mojado se mantuvieron cero contactos y cero errores de proyección mayores de 10 cm. Se comprobaron los cuatro perfiles de conductor, las paradas en cola y las parejas en ambos vados. Las dos series de 672 frenadas con carga coincidieron con las anteriores.
+- **Edificios.** Los [áticos de Hoya y escaparates de Felo](docs/pruebas.md#balcones-y-escaparates) incorporan persianas con lamas, guías y cajones en las viviendas y más variedad de ropa en las galerías. Se verificaron los dos niveles de detalle de los bloques y los once paseos comerciales.
+- **Siguiente comprobación.** Alternar `ae9def1` y `dc199ce` sin otras pruebas gráficas. Medir presentación, CPU y coincidencias de cámaras en Hoya al atardecer, Felo de noche y la GC-23. Probar por separado el adelanto del espejo. Revisar los 296 contactos a 6, 6,5 o 7 m, el inicio de cruce con dos corrientes y las colas en glorietas pequeñas.
+
 ### Visitantes en Felo, reacción al arranque y retrovisores
 
 Revisión de la web del 1 de enero de 2027 con `index-BT7ipv0F`, código del juego `7d87469` y medición por segundo `f6e5a7d`. Las descargas de Windows y macOS permanecen en la 0.5.0. Pasaron 1.258 pruebas de Node, cuatro de Python y la compilación.
