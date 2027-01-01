@@ -60,7 +60,7 @@ En la cámara **Conductor**, mantén pulsado **7** para centrar la mirada en la 
 
 ### Fluidez en Hoya y Siete Palmas
 
-En **Configuración**, la opción **Ajustar resolución de la escena para buscar 60 FPS** viene activada. Con calidad media o alta y una tarjeta compatible con la iluminación HDR, el simulador puede reducir la resolución de la vista 3D cuando se acumulan fotogramas lentos. Las letras de la interfaz mantienen su tamaño. Al recuperar margen, la resolución vuelve a subir por pasos. Desactiva la opción antes de empezar una práctica si prefieres mantener la resolución original. La física sigue funcionando a 120 Hz con ambos ajustes.
+En **Configuración**, la opción **Ajustar resolución de la escena para buscar 60 FPS** viene activada. Con calidad media o alta y una tarjeta compatible con la iluminación HDR, el simulador puede reducir la resolución de la vista 3D cuando se acumulan fotogramas lentos. En Alta, si se repiten los retrasos, primero se espacian las actualizaciones de los reflejos sobre el asfalto mojado, las carrocerías y los cristales. Las letras de la interfaz mantienen su tamaño. Al recuperar margen, la resolución vuelve a subir por pasos. Desactiva la opción antes de empezar una práctica si prefieres mantener la resolución original. La física sigue funcionando a 120 Hz con ambos ajustes.
 
 Pulsa **Esc** para ver la fluidez de los últimos 240 intervalos de imagen o de los que lleves si acabas de empezar. **P95** indica el tiempo que no se superó en el 95 % de los intervalos. Para mantener 60 FPS cada fotograma dispone de unos 16,7 ms. Un máximo muy superior puede corresponder a un tirón, incluso si la media supera 60 FPS. **Escena** muestra la resolución interna actual. Los segundos pasados en pausa quedan fuera del cálculo.
 
@@ -125,7 +125,7 @@ En conducción libre, fíjate en la última mirada desde la acera. Si llegas dem
 
 En los dos pasos junto al solar de Hoya puedes comparar la frenada de cada perfil. Los previsores suelen levantar el pie antes. En la bajada hacia el norte, con lluvia, fíjate en el espacio que dejan hasta la línea y en cuánto tardan en salir cuando el peatón alcanza la otra acera. Los perfiles representan comportamientos simulados.
 
-En **Hoya del Enamorado · Recta del solar hacia el norte**, prueba el nivel alto de peatones a las 17:40. Detente antes de las franjas para ver a la pareja de cerca. En la repetición puedes observar hacia dónde miran, cómo acortan el paso o cómo se inclinan si tienen que apresurarse. Espera a que despejen el paso antes de salir. En la simulación un arranque a corta distancia puede alcanzarlos incluso cuando reaccionan.
+En **Hoya del Enamorado · Recta del solar hacia el norte**, al llegar al último paso se ve a la derecha el [camino de tierra que se bifurca entre las matas](media/hoya-solar-80.png). Para ver a los vecinos en este paso, prueba el nivel alto de peatones a las 17:40. Detente antes de las franjas para ver a la pareja de cerca. En la repetición puedes observar hacia dónde miran, cómo acortan el paso o cómo se inclinan si tienen que apresurarse. Espera a que despejen el paso antes de salir. En la simulación un arranque a corta distancia puede alcanzarlos incluso cuando reaccionan.
 
 Los refuerzos también funcionan en **Ruta personalizada** y **Modo instructor**. Se excluyen de la Academia, las prácticas de examen, Aprender, los circuitos y las demostraciones. El control de peatones regula a quienes pasean. Los cruces necesarios para la práctica tienen sus propias reglas.
 

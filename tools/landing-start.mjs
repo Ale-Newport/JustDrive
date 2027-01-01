@@ -191,7 +191,13 @@ function verify(row) {
 if (mixed) {
   // Independent of the original fixed distances and onset times. Keep
   // each combination of side, weather, direction and party size balanced.
-  const random = rng(734275);
+  const arg = process.argv[process.argv.indexOf("--mixed") + 1];
+  const seed = !arg || arg.startsWith("--") ? 734275 : Number(arg);
+  assert.ok(
+    Number.isInteger(seed) && seed >= 0 && seed <= 0xffffffff,
+    "Semilla de 32 bits",
+  );
+  const random = rng(seed);
   const pick = (n) => Math.floor(n * random());
   for (let id = 0; id < 2304; id++) {
     const slot = Math.floor(id / 12);
@@ -205,7 +211,7 @@ if (mixed) {
       !!(slot & 8),
       (46 + pick(55)) / 100,
     );
-    verify({ ...row, id });
+    verify({ ...row, seed, id });
   }
 } else
   for (const edge of [26556, -26556])

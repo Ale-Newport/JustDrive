@@ -1,5 +1,47 @@
 # Validación de JustDrive
 
+## Alta con reflejos adaptativos y pasos del solar de Hoya
+
+El 1 de enero de 2027 se comprobó el código `1b7562c` en Chrome con WebGL en Alta, lluvia y vista de 1.920 × 1.080. En cada escena se fijaron el coche y los actores. Se repitieron 24 fotogramas con la frecuencia normal, con dos ráfagas de retrasos simuladas y después de la recuperación. El [registro](reflejos-v80.json) cuenta instrucciones de dibujo y triángulos enviados al conjunto de las cámaras. El [método](ingenieria.md#reflejos-bajo-carga-y-extremo-norte-del-solar) utiliza un reloj sintético. **Los porcentajes miden geometría y no permiten deducir una ganancia de FPS.**
+
+| Lugar | Llamadas habituales | Con limitación | Triángulos habituales | Con limitación | Reducción de triángulos |
+|---|---:|---:|---:|---:|---:|
+| Hoya · solar | 17.610 | 15.698 | 51.000.794 | 45.806.028 | 10,19 % |
+| Hoya · IES Los Tarahales | 22.522 | 20.276 | 76.070.250 | 69.045.322 | 9,23 % |
+| Siete Palmas · centro comercial de noche | 26.022 | 22.872 | 61.436.960 | 54.856.804 | 10,71 % |
+| GC-23 · Escaleritas sur de noche | 14.360 | 12.626 | 36.291.188 | 32.107.530 | 11,53 % |
+
+En las tres fases se dibujaron las 24 vistas principales y se actualizó algún espejo en 18 fotogramas. Las capturas del asfalto pasaron de 12 a 8 y las caras del entorno de 24 a 12. Al recuperarse, las cuatro escenas volvieron a sus cifras iniciales. En una prueba separada del recorte de la geometría, los píxeles estables del frontal, el espejo y el reflejo coincidieron al activar y desactivar el recorte. Esto no comprueba la continuidad temporal de los reflejos en movimiento.
+
+En [la simulación de cadencias](../tests/fitting.test.ts) se incluyeron un túnel y un cambio de rasante. A 120 Hz el adelanto de una captura redujo de 32 a 3 los fotogramas con ambas capturas en el modo limitado durante los últimos siete segundos. A 60 Hz el adelanto está desactivado y hay un inconveniente al circular a 1,4 m/s. Aun bajando de 454 a 357 capturas totales del asfalto y del entorno, las coincidencias subieron de 34 a 72 al activar el límite. A 18 m/s bajaron de 211 a 72.
+
+La aplicación de escritorio no se cronometró en esta revisión. El equipo seguía realizando otros trabajos gráficos durante el periodo reservado para la prueba. Siguen pendientes el pico de 126,3 ms en la GC-23 norte y la caída a 51,35 FPS en Hoya bajo carga, ambos de la [versión anterior](#alta-con-el-recorte-de-las-calles-y-el-paso-rápido-en-hoya). Al repetir, hay que alternar versiones en el mismo equipo, conservar la primera salida y la repetición, y revisar presentación, trabajo de GPU y cambios de cadencia del reflejo.
+
+### Reacción en el segundo carril de Hoya
+
+Se cotejaron los [arranques sin ceder](esperas-v80.json) con el código de la [revisión anterior](esperas-v79.json) en los pasos norte y sur. Cada fila empareja el coche, los pedales, la posición y el momento de arranque. El vehículo conserva su trayectoria aunque pase por la posición del peatón. Se cuenta una vez cada caso con contacto. La columna de menos de 50 cm incluye los contactos y sirve para detectar acercamientos. No es un umbral normativo.
+
+| Serie | Casos | Contactos previos | Contactos actuales | A menos de 50 cm antes | A menos de 50 cm ahora |
+|---|---:|---:|---:|---:|---:|
+| Hasta 1 s, dos series | 864 | 0 | 0 | 0 | 0 |
+| De 2 a 3 s | 432 | 0 | 0 | 4 | 4 |
+| Dos presiones de acelerador a 6,5, 10 y 16,5 m | 1.728 | 20 | 10 | 64 | 44 |
+| Doce vehículos a 6, 12 y 17 m | 4.608 | 98 | 79 | 207 | 185 |
+| Doce vehículos a distancias variables de 5,50 a 8,50 m | 2.304 | 70 | 50 | 173 | 138 |
+| **Total** | **9.936** | **188** | **139** | **448** | **371** |
+
+En los 7.632 casos fijos se pasó de 118 contactos a 89. Para los otros 2.304 casos se ejecutó también el modelo anterior desde `0faede4`, con la misma semilla y pedales. Los 50 contactos que siguen en este grupo se dieron entre 5,51 y 8,43 m de distancia inicial. En los dos grupos juntos hubo 49 contactos menos y ninguno nuevo. En 96 casos de la flota fija y 82 de la variable el coche se caló y quedó antes de la línea. El contador conserva estos casos en ambas revisiones.
+
+Una primera variante acortaba el paso incluso cuando quedaba tiempo para cruzar por delante. Dio los mismos 139 contactos y 15 acercamientos nuevos por debajo de medio metro. Se descartó. La versión elegida conserva la marcha rápida cuando hay hueco y deja **dos casos nuevos con menos de medio metro de separación**, ambos en mojado. En los casos 1335 y 2294 de la serie variable las separaciones pasaron de 52 a 23 cm y de 56 a 26 cm. Los peatones siguieron avanzando una vez dentro del carril. No hubo diferencias al reproducir el reloj de marcha. El ensayo variable se usó para afinar la decisión. Para comprobar la decisión una vez fijada, se reservó una [segunda serie variable](contramuestra-v80.json) con semilla 20270101, independiente de la tabla anterior. En 2.304 arranques adicionales se pasó de 71 contactos a 54. No apareció ningún contacto nuevo. Los casos por debajo de medio metro pasaron de 170 a 148, con tres casos nuevos. En 91 ensayos el coche no llegó a la línea. Las filas de la segunda serie siguen el orden del identificador a partir de cero.
+
+En las cuatro vistas de los pasos se comprobó la reacción de las dos figuras, la orientación del torso y la cabeza y la recuperación de la pose de día y de noche con lluvia. El [terreno junto al paso norte](media/hoya-solar-80.png) suma 6.179 triángulos de piedras y plantas bajas en Alta, más 119 grupos de follaje de siete planos y sus tallos. En el [control geométrico](../tests/hoya-spur.test.ts) la distancia mínima al eje de los tramos comprobados fue de 8,66 m para los vértices y envolventes analizados. El límite exterior de la acera está a 7,35 m. El ramal transversal y las especies quedan por verificar.
+
+### Colas y frenada con los cuatro perfiles
+
+Se repitieron 48 recorridos y 48 esperas en los [dos pasos del solar](esperas-v80.json), además de 24 salidas del sur de la GC-23 y 72 colas urbanas en el [registro de movimiento](movimiento-v80.json). Las 192 simulaciones en mojado con tráfico alto terminaron sin contactos. De 6.590.753 observaciones de posición, ninguna superó los 10 cm de error. El máximo fue de 9,85 cm. En las 72 colas hubo 130 reanudaciones de marcha de los cuatro perfiles y ninguna luz de freno ausente. Los ciclistas completaron 87 cruces y 101 giros sin contactos.
+
+En 256 aproximaciones a 8,4 m/s ante dos peatones, la deceleración máxima fue de 2,28 m/s² y la separación mínima de 3,87 m. Con 41 m disponibles la mediana de inicio de frenada fue de 39,28 m para el perfil previsor, 36,59 para el prudente, 34,01 para el regular y 32,64 para el decidido. Se despejaron las 384 colas específicas de los vados y las 216 incursiones previas al cruce quedaron sin contactos. Los dos registros de 672 frenadas con carga en seco y mojado coincidieron byte por byte con la revisión anterior. Son comprobaciones del modelo, pendientes de contraste con vehículos físicos.
+
 ## Alta con el recorte de las calles y el paso rápido en Hoya
 
 El 1 de enero de 2027 se ejecutaron [ocho salidas](alta-v79.json) y [su repetición](alta-v79b.json) de `index-qYFKoKKl` en el M2 Max. Se mantuvo el [protocolo anterior](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, 1920 × 1080 de salida, tráfico alto y lluvia inicial de 3 mm. Las cifras por pareja corresponden a las dos series en ese orden. Un exceso es un intervalo mayor de 16,77 ms. La última columna usa el mismo itinerario en la [primera serie previa](alta-v78c.json) y la [repetición anterior](alta-v78d.json).
