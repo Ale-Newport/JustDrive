@@ -14,6 +14,7 @@ import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { startName, startStreet } from "./venue-input.mjs";
 import { cpus } from "node:os";
+import { observeHost } from "./thermal-observer.mjs";
 
 mkdirSync(".cache", { recursive: true });
 const profile = mkdtempSync(resolve(".cache/desktop-benchmark-"));
@@ -283,6 +284,7 @@ for (const launch of study
       "--user-data-dir=" + profile,
     ],
   });
+  let finishHost;
   try {
     const page = await app.firstWindow();
     const click = (k) =>
@@ -647,6 +649,7 @@ for (const launch of study
           (await import("./thermal-observer.mjs")).beginPressure,
         )
       : null;
+    if (tracePressure) finishHost = observeHost(cpus);
     if (traceFrames)
       await page.evaluate(() => {
         // Keep individual long frames, including a possible pause between
@@ -882,6 +885,8 @@ for (const launch of study
       const { times, sizes } = await page.evaluate(() => window.routeTrace());
       if (pressureObserver) {
         const pressure = await pressureObserver.evaluate((stop) => stop());
+        pressure.host = finishHost();
+        finishHost = undefined;
         await pressureObserver.dispose();
         console.log(
           JSON.stringify({ launch, pressure, bins: cadenceBins(times) }),
@@ -1144,6 +1149,7 @@ for (const launch of study
     await page.waitForTimeout(2000);
     console.log(JSON.stringify({ launch, after: await memory() }));
   } finally {
+    finishHost?.();
     await app.close();
   }
 }

@@ -29,3 +29,43 @@ export function beginPressure({ powerMonitor: power }) {
     };
   };
 }
+
+// Sample cumulative OS times in the benchmark driver, outside Electron.
+// This is host-wide load including the game. Do not collect commands,
+// process names, per-process information or identifiers.
+export function hostUsage(before, after) {
+  if (!before?.length || before.length !== after.length) return null;
+  let busy = 0,
+    total = 0;
+  for (let i = 0; i < before.length; i++) {
+    for (const key of ["user", "nice", "sys", "idle", "irq"]) {
+      const dt = after[i].times[key] - before[i].times[key];
+      if (!Number.isFinite(dt) || dt < 0) return null;
+      total += dt;
+      if (key !== "idle") busy += dt;
+    }
+  }
+  return total ? Math.round((busy * 1000) / total) / 10 : null;
+}
+
+export function observeHost(cpus) {
+  const started = performance.now();
+  const intervals = [];
+  let previous = cpus(),
+    last = 0;
+  function sample() {
+    const ms = Math.round(performance.now() - started);
+    if (ms - last < 100) return;
+    const current = cpus();
+    intervals.push({ ms, busyPercent: hostUsage(previous, current) });
+    previous = current;
+    last = ms;
+  }
+  const timer = setInterval(sample, 1000);
+  timer.unref();
+  return () => {
+    clearInterval(timer);
+    sample();
+    return { ms: Math.round(performance.now() - started), intervals };
+  };
+}

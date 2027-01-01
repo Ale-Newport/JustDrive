@@ -5,7 +5,7 @@ import { net } from "./load-network.mjs";
 import { Traffic, landingPair, resident } from "../core/traffic.ts";
 import { hoyaLanding } from "../core/hoya-landing.ts";
 import { landingClock, landingStance } from "../core/landing-watch.ts";
-import { vehicle, drivingSpec, advance } from "../core/vehicle.ts";
+import { vehicle, drivingSpec, shift, advance } from "../core/vehicle.ts";
 import { bodyCenter, hullContact, hullDistance } from "../core/contact.ts";
 
 const foot = { length: 0.39, width: 0.46 };
@@ -16,6 +16,7 @@ function start(edge, index, range, wet, after, turn, pair, gas) {
   const origin = node === 27324 ? 34 + 41 * turn : 16 + 35 * turn;
   const car = vehicle(index, net.point(edge, 1 - range / net.len(edge), true));
   const model = drivingSpec(car);
+  if (!model.auto) assert.ok(shift(car, 1, 1));
   const sim = new Traffic(net, 0, 42, wet, 18);
   const input = {
     gas: 0,
@@ -52,6 +53,8 @@ function start(edge, index, range, wet, after, turn, pair, gas) {
     if (k >= after) {
       input.brake = 0;
       input.gas = gas;
+      // Use the physical clutch. A stalled car may keep rolling on a grade.
+      if (!model.auto) input.clutch = Math.max(0, 1 - (k - after) / 97);
     }
     if (car.dist < range + 14)
       advance(
@@ -126,6 +129,7 @@ function start(edge, index, range, wet, after, turn, pair, gas) {
   return {
     ...result,
     atLine,
+    ...(fleet ? { stalled: !car.on } : {}),
     before,
     current,
     peakStep,
@@ -145,19 +149,27 @@ function start(edge, index, range, wet, after, turn, pair, gas) {
 // pavement. Count any remaining contacts and reject newly created ones.
 const later = process.argv.includes("--later");
 const sweep = process.argv.includes("--sweep");
-const committed = process.argv.includes("--committed") || sweep;
+const fleet = process.argv.includes("--fleet");
+const committed = process.argv.includes("--committed") || sweep || fleet;
+const models = fleet ? Array.from({ length: 12 }, (_, i) => i) : [0, 6, 8];
 for (const edge of [26556, -26556])
-  for (const index of [0, 6, 8])
-    for (const gas of sweep ? [0.5, 0.93] : [0.72])
-      for (const range of sweep ? [6.5, 10, 16.5] : [7, 11, 15])
+  for (const index of models)
+    for (const gas of fleet ? [0.48, 0.99] : sweep ? [0.5, 0.93] : [0.72])
+      for (const range of fleet
+        ? [6, 12, 17]
+        : sweep
+          ? [6.5, 10, 16.5]
+          : [7, 11, 15])
         for (const wet of [false, true])
-          for (const after of sweep
-            ? [252, 330, 390, 450, 528, 609]
-            : committed
-              ? [240, 300, 360]
-              : later
-                ? [60, 90, 120]
-                : [12, 26, 38])
+          for (const after of fleet
+            ? [260, 375, 470, 545]
+            : sweep
+              ? [252, 330, 390, 450, 528, 609]
+              : committed
+                ? [240, 300, 360]
+                : later
+                  ? [60, 90, 120]
+                  : [12, 26, 38])
             for (const turn of [0, 1])
               for (const pair of [true, false]) {
                 const row = start(
@@ -172,12 +184,13 @@ for (const edge of [26556, -26556])
                 );
                 console.log(JSON.stringify(row));
                 assert.ok(
-                  row.atLine > 0 &&
+                  (row.atLine > 0 ||
+                    (fleet && row.stalled && row.atLine === undefined)) &&
                     row.current.finish &&
                     (committed
                       ? (!row.current.hit || row.before.hit) &&
                         row.paused === 0 &&
-                        row.minRate >= 0.239 &&
+                        row.minRate >= 0.159 &&
                         row.maxRate <= 1.861 &&
                         row.peakChange <= 0.051
                       : !row.current.hit &&

@@ -343,3 +343,63 @@ test("Hoya · no cambia de ritmo hacia una segunda corriente de tráfico", () =>
   checkLanding(net, [0, 0], 1 / 30, 18.55, p, [], [], steps);
   assert.ok(steps[1]);
 });
+
+test("Hoya · al perder empuje el coche en la cuesta se reevalúa el hueco sin alterar una repetición guardada", () => {
+  const r = hoyaLanding(net, 27325)!;
+  const dt = 1 / 30,
+    time = 16 + 3.4;
+  const player = { ...r.world(-14, -1.55), yaw: r.yaw, v: 1.12, ax: 0.18 };
+  const approaching = {
+    ...r.world(10, 1.56),
+    yaw: r.yaw + Math.PI,
+    v: 5,
+    slot: 101,
+  };
+  const saved = Object.freeze({
+    at: time - dt,
+    holding: false,
+    rate: 0.34,
+    avoid: Object.freeze({ start: time - 0.55, side: -1, rate: 0.34 }),
+  });
+  for (const other of [false, true]) {
+    const steps: LandingSteps = [undefined, saved];
+    checkLanding(
+      net,
+      [0, 0],
+      dt,
+      time,
+      player,
+      other ? [approaching] : [],
+      [],
+      steps,
+    );
+    assert.ok(steps[1]?.avoid);
+    assert.equal(steps[1].avoid.rate > 1, !other);
+    assert.ok(Math.abs(steps[1].rate - saved.rate) < 0.051);
+    assert.equal(saved.avoid.rate, 0.34);
+    assert.notEqual(steps[1], saved);
+  }
+});
+
+test("Hoya · un coche lento aún por llegar no fuerza a recuperar el paso justo delante del capó", () => {
+  const r = hoyaLanding(net, 27324)!;
+  const dt = 1 / 30,
+    time = 34 + 7.6;
+  const steps: LandingSteps = [
+    {
+      at: time - dt,
+      holding: false,
+      rate: 0.34,
+      avoid: { start: time - 4.9, side: 1, rate: 0.34 },
+    },
+  ];
+  const player = {
+    ...r.world(4.5, -1.55),
+    yaw: r.yaw + Math.PI,
+    v: 4.7,
+    ax: 0.94,
+  };
+  checkLanding(net, [3, 0], dt, time, player, [], [], steps);
+  assert.ok(steps[0]?.avoid && !steps[0].avoid.done);
+  assert.ok(steps[0].rate <= 0.34 && steps[0].rate > 0.28);
+});

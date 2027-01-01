@@ -185,6 +185,27 @@ export function readLaunches(
           key,
         );
       assert.equal(Math.max(...bins.map((r) => r.longest)), continuous.longest);
+      // Older reports have no host-wide CPU counters.
+      if (state.host !== undefined) {
+        const { ms, intervals } = state.host;
+        assert.ok(
+          Number.isInteger(ms) &&
+            ms + 100 >= continuous.seconds * 1000 &&
+            intervals.length &&
+            ms - intervals.at(-1).ms < 150 &&
+            intervals.every(
+              ({ ms: end, busyPercent }, i) =>
+                Number.isInteger(end) &&
+                end > (i ? intervals[i - 1].ms : 0) &&
+                end <= ms &&
+                (busyPercent === null ||
+                  (Number.isFinite(busyPercent) &&
+                    busyPercent >= 0 &&
+                    busyPercent <= 100)),
+            ),
+          "Intervalos de carga del equipo",
+        );
+      }
       system = { pressure: state, bins };
     }
     assert.ok(Number.isInteger(one("afterStart")) && one("afterStart") >= 0);

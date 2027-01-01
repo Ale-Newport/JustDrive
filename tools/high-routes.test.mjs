@@ -225,6 +225,24 @@ test("Comparar el estado térmico sin mezclar la traza de presentación ni perde
   const [a, b] = readLaunches(log(rows), routes[0], opts);
   assert.equal(a.pressure.ms, 19005);
   assert.equal(b.bins.length, 19);
+  const host = {
+    ms: 19005,
+    intervals: [
+      { ms: 1000, busyPercent: null },
+      { ms: 19003, busyPercent: 59.2 },
+    ],
+  };
+  rows.at(-1).pressure.host = host;
+  assert.deepEqual(
+    readLaunches(log(rows), routes[0], opts)[1].pressure.host,
+    host,
+  );
+  host.intervals[1].busyPercent = 102;
+  assert.throws(() => readLaunches(log(rows), routes[0], opts));
+  host.intervals[1].busyPercent = 100;
+  host.intervals[1].ms = 902;
+  assert.throws(() => readLaunches(log(rows), routes[0], opts));
+  delete rows.at(-1).pressure.host;
   rows.at(-1).bins.pop();
   assert.throws(() => readLaunches(log(rows), routes[0], opts));
 });

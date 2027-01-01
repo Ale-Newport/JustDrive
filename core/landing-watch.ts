@@ -146,7 +146,7 @@ type Driver = Pose & {
 // A driver starts moving after there is no longer room to stop on the
 // ramp. Keep going through the current lane. Lengthen the stride to clear
 // an approach from this side, or shorten it before entering the other
-// lane. Keep one decision until this vehicle clears the stripes.
+// lane. Only switch from slowing to hurrying if the launch dies out.
 function crossingPace(
   r: HoyaLanding,
   driver: Driver,
@@ -179,6 +179,16 @@ function crossingPace(
     s = Math.sin(body.yaw - r.yaw);
   const speed = (driver.v ?? 0) * c;
   const direction = turn.turn % 2 === 0 ? 1 : -1;
+  // Do not change pace into a second stream of moving traffic.
+  const another = (p: Participant) => {
+    if (!p.v || p.v < 0.5) return false;
+    const at = r.local(p);
+    return (
+      Math.abs(at.q) < 5 &&
+      Math.abs(at.u) < 6 + 4 * p.v &&
+      at.u * Math.cos(p.yaw - r.yaw) < 0
+    );
+  };
   let avoid = previous;
   if (!avoid) {
     if (
@@ -207,16 +217,6 @@ function crossingPace(
       )
     )
       return;
-    // Do not change pace into a second stream of moving traffic.
-    const another = (p: Participant) => {
-      if (!p.v || p.v < 0.5) return false;
-      const at = r.local(p);
-      return (
-        Math.abs(at.q) < 5 &&
-        Math.abs(at.u) < 6 + 4 * p.v &&
-        at.u * Math.cos(p.yaw - r.yaw) < 0
-      );
-    };
     if (agents.some(another) || buses?.some(another)) return;
     const pace = r.span / duration;
     // Leave room for both people to clear the body of the car. When
@@ -242,10 +242,56 @@ function crossingPace(
     }
     avoid = { start: time, side: Math.sign(u), rate };
   }
+  if (
+    previous &&
+    !avoid.done &&
+    avoid.rate < 1 &&
+    Math.abs(c) > 0.96 &&
+    speed * avoid.side < -0.1
+  ) {
+    // Re-evaluate the closing speed as the clutch takes up. The
+    // initial acceleration can be much higher than the sustained one.
+    const pace = r.span / duration;
+    const side = direction * (q - (u * s) / c);
+    const now = r.span * (since / duration - 0.5);
+    const v = Math.abs(speed);
+    const across = (Math.abs(c) * size.width + Math.abs(s) * size.length) * 0.5;
+    const gap = u * avoid.side + size.length / 2 + 1.4;
+    if (gap > 0) {
+      const a = Math.max(0.25, Math.min(3.6, (driver.ax ?? 0) * Math.abs(c)));
+      const pass = (2 * gap) / (Math.sqrt(v * v + 2 * a * gap) + v);
+      const safe = Math.max(
+        0.16,
+        (side - across - now - 0.59) / (pace * pass * 1.12),
+      );
+      if (safe < avoid.rate) avoid = { ...avoid, rate: safe };
+    }
+    // A launch may die out (including a stall) while the car still
+    // rolls. If there is still space in front of it, pick up the pace
+    // instead of drifting into the second lane at the slow rate.
+    if (
+      (driver.ax ?? 0) <= 0.33 &&
+      v < 2.1 &&
+      u * avoid.side > size.length / 2 + 1
+    ) {
+      const rate = Math.min(1.86, 2.38 / pace);
+      const crossing =
+        (side + across + 0.57 - now) / (pace * rate) +
+        (rate - (prior?.rate ?? 1)) ** 2 / (2 * 1.52 * rate);
+      const reach =
+        crossing * (v + 0.5 * Math.max(0, driver.ax ?? 0) * crossing);
+      if (
+        Math.abs(u) - size.length * 0.5 - 0.48 > reach &&
+        !agents.some(another) &&
+        !buses?.some(another)
+      )
+        avoid = { ...avoid, rate };
+    }
+  }
   const done =
     avoid.done ||
     since > duration - 0.98 ||
-    time - avoid.start > 4.5 ||
+    time - avoid.start > (avoid.rate < 1 ? 7.5 : 4.5) ||
     u * avoid.side < -(size.length / 2 + 1.36) ||
     speed * avoid.side > -0.1;
   const target = done ? 1 : avoid.rate;
