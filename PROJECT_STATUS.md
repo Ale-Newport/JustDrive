@@ -26,6 +26,16 @@ Por longitud de ejes viales, el 21,13 % contiene una etiqueta numérica simple d
 
 ## Validación de la revisión
 
+### Giros de Guillermo Santana Rivero y pasos de Hoya
+
+Revisión de la web del 1 de enero de 2027 con `index-CrEBbG33`. Los paquetes de Windows y macOS permanecen en la 0.5.0.
+
+- **Rendimiento.** En el M2 Max las [16 salidas en Alta](docs/pruebas.md#alta-con-los-giros-de-guillermo-y-los-vados-de-hoya) con lluvia y tráfico alto conservaron 1920 × 1080. El peor segundo fue de 79,66 FPS. Hubo 423 intervalos de más de 16,77 ms frente a cinco en la revisión anterior. Se concentraron en Hoya al atardecer y Felo de noche. En las [pruebas alternas](docs/pruebas.md#pruebas-alternas-en-hoya-felo-y-la-gc-23) hubo un exceso por versión. En Felo la pausa de 4,20 s no se reprodujo, aunque [el compositor](docs/pruebas.md#presentación-y-dibujo-en-felo-a-los-420-segundos) registró 33,33 ms en otro punto. Sigue pendiente la estabilidad sin tirones.
+- **Tráfico.** En [96 ensayos con lluvia](docs/pruebas.md#conducción-en-la-glorieta-y-continuidad-entre-decisiones) los errores de posición superiores a 10 cm a los 25 ms bajaron de 1.223 a cero sin contactos detectados. La flota comparte las trayectorias de entrada y salida de la glorieta con la simulación cercana. Las separaciones mínimas bajaron a 1,51 m al entrar y 3,84 m al salir. En la semilla 809 el coche que se incorpora esperó a cuatro coches del anillo.
+- **Calles y física.** Se cerraron [52 uniones de acera](docs/palmas.md#aceras-de-hoya-del-enamorado-y-siete-palmas) y se modelaron cuatro rebajes en dos pasos de Hoya. Los pies y las ruedas siguen el perfil del vado. El [apoyo de los neumáticos](docs/pruebas.md#bordillos-pintura-y-apoyo-de-cada-rueda) distingue la parte sobre pintura en los pasos y en la glorieta. La isleta de Guillermo incorpora 21 trazos contrastados en dos ortofotos. Las pendientes, alturas y anchuras aún requieren comprobación en calle.
+- **Recorridos observados.** Las ocho salidas cortas de la GC-23 y las travesías completas de 628 m hacia el sur y 649 m hacia el norte quedaron dentro de 16,77 ms en el reloj de animación. En los [cuatro trayectos con seguimiento](docs/pruebas.md#tráfico-y-peatones-observados-durante-los-recorridos) no se detectaron contactos en las parejas observadas. En otros dos trayectos de Hoya, los desplazamientos de más de 20 cm en coches y 3 cm en peatones se concentraron en imágenes separadas por tres pasos de física. Pasaron la compilación, 1.218 pruebas de JavaScript y TypeScript y cuatro de Python.
+- **Pendiente.** Aislar las pausas de presentación en Hoya alrededor de 4,67 y 25,74 s y en Felo a los 30,36 s. Repetir con carga controlada y sesiones largas. Ampliar las colas de prueba en las otras entradas, vigilar la distancia entre bicicletas y mejorar el terreno y las fachadas junto a los dos vados. Quedan la validación en calle y en otros equipos, la calibración física externa y las demás entregas de la tabla.
+
 ### Coches aparcados, incorporaciones y pasos escolares en Alta
 
 Web del 31 de diciembre de 2026 con `index-DCHhF6y-`. Las descargas de Windows y macOS permanecen en la 0.5.0.

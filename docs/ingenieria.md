@@ -1591,6 +1591,28 @@ done
 
 Para comparar el mismo control de velocidad conviene ejecutar las dos pasadas con el mismo código del comprobador. Conserva el orden de las pruebas, el tiempo de carga, las velocidades muestreadas y la distancia. El perfil es nuevo en cada lanzamiento pero los controladores y el sistema pueden reutilizar cachés.
 
+## Transferencia de coches en curva y contacto en los pasos de Hoya
+
+Al iniciar una práctica, [Traffic](../core/traffic.ts) sitúa cada coche que ya ha empezado a girar en la curva de su salida prevista antes de comprobar los huecos. Cada reintento vuelve a calcularla. En marcha se respeta la posición ya visible del horario. [La flota](../core/fleet.ts) y la simulación comparten las [trayectorias de Guillermo Santana Rivero](../core/guillermo-exit.ts) y [tres transiciones](../core/transfer-bends.ts) de la zona industrial. La pareja de enlaces distingue los coches que continúan por el anillo de los que entran desde la avenida. La interpolación de alturas del tráfico lejano pasa a consulta directa en esos enlaces porque la posición puede alejarse del eje ordinario.
+
+En [la primera decisión](../core/traffic-motion.ts), el desplazamiento del vehículo recoge solo una fracción de la distancia al objetivo. Se suma la parte restante de ese desplazamiento a la fracción correspondiente de un paso a velocidad constante sobre la tangente. La proyección se aplica hasta 25 ms e incluye el giro de las cuatro ruedas. Se utiliza una sola vez, ligada al chasis y al agente. Se descartan saltos, giros fuertes, marcha atrás y cambios de enlace. En los pasos siguientes se sigue usando la cuerda entre las dos últimas decisiones. El controlador conserva sus posiciones de 30 Hz.
+
+En [los vados](../core/hoya-landing.ts) los dos tramos de cada banda se cortan en la bisectriz del giro y comparten extremos con [la malla de calle](../apps/web/hoya-landing.ts). El cálculo de apoyo recorta el rectángulo orientado de contacto con las bandas. En [la rotonda](../core/escaleritas.ts) usa los segmentos de los círculos y las marcas de la isleta. Se calcula el área de unión para que los solapes cuenten una sola vez. La carga anterior y la dirección de cada rueda modifican la huella. Los coeficientes del firme y el milímetro de espesor son parámetros de simulación.
+
+### Repetir las entradas y salidas de Guillermo
+
+Con los datos preparados y desde la raíz, los dos primeros comandos reproducen las 24 semillas por trayecto. El estudio de Escaleritas calcula el máximo de la variación de rumbo por paso y el producto de la velocidad media por el valor absoluto de la velocidad angular. Este último estima la aceleración lateral de la trayectoria del tráfico. Los límites de las pruebas sirven para detectar regresiones en el modelo.
+
+```sh
+node --import tsx tools/escaleritas-flow.test.mjs --exit --substeps --study 42 17 251 27 73 809 1547 113 8 41 931 1777 225 3141 190 999 1 207 907 13 436 629 0 3912
+node --import tsx tools/district-queues.mjs --substeps --starts --strict
+node --import tsx tools/distant-road.mjs 75
+node --import tsx tools/cycle-crossings.mjs
+node --import tsx --test tests/guillermo-exit.test.ts tests/traffic-motion.test.ts tools/escaleritas-flow.test.mjs
+```
+
+Para comparar con `ed3e624` se ejecutó el mismo observador de la glorieta sobre una copia separada de ese código. Las trazas urbanas de referencia están en [movimiento-v70.json](movimiento-v70.json). El campo `first` de [movimiento-v71.json](movimiento-v71.json) corresponde al arranque y las ruedas de `8b2e7fe`. El campo `after` incorpora además las curvas compartidas. El error se calcula a los 25 ms frente a la interpolación entre dos decisiones consecutivas una vez conocidas ambas. Los tiempos de fotograma se miden por separado.
+
 ## Geometría de los coches y el mobiliario de calle
 
 El [molde](../apps/web/car.ts) de cada turismo en movimiento comparte geometrías con los coches aparcados. Los índices de aparcamiento se generaron sobre triángulos en su orden original. Al compactar los vértices repetidos del tráfico se cambiaban también las ruedas y la pintura de los modelos estacionados. Si se creaba la fila después de preparar el tráfico, [la unión de acabados](../apps/web/fleet.ts) leía parte de esos vértices como triángulos consecutivos. La cantidad de vértices del panel combinado podía dejar de ser múltiplo de tres. También fallaba la selección de detalle para vehículos lejanos.

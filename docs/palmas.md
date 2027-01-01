@@ -121,6 +121,24 @@ La posición de la isleta y los cuatro parterres triangulares se contrastaron de
 
 Los muros, la sección interior, los apoyos del viaducto, las luminarias y las cajas de servicio son diseños de simulación. Quedan por medir gálibos, cotas inferiores, arcenes y transiciones. No se asignan infracciones a las barreras. Esta reconstrucción no certifica el estado actual de la vía.
 
+### Incorporación desde la avenida Guillermo Santana Rivero
+
+La nueva embocadura de la rotonda Fernando Giménez Navarro sigue el ensanche de la calzada hasta la primera curva de la avenida. Ocho trazos delimitan la isleta pintada, diez forman el cebreado interior y tres marcan la línea discontinua del ceda. La posición de los trazos se contrastó con los recortes de 20 cm por píxel `ballena.jpg` y `ballena21.jpg` del [PNOA del IGN](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web), de máxima actualidad y de 2021. Las peticiones y huellas están en [north.json](../geo/north.json).
+
+![Vista elevada del cebreado y el ceda desde la simulación](media/guillermo-isleta.jpg)
+
+Con esos recortes en la caché, `python3 geo/guillermo_island.py` toma 38 muestras por trazo, entre el 13 % y el 87 % de su longitud. En una escala de 0 a 255, el mínimo y la mediana de las 21 medias de brillo fueron 137,54 y 195,63 en el primer recorte y 141,14 y 232,99 en el segundo. La coincidencia con zonas claras respalda los ejes aproximados. Los anchos de pintura, la sección del bordillo, la curva de los coches y el estado de conservación siguen pendientes de medición en calle.
+
+### Aceras de Hoya del Enamorado y Siete Palmas
+
+Se ajustaron 52 uniones en ocho vías de doble sentido. Se mantienen independientes las bocas de cruce y las secciones que ya disponían de un trazado específico. En la calle de la Hoya del Enamorado, los nodos de paso de OpenStreetMap `497649493` y `1714153376` tienen rebajes a ambos lados. Cada paso tiene seis bandas que siguen la curva. El ancho de 3,24 m, la franja de pavimento diferenciado y el borde de 18 mm en el centro del vado son estimaciones. Se pueden inspeccionar con Vite en el puerto 5173.
+
+![Paso de peatones y rebajes de Hoya en la simulación](media/hoya-rebajes.jpg)
+
+```sh
+node tools/park-front.mjs rebajeHoya rebajeHoyaNorte unionHoya unionHoyaSur unionLomo salidaGuillermoAlta salidaGuillermoGiro salidaGuillermoCalle --jpeg
+```
+
 ## Rotonda Doctor Juan Díaz Rodríguez
 
 El [Ayuntamiento de Las Palmas de Gran Canaria](https://www.laspalmasgc.es/export/sites/laspalmasgc/.galleries/documentos-actas-comisiones/180109-CP_OFRG-DS-20180109-31-O.pdf#page=5) identifica esta glorieta con La Ballena. La [red de OpenStreetMap](https://www.openstreetmap.org/way/158806403) contiene un anillo de dos carriles. El [generador](../geo/diaz.py) comprueba siete vías del anillo con 28 vértices distintos, sus cinco entradas, cuatro salidas y dos ramales laterales. El óvalo queda sobre las dos calzadas de la GC-23 y enlaza al sur con el [ramal de incorporación](#ramal-sur-de-la-gc-23).
