@@ -1,4 +1,5 @@
 import * as T from "three";
+import { emptyTrafficTrim } from "./traffic-trim.ts";
 
 // Headlamps deliver far more irradiance to a vertical panel immediately
 // ahead than to the road at grazing incidence. Compress the incident
@@ -48,6 +49,7 @@ export function trafficFinishes() {
     }
     finishes.add(trim);
   }
+  finishes.add(emptyTrafficTrim());
   vehicleLight(finishes);
   return finishes;
 }

@@ -1,6 +1,17 @@
 import test, { type TestContext } from "node:test";
 import assert from "node:assert/strict";
-import { Color, Mesh, type Group, type MeshStandardMaterial } from "three";
+import {
+  DoubleSide,
+  ShaderLib,
+  type WebGLProgramParametersWithUniforms,
+  type WebGLRenderer,
+  Color,
+  Mesh,
+  type Group,
+  type MeshStandardMaterial,
+} from "three";
+import { trimName } from "../apps/web/traffic-trim.ts";
+import { vehicleLight, vehicleResponse } from "../apps/web/vehicle-light.ts";
 import type { Participant } from "../core/traffic.ts";
 import {
   TrafficCars,
@@ -44,6 +55,118 @@ function mockPlates(t: TestContext) {
     else Reflect.deleteProperty(globalThis, "document");
   });
 }
+
+test("Trece acabados comparten dibujo sin cambiar posiciones, normales, color ni respuesta del material", (t) => {
+  mockPlates(t);
+  for (const rolling of [false, true]) {
+    const pool = new TrafficCars(rolling, () => {});
+    for (let i = 0; i < 8; i++) {
+      const actor = pool.create(i);
+      const ref = vehicleMesh(
+        trafficModel(i),
+        true,
+        rolling,
+        i + 1000,
+        undefined,
+        true,
+      );
+      const mesh = part(actor, trimName);
+      assert.ok(
+        mesh.castShadow && mesh.receiveShadow && mesh.material.vertexColors,
+      );
+      assert.equal(mesh.material.side, DoubleSide);
+      const g = mesh.geometry;
+      let j = 0,
+        pieces = 0;
+      for (const src of ref.children) {
+        if (!(src instanceof Mesh)) continue;
+        const m = src.material as MeshStandardMaterial;
+        if (
+          m.side !== DoubleSide ||
+          m.name === "brake" ||
+          m.name === "paint" ||
+          m.name === "glazing"
+        )
+          continue;
+        pieces++;
+        const o = src.geometry;
+        const channel = Math.max(
+          0,
+          ["", "head", "fog", "brakeGuide", "reverse", "left", "right"].indexOf(
+            m.name,
+          ),
+        );
+        for (let k = 0; k < o.attributes.position.count; k++) {
+          const idx = g.index ? g.index.getX(j) : j;
+          for (const name of ["position", "normal"])
+            for (let l = 0; l < 3; l++)
+              assert.equal(
+                g.attributes[name].getComponent(idx, l),
+                o.attributes[name].getComponent(k, l),
+              );
+          const rgb = g.attributes.color,
+            lamp = g.attributes.trimLamp;
+          for (const [l, key] of (["r", "g", "b"] as const).entries()) {
+            assert.equal(rgb.getComponent(idx, l), Math.fround(m.color[key]));
+            assert.equal(
+              lamp.getComponent(idx, l),
+              Math.fround(m.emissive[key]),
+            );
+          }
+          assert.equal(lamp.getW(idx), channel);
+          assert.equal(
+            g.attributes.trimFinish.getX(idx),
+            Math.fround(m.metalness),
+          );
+          assert.equal(
+            g.attributes.trimFinish.getY(idx),
+            Math.fround(m.roughness),
+          );
+          j++;
+        }
+      }
+      assert.equal(j, g.index?.count ?? g.attributes.position.count);
+      assert.ok(pieces >= 13);
+      pool.discard(actor);
+    }
+  }
+});
+
+test("Las luces agrupadas se actualizan por coche y mantienen el programa de los reflejos", (t) => {
+  mockPlates(t);
+  const pool = new TrafficCars(true, vehicleLight);
+  const a = pool.create(0),
+    b = pool.create(24);
+  const lamps = (g: Group) => {
+    const m = part(g, trimName).material;
+    const shader = {
+      ...ShaderLib.standard,
+      uniforms: {},
+    } as WebGLProgramParametersWithUniforms;
+    m.onBeforeCompile(shader, {} as WebGLRenderer);
+    assert.match(shader.fragmentShader, /totalEmissiveRadiance=gcLamp/);
+    assert.ok(shader.fragmentShader.includes(vehicleResponse));
+    assert.match(m.customProgramCacheKey(), /traffic-trim-vehicle-light$/);
+    const u = shader.uniforms;
+    return () => [
+      ...u.gcTrafficFixed.value.toArray(),
+      ...u.gcTrafficTurn.value.toArray(),
+    ];
+  };
+  const first = lamps(a),
+    second = lamps(b);
+  assert.equal(part(a, trimName).geometry, part(b, trimName).geometry);
+  assert.notEqual(part(a, trimName).material, part(b, trimName).material);
+  animateCar(a, undefined, true, true, 1, undefined, true, true, false);
+  animateCar(b, undefined, false, false, -1, undefined, true, false, true);
+  assert.deepEqual(first(), [0, 3, 4.5, 5, 0, 0, 4]);
+  assert.deepEqual(second(), [0, 0.08, 0, 0, 3.6, 4, 0]);
+  animateCar(b, undefined, false, true, 2);
+  assert.deepEqual(second(), [0, 3, 0, 0, 0, 4, 4]);
+  assert.deepEqual(first(), [0, 3, 4.5, 5, 0, 0, 4]);
+  pool.discard(a);
+  pool.discard(b);
+});
 
 test("La preparación del tráfico conserva cada matrícula, el interior y la pintura sin acoplar los pilotos ni el cinturón", async (t) => {
   mockPlates(t);

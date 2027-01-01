@@ -1,4 +1,5 @@
 import { tyrePath, wheelPath } from "../../core/traffic-ride.ts";
+import { trimName, updateTrim } from "./traffic-trim.ts";
 import { Casing } from "./tyre.ts";
 import { coachwork, creased, Sheets, steps } from "./coachwork.ts";
 import { coachSkin, type P } from "./coach-skin.ts";
@@ -912,6 +913,13 @@ export function animateCar(
   fog = false,
   reversing = c?.gear === -1 && c.on,
 ) {
+  const power = c?.electrical?.intensity ?? 1;
+  const head = lights ? 3 * power : 0.08,
+    mist = lights && fog ? 4.5 * power : 0,
+    stop = brake ? 5 * power : 0,
+    reverse = reversing ? 3.6 : 0,
+    left = turn === 2 || turn === -1 ? 4 : 0,
+    right = turn === 2 || turn === 1 ? 4 : 0;
   for (const node of model.children) {
     if (node.name.startsWith("tyre")) {
       const t = c?.tyres?.[Number(node.name[4])];
@@ -934,22 +942,17 @@ export function animateCar(
           0,
           belt ? Infinity : node.userData.beltStart,
         );
-      if (m.name === "brake")
-        m.emissiveIntensity =
-          (brake ? 6.6 : lights ? 0.57 : 0) * (c?.electrical?.intensity ?? 1);
-      if (m.name === "stop" || m.name === "brakeGuide")
-        m.emissiveIntensity = brake ? 5 * (c?.electrical?.intensity ?? 1) : 0;
-      if (m.name === "head")
-        m.emissiveIntensity = lights
-          ? 3 * (c?.electrical?.intensity ?? 1)
-          : 0.08;
-      if (m.name === "fog")
-        m.emissiveIntensity =
-          lights && fog ? 4.5 * (c?.electrical?.intensity ?? 1) : 0;
-      if (m.name === "reverse") m.emissiveIntensity = reversing ? 3.6 : 0;
-      if (m.name === "left" || m.name === "right")
-        m.emissiveIntensity =
-          turn === 2 || turn === (m.name === "left" ? -1 : 1) ? 4 : 0;
+      if (m.name === trimName)
+        updateTrim(m, head, mist, stop, reverse, left, right);
+      else if (m.name === "brake")
+        m.emissiveIntensity = (brake ? 6.6 : lights ? 0.57 : 0) * power;
+      else if (m.name === "stop" || m.name === "brakeGuide")
+        m.emissiveIntensity = stop;
+      else if (m.name === "head") m.emissiveIntensity = head;
+      else if (m.name === "fog") m.emissiveIntensity = mist;
+      else if (m.name === "reverse") m.emissiveIntensity = reverse;
+      else if (m.name === "left") m.emissiveIntensity = left;
+      else if (m.name === "right") m.emissiveIntensity = right;
     }
   }
 }

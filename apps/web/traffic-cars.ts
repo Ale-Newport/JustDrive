@@ -3,6 +3,11 @@ import type { Ghost } from "../../core/fleet.ts";
 import { DistantRoad } from "./distant-road.ts";
 import { indexRigid } from "./pack-panels.ts";
 import { carGlass } from "./glass-faces.ts";
+import {
+  joinTrafficTrim,
+  trafficTrimShader,
+  trimName,
+} from "./traffic-trim.ts";
 import { trafficVisibility } from "./traffic-visibility.ts";
 import { trafficModel } from "../../core/contact.ts";
 import type { Network, Point, Pose } from "../../core/network.ts";
@@ -47,6 +52,7 @@ export class TrafficCars {
         undefined,
         true,
       );
+      joinTrafficTrim(body);
       // Only the rigid parts shared between every instance of a model.
       // Keep the seat and belt geometry private to each passenger.
       body.traverse((o) => {
@@ -169,6 +175,7 @@ export class TrafficCars {
       if (!m) {
         m = (o.material as T.Material).clone();
         if (m instanceof T.MeshStandardMaterial) {
+          if (m.name === trimName) trafficTrimShader(m);
           if (m.name === "paint") m.color.set(trafficPaint(slot));
           if (m.name === "registration") {
             m.map = registration(index, true, variant(slot));

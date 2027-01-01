@@ -117,7 +117,7 @@ test("Faros · sólo se omite la contribución nula, después de mapas y sombras
   assert.equal(skipUnlitSpotlights(unknown), unknown);
 });
 
-test("Tráfico · los dos acabados de carrocería conservan posición y normales sin enviar vértices a la GPU", () => {
+test("Tráfico · los acabados de carrocería conservan posición y normales sin enviar vértices a la GPU", () => {
   const shell = trafficFinishes();
   assert.equal(shell.visible, false);
   const sides = [];
@@ -130,7 +130,10 @@ test("Tráfico · los dos acabados de carrocería conservan posición y normales
     for (const attr of ["position", "normal"])
       assert.equal(part.geometry.getAttribute(attr).count, 0);
   }
-  assert.deepEqual(sides, [T.FrontSide, T.DoubleSide]);
+  assert.deepEqual(sides, [T.FrontSide, T.DoubleSide, T.DoubleSide]);
+  const combined = shell.children[2] as T.Mesh;
+  assert.equal(combined.geometry.getAttribute("trimLamp").itemSize, 4);
+  assert.equal(combined.geometry.getAttribute("trimFinish").itemSize, 2);
 });
 
 test("Tráfico · la sombra de las dos caras se prepara sin cambiar la compartida y se libera con el acabado", () => {
@@ -149,7 +152,7 @@ test("Tráfico · la sombra de las dos caras se prepara sin cambiar la compartid
   assert.equal(releases, 1);
 });
 
-test("Tráfico · se consultan los dos acabados ocultos antes de su primer reflejo", () => {
+test("Tráfico · se consultan los tres acabados ocultos antes de su primer reflejo", () => {
   const shell = trafficFinishes();
   const seen: number[] = [];
   const programs = shell.children.map((mesh, i) => {
@@ -164,7 +167,7 @@ test("Tráfico · se consultan los dos acabados ocultos antes de su primer refle
     { cacheKey: "street", getUniforms: () => assert.fail() },
     { cacheKey: "a-vehicle-light-other", getUniforms: () => assert.fail() },
   ]);
-  assert.deepEqual(seen, [0, 1]);
+  assert.deepEqual(seen, [0, 1, 2]);
 });
 
 test("Al anochecer se evita la sombra del sol apagado sin tocar las demás luces ni la variante del programa", () => {
