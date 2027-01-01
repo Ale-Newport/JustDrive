@@ -23,7 +23,7 @@ type Contains = (x: number, z: number) => boolean;
 
 // Each rosette is built in world space with a raised ridge, arch and a
 // separate pointed tip. Reuse the sector batch for sunlight and shadows.
-function rosette(
+export function rosette(
   b: Batch,
   x: number,
   y: number,

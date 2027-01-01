@@ -284,6 +284,8 @@ try {
                   unionHoyaSur: 26554,
                   rebajeHoya: 26555,
                   rebajeHoyaNorte: 26556,
+                  aparcamientoHoya: 26556,
+                  solarHoya: 26556,
                 }[name];
         const pointAt = (u, q) =>
           surveyEdge
@@ -2929,6 +2931,27 @@ try {
                 if (view.world.blocked(p, 2, 5))
                   throw Error("Carril cortado " + JSON.stringify(p));
         }
+        if (name === "aparcamientoHoya") {
+          const { landingParking } = await import("/core/hoya-landing.ts");
+          const { hullDistance } = await import("/core/contact.ts");
+          const posts = [...view.world.trunks.values()].flat();
+          for (const p of landingParking(net)) {
+            const spec = cars[p.index];
+            if (view.world.blocked(p, spec.width, spec.length))
+              throw Error("Fachada en plaza " + JSON.stringify(p));
+            for (const tree of posts)
+              if (
+                Math.hypot(tree.x - p.x, tree.z - p.z) < 5 &&
+                hullDistance(
+                  p,
+                  spec,
+                  { ...tree, yaw: p.yaw },
+                  { length: 2 * tree.radius, width: 2 * tree.radius },
+                ) < 0.12
+              )
+                throw Error("Poste en plaza " + JSON.stringify([p, tree]));
+          }
+        }
         if (school && name === "zebraUp") {
           const { trunkContact } = await import("/core/contact.ts");
           const lights = [...view.world.lamps.values()].flat();
@@ -5251,6 +5274,8 @@ try {
                   ["unionHoyaSur", -3, 2, [-7, -2.5, 5], [2, 0, 0]],
                   ["rebajeHoya", -3, 2, [-3, -0.6, 1.56], [0, 2.9, 0.25]],
                   ["rebajeHoyaNorte", -4, 2, [-6, 0, 4], [1, 0, 0]],
+                  ["aparcamientoHoya", -121, 2, [-129, 0, 1.58], [-102, 0, 1]],
+                  ["solarHoya", -140, 2, [-146, 1, 3.8], [-127, 20, 1]],
                   ["unionLomo", -3, 2, [-8, -1, 2.1], [4, 2, 1.5]],
                   ["salidaGuillermoAlta", 2, 2, [-1, 0, 31], [4, 2, 0]],
                   ["salidaGuillermoGiro", 2, 2, [-1, 12, 1.56], [2, 1.8, 0.74]],
@@ -5444,6 +5469,8 @@ try {
       unionHoyaSur: 40890551,
       rebajeHoya: 40890551,
       rebajeHoyaNorte: 40890551,
+      aparcamientoHoya: 40890551,
+      solarHoya: 40890551,
       unionLomo: 32880557,
     };
     const archWay =

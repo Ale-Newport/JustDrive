@@ -1,3 +1,4 @@
+import { parkingStrip } from "./hoya-landing.ts";
 import { upperIndex } from "./alferez-sur.ts";
 import { avenueEdge } from "./avenue.ts";
 import { section as fondosSection } from "./fondos.ts";
@@ -23,6 +24,8 @@ export function falla(way: Way, startZ: number) {
   );
 }
 export function lateralSpace(way: Way, length: number, startZ = 0) {
+  if (way[0] === 40890551 && startZ >= 11914.8 && startZ <= 12142.1)
+    return parkingStrip;
   if (upperIndex(way[0], startZ) >= 0) return 2.28;
   if (fondosSection(way[0], startZ)) return 3.32;
   if (busBays(way, startZ)) return 2.93;

@@ -11,7 +11,7 @@ import {
 } from "../core/guillermo-island.ts";
 import { circleArea, circlePaint } from "../core/escaleritas.ts";
 import { cars } from "../core/vehicle.ts";
-import { hoyaLanding, dropLevel } from "../core/hoya-landing.ts";
+import { hoyaLanding, dropLevel, halfStreet } from "../core/hoya-landing.ts";
 import { landingPanels, landingZebra } from "../apps/web/hoya-landing.ts";
 import type { Batch, V } from "../apps/web/world.ts";
 import { scheduledBend, approachFrom } from "../core/transfer-bends.ts";
@@ -153,7 +153,7 @@ test("Escaleritas · la rueda en el borde del cebreado mezcla la adherencia de p
   assert.ok(patchGrip(half, true, false) > patchGrip(sample(0), true, false));
 });
 
-test("Hoya · las bandas siguen ambos ejes, con asfalto entre ellas y antes del vado", () => {
+test("Hoya · diez bandas rectas entre las dos aceras, con asfalto entre ellas y antes del vado", () => {
   const car = cars[0];
   for (const node of [27324, 27325]) {
     const r = hoyaLanding(net, node)!;
@@ -192,7 +192,7 @@ test("Hoya · las bandas siguen ambos ejes, con asfalto entre ellas y antes del 
       r,
       0xffffff,
     );
-    assert.equal(panels, 12);
+    assert.equal(panels, 10);
   }
 });
 
@@ -210,13 +210,19 @@ test("Hoya · cuatro vados unen ambas aceras y llevan pies y ruedas a la misma c
           const point = r.point(dir * r.station(d, side, over), side, over);
           const at = dir > 0 ? d : net.len(link) - d;
           const x =
-            a.x + at * Math.cos(yaw) - side * (3.12 + over) * Math.sin(yaw);
+            a.x +
+            at * Math.cos(yaw) -
+            side * (halfStreet + over) * Math.sin(yaw);
           const z =
-            a.z + at * Math.sin(yaw) + side * (3.12 + over) * Math.cos(yaw);
+            a.z +
+            at * Math.sin(yaw) +
+            side * (halfStreet + over) * Math.cos(yaw);
           assert.ok(distance(point, { x, z }) < 1e-5);
         }
         let panels = 0;
         const b = {
+          xyz: [],
+          pavement: { panel() {} },
           quad(...args: V[]) {
             panels++;
             for (const [x, y, z] of args.slice(0, 4))

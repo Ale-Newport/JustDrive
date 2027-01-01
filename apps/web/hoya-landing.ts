@@ -35,6 +35,25 @@ export function landingZebra(
   }
 }
 
+export function landingBar(
+  b: Batch,
+  net: Network,
+  r: HoyaLanding,
+  paint: number,
+) {
+  const {
+    a: [u, q],
+    b: [v, t],
+    width,
+  } = r.bar;
+  const scale = width / 2 / Math.hypot(v - u, t - q);
+  const at = (x: number, z: number, side: number): V => {
+    const p = r.world(x - (t - q) * scale * side, z + (v - u) * scale * side);
+    return [p.x, net.height(p.x, p.z) + 0.047, p.z];
+  };
+  b.quad(at(u, q, -1), at(v, t, -1), at(v, t, 1), at(u, q, 1), paint);
+}
+
 export function landingPanels(
   b: Batch,
   net: Network,
@@ -75,6 +94,21 @@ export function landingPanels(
         at(i - 1, right, undefined, lip),
         col,
       );
+      if (!lip) {
+        const [q, t] = dir * side > 0 ? [left, right] : [right, left];
+        const from = dir * rows[i - 1],
+          to = dir * (i === rows.length - 1 ? end : rows[i]);
+        b.pavement.panel(
+          b.xyz.length,
+          left === rampEdge && i === 1 ? -3 : -2,
+          from,
+          to,
+          q,
+          q,
+          t,
+          t,
+        );
+      }
     };
     strip(0, rampEdge, 0xcac7bf, true);
     strip(rampEdge, 0.73, i === 1 ? 0xb27859 : 0xaba8a1);

@@ -93,6 +93,7 @@ import {
   northEnd,
   northRow,
 } from "../../core/norte-frame.ts";
+import { landingTree } from "../../core/hoya-landing.ts";
 import { treeWell } from "./hoya.ts";
 import { hillSurvey } from "../../core/graderio.ts";
 
@@ -1023,7 +1024,9 @@ export function streets(
         ? field.beside(coords[0] / 10, coords[1] / 10)
         : { x: coords[0] / 10, z: coords[1] / 10 };
     if (!place) continue;
-    const { x, z } = place,
+    const plantedHoya =
+      kind === "tree" ? landingTree(net, id, place) : undefined;
+    const { x, z } = plantedHoya ?? place,
       rand = rng(id),
       y = H(x, z),
       dx = coords[2] / 10 - x,
@@ -1327,7 +1330,19 @@ export function streets(
           : radius * 0.83 +
             (felo || hoya || lakeside || fondos ? 4.05 : 2.6) +
             rand() * 1.5;
+      if (plantedHoya && quality > 0)
+        treeWell(
+          b,
+          net,
+          x,
+          z,
+          false,
+          -Math.sin(plantedHoya.yaw),
+          Math.cos(plantedHoya.yaw),
+          0.59,
+        );
       const localTree = !!(
+        plantedHoya ||
         avenueTree ||
         parkEdges.has(id) ||
         (x > 46208 && x < 46432 && z > 11710 && z < 12240) ||
@@ -1358,6 +1373,7 @@ export function streets(
         onRing ||
         felo ||
         fondos ||
+        plantedHoya ||
         (hoya && station > -113 && station < 208) ||
         avenueTree ||
         parkEdges.has(id) ||

@@ -367,8 +367,14 @@ import { diaz, diazPost } from "../../core/diaz.ts";
 import { buildDiaz, diazLights } from "./diaz.ts";
 import { buildEscaleritas } from "./escaleritas.ts";
 import { pavementJoint, jointStation } from "./pavement-joint.ts";
-import { hoyaLanding, approachSpan } from "../../core/hoya-landing.ts";
-import { landingPanels, landingZebra } from "./hoya-landing.ts";
+import {
+  hoyaLanding,
+  approachSpan,
+  parkingOffset,
+  landingParking,
+} from "../../core/hoya-landing.ts";
+import { hoyaLot, lotFinish } from "./hoya-lot.ts";
+import { landingPanels, landingZebra, landingBar } from "./hoya-landing.ts";
 import rada from "../../core/pablo-rada.json";
 import { bankCover } from "./reina-bank.ts";
 import { countryRoad, pylons, terrace } from "./tamaraceite.ts";
@@ -1204,6 +1210,7 @@ export class Batch {
           ground=mix(ground,mineral*(.65+.37*grain+.39*blocks),rampMask*.93);
           local=max(local,.92*rampMask);
        }
+       ${lotFinish}
        if(gcPosition.x>44358.&&gcPosition.x<44691.&&gcPosition.z>11400.&&gcPosition.z<11845.){
           // Dry terraces and volcanic scree around the western approaches.
           vec2 uv=gcPosition.xz-vec2(44551.,11444.);
@@ -2205,6 +2212,7 @@ export class World {
       ...westCars,
       ...acaciaCars,
       ...cocoteroCars,
+      ...landingParking(net),
     ];
   }
   markBay(bay: Bay) {
@@ -2829,6 +2837,14 @@ export class World {
     );
     schoolArea(group, b, props, net, inside, trees);
     if (
+      net.palmas &&
+      originX < 45596 &&
+      originX + size > 45448 &&
+      originZ < 12162 &&
+      originZ + size > 11886
+    )
+      hoyaLot(props, net, inside, this.quality);
+    if (
       Math.abs(originX + 80 - 46011) < 160 &&
       Math.abs(originZ + 80 - 10668) < 166
     )
@@ -3410,6 +3426,7 @@ export class World {
         return [x, roadAt(x, z) + h, z];
       };
       const f = (d: number, q: number, h = 0): V => {
+        if (i === 26555 || i === 26557) q = parkingOffset(i, d, l, q);
         if (byPark && q < -3.5)
           q -= (eastLip(d) - 5.33) * Math.min(1, (-q - 3.5) / 1.34);
         // Preserve the inner edge of the lane and the line of the park
@@ -3808,7 +3825,7 @@ export class World {
             panel(d, end, (sign * w) / 2, q, 0, roadColor);
             if (
               !homeSurface &&
-              (sign < 0 || boulevard) &&
+              (sign < 0 || boulevard || i === 26556) &&
               !raised?.some(
                 (dev) =>
                   Math.hypot(dev.x - a.x - cos * mid, dev.z - a.z - sin * mid) <
@@ -3883,13 +3900,17 @@ export class World {
             urban &&
             d >= 3 &&
             end < l - 3 &&
-            d % 33 === 6 &&
+            (i === 26556 ? d % 33 === 12 : d % 33 === 6) &&
             sign === 1 &&
             (!crossing || d < 202)
           ) {
-            const pos = f(d, q + 1.24);
-            if (net.nearest({ x: pos[0], z: pos[2] }, 10).d > w / 2 + 0.5)
-              lampPost(d, q + 1.24, w / 2);
+            const post = q + (i === 26556 ? 0.48 : 1.24);
+            const [x, , z] = f(d, post);
+            if (net.nearest({ x, z }, 10).d > w / 2 + 0.5) {
+              lampPost(d, post, w / 2);
+              if (i === 26556)
+                trees.push({ x, z, radius: 0.105, fixture: "lamp" });
+            }
           }
           if (boulevard) {
             // Keep both pavements continuous around the platforms. Extend
@@ -4314,8 +4335,10 @@ export class World {
             });
           const firstEdge = this.crossings.get(control[0])?.edge === signed;
           const landing = firstEdge && hoyaLanding(net, control[0]);
-          if (landing) landingZebra(b, net, landing, paint);
-          else if (
+          if (landing) {
+            landingZebra(b, net, landing, paint);
+            landingBar(b, net, landing, paint);
+          } else if (
             firstEdge &&
             !site &&
             !crossingAt(control[1]) &&

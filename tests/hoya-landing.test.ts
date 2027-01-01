@@ -1,0 +1,198 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { net } from "./network-fixture.ts";
+import { distance, width, type Pose } from "../core/network.ts";
+import { at, frame } from "../core/light-frame.ts";
+import { cars } from "../core/vehicle.ts";
+import { hullDistance, trafficModel } from "../core/contact.ts";
+import {
+  hoyaLanding,
+  landingParking,
+  landingSetback,
+  landingTree,
+  nearLanding,
+  parkingOffset,
+  halfStreet,
+} from "../core/hoya-landing.ts";
+import { lateralSpace } from "../core/formation.ts";
+import { patchGrip, type Patch } from "../core/surface.ts";
+import { Traffic, resident, walker } from "../core/traffic.ts";
+import { landingBar } from "../apps/web/hoya-landing.ts";
+import type { Batch, V } from "../apps/web/world.ts";
+
+const axis = net.point(26556, 0);
+function patchAt(p: Pose) {
+  const patch: Patch = { material: "asphalt", height: 0 };
+  nearLanding(net, p)!.support(p, p.yaw, 0.2, 0, 1, patch);
+  return patch;
+}
+
+test("Hoya · los dos carriles conservan su ancho y el bordillo acompaña al neumático entre los pasos", () => {
+  for (let i = 26554; i <= 26558; i++) {
+    const way = net.way(i),
+      l = net.len(i),
+      { a, yaw } = net.segment(i);
+    const full = width(way) / 2 + lateralSpace(way, l, a.z);
+    assert.equal(full, i === 26554 || i === 26558 ? 3.12 : halfStreet);
+    if (i === 26554 || i === 26558) continue;
+    for (const side of [-1, 1]) {
+      for (let d = 3; d < l - 2.9; d += 0.3) {
+        const q: number =
+          i === 26556 ? side * full : parkingOffset(i, d, l, side * full);
+        const p = (over: number): Pose => at(d, q + side * over, { ...a, yaw });
+        const lip = patchAt(p(0)),
+          deck = patchAt(p(1.05));
+        assert.ok(
+          Math.abs(lip.pavingShare! - 0.5) < 0.0002,
+          [i, side, d, lip.pavingShare].join(" "),
+        );
+        assert.ok(Math.abs(deck.rise! - 0.122) < 0.0001);
+        assert.equal(patchAt(p(-0.35)).height, 0);
+        assert.ok(
+          Math.abs(deck.rise! - nearLanding(net, p(1.05))!.level(p(1.05))!) <
+            0.0001,
+        );
+      }
+    }
+  }
+});
+
+test("Hoya · los dos trazos de espera pisan pintura en la escena y pierden agarre con agua", () => {
+  for (const edge of [26556, -26556]) {
+    const site = hoyaLanding(net, net.to(edge))!;
+    let painted = 0;
+    landingBar(
+      {
+        quad(...args: V[]) {
+          const points = args
+            .slice(0, 4)
+            .map(([x, , z]) => frame({ x, z }, net.point(edge, 1)));
+          const u = points.reduce((s, p) => s + p.u / 4, 0);
+          assert.ok(Math.abs(u + landingSetback(edge) - 0.2) < 0.00001);
+          const patch = (d: number) =>
+            patchAt(at(u + d, 1.52, net.point(edge, 1)));
+          assert.ok(patch(0).paintShare! > 0.999);
+          assert.ok(Math.abs(patch(0.2).paintShare! - 0.5) < 0.001);
+          assert.equal(patch(0.4).paintShare, undefined);
+          assert.ok(patchGrip(patch(0), true) < patchGrip(patch(0.4), true));
+          painted++;
+        },
+      } as unknown as Batch,
+      net,
+      site,
+      0xffffff,
+    );
+    assert.equal(painted, 1);
+  }
+});
+
+test("Hoya · 25 vehículos entre las líneas y el bordillo, con 45 alcorques y espacio libre para ambos sentidos", () => {
+  const posts: Pose[] = [];
+  for (const items of Object.values(net.palmas!.layers)) {
+    for (const [kind, id, x, z] of items) {
+      if (kind !== "tree") continue;
+      const pos = landingTree(net, id, { x: x / 10, z: z / 10 });
+      if (pos) posts.push(pos);
+    }
+  }
+  assert.equal(posts.length, 45);
+  const parked = landingParking(net);
+  assert.equal(parked.length, 25);
+  for (const p of parked) {
+    const s = cars[p.index],
+      { u, q } = frame(p, axis);
+    const half =
+      0.5 * (s.width + s.length * Math.abs(Math.sin(p.yaw - axis.yaw)));
+    assert.ok(u > 13 && u < net.len(26556) - 13);
+    assert.ok(Math.abs(q) - half > 3.18 && Math.abs(q) + half < 5.19);
+    assert.ok(Math.cos(p.yaw - axis.yaw) * q > 0);
+    for (const t of posts)
+      assert.ok(hullDistance(p, s, t, { width: 0.44, length: 0.44 }) > 0.54);
+    for (const r of parked)
+      if (p !== r) assert.ok(hullDistance(p, s, r, cars[r.index]) > 1);
+    for (const dir of [-1, 1])
+      for (const moving of cars) {
+        const player = at(u, dir * 1.56, axis);
+        assert.ok(hullDistance(p, s, player, moving) > 0.51);
+      }
+  }
+});
+
+test("Hoya · cada vecino cruza y vuelve por la misma rampa visto desde ambos carriles", () => {
+  for (const edge of [26555, 26556]) {
+    const r = hoyaLanding(net, net.to(edge))!;
+    let last,
+      trips = 0;
+    for (let j = 0; j < 90 * 30; j++) {
+      const t = j / 30;
+      const p = resident(net, edge, t, () => 3.5)!;
+      const other = resident(net, -edge - 1, t, () => 3.5)!;
+      assert.ok(distance(p, other) < 1e-8);
+      if (last) {
+        assert.ok(distance(last, p) < 0.05);
+        assert.equal(last.style, p.style);
+        if (last.resting && !p.resting) trips++;
+      }
+      if (!p.resting) {
+        const live = walker(net, edge, t)!;
+        assert.ok(distance(live, p) < 1e-8);
+        assert.equal(live.yaw, p.yaw);
+        assert.ok(Math.abs(r.local(p).u) < 0.0001);
+      } else {
+        assert.ok(r.level(p)! > 0.05);
+        assert.equal(walker(net, edge, t), undefined);
+      }
+      last = p;
+    }
+    assert.ok(trips >= 2);
+  }
+});
+
+test("Hoya · 64 aproximaciones en seco y mojado respetan la línea y reanudan la marcha", () => {
+  for (const edge of [26555, -26556, 26556, -26557]) {
+    const r = hoyaLanding(net, net.to(edge))!,
+      south = net.to(edge) === 27324;
+    for (const wet of [false, true])
+      for (let slot = 0; slot < 8; slot++) {
+        const tr = new Traffic(net, 1, 37, wet);
+        const t = Math.max(0.01, 1 - 26 / net.len(edge)),
+          v = Math.min(9, net.len(edge) / 2.3);
+        const a = {
+          ...net.point(edge, t, true),
+          edge,
+          t,
+          next: edge + Math.sign(edge),
+          slot,
+          v,
+          target: 0.91,
+          indicator: 0,
+          braking: false,
+          wait: 0,
+          done: false,
+        };
+        tr.agents.push(a);
+        const watch = { ...r.world(12, 21), yaw: 0 },
+          body = cars[trafficModel(slot)];
+        let dwell = 0;
+        for (let j = 0; j < 540 && a.edge === edge; j++) {
+          const time = (south ? 34 : 16) + j / 30 - (slot % 2 ? 1.2 : 0);
+          tr.tick(1 / 30, time, watch);
+          const pedestrian = walker(net, edge, time);
+          if (pedestrian) {
+            assert.equal(a.edge, edge);
+            assert.ok(
+              (1 - a.t) * net.len(edge) - body.length / 2 >
+                landingSetback(edge) + 0.15,
+            );
+            assert.ok(
+              hullDistance(a, body, pedestrian, { length: 0.59, width: 0.62 }) >
+                2.5,
+            );
+            if (a.v < 0.1) dwell++;
+          }
+        }
+        assert.ok(dwell > 70);
+        assert.equal(a.edge, edge + Math.sign(edge));
+      }
+  }
+});

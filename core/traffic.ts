@@ -228,6 +228,7 @@ import { ringWay, inJunction } from "./lazaro.ts";
 import { approachLane, onStripes } from "./roundabout.ts";
 import { ParkCrossing, type Walker } from "./crossing.ts";
 import { outing, strolling, type Rest } from "./rest-walk.ts";
+import { hoyaLanding, hoyaCrossing, landingSetback } from "./hoya-landing.ts";
 import { hoyaAxis } from "./parking.ts";
 import { activity } from "./district-demand.ts";
 import { overlapsLevel, RoadLevels, trafficModel } from "./contact.ts";
@@ -429,6 +430,16 @@ function turnOf(
 function passageTurn(net: Network, i: number, time: number): Turn | undefined {
   const id = net.to(i);
   const node = net.controls.get(id)?.[1];
+  const landing = hoyaLanding(net, id);
+  if (landing) {
+    const south = id === 27324;
+    return turnOf(
+      time + (south ? 7 : 19),
+      south ? 41 : 35,
+      0,
+      landing.span / (south ? 1.19 : 1.39),
+    );
+  }
   if (node && arenaCrossings.some((s) => s.node === node)) return;
   if (node === upperRoad.node || flickWalk(node))
     return turnOf(time + (id % 27), 41, 0, 12.8 / 1.35);
@@ -483,8 +494,9 @@ function crossingDemand(
     until <= 2.6 &&
     // Allow room for the rear overhang and the start of the stripes.
     d + 3.8 > speed * until &&
-    upperWay(net.way(i)[0]) &&
-    net.controls.get(net.to(i))?.[6] === "uncontrolled"
+    (hoyaCrossing(net.to(i)) ||
+      (upperWay(net.way(i)[0]) &&
+        net.controls.get(net.to(i))?.[6] === "uncontrolled"))
   );
 }
 export { approachingEntry } from "./ring-lanes.ts";
@@ -581,6 +593,7 @@ export class Traffic {
       (schoolCrossing(applies(net, i)?.[1]) ||
         crossingAt(applies(net, i)?.[1]) ||
         refugeNodes.has(applies(net, i)?.[1] ?? 0) ||
+        hoyaCrossing(net.to(i)) ||
         applies(net, i)?.[1] === upperRoad.node ||
         flickWalk(applies(net, i)?.[1])) &&
       (1 - t) * net.len(i) < 10
@@ -1975,7 +1988,9 @@ export class Traffic {
                         ? schoolSetback(ahead![1], a.next)
                         : crossingAt(ahead?.[1])
                           ? 4.65
-                          : stopEdge(signalPlan(ahead?.[1]), a.next)
+                          : hoyaCrossing(net.to(a.next))
+                            ? landingSetback(a.next)
+                            : stopEdge(signalPlan(ahead?.[1]), a.next)
                     : 0.83),
           );
         if (Math.abs(turn) > 0.45 && !ordinary)
@@ -2023,7 +2038,9 @@ export class Traffic {
                   ? schoolSetback(control![1], i)
                   : avenueWalk
                     ? 4.65
-                    : stopEdge(signalPlan(control?.[1]), i)
+                    : hoyaCrossing(net.to(i))
+                      ? landingSetback(i)
+                      : stopEdge(signalPlan(control?.[1]), i)
               : 0.83),
         );
         if (kind === "stop" && d < 5.2 && a.v < 0.4) {
@@ -2227,6 +2244,7 @@ export class Traffic {
             avenueWalk ||
             refuge ||
             control?.[1] === upperRoad.node ||
+            (kind === "crossing" && hoyaCrossing(net.to(i))) ||
             flickWalk(control?.[1])) &&
           d > 4 &&
           along > d - 1 &&
@@ -2242,7 +2260,7 @@ export class Traffic {
                   (spec?.length ?? 4.6) * 0.5 -
                   0.93 +
                   3.1
-              : d - 3.1,
+              : d - (hoyaCrossing(net.to(i)) ? landingSetback(i) : 3.1),
           );
         // Measure the spacing through a bend along the island, where
         // the bumper ahead is already outside the straight lane cone.
@@ -3002,8 +3020,15 @@ export class Traffic {
   }
 }
 export function walker(net: Network, i: number, t: number) {
-  const u = passage(net, i, t);
-  if (u === null) return;
+  const clock = passageTurn(net, i, t);
+  if (!clock || clock.since >= clock.duration) return;
+  const u = clock.since / clock.duration;
+  if (hoyaCrossing(net.to(i)) && clock.turn % 2 !== 0) {
+    const p = across(net, i, 1 - u)!;
+    p.yaw += Math.PI;
+    p.distanceWalked = u * hoyaLanding(net, net.to(i))!.span;
+    return p;
+  }
   const walk = flickWalk(net.controls.get(net.to(i))?.[1]);
   if (walk) return flickPerson(walk, net.to(i), t);
   return across(net, i, u);
@@ -3016,6 +3041,16 @@ function across(
 ):
   | (Pose & Pick<Walker, "distanceWalked" | "elevation" | "crossingNode">)
   | undefined {
+  const landing = hoyaLanding(net, net.to(i));
+  if (landing) {
+    const p = landing.world(0, (u - 0.5) * landing.span);
+    return {
+      ...p,
+      yaw: landing.yaw + Math.PI / 2,
+      distanceWalked: u * landing.span,
+      crossingNode: net.controls.get(net.to(i))?.[1],
+    };
+  }
   if (net.controls.get(net.to(i))?.[1] === upperRoad.node)
     return acrossUpper(u);
   const s = signalPlan(net.controls.get(net.to(i))?.[1]);
