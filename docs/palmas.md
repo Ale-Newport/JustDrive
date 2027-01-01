@@ -147,6 +147,8 @@ Los 25 vehículos recrean grupos de ocupación y dejan las entradas de ambos pas
 
 Los [paseos de 194 y 183 m](../core/hoya-walk.ts) recorren las dos aceras sin atravesar la calzada. Se detienen antes de alcanzar los dos vados. En las [horas de mayor actividad](uso.md#tráfico-por-barrios-y-hora-de-salida), dos vecinos pueden cruzar juntos en cada extremo. Se ven en el [paso norte de día](media/hoya-pareja-norte.png) y en el [paso sur con los faros encendidos](media/hoya-pareja-sur.png). Para estas dos capturas de prueba se fijó la demanda de las 17:40 independientemente de la luz. El ritmo, las pausas, el número de acompañantes y la concentración junto a los bloques son decisiones de simulación. La ortofoto permite situar las hileras de árboles y coches, pero no aporta aforos por hora.
 
+Si el jugador arranca al iniciarse el cruce, quienes siguen en la rampa o en la franja exterior de las bandas pueden pararse y volver a mirar. Cuando ya han entrado en el carril continúan cruzando. Las [pruebas de arranque](esperas-v77.json) incluyen situaciones en las que el vehículo alcanza a la persona.
+
 Las baldosas siguen ambos lados de la recta y enlazan con los vados sin girar la trama. En la [vista con lluvia](media/solar-losas-76.png) se distinguen la cara interior del bordillo, su bisel y el brillo más débil de las juntas. La sección usa las alturas de la simulación de contacto, 12,2 cm en la acera y 14,4 cm en el bordillo. Queda por medir el perfil real.
 
 ![Sendas, vegetación baja y cascotes en el solar oriental](media/hoya-vados-solar.jpg)
@@ -1186,6 +1188,14 @@ Al anochecer, la luz cálida del aplique alcanza el marco, el timbre, los herraj
 ![El portal sin luz reflejada en el marco](media/guillermo-antes-62.jpg)
 
 ![Mismo portal con luz local de noche y lluvia](media/guillermo-luz-62.jpg)
+
+### Paseo por los escaparates de Pintor Felo Monzón
+
+Se han delimitado once tramos para peatones a partir de las caras de los edificios, los huecos de las puertas y la posición de las columnas. Hay siete al norte y cuatro al sur. Al acercarse a una esquina del edificio norte se acortó un recorrido para salvar el pilar de la fachada contigua. Son recorridos de ambientación dentro de la acera. Las visitas, las horas de interés y las pausas ante las vitrinas se han elegido para el simulador.
+
+| Galería norte | Galería sur |
+|---|---|
+| [![Dos visitantes pasan junto a la ropa de los expositores](media/galeria-norte-77.png)](media/galeria-norte-77.png) | [![Pausa ante la vitrina bajo la marquesina sur con lluvia](media/galeria-sur-77.png)](media/galeria-sur-77.png) |
 
 ### Altura de los escaparates en las dos galerías de Felo
 

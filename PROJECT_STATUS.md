@@ -26,6 +26,18 @@ Por longitud de ejes viales, el 21,13 % contiene una etiqueta numérica simple d
 
 ## Validación de la revisión
 
+### Visitantes en Felo, reacción al arranque y retrovisores
+
+Revisión de la web del 1 de enero de 2027 con `index-BT7ipv0F`, código del juego `7d87469` y medición por segundo `f6e5a7d`. Las descargas de Windows y macOS permanecen en la 0.5.0. Pasaron 1.258 pruebas de Node, cuatro de Python y la compilación.
+
+- **Rendimiento en Alta.** En el M2 Max a 1080p, con lluvia y tráfico alto, se midieron [319 intervalos mayores de 16,77 ms de 80.927](docs/pruebas.md#alta-con-los-escaparates-de-felo-y-la-reacción-al-arranque-en-hoya), frente a 403 de 80.368. El peor segundo pasó de 77,55 a 78,06 FPS. Los 319 excesos se concentraron en la primera serie, 284 en Hoya al atardecer y 35 en Felo de noche. La segunda serie y las travesías ordinarias de la GC-23 quedaron dentro del umbral.
+- **Tirones pendientes.** La [comparación alternada](docs/alternas-v77.json) registró 2 excesos frente a 6 previos, excluyendo los recorridos con observación adicional del tráfico. En [otra serie con el registro del estado térmico](docs/intervalos-v77.json) hubo 10 excesos, incluido uno de 33,3 ms en Escaleritas. No se ha verificado la estabilidad sin tirones.
+- **Retrovisores.** El recorte de sectores y complejos ahorró [entre 225.732 y 1.177.122 triángulos en los espejos](docs/pruebas.md#geometría-enviada-a-los-retrovisores) en seis fotogramas por posición, sin diferencias en los píxeles estables. En [tres pares de recorridos](docs/pruebas.md#tiempos-de-cámara-y-presentación) mejoró la mediana de la cámara principal, pero el retrovisor central costó entre 0,29 y 0,62 ms más.
+- **Siete Palmas.** En las [galerías de Pintor Felo Monzón](docs/palmas.md#paseo-por-los-escaparates-de-pintor-felo-monzón) hay once recorridos con pausas, conversación y bolsas animadas. La hora y la densidad elegidas determinan cuánta gente pasea. En la pasada al atardecer el máximo observado subió de 7 a 17 personas. En los cuatro recorridos con observación del tráfico hubo tres intervalos largos frente a cero previos, sin contactos.
+- **Hoya del Enamorado.** Si un coche arranca durante los primeros pasos, los peatones pueden parar, mirar y continuar. En [864 arranques durante el primer segundo](docs/pruebas.md#galerías-de-felo-y-primeros-pasos-en-los-vados) los casos con contacto bajaron de 372 a 0. En 432 arranques de 2 a 3 s después persistieron 225 casos con contacto. En las 48 colas aumentaron de 8 a 17 los casos con demora peatonal, con 2,10 s de máximo.
+- **Física y tráfico.** Se repitieron las dos series de 672 frenadas con carga con registros idénticos. En [192 ensayos en mojado](docs/pruebas.md#tráfico-y-física-en-las-tres-zonas) no hubo contactos ni errores de proyección mayores de 10 cm. En 256 aproximaciones a los pasos se mantuvieron las distancias y deceleraciones de los cuatro perfiles.
+- **Próximos pasos.** Separar el coste del retrovisor según las vistas que se actualizan en el mismo fotograma. Repetir el inicio de Escaleritas en torno al segundo 5,17 y Felo al atardecer en torno al 15,84 con el registro por segundo. Revisar las nueve vacilaciones adicionales del paso norte y probar respuestas ante arranques tardíos sin inmovilizar a nadie dentro del carril. Siguen pendientes los contrastes en equipos de 4 GiB, aforos y mediciones de campo.
+
 ### Pasos del solar, faros y rendimiento de las calles
 
 Revisión de la web del 1 de enero de 2027 con `index-BE7Qy-EI` y código del juego `2fda6bd`. Las descargas de Windows y macOS permanecen en la 0.5.0. Pasaron 1.250 pruebas de Node, cuatro de Python y la compilación.

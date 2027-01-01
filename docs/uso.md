@@ -38,6 +38,8 @@ Al rodar sobre materiales distintos a cada lado, el coche tiende a desviarse hac
 
 En el lateral que sube entre las viviendas escalonadas de Hoya, mira cómo gira la acera junto a la barandilla. En **Centro Comercial Siete Palmas**, baja por Pintor Felo Monzón para ver los rótulos, el interior de las vitrinas y las luces de las galerías. Los carteles son ilustraciones del simulador.
 
+Para ver las dos galerías con más gente, elige conducción libre, **Centro Comercial Siete Palmas**, salida a las **18:00** y peatones al **100 %**. Hay personas que avanzan de una en una bajo la marquesina, miran un escaparate, charlan o consultan el móvil. Compara el [paseo norte](media/galeria-norte-77.png) con la [galería sur bajo la lluvia](media/galeria-sur-77.png). Si eliges otra hora de salida, la actividad cambia. El avance acelerado del reloj conserva la población del inicio.
+
 ### Comparar las dos entradas de la GC-23
 
 En el selector de salida, busca **GC-23**. Elige **Paso inferior de Doctor Juan Díaz Rodríguez hacia el norte** o **Paso inferior de Escaleritas hacia el sur**. Para reproducir las condiciones de la prueba, usa la cámara **Conductor**, calidad alta, tráfico alto y 3 mm de agua de noche. Enciende las luces de cruce con **L** y el limpiaparabrisas con **V** si están apagados. Tras pasar la boca, pausa con **Esc** y consulta el peor segundo y los intervalos largos. La carga inicial de los espejos ocurre antes de poder mover el coche.
@@ -119,7 +121,7 @@ La hora de salida fija el horario de los refuerzos para toda la sesión. Adelant
 
 Los conductores prudentes dejan más espacio al llover. Los previsores suavizan antes la aproximación a una cola. Los decididos suelen salir antes al despejarse el paso. Hay diferencias incluso entre dos coches de un mismo perfil. Las señales, las prioridades y las reservas de los pasos siguen aplicándose a todos.
 
-En conducción libre, fíjate en la última mirada desde la acera. Si llegas demasiado rápido o dejas el coche encima de las bandas, la persona que está a punto de salir puede esperar a que el paso quede libre. También ocurre cuando van dos juntas. Si ya están cruzando, siguen andando. Reduce la velocidad con antelación y detente antes de la línea para que puedan terminar.
+En conducción libre, fíjate en la última mirada desde la acera. Si llegas demasiado rápido o dejas el coche encima de las bandas, la persona que está a punto de salir puede esperar a que el paso quede libre. También ocurre cuando van dos juntas. Si arrancas justo después de que salgan, pueden detenerse unos pasos más adelante y mirar hacia el vehículo. Una vez dentro del carril continúan hacia la otra acera. Reduce la velocidad con antelación y detente antes de la línea para que puedan terminar.
 
 En los dos pasos junto al solar de Hoya puedes comparar la frenada de cada perfil. Los previsores suelen levantar el pie antes. En la bajada hacia el norte, con lluvia, fíjate en el espacio que dejan hasta la línea y en cuánto tardan en salir cuando el peatón alcanza la otra acera. Los perfiles representan comportamientos simulados.
 

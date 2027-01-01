@@ -1,0 +1,4333 @@
+{
+  "commit": "7d87469",
+  "baseline": "0d65372",
+  "rain": true,
+  "scenes": {
+    "hoya": {
+      "edge": 20021,
+      "name": "Hoya del Enamorado · Frente al IES Los Tarahales",
+      "night": false,
+      "frames": 6,
+      "base": {
+        "passes": {
+          "cube": {
+            "calls": 760,
+            "triangles": 2512097
+          },
+          "roadReflection": {
+            "calls": 930,
+            "triangles": 2972880
+          },
+          "mirror": {
+            "calls": 3264,
+            "triangles": 7889136
+          },
+          "headlight": {
+            "calls": 576,
+            "triangles": 2880744
+          },
+          "sun": {
+            "calls": 738,
+            "triangles": 3776562
+          },
+          "main": {
+            "calls": 1644,
+            "triangles": 5767284
+          },
+          "other": {
+            "calls": 24,
+            "triangles": 606
+          }
+        },
+        "byView": {
+          "cube": {
+            "other": {
+              "calls": 69,
+              "triangles": 568662
+            },
+            "facade": {
+              "calls": 30,
+              "triangles": 256260
+            },
+            "crowns": {
+              "calls": 93,
+              "triangles": 255948
+            },
+            "walls": {
+              "calls": 146,
+              "triangles": 877556
+            },
+            "props": {
+              "calls": 71,
+              "triangles": 25490
+            },
+            "actors": {
+              "calls": 98,
+              "triangles": 168360
+            },
+            "parked": {
+              "calls": 252,
+              "triangles": 310541
+            },
+            "palms": {
+              "calls": 1,
+              "triangles": 49280
+            }
+          },
+          "roadReflection": {
+            "other": {
+              "calls": 102,
+              "triangles": 936102
+            },
+            "crowns": {
+              "calls": 144,
+              "triangles": 347184
+            },
+            "walls": {
+              "calls": 162,
+              "triangles": 849624
+            },
+            "facade": {
+              "calls": 24,
+              "triangles": 164994
+            },
+            "props": {
+              "calls": 6,
+              "triangles": 12
+            },
+            "actors": {
+              "calls": 168,
+              "triangles": 288660
+            },
+            "parked": {
+              "calls": 324,
+              "triangles": 386304
+            }
+          },
+          "rear": {
+            "other": {
+              "calls": 60,
+              "triangles": 290622
+            },
+            "walls": {
+              "calls": 174,
+              "triangles": 1383606
+            },
+            "crowns": {
+              "calls": 120,
+              "triangles": 359088
+            },
+            "facade": {
+              "calls": 66,
+              "triangles": 687210
+            },
+            "props": {
+              "calls": 162,
+              "triangles": 70224
+            },
+            "actors": {
+              "calls": 84,
+              "triangles": 145716
+            },
+            "parked": {
+              "calls": 876,
+              "triangles": 744486
+            },
+            "road": {
+              "calls": 72,
+              "triangles": 365196
+            }
+          },
+          "mirror": {
+            "other": {
+              "calls": 186,
+              "triangles": 592914
+            },
+            "walls": {
+              "calls": 147,
+              "triangles": 1127700
+            },
+            "crowns": {
+              "calls": 102,
+              "triangles": 297780
+            },
+            "facade": {
+              "calls": 48,
+              "triangles": 621612
+            },
+            "props": {
+              "calls": 156,
+              "triangles": 64668
+            },
+            "actors": {
+              "calls": 84,
+              "triangles": 145716
+            },
+            "parked": {
+              "calls": 861,
+              "triangles": 683139
+            },
+            "road": {
+              "calls": 66,
+              "triangles": 309459
+            }
+          },
+          "headlight": {
+            "other": {
+              "calls": 24,
+              "triangles": 338268
+            },
+            "crowns": {
+              "calls": 60,
+              "triangles": 116928
+            },
+            "walls": {
+              "calls": 72,
+              "triangles": 668616
+            },
+            "facade": {
+              "calls": 12,
+              "triangles": 205824
+            },
+            "parked": {
+              "calls": 408,
+              "triangles": 1551108
+            }
+          },
+          "sun": {
+            "other": {
+              "calls": 12,
+              "triangles": 169134
+            },
+            "walls": {
+              "calls": 48,
+              "triangles": 789522
+            },
+            "crowns": {
+              "calls": 36,
+              "triangles": 435132
+            },
+            "facade": {
+              "calls": 18,
+              "triangles": 245760
+            },
+            "parked": {
+              "calls": 624,
+              "triangles": 2137014
+            }
+          },
+          "main": {
+            "other": {
+              "calls": 642,
+              "triangles": 1749090
+            },
+            "crowns": {
+              "calls": 138,
+              "triangles": 1463508
+            },
+            "walls": {
+              "calls": 162,
+              "triangles": 633522
+            },
+            "facade": {
+              "calls": 30,
+              "triangles": 124056
+            },
+            "props": {
+              "calls": 6,
+              "triangles": 12
+            },
+            "actors": {
+              "calls": 168,
+              "triangles": 288660
+            },
+            "parked": {
+              "calls": 420,
+              "triangles": 832230
+            },
+            "road": {
+              "calls": 78,
+              "triangles": 676206
+            }
+          },
+          "other": {
+            "other": {
+              "calls": 24,
+              "triangles": 606
+            }
+          }
+        }
+      },
+      "range": {
+        "passes": {
+          "cube": {
+            "calls": 760,
+            "triangles": 2123772
+          },
+          "roadReflection": {
+            "calls": 930,
+            "triangles": 2972880
+          },
+          "mirror": {
+            "calls": 3264,
+            "triangles": 7005480
+          },
+          "headlight": {
+            "calls": 576,
+            "triangles": 2631396
+          },
+          "sun": {
+            "calls": 738,
+            "triangles": 3658224
+          },
+          "main": {
+            "calls": 1644,
+            "triangles": 5593314
+          },
+          "other": {
+            "calls": 24,
+            "triangles": 606
+          }
+        },
+        "byView": {
+          "cube": {
+            "other": {
+              "calls": 69,
+              "triangles": 464158
+            },
+            "facade": {
+              "calls": 30,
+              "triangles": 233396
+            },
+            "crowns": {
+              "calls": 93,
+              "triangles": 255948
+            },
+            "walls": {
+              "calls": 146,
+              "triangles": 616599
+            },
+            "props": {
+              "calls": 71,
+              "triangles": 25490
+            },
+            "actors": {
+              "calls": 98,
+              "triangles": 168360
+            },
+            "parked": {
+              "calls": 252,
+              "triangles": 310541
+            },
+            "palms": {
+              "calls": 1,
+              "triangles": 49280
+            }
+          },
+          "roadReflection": {
+            "other": {
+              "calls": 102,
+              "triangles": 936102
+            },
+            "crowns": {
+              "calls": 144,
+              "triangles": 347184
+            },
+            "walls": {
+              "calls": 162,
+              "triangles": 849624
+            },
+            "facade": {
+              "calls": 24,
+              "triangles": 164994
+            },
+            "props": {
+              "calls": 6,
+              "triangles": 12
+            },
+            "actors": {
+              "calls": 168,
+              "triangles": 288660
+            },
+            "parked": {
+              "calls": 324,
+              "triangles": 386304
+            }
+          },
+          "rear": {
+            "other": {
+              "calls": 60,
+              "triangles": 286752
+            },
+            "walls": {
+              "calls": 174,
+              "triangles": 1084836
+            },
+            "crowns": {
+              "calls": 120,
+              "triangles": 359088
+            },
+            "facade": {
+              "calls": 66,
+              "triangles": 591822
+            },
+            "props": {
+              "calls": 162,
+              "triangles": 58152
+            },
+            "actors": {
+              "calls": 84,
+              "triangles": 145716
+            },
+            "parked": {
+              "calls": 876,
+              "triangles": 744486
+            },
+            "road": {
+              "calls": 72,
+              "triangles": 339270
+            }
+          },
+          "mirror": {
+            "other": {
+              "calls": 186,
+              "triangles": 580596
+            },
+            "walls": {
+              "calls": 147,
+              "triangles": 785967
+            },
+            "crowns": {
+              "calls": 102,
+              "triangles": 297780
+            },
+            "facade": {
+              "calls": 48,
+              "triangles": 550548
+            },
+            "props": {
+              "calls": 156,
+              "triangles": 58632
+            },
+            "actors": {
+              "calls": 84,
+              "triangles": 145716
+            },
+            "parked": {
+              "calls": 861,
+              "triangles": 683139
+            },
+            "road": {
+              "calls": 66,
+              "triangles": 292980
+            }
+          },
+          "headlight": {
+            "other": {
+              "calls": 24,
+              "triangles": 184608
+            },
+            "crowns": {
+              "calls": 60,
+              "triangles": 116928
+            },
+            "walls": {
+              "calls": 72,
+              "triangles": 573696
+            },
+            "facade": {
+              "calls": 12,
+              "triangles": 205056
+            },
+            "parked": {
+              "calls": 408,
+              "triangles": 1551108
+            }
+          },
+          "sun": {
+            "other": {
+              "calls": 12,
+              "triangles": 152208
+            },
+            "crowns": {
+              "calls": 36,
+              "triangles": 435132
+            },
+            "walls": {
+              "calls": 48,
+              "triangles": 688878
+            },
+            "facade": {
+              "calls": 18,
+              "triangles": 244992
+            },
+            "parked": {
+              "calls": 624,
+              "triangles": 2137014
+            }
+          },
+          "main": {
+            "other": {
+              "calls": 642,
+              "triangles": 1672260
+            },
+            "crowns": {
+              "calls": 138,
+              "triangles": 1463508
+            },
+            "walls": {
+              "calls": 162,
+              "triangles": 589092
+            },
+            "facade": {
+              "calls": 30,
+              "triangles": 124056
+            },
+            "props": {
+              "calls": 6,
+              "triangles": 12
+            },
+            "actors": {
+              "calls": 168,
+              "triangles": 288660
+            },
+            "parked": {
+              "calls": 420,
+              "triangles": 832230
+            },
+            "road": {
+              "calls": 78,
+              "triangles": 623496
+            }
+          },
+          "other": {
+            "other": {
+              "calls": 24,
+              "triangles": 606
+            }
+          }
+        },
+        "compare": {
+          "gpu": {
+            "current": {
+              "count": 96,
+              "median": 3.248,
+              "p95": 5.6589
+            },
+            "control": {
+              "count": 96,
+              "median": 3.1914,
+              "p95": 5.661
+            },
+            "pairedMs": {
+              "count": 96,
+              "median": 0.0219,
+              "p95": 2.4858
+            }
+          },
+          "mainGpu": {
+            "current": {
+              "count": 96,
+              "median": 6.0095,
+              "p95": 10.0767
+            },
+            "control": {
+              "count": 96,
+              "median": 5.8287,
+              "p95": 9.9583
+            },
+            "pairedMs": {
+              "count": 96,
+              "median": -0.023,
+              "p95": 2.96
+            }
+          },
+          "rearGpu": {
+            "current": {
+              "count": 96,
+              "median": 3.7451,
+              "p95": 6.5018
+            },
+            "control": {
+              "count": 96,
+              "median": 3.8607,
+              "p95": 6.8152
+            },
+            "pairedMs": {
+              "count": 96,
+              "median": -0.1176,
+              "p95": 0.8017
+            }
+          },
+          "stable": {
+            "front": {
+              "changed": 0,
+              "varying": 2
+            },
+            "mirror": {
+              "changed": 0,
+              "varying": 0
+            },
+            "reflection": {
+              "changed": 0,
+              "varying": 0
+            }
+          },
+          "front": {
+            "w": 1920,
+            "h": 1080,
+            "pixels": 2,
+            "above": 0,
+            "max": 1
+          },
+          "mirror": {
+            "w": 684,
+            "h": 180,
+            "pixels": 0,
+            "above": 0,
+            "max": 0
+          },
+          "reflection": {
+            "w": 768,
+            "h": 432,
+            "pixels": 0,
+            "above": 0,
+            "max": 0
+          },
+          "checks": {
+            "control": {
+              "front": {
+                "w": 1920,
+                "h": 1080,
+                "pixels": 1,
+                "above": 0,
+                "max": 1
+              },
+              "reflection": {
+                "w": 768,
+                "h": 432,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "mirror": {
+                "w": 684,
+                "h": 180,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              }
+            },
+            "candidate": {
+              "front": {
+                "w": 1920,
+                "h": 1080,
+                "pixels": 1,
+                "above": 0,
+                "max": 1
+              },
+              "reflection": {
+                "w": 768,
+                "h": 432,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "mirror": {
+                "w": 684,
+                "h": 180,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              }
+            },
+            "second": {
+              "front": {
+                "w": 1920,
+                "h": 1080,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "reflection": {
+                "w": 768,
+                "h": 432,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "mirror": {
+                "w": 684,
+                "h": 180,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              }
+            }
+          }
+        }
+      },
+      "current": {
+        "passes": {
+          "cube": {
+            "calls": 760,
+            "triangles": 2123772
+          },
+          "roadReflection": {
+            "calls": 930,
+            "triangles": 2972880
+          },
+          "mirror": {
+            "calls": 3264,
+            "triangles": 7005480
+          },
+          "headlight": {
+            "calls": 576,
+            "triangles": 2631396
+          },
+          "sun": {
+            "calls": 738,
+            "triangles": 3658224
+          },
+          "main": {
+            "calls": 1644,
+            "triangles": 5593314
+          },
+          "other": {
+            "calls": 24,
+            "triangles": 606
+          }
+        },
+        "byView": {
+          "cube": {
+            "other": {
+              "calls": 69,
+              "triangles": 464158
+            },
+            "facade": {
+              "calls": 30,
+              "triangles": 233396
+            },
+            "crowns": {
+              "calls": 93,
+              "triangles": 255948
+            },
+            "walls": {
+              "calls": 146,
+              "triangles": 616599
+            },
+            "props": {
+              "calls": 71,
+              "triangles": 25490
+            },
+            "actors": {
+              "calls": 98,
+              "triangles": 168360
+            },
+            "parked": {
+              "calls": 252,
+              "triangles": 310541
+            },
+            "palms": {
+              "calls": 1,
+              "triangles": 49280
+            }
+          },
+          "roadReflection": {
+            "other": {
+              "calls": 102,
+              "triangles": 936102
+            },
+            "crowns": {
+              "calls": 144,
+              "triangles": 347184
+            },
+            "walls": {
+              "calls": 162,
+              "triangles": 849624
+            },
+            "facade": {
+              "calls": 24,
+              "triangles": 164994
+            },
+            "props": {
+              "calls": 6,
+              "triangles": 12
+            },
+            "actors": {
+              "calls": 168,
+              "triangles": 288660
+            },
+            "parked": {
+              "calls": 324,
+              "triangles": 386304
+            }
+          },
+          "rear": {
+            "other": {
+              "calls": 60,
+              "triangles": 286752
+            },
+            "walls": {
+              "calls": 174,
+              "triangles": 1084836
+            },
+            "crowns": {
+              "calls": 120,
+              "triangles": 359088
+            },
+            "facade": {
+              "calls": 66,
+              "triangles": 591822
+            },
+            "props": {
+              "calls": 162,
+              "triangles": 58152
+            },
+            "actors": {
+              "calls": 84,
+              "triangles": 145716
+            },
+            "parked": {
+              "calls": 876,
+              "triangles": 744486
+            },
+            "road": {
+              "calls": 72,
+              "triangles": 339270
+            }
+          },
+          "mirror": {
+            "other": {
+              "calls": 186,
+              "triangles": 580596
+            },
+            "walls": {
+              "calls": 147,
+              "triangles": 785967
+            },
+            "crowns": {
+              "calls": 102,
+              "triangles": 297780
+            },
+            "facade": {
+              "calls": 48,
+              "triangles": 550548
+            },
+            "props": {
+              "calls": 156,
+              "triangles": 58632
+            },
+            "actors": {
+              "calls": 84,
+              "triangles": 145716
+            },
+            "parked": {
+              "calls": 861,
+              "triangles": 683139
+            },
+            "road": {
+              "calls": 66,
+              "triangles": 292980
+            }
+          },
+          "headlight": {
+            "other": {
+              "calls": 24,
+              "triangles": 184608
+            },
+            "crowns": {
+              "calls": 60,
+              "triangles": 116928
+            },
+            "walls": {
+              "calls": 72,
+              "triangles": 573696
+            },
+            "facade": {
+              "calls": 12,
+              "triangles": 205056
+            },
+            "parked": {
+              "calls": 408,
+              "triangles": 1551108
+            }
+          },
+          "sun": {
+            "other": {
+              "calls": 12,
+              "triangles": 152208
+            },
+            "crowns": {
+              "calls": 36,
+              "triangles": 435132
+            },
+            "walls": {
+              "calls": 48,
+              "triangles": 688878
+            },
+            "facade": {
+              "calls": 18,
+              "triangles": 244992
+            },
+            "parked": {
+              "calls": 624,
+              "triangles": 2137014
+            }
+          },
+          "main": {
+            "other": {
+              "calls": 642,
+              "triangles": 1672260
+            },
+            "crowns": {
+              "calls": 138,
+              "triangles": 1463508
+            },
+            "walls": {
+              "calls": 162,
+              "triangles": 589092
+            },
+            "facade": {
+              "calls": 30,
+              "triangles": 124056
+            },
+            "props": {
+              "calls": 6,
+              "triangles": 12
+            },
+            "actors": {
+              "calls": 168,
+              "triangles": 288660
+            },
+            "parked": {
+              "calls": 420,
+              "triangles": 832230
+            },
+            "road": {
+              "calls": 78,
+              "triangles": 623496
+            }
+          },
+          "other": {
+            "other": {
+              "calls": 24,
+              "triangles": 606
+            }
+          }
+        },
+        "compare": {
+          "gpu": {
+            "current": {
+              "count": 96,
+              "median": 1.8712,
+              "p95": 4.2056
+            },
+            "control": {
+              "count": 96,
+              "median": 1.8549,
+              "p95": 4.5382
+            },
+            "pairedMs": {
+              "count": 96,
+              "median": 0.0064,
+              "p95": 0.827
+            }
+          },
+          "mainGpu": {
+            "current": {
+              "count": 96,
+              "median": 3.7351,
+              "p95": 9.2497
+            },
+            "control": {
+              "count": 96,
+              "median": 3.7839,
+              "p95": 8.7463
+            },
+            "pairedMs": {
+              "count": 96,
+              "median": -0.0222,
+              "p95": 2.0482
+            }
+          },
+          "rearGpu": {
+            "current": {
+              "count": 96,
+              "median": 2.3827,
+              "p95": 5.7389
+            },
+            "control": {
+              "count": 96,
+              "median": 2.4508,
+              "p95": 6.0085
+            },
+            "pairedMs": {
+              "count": 96,
+              "median": -0.1022,
+              "p95": 1.0465
+            }
+          },
+          "stable": {
+            "front": {
+              "changed": 0,
+              "varying": 0
+            },
+            "mirror": {
+              "changed": 0,
+              "varying": 1
+            },
+            "reflection": {
+              "changed": 0,
+              "varying": 0
+            }
+          },
+          "front": {
+            "w": 1920,
+            "h": 1080,
+            "pixels": 0,
+            "above": 0,
+            "max": 0
+          },
+          "mirror": {
+            "w": 684,
+            "h": 180,
+            "pixels": 1,
+            "above": 0,
+            "max": 1
+          },
+          "reflection": {
+            "w": 768,
+            "h": 432,
+            "pixels": 0,
+            "above": 0,
+            "max": 0
+          },
+          "checks": {
+            "control": {
+              "front": {
+                "w": 1920,
+                "h": 1080,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "reflection": {
+                "w": 768,
+                "h": 432,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "mirror": {
+                "w": 684,
+                "h": 180,
+                "pixels": 1,
+                "above": 0,
+                "max": 1
+              }
+            },
+            "candidate": {
+              "front": {
+                "w": 1920,
+                "h": 1080,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "reflection": {
+                "w": 768,
+                "h": 432,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "mirror": {
+                "w": 684,
+                "h": 180,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              }
+            },
+            "second": {
+              "front": {
+                "w": 1920,
+                "h": 1080,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "reflection": {
+                "w": 768,
+                "h": 432,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "mirror": {
+                "w": 684,
+                "h": 180,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "felo": {
+      "edge": 19416,
+      "name": "Centro Comercial Siete Palmas",
+      "night": true,
+      "frames": 6,
+      "base": {
+        "passes": {
+          "cube": {
+            "calls": 757,
+            "triangles": 1824204
+          },
+          "roadReflection": {
+            "calls": 2226,
+            "triangles": 3296538
+          },
+          "mirror": {
+            "calls": 1863,
+            "triangles": 7552908
+          },
+          "headlight": {
+            "calls": 594,
+            "triangles": 2447448
+          },
+          "main": {
+            "calls": 2898,
+            "triangles": 5994696
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        },
+        "byView": {
+          "cube": {
+            "other": {
+              "calls": 67,
+              "triangles": 470583
+            },
+            "crowns": {
+              "calls": 85,
+              "triangles": 250744
+            },
+            "walls": {
+              "calls": 130,
+              "triangles": 556094
+            },
+            "facade": {
+              "calls": 13,
+              "triangles": 10880
+            },
+            "props": {
+              "calls": 143,
+              "triangles": 45990
+            },
+            "actors": {
+              "calls": 188,
+              "triangles": 326946
+            },
+            "parked": {
+              "calls": 130,
+              "triangles": 113687
+            },
+            "palms": {
+              "calls": 1,
+              "triangles": 49280
+            }
+          },
+          "roadReflection": {
+            "other": {
+              "calls": 84,
+              "triangles": 713604
+            },
+            "crowns": {
+              "calls": 96,
+              "triangles": 256464
+            },
+            "walls": {
+              "calls": 156,
+              "triangles": 914454
+            },
+            "facade": {
+              "calls": 12,
+              "triangles": 2406
+            },
+            "props": {
+              "calls": 804,
+              "triangles": 272196
+            },
+            "actors": {
+              "calls": 336,
+              "triangles": 567636
+            },
+            "parked": {
+              "calls": 738,
+              "triangles": 569778
+            }
+          },
+          "rear": {
+            "other": {
+              "calls": 84,
+              "triangles": 628128
+            },
+            "crowns": {
+              "calls": 162,
+              "triangles": 514104
+            },
+            "facade": {
+              "calls": 30,
+              "triangles": 44154
+            },
+            "walls": {
+              "calls": 198,
+              "triangles": 859302
+            },
+            "palms": {
+              "calls": 6,
+              "triangles": 295680
+            },
+            "props": {
+              "calls": 36,
+              "triangles": 168420
+            },
+            "actors": {
+              "calls": 336,
+              "triangles": 567996
+            },
+            "road": {
+              "calls": 78,
+              "triangles": 757710
+            }
+          },
+          "mirror": {
+            "other": {
+              "calls": 189,
+              "triangles": 806622
+            },
+            "crowns": {
+              "calls": 138,
+              "triangles": 435660
+            },
+            "facade": {
+              "calls": 18,
+              "triangles": 33090
+            },
+            "walls": {
+              "calls": 183,
+              "triangles": 788850
+            },
+            "palms": {
+              "calls": 6,
+              "triangles": 295680
+            },
+            "props": {
+              "calls": 36,
+              "triangles": 168420
+            },
+            "actors": {
+              "calls": 294,
+              "triangles": 497868
+            },
+            "road": {
+              "calls": 69,
+              "triangles": 691224
+            }
+          },
+          "headlight": {
+            "other": {
+              "calls": 24,
+              "triangles": 579360
+            },
+            "walls": {
+              "calls": 72,
+              "triangles": 448068
+            },
+            "crowns": {
+              "calls": 36,
+              "triangles": 174096
+            },
+            "facade": {
+              "calls": 12,
+              "triangles": 107580
+            },
+            "actors": {
+              "calls": 108,
+              "triangles": 241416
+            },
+            "parked": {
+              "calls": 342,
+              "triangles": 896928
+            }
+          },
+          "main": {
+            "other": {
+              "calls": 612,
+              "triangles": 1129596
+            },
+            "crowns": {
+              "calls": 102,
+              "triangles": 1259712
+            },
+            "walls": {
+              "calls": 150,
+              "triangles": 824040
+            },
+            "props": {
+              "calls": 840,
+              "triangles": 439788
+            },
+            "facade": {
+              "calls": 42,
+              "triangles": 302100
+            },
+            "actors": {
+              "calls": 336,
+              "triangles": 567636
+            },
+            "parked": {
+              "calls": 762,
+              "triangles": 688968
+            },
+            "road": {
+              "calls": 54,
+              "triangles": 782856
+            }
+          },
+          "other": {
+            "other": {
+              "calls": 42,
+              "triangles": 642
+            }
+          }
+        }
+      },
+      "range": {
+        "passes": {
+          "cube": {
+            "calls": 757,
+            "triangles": 1659094
+          },
+          "roadReflection": {
+            "calls": 2226,
+            "triangles": 3296538
+          },
+          "mirror": {
+            "calls": 1863,
+            "triangles": 6375786
+          },
+          "headlight": {
+            "calls": 594,
+            "triangles": 2397288
+          },
+          "main": {
+            "calls": 2898,
+            "triangles": 5977608
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        },
+        "byView": {
+          "cube": {
+            "other": {
+              "calls": 67,
+              "triangles": 431346
+            },
+            "crowns": {
+              "calls": 85,
+              "triangles": 250744
+            },
+            "walls": {
+              "calls": 130,
+              "triangles": 430221
+            },
+            "facade": {
+              "calls": 13,
+              "triangles": 10880
+            },
+            "props": {
+              "calls": 143,
+              "triangles": 45990
+            },
+            "actors": {
+              "calls": 188,
+              "triangles": 326946
+            },
+            "parked": {
+              "calls": 130,
+              "triangles": 113687
+            },
+            "palms": {
+              "calls": 1,
+              "triangles": 49280
+            }
+          },
+          "roadReflection": {
+            "other": {
+              "calls": 84,
+              "triangles": 713604
+            },
+            "crowns": {
+              "calls": 96,
+              "triangles": 256464
+            },
+            "walls": {
+              "calls": 156,
+              "triangles": 914454
+            },
+            "facade": {
+              "calls": 12,
+              "triangles": 2406
+            },
+            "props": {
+              "calls": 804,
+              "triangles": 272196
+            },
+            "actors": {
+              "calls": 336,
+              "triangles": 567636
+            },
+            "parked": {
+              "calls": 738,
+              "triangles": 569778
+            }
+          },
+          "rear": {
+            "other": {
+              "calls": 84,
+              "triangles": 515904
+            },
+            "crowns": {
+              "calls": 162,
+              "triangles": 514104
+            },
+            "facade": {
+              "calls": 30,
+              "triangles": 44154
+            },
+            "walls": {
+              "calls": 198,
+              "triangles": 506340
+            },
+            "palms": {
+              "calls": 6,
+              "triangles": 295680
+            },
+            "props": {
+              "calls": 36,
+              "triangles": 85164
+            },
+            "actors": {
+              "calls": 336,
+              "triangles": 567996
+            },
+            "road": {
+              "calls": 78,
+              "triangles": 679800
+            }
+          },
+          "mirror": {
+            "other": {
+              "calls": 189,
+              "triangles": 734544
+            },
+            "crowns": {
+              "calls": 138,
+              "triangles": 435660
+            },
+            "facade": {
+              "calls": 18,
+              "triangles": 33090
+            },
+            "walls": {
+              "calls": 183,
+              "triangles": 463440
+            },
+            "palms": {
+              "calls": 6,
+              "triangles": 295680
+            },
+            "props": {
+              "calls": 36,
+              "triangles": 85164
+            },
+            "actors": {
+              "calls": 294,
+              "triangles": 497868
+            },
+            "road": {
+              "calls": 69,
+              "triangles": 621198
+            }
+          },
+          "headlight": {
+            "other": {
+              "calls": 24,
+              "triangles": 579360
+            },
+            "crowns": {
+              "calls": 36,
+              "triangles": 174096
+            },
+            "walls": {
+              "calls": 72,
+              "triangles": 397908
+            },
+            "facade": {
+              "calls": 12,
+              "triangles": 107580
+            },
+            "actors": {
+              "calls": 108,
+              "triangles": 241416
+            },
+            "parked": {
+              "calls": 342,
+              "triangles": 896928
+            }
+          },
+          "main": {
+            "other": {
+              "calls": 612,
+              "triangles": 1129596
+            },
+            "crowns": {
+              "calls": 102,
+              "triangles": 1259712
+            },
+            "walls": {
+              "calls": 150,
+              "triangles": 809256
+            },
+            "props": {
+              "calls": 840,
+              "triangles": 439404
+            },
+            "facade": {
+              "calls": 42,
+              "triangles": 301716
+            },
+            "actors": {
+              "calls": 336,
+              "triangles": 567636
+            },
+            "parked": {
+              "calls": 762,
+              "triangles": 688968
+            },
+            "road": {
+              "calls": 54,
+              "triangles": 781320
+            }
+          },
+          "other": {
+            "other": {
+              "calls": 42,
+              "triangles": 642
+            }
+          }
+        },
+        "compare": {
+          "gpu": {
+            "current": {
+              "count": 96,
+              "median": 5.093,
+              "p95": 7.8564
+            },
+            "control": {
+              "count": 96,
+              "median": 5.1199,
+              "p95": 7.9123
+            },
+            "pairedMs": {
+              "count": 96,
+              "median": -0.054,
+              "p95": 1.3523
+            }
+          },
+          "mainGpu": {
+            "current": {
+              "count": 96,
+              "median": 8.139,
+              "p95": 11.1222
+            },
+            "control": {
+              "count": 96,
+              "median": 8.1828,
+              "p95": 10.5872
+            },
+            "pairedMs": {
+              "count": 96,
+              "median": -0.0653,
+              "p95": 1.5537
+            }
+          },
+          "rearGpu": {
+            "current": {
+              "count": 96,
+              "median": 2.3695,
+              "p95": 3.8973
+            },
+            "control": {
+              "count": 96,
+              "median": 2.6552,
+              "p95": 4.1469
+            },
+            "pairedMs": {
+              "count": 96,
+              "median": -0.2284,
+              "p95": 0.9373
+            }
+          },
+          "stable": {
+            "front": {
+              "changed": 0,
+              "varying": 1
+            },
+            "mirror": {
+              "changed": 0,
+              "varying": 0
+            },
+            "reflection": {
+              "changed": 0,
+              "varying": 0
+            }
+          },
+          "front": {
+            "w": 1920,
+            "h": 1080,
+            "pixels": 1,
+            "above": 0,
+            "max": 1
+          },
+          "mirror": {
+            "w": 684,
+            "h": 180,
+            "pixels": 0,
+            "above": 0,
+            "max": 0
+          },
+          "reflection": {
+            "w": 768,
+            "h": 432,
+            "pixels": 0,
+            "above": 0,
+            "max": 0
+          },
+          "checks": {
+            "control": {
+              "front": {
+                "w": 1920,
+                "h": 1080,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "reflection": {
+                "w": 768,
+                "h": 432,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "mirror": {
+                "w": 684,
+                "h": 180,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              }
+            },
+            "candidate": {
+              "front": {
+                "w": 1920,
+                "h": 1080,
+                "pixels": 1,
+                "above": 0,
+                "max": 1
+              },
+              "reflection": {
+                "w": 768,
+                "h": 432,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "mirror": {
+                "w": 684,
+                "h": 180,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              }
+            },
+            "second": {
+              "front": {
+                "w": 1920,
+                "h": 1080,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "reflection": {
+                "w": 768,
+                "h": 432,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "mirror": {
+                "w": 684,
+                "h": 180,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              }
+            }
+          }
+        }
+      },
+      "current": {
+        "passes": {
+          "cube": {
+            "calls": 757,
+            "triangles": 1659094
+          },
+          "roadReflection": {
+            "calls": 2226,
+            "triangles": 3296538
+          },
+          "mirror": {
+            "calls": 1863,
+            "triangles": 6375786
+          },
+          "headlight": {
+            "calls": 594,
+            "triangles": 2397288
+          },
+          "main": {
+            "calls": 2898,
+            "triangles": 5977608
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        },
+        "byView": {
+          "cube": {
+            "other": {
+              "calls": 67,
+              "triangles": 431346
+            },
+            "crowns": {
+              "calls": 85,
+              "triangles": 250744
+            },
+            "walls": {
+              "calls": 130,
+              "triangles": 430221
+            },
+            "facade": {
+              "calls": 13,
+              "triangles": 10880
+            },
+            "props": {
+              "calls": 143,
+              "triangles": 45990
+            },
+            "actors": {
+              "calls": 188,
+              "triangles": 326946
+            },
+            "parked": {
+              "calls": 130,
+              "triangles": 113687
+            },
+            "palms": {
+              "calls": 1,
+              "triangles": 49280
+            }
+          },
+          "roadReflection": {
+            "other": {
+              "calls": 84,
+              "triangles": 713604
+            },
+            "crowns": {
+              "calls": 96,
+              "triangles": 256464
+            },
+            "walls": {
+              "calls": 156,
+              "triangles": 914454
+            },
+            "facade": {
+              "calls": 12,
+              "triangles": 2406
+            },
+            "props": {
+              "calls": 804,
+              "triangles": 272196
+            },
+            "actors": {
+              "calls": 336,
+              "triangles": 567636
+            },
+            "parked": {
+              "calls": 738,
+              "triangles": 569778
+            }
+          },
+          "rear": {
+            "other": {
+              "calls": 84,
+              "triangles": 515904
+            },
+            "crowns": {
+              "calls": 162,
+              "triangles": 514104
+            },
+            "facade": {
+              "calls": 30,
+              "triangles": 44154
+            },
+            "walls": {
+              "calls": 198,
+              "triangles": 506340
+            },
+            "palms": {
+              "calls": 6,
+              "triangles": 295680
+            },
+            "props": {
+              "calls": 36,
+              "triangles": 85164
+            },
+            "actors": {
+              "calls": 336,
+              "triangles": 567996
+            },
+            "road": {
+              "calls": 78,
+              "triangles": 679800
+            }
+          },
+          "mirror": {
+            "other": {
+              "calls": 189,
+              "triangles": 734544
+            },
+            "crowns": {
+              "calls": 138,
+              "triangles": 435660
+            },
+            "facade": {
+              "calls": 18,
+              "triangles": 33090
+            },
+            "walls": {
+              "calls": 183,
+              "triangles": 463440
+            },
+            "palms": {
+              "calls": 6,
+              "triangles": 295680
+            },
+            "props": {
+              "calls": 36,
+              "triangles": 85164
+            },
+            "actors": {
+              "calls": 294,
+              "triangles": 497868
+            },
+            "road": {
+              "calls": 69,
+              "triangles": 621198
+            }
+          },
+          "headlight": {
+            "other": {
+              "calls": 24,
+              "triangles": 579360
+            },
+            "walls": {
+              "calls": 72,
+              "triangles": 397908
+            },
+            "crowns": {
+              "calls": 36,
+              "triangles": 174096
+            },
+            "facade": {
+              "calls": 12,
+              "triangles": 107580
+            },
+            "actors": {
+              "calls": 108,
+              "triangles": 241416
+            },
+            "parked": {
+              "calls": 342,
+              "triangles": 896928
+            }
+          },
+          "main": {
+            "other": {
+              "calls": 612,
+              "triangles": 1129596
+            },
+            "crowns": {
+              "calls": 102,
+              "triangles": 1259712
+            },
+            "walls": {
+              "calls": 150,
+              "triangles": 809256
+            },
+            "props": {
+              "calls": 840,
+              "triangles": 439404
+            },
+            "facade": {
+              "calls": 42,
+              "triangles": 301716
+            },
+            "actors": {
+              "calls": 336,
+              "triangles": 567636
+            },
+            "parked": {
+              "calls": 762,
+              "triangles": 688968
+            },
+            "road": {
+              "calls": 54,
+              "triangles": 781320
+            }
+          },
+          "other": {
+            "other": {
+              "calls": 42,
+              "triangles": 642
+            }
+          }
+        },
+        "compare": {
+          "gpu": {
+            "current": {
+              "count": 96,
+              "median": 2.839,
+              "p95": 7.1255
+            },
+            "control": {
+              "count": 96,
+              "median": 2.8237,
+              "p95": 6.333
+            },
+            "pairedMs": {
+              "count": 96,
+              "median": 0.0243,
+              "p95": 2.4009
+            }
+          },
+          "mainGpu": {
+            "current": {
+              "count": 96,
+              "median": 4.0723,
+              "p95": 9.8661
+            },
+            "control": {
+              "count": 96,
+              "median": 4.0971,
+              "p95": 8.4927
+            },
+            "pairedMs": {
+              "count": 96,
+              "median": 0.0084,
+              "p95": 1.8898
+            }
+          },
+          "rearGpu": {
+            "current": {
+              "count": 96,
+              "median": 1.4835,
+              "p95": 4.0254
+            },
+            "control": {
+              "count": 96,
+              "median": 1.5611,
+              "p95": 4.0571
+            },
+            "pairedMs": {
+              "count": 96,
+              "median": -0.084,
+              "p95": 1.268
+            }
+          },
+          "stable": {
+            "front": {
+              "changed": 0,
+              "varying": 2
+            },
+            "mirror": {
+              "changed": 0,
+              "varying": 2
+            },
+            "reflection": {
+              "changed": 0,
+              "varying": 0
+            }
+          },
+          "front": {
+            "w": 1920,
+            "h": 1080,
+            "pixels": 1,
+            "above": 0,
+            "max": 2
+          },
+          "mirror": {
+            "w": 684,
+            "h": 180,
+            "pixels": 2,
+            "above": 1,
+            "max": 61
+          },
+          "reflection": {
+            "w": 768,
+            "h": 432,
+            "pixels": 0,
+            "above": 0,
+            "max": 0
+          },
+          "checks": {
+            "control": {
+              "front": {
+                "w": 1920,
+                "h": 1080,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "reflection": {
+                "w": 768,
+                "h": 432,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "mirror": {
+                "w": 684,
+                "h": 180,
+                "pixels": 1,
+                "above": 1,
+                "max": 61
+              }
+            },
+            "candidate": {
+              "front": {
+                "w": 1920,
+                "h": 1080,
+                "pixels": 2,
+                "above": 0,
+                "max": 2
+              },
+              "reflection": {
+                "w": 768,
+                "h": 432,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "mirror": {
+                "w": 684,
+                "h": 180,
+                "pixels": 1,
+                "above": 0,
+                "max": 1
+              }
+            },
+            "second": {
+              "front": {
+                "w": 1920,
+                "h": 1080,
+                "pixels": 1,
+                "above": 0,
+                "max": 1
+              },
+              "reflection": {
+                "w": 768,
+                "h": 432,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "mirror": {
+                "w": 684,
+                "h": 180,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "gc": {
+      "edge": 56649,
+      "name": "GC-23 · Paso inferior de Escaleritas hacia el sur",
+      "night": true,
+      "frames": 6,
+      "base": {
+        "passes": {
+          "cube": {
+            "calls": 562,
+            "triangles": 1251326
+          },
+          "roadReflection": {
+            "calls": 786,
+            "triangles": 1890348
+          },
+          "mirror": {
+            "calls": 1041,
+            "triangles": 3691347
+          },
+          "headlight": {
+            "calls": 384,
+            "triangles": 942024
+          },
+          "main": {
+            "calls": 1440,
+            "triangles": 4472172
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        },
+        "byView": {
+          "cube": {
+            "other": {
+              "calls": 39,
+              "triangles": 98232
+            },
+            "crowns": {
+              "calls": 86,
+              "triangles": 208260
+            },
+            "facade": {
+              "calls": 67,
+              "triangles": 507715
+            },
+            "props": {
+              "calls": 195,
+              "triangles": 68630
+            },
+            "walls": {
+              "calls": 54,
+              "triangles": 157645
+            },
+            "actors": {
+              "calls": 121,
+              "triangles": 210844
+            }
+          },
+          "roadReflection": {
+            "other": {
+              "calls": 36,
+              "triangles": 181104
+            },
+            "crowns": {
+              "calls": 132,
+              "triangles": 263520
+            },
+            "walls": {
+              "calls": 84,
+              "triangles": 280146
+            },
+            "facade": {
+              "calls": 60,
+              "triangles": 442998
+            },
+            "props": {
+              "calls": 54,
+              "triangles": 108
+            },
+            "actors": {
+              "calls": 420,
+              "triangles": 722472
+            }
+          },
+          "rear": {
+            "other": {
+              "calls": 36,
+              "triangles": 85104
+            },
+            "crowns": {
+              "calls": 84,
+              "triangles": 206640
+            },
+            "walls": {
+              "calls": 72,
+              "triangles": 121308
+            },
+            "facade": {
+              "calls": 54,
+              "triangles": 482034
+            },
+            "props": {
+              "calls": 18,
+              "triangles": 65292
+            },
+            "actors": {
+              "calls": 150,
+              "triangles": 271788
+            },
+            "road": {
+              "calls": 66,
+              "triangles": 638568
+            }
+          },
+          "mirror": {
+            "other": {
+              "calls": 162,
+              "triangles": 387396
+            },
+            "crowns": {
+              "calls": 60,
+              "triangles": 149580
+            },
+            "walls": {
+              "calls": 54,
+              "triangles": 90558
+            },
+            "facade": {
+              "calls": 48,
+              "triangles": 343404
+            },
+            "props": {
+              "calls": 18,
+              "triangles": 66828
+            },
+            "actors": {
+              "calls": 168,
+              "triangles": 284100
+            },
+            "road": {
+              "calls": 51,
+              "triangles": 498747
+            }
+          },
+          "headlight": {
+            "other": {
+              "calls": 12,
+              "triangles": 7968
+            },
+            "crowns": {
+              "calls": 60,
+              "triangles": 185040
+            },
+            "walls": {
+              "calls": 72,
+              "triangles": 73824
+            },
+            "props": {
+              "calls": 24,
+              "triangles": 151176
+            },
+            "actors": {
+              "calls": 216,
+              "triangles": 524016
+            }
+          },
+          "main": {
+            "other": {
+              "calls": 564,
+              "triangles": 597096
+            },
+            "crowns": {
+              "calls": 144,
+              "triangles": 1244160
+            },
+            "walls": {
+              "calls": 84,
+              "triangles": 212394
+            },
+            "facade": {
+              "calls": 72,
+              "triangles": 436842
+            },
+            "props": {
+              "calls": 84,
+              "triangles": 284112
+            },
+            "actors": {
+              "calls": 420,
+              "triangles": 722472
+            },
+            "road": {
+              "calls": 72,
+              "triangles": 975096
+            }
+          },
+          "other": {
+            "other": {
+              "calls": 42,
+              "triangles": 642
+            }
+          }
+        }
+      },
+      "range": {
+        "passes": {
+          "cube": {
+            "calls": 562,
+            "triangles": 970411
+          },
+          "roadReflection": {
+            "calls": 786,
+            "triangles": 1890348
+          },
+          "mirror": {
+            "calls": 1041,
+            "triangles": 3272898
+          },
+          "headlight": {
+            "calls": 384,
+            "triangles": 936648
+          },
+          "main": {
+            "calls": 1440,
+            "triangles": 4031292
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        },
+        "byView": {
+          "cube": {
+            "other": {
+              "calls": 39,
+              "triangles": 98232
+            },
+            "crowns": {
+              "calls": 86,
+              "triangles": 208260
+            },
+            "facade": {
+              "calls": 67,
+              "triangles": 273000
+            },
+            "props": {
+              "calls": 195,
+              "triangles": 68630
+            },
+            "walls": {
+              "calls": 54,
+              "triangles": 111445
+            },
+            "actors": {
+              "calls": 121,
+              "triangles": 210844
+            }
+          },
+          "roadReflection": {
+            "other": {
+              "calls": 36,
+              "triangles": 181104
+            },
+            "crowns": {
+              "calls": 132,
+              "triangles": 263520
+            },
+            "walls": {
+              "calls": 84,
+              "triangles": 280146
+            },
+            "facade": {
+              "calls": 60,
+              "triangles": 442998
+            },
+            "props": {
+              "calls": 54,
+              "triangles": 108
+            },
+            "actors": {
+              "calls": 420,
+              "triangles": 722472
+            }
+          },
+          "rear": {
+            "other": {
+              "calls": 36,
+              "triangles": 85104
+            },
+            "crowns": {
+              "calls": 84,
+              "triangles": 206640
+            },
+            "walls": {
+              "calls": 72,
+              "triangles": 84444
+            },
+            "facade": {
+              "calls": 54,
+              "triangles": 342624
+            },
+            "props": {
+              "calls": 18,
+              "triangles": 65292
+            },
+            "actors": {
+              "calls": 150,
+              "triangles": 271788
+            },
+            "road": {
+              "calls": 66,
+              "triangles": 558660
+            }
+          },
+          "mirror": {
+            "other": {
+              "calls": 162,
+              "triangles": 387396
+            },
+            "crowns": {
+              "calls": 60,
+              "triangles": 149580
+            },
+            "walls": {
+              "calls": 54,
+              "triangles": 75198
+            },
+            "facade": {
+              "calls": 48,
+              "triangles": 245091
+            },
+            "props": {
+              "calls": 18,
+              "triangles": 66828
+            },
+            "actors": {
+              "calls": 168,
+              "triangles": 284100
+            },
+            "road": {
+              "calls": 51,
+              "triangles": 450153
+            }
+          },
+          "headlight": {
+            "other": {
+              "calls": 12,
+              "triangles": 7968
+            },
+            "crowns": {
+              "calls": 60,
+              "triangles": 185040
+            },
+            "walls": {
+              "calls": 72,
+              "triangles": 68448
+            },
+            "props": {
+              "calls": 24,
+              "triangles": 151176
+            },
+            "actors": {
+              "calls": 216,
+              "triangles": 524016
+            }
+          },
+          "main": {
+            "other": {
+              "calls": 564,
+              "triangles": 597096
+            },
+            "crowns": {
+              "calls": 144,
+              "triangles": 1244160
+            },
+            "walls": {
+              "calls": 84,
+              "triangles": 185790
+            },
+            "facade": {
+              "calls": 72,
+              "triangles": 327894
+            },
+            "props": {
+              "calls": 84,
+              "triangles": 284112
+            },
+            "actors": {
+              "calls": 420,
+              "triangles": 722472
+            },
+            "road": {
+              "calls": 72,
+              "triangles": 669768
+            }
+          },
+          "other": {
+            "other": {
+              "calls": 42,
+              "triangles": 642
+            }
+          }
+        },
+        "compare": {
+          "gpu": {
+            "current": {
+              "count": 96,
+              "median": 3.1489,
+              "p95": 3.5132
+            },
+            "control": {
+              "count": 96,
+              "median": 3.1479,
+              "p95": 3.6162
+            },
+            "pairedMs": {
+              "count": 96,
+              "median": 0.0025,
+              "p95": 0.4827
+            }
+          },
+          "mainGpu": {
+            "current": {
+              "count": 96,
+              "median": 4.9548,
+              "p95": 7.9269
+            },
+            "control": {
+              "count": 96,
+              "median": 5.1199,
+              "p95": 8.2992
+            },
+            "pairedMs": {
+              "count": 96,
+              "median": -0.0524,
+              "p95": 1.6054
+            }
+          },
+          "rearGpu": {
+            "current": {
+              "count": 96,
+              "median": 3.0459,
+              "p95": 4.7705
+            },
+            "control": {
+              "count": 96,
+              "median": 3.2505,
+              "p95": 5.2711
+            },
+            "pairedMs": {
+              "count": 96,
+              "median": -0.0681,
+              "p95": 1.4977
+            }
+          },
+          "stable": {
+            "front": {
+              "changed": 0,
+              "varying": 0
+            },
+            "mirror": {
+              "changed": 0,
+              "varying": 0
+            },
+            "reflection": {
+              "changed": 0,
+              "varying": 0
+            }
+          },
+          "front": {
+            "w": 1920,
+            "h": 1080,
+            "pixels": 0,
+            "above": 0,
+            "max": 0
+          },
+          "mirror": {
+            "w": 684,
+            "h": 180,
+            "pixels": 0,
+            "above": 0,
+            "max": 0
+          },
+          "reflection": {
+            "w": 768,
+            "h": 432,
+            "pixels": 0,
+            "above": 0,
+            "max": 0
+          },
+          "checks": {
+            "control": {
+              "front": {
+                "w": 1920,
+                "h": 1080,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "reflection": {
+                "w": 768,
+                "h": 432,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "mirror": {
+                "w": 684,
+                "h": 180,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              }
+            },
+            "candidate": {
+              "front": {
+                "w": 1920,
+                "h": 1080,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "reflection": {
+                "w": 768,
+                "h": 432,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "mirror": {
+                "w": 684,
+                "h": 180,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              }
+            },
+            "second": {
+              "front": {
+                "w": 1920,
+                "h": 1080,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "reflection": {
+                "w": 768,
+                "h": 432,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "mirror": {
+                "w": 684,
+                "h": 180,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              }
+            }
+          }
+        }
+      },
+      "current": {
+        "passes": {
+          "cube": {
+            "calls": 562,
+            "triangles": 970411
+          },
+          "roadReflection": {
+            "calls": 786,
+            "triangles": 1890348
+          },
+          "mirror": {
+            "calls": 1041,
+            "triangles": 3272898
+          },
+          "headlight": {
+            "calls": 384,
+            "triangles": 936648
+          },
+          "main": {
+            "calls": 1440,
+            "triangles": 4031292
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        },
+        "byView": {
+          "cube": {
+            "other": {
+              "calls": 39,
+              "triangles": 98232
+            },
+            "crowns": {
+              "calls": 86,
+              "triangles": 208260
+            },
+            "facade": {
+              "calls": 67,
+              "triangles": 273000
+            },
+            "props": {
+              "calls": 195,
+              "triangles": 68630
+            },
+            "walls": {
+              "calls": 54,
+              "triangles": 111445
+            },
+            "actors": {
+              "calls": 121,
+              "triangles": 210844
+            }
+          },
+          "roadReflection": {
+            "other": {
+              "calls": 36,
+              "triangles": 181104
+            },
+            "crowns": {
+              "calls": 132,
+              "triangles": 263520
+            },
+            "walls": {
+              "calls": 84,
+              "triangles": 280146
+            },
+            "facade": {
+              "calls": 60,
+              "triangles": 442998
+            },
+            "props": {
+              "calls": 54,
+              "triangles": 108
+            },
+            "actors": {
+              "calls": 420,
+              "triangles": 722472
+            }
+          },
+          "rear": {
+            "other": {
+              "calls": 36,
+              "triangles": 85104
+            },
+            "crowns": {
+              "calls": 84,
+              "triangles": 206640
+            },
+            "walls": {
+              "calls": 72,
+              "triangles": 84444
+            },
+            "facade": {
+              "calls": 54,
+              "triangles": 342624
+            },
+            "props": {
+              "calls": 18,
+              "triangles": 65292
+            },
+            "actors": {
+              "calls": 150,
+              "triangles": 271788
+            },
+            "road": {
+              "calls": 66,
+              "triangles": 558660
+            }
+          },
+          "mirror": {
+            "other": {
+              "calls": 162,
+              "triangles": 387396
+            },
+            "crowns": {
+              "calls": 60,
+              "triangles": 149580
+            },
+            "walls": {
+              "calls": 54,
+              "triangles": 75198
+            },
+            "facade": {
+              "calls": 48,
+              "triangles": 245091
+            },
+            "props": {
+              "calls": 18,
+              "triangles": 66828
+            },
+            "actors": {
+              "calls": 168,
+              "triangles": 284100
+            },
+            "road": {
+              "calls": 51,
+              "triangles": 450153
+            }
+          },
+          "headlight": {
+            "other": {
+              "calls": 12,
+              "triangles": 7968
+            },
+            "crowns": {
+              "calls": 60,
+              "triangles": 185040
+            },
+            "walls": {
+              "calls": 72,
+              "triangles": 68448
+            },
+            "props": {
+              "calls": 24,
+              "triangles": 151176
+            },
+            "actors": {
+              "calls": 216,
+              "triangles": 524016
+            }
+          },
+          "main": {
+            "other": {
+              "calls": 564,
+              "triangles": 597096
+            },
+            "crowns": {
+              "calls": 144,
+              "triangles": 1244160
+            },
+            "walls": {
+              "calls": 84,
+              "triangles": 185790
+            },
+            "facade": {
+              "calls": 72,
+              "triangles": 327894
+            },
+            "props": {
+              "calls": 84,
+              "triangles": 284112
+            },
+            "actors": {
+              "calls": 420,
+              "triangles": 722472
+            },
+            "road": {
+              "calls": 72,
+              "triangles": 669768
+            }
+          },
+          "other": {
+            "other": {
+              "calls": 42,
+              "triangles": 642
+            }
+          }
+        },
+        "compare": {
+          "gpu": {
+            "current": {
+              "count": 96,
+              "median": 1.1187,
+              "p95": 2.5102
+            },
+            "control": {
+              "count": 96,
+              "median": 1.1179,
+              "p95": 2.793
+            },
+            "pairedMs": {
+              "count": 96,
+              "median": -0.009,
+              "p95": 0.3634
+            }
+          },
+          "mainGpu": {
+            "current": {
+              "count": 96,
+              "median": 2.9782,
+              "p95": 7.5878
+            },
+            "control": {
+              "count": 96,
+              "median": 3.0774,
+              "p95": 8.0233
+            },
+            "pairedMs": {
+              "count": 96,
+              "median": -0.0428,
+              "p95": 1.2728
+            }
+          },
+          "rearGpu": {
+            "current": {
+              "count": 96,
+              "median": 1.7942,
+              "p95": 3.5005
+            },
+            "control": {
+              "count": 96,
+              "median": 1.8682,
+              "p95": 4.0522
+            },
+            "pairedMs": {
+              "count": 96,
+              "median": -0.0827,
+              "p95": 0.4761
+            }
+          },
+          "stable": {
+            "front": {
+              "changed": 0,
+              "varying": 0
+            },
+            "mirror": {
+              "changed": 0,
+              "varying": 0
+            },
+            "reflection": {
+              "changed": 0,
+              "varying": 0
+            }
+          },
+          "front": {
+            "w": 1920,
+            "h": 1080,
+            "pixels": 0,
+            "above": 0,
+            "max": 0
+          },
+          "mirror": {
+            "w": 684,
+            "h": 180,
+            "pixels": 0,
+            "above": 0,
+            "max": 0
+          },
+          "reflection": {
+            "w": 768,
+            "h": 432,
+            "pixels": 0,
+            "above": 0,
+            "max": 0
+          },
+          "checks": {
+            "control": {
+              "front": {
+                "w": 1920,
+                "h": 1080,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "reflection": {
+                "w": 768,
+                "h": 432,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "mirror": {
+                "w": 684,
+                "h": 180,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              }
+            },
+            "candidate": {
+              "front": {
+                "w": 1920,
+                "h": 1080,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "reflection": {
+                "w": 768,
+                "h": 432,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "mirror": {
+                "w": 684,
+                "h": 180,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              }
+            },
+            "second": {
+              "front": {
+                "w": 1920,
+                "h": 1080,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "reflection": {
+                "w": 768,
+                "h": 432,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "mirror": {
+                "w": 684,
+                "h": 180,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "north": {
+      "edge": 26556,
+      "name": "Hoya del Enamorado · Recta del solar hacia el norte",
+      "night": false,
+      "frames": 6,
+      "base": {
+        "passes": {
+          "cube": {
+            "calls": 641,
+            "triangles": 1390614
+          },
+          "roadReflection": {
+            "calls": 1092,
+            "triangles": 3084102
+          },
+          "mirror": {
+            "calls": 732,
+            "triangles": 2157156
+          },
+          "headlight": {
+            "calls": 516,
+            "triangles": 2245800
+          },
+          "sun": {
+            "calls": 360,
+            "triangles": 1626000
+          },
+          "main": {
+            "calls": 1818,
+            "triangles": 6334110
+          },
+          "other": {
+            "calls": 24,
+            "triangles": 606
+          }
+        },
+        "byView": {
+          "cube": {
+            "other": {
+              "calls": 57,
+              "triangles": 391106
+            },
+            "walls": {
+              "calls": 153,
+              "triangles": 458891
+            },
+            "crowns": {
+              "calls": 64,
+              "triangles": 168512
+            },
+            "props": {
+              "calls": 150,
+              "triangles": 46610
+            },
+            "facade": {
+              "calls": 15,
+              "triangles": 45426
+            },
+            "actors": {
+              "calls": 112,
+              "triangles": 191736
+            },
+            "parked": {
+              "calls": 90,
+              "triangles": 88333
+            }
+          },
+          "roadReflection": {
+            "other": {
+              "calls": 120,
+              "triangles": 1164792
+            },
+            "crowns": {
+              "calls": 132,
+              "triangles": 349152
+            },
+            "facade": {
+              "calls": 36,
+              "triangles": 143226
+            },
+            "walls": {
+              "calls": 246,
+              "triangles": 1005102
+            },
+            "props": {
+              "calls": 36,
+              "triangles": 3708
+            },
+            "actors": {
+              "calls": 84,
+              "triangles": 140052
+            },
+            "parked": {
+              "calls": 438,
+              "triangles": 278070
+            }
+          },
+          "rear": {
+            "other": {
+              "calls": 54,
+              "triangles": 167016
+            },
+            "crowns": {
+              "calls": 48,
+              "triangles": 123912
+            },
+            "walls": {
+              "calls": 132,
+              "triangles": 303444
+            },
+            "facade": {
+              "calls": 18,
+              "triangles": 16866
+            },
+            "props": {
+              "calls": 18,
+              "triangles": 36
+            },
+            "road": {
+              "calls": 54,
+              "triangles": 401040
+            }
+          },
+          "mirror": {
+            "other": {
+              "calls": 180,
+              "triangles": 450108
+            },
+            "crowns": {
+              "calls": 42,
+              "triangles": 113112
+            },
+            "walls": {
+              "calls": 102,
+              "triangles": 230673
+            },
+            "facade": {
+              "calls": 18,
+              "triangles": 35298
+            },
+            "props": {
+              "calls": 15,
+              "triangles": 30
+            },
+            "road": {
+              "calls": 51,
+              "triangles": 315621
+            }
+          },
+          "headlight": {
+            "other": {
+              "calls": 12,
+              "triangles": 7968
+            },
+            "crowns": {
+              "calls": 24,
+              "triangles": 72144
+            },
+            "facade": {
+              "calls": 48,
+              "triangles": 421920
+            },
+            "walls": {
+              "calls": 72,
+              "triangles": 541800
+            },
+            "parked": {
+              "calls": 360,
+              "triangles": 1201968
+            }
+          },
+          "sun": {
+            "other": {
+              "calls": 30,
+              "triangles": 66672
+            },
+            "crowns": {
+              "calls": 30,
+              "triangles": 364824
+            },
+            "facade": {
+              "calls": 36,
+              "triangles": 180756
+            },
+            "walls": {
+              "calls": 48,
+              "triangles": 277524
+            },
+            "parked": {
+              "calls": 216,
+              "triangles": 736224
+            }
+          },
+          "main": {
+            "other": {
+              "calls": 654,
+              "triangles": 1884636
+            },
+            "crowns": {
+              "calls": 132,
+              "triangles": 1571184
+            },
+            "facade": {
+              "calls": 66,
+              "triangles": 383274
+            },
+            "walls": {
+              "calls": 222,
+              "triangles": 952758
+            },
+            "props": {
+              "calls": 48,
+              "triangles": 44988
+            },
+            "actors": {
+              "calls": 84,
+              "triangles": 140052
+            },
+            "parked": {
+              "calls": 534,
+              "triangles": 738078
+            },
+            "road": {
+              "calls": 78,
+              "triangles": 619140
+            }
+          },
+          "other": {
+            "other": {
+              "calls": 24,
+              "triangles": 606
+            }
+          }
+        }
+      },
+      "range": {
+        "passes": {
+          "cube": {
+            "calls": 641,
+            "triangles": 1258080
+          },
+          "roadReflection": {
+            "calls": 1092,
+            "triangles": 3084102
+          },
+          "mirror": {
+            "calls": 732,
+            "triangles": 1931424
+          },
+          "headlight": {
+            "calls": 516,
+            "triangles": 2157192
+          },
+          "sun": {
+            "calls": 360,
+            "triangles": 1609314
+          },
+          "main": {
+            "calls": 1818,
+            "triangles": 5885976
+          },
+          "other": {
+            "calls": 24,
+            "triangles": 606
+          }
+        },
+        "byView": {
+          "cube": {
+            "other": {
+              "calls": 57,
+              "triangles": 352836
+            },
+            "walls": {
+              "calls": 153,
+              "triangles": 370899
+            },
+            "facade": {
+              "calls": 15,
+              "triangles": 39154
+            },
+            "crowns": {
+              "calls": 64,
+              "triangles": 168512
+            },
+            "props": {
+              "calls": 150,
+              "triangles": 46610
+            },
+            "actors": {
+              "calls": 112,
+              "triangles": 191736
+            },
+            "parked": {
+              "calls": 90,
+              "triangles": 88333
+            }
+          },
+          "roadReflection": {
+            "other": {
+              "calls": 120,
+              "triangles": 1164792
+            },
+            "crowns": {
+              "calls": 132,
+              "triangles": 349152
+            },
+            "facade": {
+              "calls": 36,
+              "triangles": 143226
+            },
+            "walls": {
+              "calls": 246,
+              "triangles": 1005102
+            },
+            "props": {
+              "calls": 36,
+              "triangles": 3708
+            },
+            "actors": {
+              "calls": 84,
+              "triangles": 140052
+            },
+            "parked": {
+              "calls": 438,
+              "triangles": 278070
+            }
+          },
+          "rear": {
+            "other": {
+              "calls": 54,
+              "triangles": 167016
+            },
+            "crowns": {
+              "calls": 48,
+              "triangles": 123912
+            },
+            "walls": {
+              "calls": 132,
+              "triangles": 159054
+            },
+            "facade": {
+              "calls": 18,
+              "triangles": 16482
+            },
+            "props": {
+              "calls": 18,
+              "triangles": 36
+            },
+            "road": {
+              "calls": 54,
+              "triangles": 399822
+            }
+          },
+          "mirror": {
+            "other": {
+              "calls": 180,
+              "triangles": 450108
+            },
+            "crowns": {
+              "calls": 42,
+              "triangles": 113112
+            },
+            "walls": {
+              "calls": 102,
+              "triangles": 152013
+            },
+            "facade": {
+              "calls": 18,
+              "triangles": 34722
+            },
+            "props": {
+              "calls": 15,
+              "triangles": 30
+            },
+            "road": {
+              "calls": 51,
+              "triangles": 315117
+            }
+          },
+          "headlight": {
+            "other": {
+              "calls": 12,
+              "triangles": 7968
+            },
+            "crowns": {
+              "calls": 24,
+              "triangles": 72144
+            },
+            "facade": {
+              "calls": 48,
+              "triangles": 420384
+            },
+            "walls": {
+              "calls": 72,
+              "triangles": 454728
+            },
+            "parked": {
+              "calls": 360,
+              "triangles": 1201968
+            }
+          },
+          "sun": {
+            "other": {
+              "calls": 30,
+              "triangles": 66672
+            },
+            "crowns": {
+              "calls": 30,
+              "triangles": 364824
+            },
+            "facade": {
+              "calls": 36,
+              "triangles": 179988
+            },
+            "walls": {
+              "calls": 48,
+              "triangles": 261606
+            },
+            "parked": {
+              "calls": 216,
+              "triangles": 736224
+            }
+          },
+          "main": {
+            "other": {
+              "calls": 654,
+              "triangles": 1757928
+            },
+            "crowns": {
+              "calls": 132,
+              "triangles": 1571184
+            },
+            "facade": {
+              "calls": 66,
+              "triangles": 382122
+            },
+            "walls": {
+              "calls": 222,
+              "triangles": 730758
+            },
+            "props": {
+              "calls": 48,
+              "triangles": 44988
+            },
+            "actors": {
+              "calls": 84,
+              "triangles": 140052
+            },
+            "parked": {
+              "calls": 534,
+              "triangles": 738078
+            },
+            "road": {
+              "calls": 78,
+              "triangles": 520866
+            }
+          },
+          "other": {
+            "other": {
+              "calls": 24,
+              "triangles": 606
+            }
+          }
+        },
+        "compare": {
+          "gpu": {
+            "current": {
+              "count": 96,
+              "median": 4.3226,
+              "p95": 7.6075
+            },
+            "control": {
+              "count": 96,
+              "median": 4.4949,
+              "p95": 7.9926
+            },
+            "pairedMs": {
+              "count": 96,
+              "median": 0.0128,
+              "p95": 1.4584
+            }
+          },
+          "mainGpu": {
+            "current": {
+              "count": 96,
+              "median": 5.5827,
+              "p95": 9.5191
+            },
+            "control": {
+              "count": 96,
+              "median": 5.9198,
+              "p95": 9.1797
+            },
+            "pairedMs": {
+              "count": 96,
+              "median": -0.1001,
+              "p95": 1.1958
+            }
+          },
+          "rearGpu": {
+            "current": {
+              "count": 96,
+              "median": 1.7923,
+              "p95": 1.8607
+            },
+            "control": {
+              "count": 96,
+              "median": 2.0479,
+              "p95": 2.1045
+            },
+            "pairedMs": {
+              "count": 96,
+              "median": -0.2315,
+              "p95": 0.1065
+            }
+          },
+          "stable": {
+            "front": {
+              "changed": 0,
+              "varying": 0
+            },
+            "mirror": {
+              "changed": 0,
+              "varying": 0
+            },
+            "reflection": {
+              "changed": 0,
+              "varying": 0
+            }
+          },
+          "front": {
+            "w": 1920,
+            "h": 1080,
+            "pixels": 0,
+            "above": 0,
+            "max": 0
+          },
+          "mirror": {
+            "w": 684,
+            "h": 180,
+            "pixels": 0,
+            "above": 0,
+            "max": 0
+          },
+          "reflection": {
+            "w": 768,
+            "h": 432,
+            "pixels": 0,
+            "above": 0,
+            "max": 0
+          },
+          "checks": {
+            "control": {
+              "front": {
+                "w": 1920,
+                "h": 1080,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "reflection": {
+                "w": 768,
+                "h": 432,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "mirror": {
+                "w": 684,
+                "h": 180,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              }
+            },
+            "candidate": {
+              "front": {
+                "w": 1920,
+                "h": 1080,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "reflection": {
+                "w": 768,
+                "h": 432,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "mirror": {
+                "w": 684,
+                "h": 180,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              }
+            },
+            "second": {
+              "front": {
+                "w": 1920,
+                "h": 1080,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "reflection": {
+                "w": 768,
+                "h": 432,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "mirror": {
+                "w": 684,
+                "h": 180,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              }
+            }
+          }
+        }
+      },
+      "current": {
+        "passes": {
+          "cube": {
+            "calls": 641,
+            "triangles": 1258080
+          },
+          "roadReflection": {
+            "calls": 1092,
+            "triangles": 3084102
+          },
+          "mirror": {
+            "calls": 732,
+            "triangles": 1931424
+          },
+          "headlight": {
+            "calls": 516,
+            "triangles": 2157192
+          },
+          "sun": {
+            "calls": 360,
+            "triangles": 1609314
+          },
+          "main": {
+            "calls": 1818,
+            "triangles": 5885976
+          },
+          "other": {
+            "calls": 24,
+            "triangles": 606
+          }
+        },
+        "byView": {
+          "cube": {
+            "other": {
+              "calls": 57,
+              "triangles": 352836
+            },
+            "walls": {
+              "calls": 153,
+              "triangles": 370899
+            },
+            "facade": {
+              "calls": 15,
+              "triangles": 39154
+            },
+            "crowns": {
+              "calls": 64,
+              "triangles": 168512
+            },
+            "props": {
+              "calls": 150,
+              "triangles": 46610
+            },
+            "actors": {
+              "calls": 112,
+              "triangles": 191736
+            },
+            "parked": {
+              "calls": 90,
+              "triangles": 88333
+            }
+          },
+          "roadReflection": {
+            "other": {
+              "calls": 120,
+              "triangles": 1164792
+            },
+            "crowns": {
+              "calls": 132,
+              "triangles": 349152
+            },
+            "facade": {
+              "calls": 36,
+              "triangles": 143226
+            },
+            "walls": {
+              "calls": 246,
+              "triangles": 1005102
+            },
+            "props": {
+              "calls": 36,
+              "triangles": 3708
+            },
+            "actors": {
+              "calls": 84,
+              "triangles": 140052
+            },
+            "parked": {
+              "calls": 438,
+              "triangles": 278070
+            }
+          },
+          "rear": {
+            "other": {
+              "calls": 54,
+              "triangles": 167016
+            },
+            "crowns": {
+              "calls": 48,
+              "triangles": 123912
+            },
+            "walls": {
+              "calls": 132,
+              "triangles": 159054
+            },
+            "facade": {
+              "calls": 18,
+              "triangles": 16482
+            },
+            "props": {
+              "calls": 18,
+              "triangles": 36
+            },
+            "road": {
+              "calls": 54,
+              "triangles": 399822
+            }
+          },
+          "mirror": {
+            "other": {
+              "calls": 180,
+              "triangles": 450108
+            },
+            "crowns": {
+              "calls": 42,
+              "triangles": 113112
+            },
+            "walls": {
+              "calls": 102,
+              "triangles": 152013
+            },
+            "facade": {
+              "calls": 18,
+              "triangles": 34722
+            },
+            "props": {
+              "calls": 15,
+              "triangles": 30
+            },
+            "road": {
+              "calls": 51,
+              "triangles": 315117
+            }
+          },
+          "headlight": {
+            "other": {
+              "calls": 12,
+              "triangles": 7968
+            },
+            "crowns": {
+              "calls": 24,
+              "triangles": 72144
+            },
+            "facade": {
+              "calls": 48,
+              "triangles": 420384
+            },
+            "walls": {
+              "calls": 72,
+              "triangles": 454728
+            },
+            "parked": {
+              "calls": 360,
+              "triangles": 1201968
+            }
+          },
+          "sun": {
+            "other": {
+              "calls": 30,
+              "triangles": 66672
+            },
+            "crowns": {
+              "calls": 30,
+              "triangles": 364824
+            },
+            "facade": {
+              "calls": 36,
+              "triangles": 179988
+            },
+            "walls": {
+              "calls": 48,
+              "triangles": 261606
+            },
+            "parked": {
+              "calls": 216,
+              "triangles": 736224
+            }
+          },
+          "main": {
+            "other": {
+              "calls": 654,
+              "triangles": 1757928
+            },
+            "crowns": {
+              "calls": 132,
+              "triangles": 1571184
+            },
+            "facade": {
+              "calls": 66,
+              "triangles": 382122
+            },
+            "walls": {
+              "calls": 222,
+              "triangles": 730758
+            },
+            "props": {
+              "calls": 48,
+              "triangles": 44988
+            },
+            "actors": {
+              "calls": 84,
+              "triangles": 140052
+            },
+            "parked": {
+              "calls": 534,
+              "triangles": 738078
+            },
+            "road": {
+              "calls": 78,
+              "triangles": 520866
+            }
+          },
+          "other": {
+            "other": {
+              "calls": 24,
+              "triangles": 606
+            }
+          }
+        },
+        "compare": {
+          "gpu": {
+            "current": {
+              "count": 96,
+              "median": 4.2641,
+              "p95": 6.852
+            },
+            "control": {
+              "count": 96,
+              "median": 4.2426,
+              "p95": 6.9064
+            },
+            "pairedMs": {
+              "count": 96,
+              "median": 0.0216,
+              "p95": 2.0119
+            }
+          },
+          "mainGpu": {
+            "current": {
+              "count": 96,
+              "median": 5.092,
+              "p95": 8.5236
+            },
+            "control": {
+              "count": 96,
+              "median": 4.6538,
+              "p95": 9.707
+            },
+            "pairedMs": {
+              "count": 96,
+              "median": -0.0821,
+              "p95": 1.221
+            }
+          },
+          "rearGpu": {
+            "current": {
+              "count": 96,
+              "median": 1.8168,
+              "p95": 1.8709
+            },
+            "control": {
+              "count": 96,
+              "median": 2.0636,
+              "p95": 2.1084
+            },
+            "pairedMs": {
+              "count": 96,
+              "median": -0.2385,
+              "p95": -0.0523
+            }
+          },
+          "stable": {
+            "front": {
+              "changed": 0,
+              "varying": 0
+            },
+            "mirror": {
+              "changed": 0,
+              "varying": 0
+            },
+            "reflection": {
+              "changed": 0,
+              "varying": 0
+            }
+          },
+          "front": {
+            "w": 1920,
+            "h": 1080,
+            "pixels": 0,
+            "above": 0,
+            "max": 0
+          },
+          "mirror": {
+            "w": 684,
+            "h": 180,
+            "pixels": 0,
+            "above": 0,
+            "max": 0
+          },
+          "reflection": {
+            "w": 768,
+            "h": 432,
+            "pixels": 0,
+            "above": 0,
+            "max": 0
+          },
+          "checks": {
+            "control": {
+              "front": {
+                "w": 1920,
+                "h": 1080,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "reflection": {
+                "w": 768,
+                "h": 432,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "mirror": {
+                "w": 684,
+                "h": 180,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              }
+            },
+            "candidate": {
+              "front": {
+                "w": 1920,
+                "h": 1080,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "reflection": {
+                "w": 768,
+                "h": 432,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "mirror": {
+                "w": 684,
+                "h": 180,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              }
+            },
+            "second": {
+              "front": {
+                "w": 1920,
+                "h": 1080,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "reflection": {
+                "w": 768,
+                "h": 432,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              },
+              "mirror": {
+                "w": 684,
+                "h": 180,
+                "pixels": 0,
+                "above": 0,
+                "max": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "visitors": {
+    "day": {
+      "rows": [
+        {
+          "id": 90,
+          "south": false,
+          "length": 15,
+          "blocked": 0,
+          "walk": 1535,
+          "stand": 865,
+          "posts": 0.4751708537928752,
+          "people": 0.9351999999972286,
+          "feet": 3415,
+          "error": 0.0018880270722263504
+        },
+        {
+          "id": 100,
+          "south": false,
+          "length": 11,
+          "blocked": 0,
+          "walk": 701,
+          "stand": 499,
+          "posts": 0.5042573904318057,
+          "people": 11.589614837347792,
+          "feet": 1784,
+          "error": 0.0007285737434017392
+        },
+        {
+          "id": 110,
+          "south": false,
+          "length": 9,
+          "blocked": 0,
+          "walk": 785,
+          "stand": 415,
+          "posts": 0.5177393789561222,
+          "people": 2.86626168760536,
+          "feet": 1695,
+          "error": 0.00384789180159828
+        },
+        {
+          "id": 120,
+          "south": false,
+          "length": 10.25,
+          "blocked": 0,
+          "walk": 1116,
+          "stand": 1284,
+          "posts": 0.43144864315679265,
+          "people": 0.9351999999968935,
+          "feet": 3788,
+          "error": 0.006662594731523086
+        },
+        {
+          "id": 170,
+          "south": false,
+          "length": 7,
+          "blocked": 0,
+          "walk": 630,
+          "stand": 570,
+          "posts": 0.3742731328537933,
+          "people": 20.834744250929578,
+          "feet": 1828,
+          "error": 0.011563431077661335
+        },
+        {
+          "id": 180,
+          "south": false,
+          "length": 12.999999999999996,
+          "blocked": 0,
+          "walk": 1742,
+          "stand": 658,
+          "posts": 0.43168215338569316,
+          "people": 0.9351999999966529,
+          "feet": 3238,
+          "error": 0.0023437900816247748
+        },
+        {
+          "id": 181,
+          "south": false,
+          "length": 9.75,
+          "blocked": 0,
+          "walk": 555,
+          "stand": 645,
+          "posts": 0.4547544369722499,
+          "people": 4.86962117837801,
+          "feet": 1897,
+          "error": 0.000800460606882325
+        },
+        {
+          "id": 300,
+          "south": true,
+          "length": 10.75,
+          "blocked": 0,
+          "walk": 1402,
+          "stand": 998,
+          "posts": 2.164953444116092,
+          "people": 0.935199999997651,
+          "feet": 3528,
+          "error": 0.006027995492672744
+        },
+        {
+          "id": 301,
+          "south": true,
+          "length": 8,
+          "blocked": 0,
+          "walk": 722,
+          "stand": 478,
+          "posts": 2.796040988053695,
+          "people": 8.376390052176728,
+          "feet": 1745,
+          "error": 0.0026670896990594883
+        },
+        {
+          "id": 302,
+          "south": true,
+          "length": 6,
+          "blocked": 0,
+          "walk": 516,
+          "stand": 684,
+          "posts": 4.561128461988753,
+          "people": 15.414018857652845,
+          "feet": 1933,
+          "error": 0.00029518074111933856
+        },
+        {
+          "id": 310,
+          "south": true,
+          "length": 6.25,
+          "blocked": 0,
+          "walk": 730,
+          "stand": 470,
+          "posts": 0.3862855725872461,
+          "people": 15.414018857652845,
+          "feet": 1740,
+          "error": 0.0016560061100392431
+        }
+      ],
+      "counts": [
+        0,
+        2,
+        5,
+        15,
+        0
+      ],
+      "posts": 95,
+      "supports": 30
+    },
+    "rain": {
+      "rows": [
+        {
+          "id": 90,
+          "south": false,
+          "length": 15,
+          "blocked": 0,
+          "walk": 1535,
+          "stand": 865,
+          "posts": 0.4751708537928752,
+          "people": 0.9351999999972286,
+          "feet": 3415,
+          "error": 0.0018880270722263504
+        },
+        {
+          "id": 100,
+          "south": false,
+          "length": 11,
+          "blocked": 0,
+          "walk": 701,
+          "stand": 499,
+          "posts": 0.5042573904318057,
+          "people": 11.589614837347792,
+          "feet": 1784,
+          "error": 0.0007285737434017392
+        },
+        {
+          "id": 110,
+          "south": false,
+          "length": 9,
+          "blocked": 0,
+          "walk": 785,
+          "stand": 415,
+          "posts": 0.5177393789561222,
+          "people": 2.86626168760536,
+          "feet": 1695,
+          "error": 0.00384789180159828
+        },
+        {
+          "id": 120,
+          "south": false,
+          "length": 10.25,
+          "blocked": 0,
+          "walk": 1116,
+          "stand": 1284,
+          "posts": 0.43144864315679265,
+          "people": 0.9351999999968935,
+          "feet": 3788,
+          "error": 0.006662594731523086
+        },
+        {
+          "id": 170,
+          "south": false,
+          "length": 7,
+          "blocked": 0,
+          "walk": 630,
+          "stand": 570,
+          "posts": 0.3742731328537933,
+          "people": 20.834744250929578,
+          "feet": 1828,
+          "error": 0.011563431077661335
+        },
+        {
+          "id": 180,
+          "south": false,
+          "length": 12.999999999999996,
+          "blocked": 0,
+          "walk": 1742,
+          "stand": 658,
+          "posts": 0.43168215338569316,
+          "people": 0.9351999999966529,
+          "feet": 3238,
+          "error": 0.0023437900816247748
+        },
+        {
+          "id": 181,
+          "south": false,
+          "length": 9.75,
+          "blocked": 0,
+          "walk": 555,
+          "stand": 645,
+          "posts": 0.4547544369722499,
+          "people": 4.86962117837801,
+          "feet": 1897,
+          "error": 0.000800460606882325
+        },
+        {
+          "id": 300,
+          "south": true,
+          "length": 10.75,
+          "blocked": 0,
+          "walk": 1402,
+          "stand": 998,
+          "posts": 2.164953444116092,
+          "people": 0.935199999997651,
+          "feet": 3528,
+          "error": 0.006027995492672744
+        },
+        {
+          "id": 301,
+          "south": true,
+          "length": 8,
+          "blocked": 0,
+          "walk": 722,
+          "stand": 478,
+          "posts": 2.796040988053695,
+          "people": 8.376390052176728,
+          "feet": 1745,
+          "error": 0.0026670896990594883
+        },
+        {
+          "id": 302,
+          "south": true,
+          "length": 6,
+          "blocked": 0,
+          "walk": 516,
+          "stand": 684,
+          "posts": 4.561128461988753,
+          "people": 15.414018857652845,
+          "feet": 1933,
+          "error": 0.00029518074111933856
+        },
+        {
+          "id": 310,
+          "south": true,
+          "length": 6.25,
+          "blocked": 0,
+          "walk": 730,
+          "stand": 470,
+          "posts": 0.3862855725872461,
+          "people": 15.414018857652845,
+          "feet": 1740,
+          "error": 0.0016560061100392431
+        }
+      ],
+      "counts": [
+        0,
+        2,
+        5,
+        15,
+        0
+      ],
+      "posts": 95,
+      "supports": 30
+    }
+  },
+  "conditions": {
+    "base": "0d65372",
+    "range": "solo recorte de sectores y complejos",
+    "current": "revisión completa",
+    "clock": [
+      4,
+      9,
+      11,
+      18,
+      22
+    ],
+    "duration": 120,
+    "sampleHz": 10
+  }
+}
