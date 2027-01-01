@@ -24,6 +24,18 @@ try {
       body: '<link rel="icon" href="data:,"><style>body{margin:0}#view{display:block;width:100vw;height:100vh}</style><body><div id="sim"></div><div hidden><canvas id="mini"></canvas><div id="streetNow"></div><div id="nav"></div></div></body>',
     }),
   );
+  // Disable just the spatial split in the control. Keep the same Vite
+  // modules for the rest of the scene, including wind, time and actors.
+  const control = process.argv.includes("--whole-canopy");
+  let replaced = false;
+  if (control)
+    await page.route(/\/apps\/web\/canopy-batches\.ts(?:\?.*)?$/, (route) => {
+      replaced = true;
+      return route.fulfill({
+        contentType: "application/javascript",
+        body: "export function canopyBatches() { return undefined }",
+      });
+    });
   await page.goto(url);
   const opts = {
     name:
@@ -36,176 +48,190 @@ try {
     night: process.argv.includes("--night"),
     rain: process.argv.includes("--rain"),
     low: process.argv.includes("--low"),
+    canopyGPU: process.argv.includes("--canopy-gpu"),
   };
-  const data = await page.evaluate(async ({ name, night, rain, low }) => {
-    const { load } = await import("/core/network.ts");
-    const { vehicle, cars, advance } = await import("/core/vehicle.ts");
-    const { View } = await import("/apps/web/view.ts");
-    const { settings } = await import("/apps/web/state.ts");
-    const { approach, venues } = await import("/core/venues.ts");
-    const { Traffic } = await import("/core/traffic.ts");
-    const net = await load();
-    await net.loadSurface();
-    const venue = venues.find((v) => v.name.includes(name));
-    const { edge, t } = approach(net, venue.name);
-    const start = net.point(edge, t, true);
-    const c = vehicle(0, start);
-    const view = new View(net, {
-      ...settings,
-      quality: low ? 0 : 2,
-      weather: rain ? 2 : 0,
-      water: rain ? 3 : 0,
-      solarDate: "2026-07-12",
-      hour: night ? 22 : 14,
-      minute: 38,
-      seed: 42,
-    });
-    view.mode = 1;
-    view.edge = edge;
-    await view.world.update(c);
-    if (!view.rows) {
-      const { loadDetail } = await import("/apps/web/row-models.ts");
-      if (!(await loadDetail()))
-        throw Error("Faltan los índices del aparcamiento");
-    }
-    advance(
-      c,
-      { gas: 0, brake: 1, hand: false, clutch: 1, steer: 0 },
-      net.contactPlane(c, edge, cars[0]),
-      rain,
-    );
-    const tr = new Traffic(net, 3, 42, rain);
-    tr.populate(c);
-    c.v = 3.6;
-    const gl = view.renderer;
-    const categories = new Map();
-    const measure = () => {
-      const total = {},
-        parts = {},
-        passes = {};
-      function add(o, k, n) {
-        const p = (o[k] ??= { calls: 0, triangles: 0 });
-        p.calls++;
-        p.triangles += n;
-      }
-      const render = gl.renderBufferDirect;
-      gl.renderBufferDirect = function (
-        camera,
-        scene,
-        geometry,
-        mat,
-        object,
-        ...tail
-      ) {
-        const n = gl.info.render.triangles,
-          d = gl.info.render.calls;
-        render.call(gl, camera, scene, geometry, mat, object, ...tail);
-        const count = gl.info.render.triangles - n;
-        if (gl.info.render.calls === d) return;
-        if (gl.info.render.calls !== d + 1)
-          throw Error("Envío múltiple no contabilizado");
-        const k = categories.get(object) ?? "other";
-        const pass = mat.isMeshDepthMaterial
-          ? view.headlights.lamps.some(
-              (light) => light.shadow.camera === camera,
-            )
-            ? "headlight"
-            : camera === view.light.shadow.camera
-              ? "sun"
-              : "shadow"
-          : gl.getRenderTarget() === view.world.reflection?.target
-            ? "roadReflection"
-            : camera === view.cam
-              ? "main"
-              : camera === view.rear || camera === view.sideCamera
-                ? "mirror"
-                : gl.getRenderTarget()?.isWebGLCubeRenderTarget
-                  ? "cube"
-                  : "other";
-        add(total, k, count);
-        add(passes, pass, count);
-        if (k === "parked")
-          add(parts, object.material.name || object.name || "axles", count);
-      };
-      return { total, parts, passes };
-    };
-    const draw = (i) =>
-      view.render(c, tr.participants, 1 + i / 30, night || rain);
-    for (let i = 0; i < 6; i++) draw(i);
-    const registered = (group, tag) =>
-      group.traverse((o) => categories.set(o, tag));
-    for (const sector of view.world.sectors.values()) {
-      sector.traverse((o) => {
-        if (!o.geometry) return;
-        const key = o.material.customProgramCacheKey?.() || "";
-        categories.set(
-          o,
-          o.name === "street-ground"
-            ? "road"
-            : o.geometry.getAttribute("pane")
-              ? "facade"
-              : key.includes("walls")
-                ? "walls"
-                : "props",
-        );
+  const data = await page.evaluate(
+    async ({ name, night, rain, low, canopyGPU }) => {
+      const { load } = await import("/core/network.ts");
+      const { vehicle, cars, advance } = await import("/core/vehicle.ts");
+      const { View } = await import("/apps/web/view.ts");
+      const { settings } = await import("/apps/web/state.ts");
+      const { approach, venues } = await import("/core/venues.ts");
+      const { Traffic } = await import("/core/traffic.ts");
+      const net = await load();
+      await net.loadSurface();
+      const venue = venues.find((v) => v.name.includes(name));
+      const { edge, t } = approach(net, venue.name);
+      const start = net.point(edge, t, true);
+      const c = vehicle(0, start);
+      const view = new View(net, {
+        ...settings,
+        quality: low ? 0 : 2,
+        weather: rain ? 2 : 0,
+        water: rain ? 3 : 0,
+        solarDate: "2026-07-12",
+        hour: night ? 22 : 14,
+        minute: 38,
+        seed: 42,
       });
-    }
-    for (const g of view.parked.values()) registered(g, "parked");
-    for (const g of view.actors) if (g) registered(g, "actors");
-    view.world.root.traverse((o) => {
-      if (o.name.startsWith("Horizonte ")) categories.set(o, "horizon");
-      else if (o.name.endsWith("-palms")) categories.set(o, "palms");
-      else if (o.geometry?.getAttribute("gcCrown")) categories.set(o, "crowns");
-    });
-    const cost = measure();
-    // Independently rebuild each local transform using Three.js, including
-    // hidden LOD children. Check every component against the fast path.
-    const layout = { sectors: 0, nodes: 0, copies: 0, checked: 0, wood: 0 };
-    const identity = view.root.matrix.clone().identity();
-    const local = identity.clone();
-    const result = identity.clone();
-    for (let i = 6; i < 12; i++) {
-      draw(i);
+      view.mode = 1;
+      view.edge = edge;
+      await view.world.update(c);
+      if (!view.rows) {
+        const { loadDetail } = await import("/apps/web/row-models.ts");
+        if (!(await loadDetail()))
+          throw Error("Faltan los índices del aparcamiento");
+      }
+      advance(
+        c,
+        { gas: 0, brake: 1, hand: false, clutch: 1, steer: 0 },
+        net.contactPlane(c, edge, cars[0]),
+        rain,
+      );
+      const tr = new Traffic(net, 3, 42, rain);
+      tr.populate(c);
+      c.v = 3.6;
+      const gl = view.renderer;
+      const categories = new Map();
+      const measure = () => {
+        const total = {},
+          parts = {},
+          passes = {};
+        function add(o, k, n) {
+          const p = (o[k] ??= { calls: 0, triangles: 0 });
+          p.calls++;
+          p.triangles += n;
+        }
+        const render = gl.renderBufferDirect;
+        gl.renderBufferDirect = function (
+          camera,
+          scene,
+          geometry,
+          mat,
+          object,
+          ...tail
+        ) {
+          const n = gl.info.render.triangles,
+            d = gl.info.render.calls;
+          render.call(gl, camera, scene, geometry, mat, object, ...tail);
+          const count = gl.info.render.triangles - n;
+          if (gl.info.render.calls === d) return;
+          if (gl.info.render.calls !== d + 1)
+            throw Error("Envío múltiple no contabilizado");
+          const k = categories.get(object) ?? "other";
+          const pass = mat.isMeshDepthMaterial
+            ? view.headlights.lamps.some(
+                (light) => light.shadow.camera === camera,
+              )
+              ? "headlight"
+              : camera === view.light.shadow.camera
+                ? "sun"
+                : "shadow"
+            : gl.getRenderTarget() === view.world.reflection?.target
+              ? "roadReflection"
+              : camera === view.cam
+                ? "main"
+                : camera === view.rear || camera === view.sideCamera
+                  ? "mirror"
+                  : gl.getRenderTarget()?.isWebGLCubeRenderTarget
+                    ? "cube"
+                    : "other";
+          add(total, k, count);
+          add(passes, pass, count);
+          if (k === "parked")
+            add(parts, object.material.name || object.name || "axles", count);
+        };
+        return { total, parts, passes };
+      };
+      const draw = (i) =>
+        view.render(c, tr.participants, 1 + i / 30, night || rain);
+      for (let i = 0; i < 6; i++) draw(i);
+      const registered = (group, tag) =>
+        group.traverse((o) => categories.set(o, tag));
       for (const sector of view.world.sectors.values()) {
-        if (!sector.visible) continue;
-        if (i === 6) layout.sectors++;
-        sector.traverse((node) => {
-          if (node === sector) return;
-          local.compose(node.position, node.quaternion, node.scale);
-          result.multiplyMatrices(node.parent.matrixWorld, local);
-          if (!result.equals(node.matrixWorld))
-            throw Error("Transformación distinta en " + node.name);
-          layout.checked++;
-          if (i !== 6) return;
-          layout.nodes++;
-          if (local.equals(identity)) layout.copies++;
-          if (node.geometry?.getAttribute("color")?.itemSize === 3) {
-            const colour = node.geometry.getAttribute("color");
-            for (let k = 0; k < colour.count; k++)
-              if (colour.getZ(k) < 0) {
-                layout.wood++;
-                break;
-              }
-          }
+        sector.traverse((o) => {
+          if (!o.geometry) return;
+          const key = o.material.customProgramCacheKey?.() || "";
+          categories.set(
+            o,
+            o.name === "street-ground"
+              ? "road"
+              : o.geometry.getAttribute("pane")
+                ? "facade"
+                : key.includes("walls")
+                  ? "walls"
+                  : "props",
+          );
         });
       }
-    }
-    return {
-      name: venue.name,
-      edge,
-      parked: view.parked.size,
-      prepared: [...view.parked.values()].filter((g) =>
-        g.getObjectByName("Fila de aparcamiento"),
-      ).length,
-      reduced: [...view.parked.values()].filter(
-        (g) => g.getObjectByName("Fila de aparcamiento")?.visible,
-      ).length,
-      frames: 6,
-      layout,
-      sun: view.light.intensity,
-      ...cost,
-    };
-  }, opts);
+      for (const g of view.parked.values()) registered(g, "parked");
+      for (const g of view.actors) if (g) registered(g, "actors");
+      view.world.root.traverse((o) => {
+        if (o.name.startsWith("Horizonte ")) categories.set(o, "horizon");
+        else if (o.name.endsWith("-palms")) categories.set(o, "palms");
+        else if (o.geometry?.getAttribute("gcCrown"))
+          categories.set(o, "crowns");
+      });
+      const submit = gl.renderBufferDirect;
+      const cost = measure();
+      // Independently rebuild each local transform using Three.js, including
+      // hidden LOD children. Check every component against the fast path.
+      const layout = { sectors: 0, nodes: 0, copies: 0, checked: 0, wood: 0 };
+      const identity = view.root.matrix.clone().identity();
+      const local = identity.clone();
+      const result = identity.clone();
+      for (let i = 6; i < 12; i++) {
+        draw(i);
+        for (const sector of view.world.sectors.values()) {
+          if (!sector.visible) continue;
+          if (i === 6) layout.sectors++;
+          sector.traverse((node) => {
+            if (node === sector) return;
+            local.compose(node.position, node.quaternion, node.scale);
+            result.multiplyMatrices(node.parent.matrixWorld, local);
+            if (!result.equals(node.matrixWorld))
+              throw Error("Transformación distinta en " + node.name);
+            layout.checked++;
+            if (i !== 6) return;
+            layout.nodes++;
+            if (local.equals(identity)) layout.copies++;
+            if (node.geometry?.getAttribute("color")?.itemSize === 3) {
+              const colour = node.geometry.getAttribute("color");
+              for (let k = 0; k < colour.count; k++)
+                if (colour.getZ(k) < 0) {
+                  layout.wood++;
+                  break;
+                }
+            }
+          });
+        }
+      }
+      gl.renderBufferDirect = submit;
+      const comparison = canopyGPU
+        ? await (await import("/tools/canopy-cost.mjs")).compareCanopies(view)
+        : undefined;
+      return {
+        comparison,
+        name: venue.name,
+        edge,
+        parked: view.parked.size,
+        prepared: [...view.parked.values()].filter((g) =>
+          g.getObjectByName("Fila de aparcamiento"),
+        ).length,
+        reduced: [...view.parked.values()].filter(
+          (g) => g.getObjectByName("Fila de aparcamiento")?.visible,
+        ).length,
+        frames: 6,
+        layout,
+        sun: view.light.intensity,
+        ...cost,
+      };
+    },
+    opts,
+  );
+  assert.equal(replaced, control);
+  if (opts.canopyGPU)
+    assert.ok(data.comparison?.above <= 5, JSON.stringify(data.comparison));
   console.log(JSON.stringify(data));
   assert.deepEqual(errors, []);
   if (!data.sun) assert.equal(data.passes.sun, undefined);
@@ -221,15 +247,17 @@ try {
       ) < 1e-5,
     );
   }
-  await page.screenshot({
-    path:
-      ".cache/cost-" +
-      data.edge +
-      (opts.night ? "-night" : "") +
-      (opts.rain ? "-rain" : "") +
-      (opts.low ? "-low" : "") +
-      ".png",
-  });
+  if (!opts.canopyGPU)
+    await page.screenshot({
+      path:
+        ".cache/cost-" +
+        data.edge +
+        (opts.night ? "-night" : "") +
+        (opts.rain ? "-rain" : "") +
+        (opts.low ? "-low" : "") +
+        (control ? "-whole" : "") +
+        ".png",
+    });
 } finally {
   await browser.close();
 }

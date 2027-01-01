@@ -1,3 +1,4 @@
+import { canopyBatches, type Crown } from "./canopy-batches.ts";
 import { crownDetail } from "./street-detail.ts";
 import type { StreetField } from "../../core/pavements.ts";
 import { fastRoad } from "../../core/crossroads.ts";
@@ -811,14 +812,7 @@ export function streets(
   if (!features.length && !beds) return;
   const H = (x: number, z: number) => net.height(x, z);
   // Shrubs and hedges do not share the broadleaf crown envelope.
-  const groups: {
-    start: number;
-    end: number;
-    x: number;
-    y: number;
-    z: number;
-    radius: number;
-  }[] = [];
+  const groups: Crown[] = [];
   const crowns: T.Matrix4[] = [],
     colors: T.Color[] = [];
   const m = new T.Object3D();
@@ -2021,6 +2015,7 @@ export function streets(
   buildPalms(group, props, northPalms, quality, sway);
   if (crowns.length) {
     const geometry = new T.PlaneGeometry(1, 1, quality + 1, quality + 1);
+    let envelope: Float32Array | undefined;
     if (quality > 0) {
       const p = geometry.getAttribute("position");
       for (let j = 0; j < p.count; j++)
@@ -2035,25 +2030,15 @@ export function streets(
           sites[4 * j + 2] = (t[14] - z) / radius;
           sites[4 * j + 3] = 1 / radius;
         }
-      geometry.setAttribute(
-        "gcCrown",
-        new T.InstancedBufferAttribute(sites, 4),
-      );
+      envelope = sites;
     }
-    const canopy = new T.InstancedMesh(
-      geometry,
-      new T.MeshLambertMaterial({
-        map: texture,
-        alphaTest: 0.42,
-        side: T.DoubleSide,
-        alphaToCoverage: quality > 0,
-      }),
-      crowns.length,
-    );
-    crowns.forEach((v, i) => {
-      canopy.setMatrixAt(i, v);
-      canopy.setColorAt(i, colors[i]);
+    const material = new T.MeshLambertMaterial({
+      map: texture,
+      alphaTest: 0.42,
+      side: T.DoubleSide,
+      alphaToCoverage: quality > 0,
     });
+    let depth: T.MeshDepthMaterial | undefined;
     // A completely fog-coloured leaf still writes depth and can erase
     // the foot of an entire block in the longer-range city layer.
     const bend: T.Material["onBeforeCompile"] = (shader) => {
@@ -2075,16 +2060,14 @@ export function streets(
         );
     };
     if (quality > 0) {
-      const depth = new T.MeshDepthMaterial({
+      depth = new T.MeshDepthMaterial({
         depthPacking: T.RGBADepthPacking,
         map: texture,
         alphaTest: 0.42,
         side: T.DoubleSide,
       });
       depth.onBeforeCompile = bend;
-      canopy.customDepthMaterial = depth;
-      canopy.addEventListener("dispose", () => depth.dispose());
-      canopy.material.onBeforeCompile = (shader, renderer) => {
+      material.onBeforeCompile = (shader, renderer) => {
         bend(shader, renderer);
         // Use the surface of a single crown for the large-scale lighting.
         // Each group of leaves still has its own tilt and wind displacement.
@@ -2178,21 +2161,43 @@ export function streets(
       `,
           );
       };
-    } else canopy.material.onBeforeCompile = bend;
-    canopy.castShadow = quality > 0;
-    canopy.receiveShadow = true;
-    // Hide low overlying foliage inside a cut-and-cover section.
-    if (
-      props.cuts?.some((cut) =>
-        crowns.some((m) => {
-          const [x, y, z] = m.elements.slice(12, 15);
-          return cut.planes.every((distance) => distance([x, y - 1.6, z]) >= 0);
-        }),
-      )
-    )
-      canopy.layers.set(2);
-    if (quality) crownDetail(canopy, quality + 1);
-    streetBounds(canopy, 1.5);
-    group.add(canopy);
+    } else material.onBeforeCompile = bend;
+    // Use the original tile's layer mask in every view of the tunnel.
+    const overhead = props.cuts?.some((cut) =>
+      crowns.some((m) => {
+        const [x, y, z] = m.elements.slice(12, 15);
+        return cut.planes.every((distance) => distance([x, y - 1.6, z]) >= 0);
+      }),
+    );
+    const parts = quality === 2 ? canopyBatches(crowns, groups) : undefined;
+    for (let k = 0; k < (parts?.length ?? 1); k++) {
+      const ids = parts?.[k];
+      const count = ids?.length ?? crowns.length;
+      // Use the template itself last so the distant grid is appended once.
+      const g = parts && k < parts.length - 1 ? geometry.clone() : geometry;
+      const canopy = new T.InstancedMesh(g, material, count);
+      const positions =
+        envelope && ids ? new Float32Array(count * 4) : envelope;
+      for (let j = 0; j < count; j++) {
+        const i = ids ? ids[j] : j;
+        canopy.setMatrixAt(j, crowns[i]);
+        canopy.setColorAt(j, colors[i]);
+        if (ids && positions && envelope)
+          for (let m = 0; m < 4; m++)
+            positions[4 * j + m] = envelope[4 * i + m];
+      }
+      if (positions)
+        g.setAttribute("gcCrown", new T.InstancedBufferAttribute(positions, 4));
+      if (depth) {
+        canopy.customDepthMaterial = depth;
+        if (!k) canopy.addEventListener("dispose", () => depth!.dispose());
+      }
+      canopy.castShadow = quality > 0;
+      canopy.receiveShadow = true;
+      if (overhead) canopy.layers.set(2);
+      if (quality) crownDetail(canopy, quality + 1);
+      streetBounds(canopy, 1.5);
+      group.add(canopy);
+    }
   }
 }
