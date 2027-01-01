@@ -7,11 +7,13 @@ import {
   guillermoLink,
 } from "./guillermo-exit.ts";
 
-// Ordinary turns on the industrial side of the GC-23 approach.
+// Ordinary turns near the GC-23 and Carretera de los Tarahales.
 // Keep the signed pair. A through car on the same road has its own lane.
 const turns = new Map([
   [-18796, 62461], // Alfredo Martín Reyes to Enrique Sánchez
   [76465, 18797], // Diego Vega Sarmiento to Alfredo Martín Reyes
+  [132410, -24470], // Ceros to Carretera de los Tarahales
+  [76392, -24462], // Isaac Newton to Carretera de los Tarahales
   [215912, 229180], // two lanes to one on the slip road
 ]);
 const ends = new Set(turns.values());

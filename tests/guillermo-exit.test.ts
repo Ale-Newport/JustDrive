@@ -60,11 +60,13 @@ test("Aceras · las curvas de Hoya y Siete Palmas unen bordillo, cuneta y baldos
   assert.equal(pavementJoint(net, 19712), undefined);
 });
 
-test("GC-23 · el horario y la simulación enlazan el mismo par de carriles en los tres giros del polígono", () => {
+test("GC-23 y Los Tarahales · el horario y la simulación enlazan el mismo par de carriles", () => {
   for (const [i, j] of [
     [-18796, 62461],
     [76465, 18797],
     [215912, 229180],
+    [132410, -24470],
+    [76392, -24462],
   ]) {
     const a = scheduledBend(net, [i, j], 0, 1)!;
     const b = scheduledBend(net, [i, j], 1, 0)!;

@@ -240,3 +240,39 @@ test("Cada límite de carga y cada relevo conserva el resultado del recorrido co
     }
   }
 });
+
+test("Al cambiar de densidad y salir del área se mantienen el orden de entrada, las bajas y el desfase", () => {
+  const f = new Fleet(net, loops, 3, 42);
+  const origin = net.point(26556, 0.25, true);
+  const full = new Set<number>(),
+    active = new Set<number>();
+  let delayed = 0,
+    phase = 0;
+  for (const [j, offset] of [
+    0, 20, 105, 159.9999, 160, 161, 330, 480, 2500, 3200, 0, 20, 0,
+  ].entries()) {
+    const p = { x: origin.x + offset, z: origin.z - offset * 0.001 };
+    if (j === 4 || j === 6 || j === 11) {
+      f.fill(j === 4 ? 0.6 : j === 6 ? 1 : 0);
+      for (const id of full) if (id >= f.size) full.delete(id);
+    }
+    if (j === 12) f.fill(1);
+    if (j === 9) active.clear();
+    for (let id = 0; id < f.size; id++) {
+      if (full.has(id)) {
+        if (!active.has(id) && loops.away(id, p.x, p.z) > 1300) full.delete(id);
+      } else if (loops.within(id, p.x, p.z, 950)) full.add(id);
+    }
+    f.near(p, active);
+    assert.deepEqual([...f.ids()], [...full]);
+    if (!j) {
+      const first = [...full];
+      active.add(first[0]);
+      delayed = first[1];
+      phase = f.pose(delayed, 240).t;
+      f.delay(delayed, 240);
+    }
+    if (full.has(delayed)) assert.equal(f.pose(delayed, 0).t, phase);
+  }
+  assert.ok(full.has(delayed));
+});

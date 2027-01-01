@@ -13,6 +13,8 @@ const loadRange = 950,
 const share = [0, 0.3, 0.6, 1];
 
 type Track = {
+  slot: number;
+  delay: number;
   edges: number[];
   // Seconds from the start of the circuit to the start of each link.
   at: Float64Array;
@@ -118,17 +120,48 @@ export class Fleet {
       if (k < 0) return;
       phase = at[k] + 0.5 * ((at[k + 1] ?? s) - at[k]) - run.eta;
     }
-    return { edges, at, period: s, target, phase };
+    return {
+      slot: id,
+      delay: this.shift.get(id) ?? 0,
+      edges,
+      at,
+      period: s,
+      target,
+      phase,
+    };
   }
-  // Keep the circuits around the player in memory.
+  // A circuit outside the wider radius cannot enter the load circle
+  // until the driver travels at least the padding. Keep the candidate
+  // ids in the original order, including at the circular boundary.
+  private candidates: number[] = [];
+  private centre?: Point;
+  private scanned = 0;
   near(p: Point, active: Set<number>) {
-    for (let id = 0; id < this.size; id++) {
-      if (this.tracks.has(id)) {
-        if (!active.has(id) && this.loops.away(id, p.x, p.z) > dropRange)
-          this.tracks.delete(id);
-      } else if (this.loops.within(id, p.x, p.z, loadRange))
-        this.tracks.set(id, this.track(id)!);
+    const padding = 160;
+    if (
+      !this.centre ||
+      this.scanned !== this.size ||
+      Math.hypot(this.centre.x - p.x, this.centre.z - p.z) >= padding
+    ) {
+      this.centre = { x: p.x, z: p.z };
+      this.scanned = this.size;
+      this.candidates.length = 0;
+      for (let id = 0; id < this.size; id++)
+        if (this.loops.within(id, p.x, p.z, loadRange + padding + 0.001))
+          this.candidates.push(id);
     }
+    // Old tracks outside the search disc may still be active. Revisit
+    // them until the traffic model hands them back, even after a jump.
+    for (const id of this.tracks.keys())
+      if (
+        id < this.size &&
+        !active.has(id) &&
+        this.loops.away(id, p.x, p.z) > dropRange
+      )
+        this.tracks.delete(id);
+    for (const id of this.candidates)
+      if (!this.tracks.has(id) && this.loops.within(id, p.x, p.z, loadRange))
+        this.tracks.set(id, this.track(id)!);
     for (const run of this.extra.values()) {
       const { slot, route } = run;
       if (this.tracks.has(slot)) {
@@ -149,7 +182,7 @@ export class Fleet {
   // Only the renderer may borrow the preview until the next frame. Cars
   // handed to the simulation and callers keeping a snapshot own their pose.
   pose(id: number, time: number, borrow = false): Ghost {
-    return this.locate(id, time, borrow)!;
+    return this.locate(this.tracks.get(id)!, time, borrow)!;
   }
   // The same lookup serves the preview and the one-second transfer to
   // physical traffic. Never let a borrowed pose escape into simulation.
@@ -160,18 +193,41 @@ export class Fleet {
     radius: number,
     borrow: boolean,
   ) {
-    return this.locate(id, time, borrow, centre, radius);
+    return this.locate(this.tracks.get(id)!, time, borrow, centre, radius);
+  }
+  // Iterate the loaded records directly in insertion order. The caller
+  // chooses whether the camera may borrow this frame's mutable poses.
+  inView(
+    centre: Point,
+    time: number,
+    radius: number,
+    active: ReadonlySet<number>,
+    out: Ghost[],
+    borrow: boolean,
+  ) {
+    for (const track of this.tracks.values()) {
+      if (active.has(track.slot)) continue;
+      const p = this.locate(track, time, borrow, centre, radius);
+      if (!p) continue;
+      const x = p.x - centre.x,
+        z = p.z - centre.z;
+      if (
+        Math.abs(x) < radius &&
+        Math.abs(z) < radius &&
+        Math.hypot(x, z) < radius
+      )
+        out.push(p);
+    }
   }
   private locate(
-    id: number,
+    track: Track,
     time: number,
     borrow: boolean,
     centre?: Point,
     radius = 0,
   ): Ghost | undefined {
-    const track = this.tracks.get(id)!;
-    const { edges, at, period, phase, target } = track;
-    let s = (phase + time + (this.shift.get(id) ?? 0)) % period;
+    const { slot: id, edges, at, period, phase, target } = track;
+    let s = (phase + time + track.delay) % period;
     if (s < 0) s += period;
     let lo = track.preview?.car.leg ?? 0,
       hi = lo + 1;
@@ -240,7 +296,12 @@ export class Fleet {
   }
   // Move a car along its timetable, in seconds.
   delay(id: number, seconds: number) {
-    this.shift.set(id, (this.shift.get(id) ?? 0) + seconds);
+    this.setDelay(id, (this.shift.get(id) ?? 0) + seconds);
+  }
+  private setDelay(id: number, value: number) {
+    this.shift.set(id, value);
+    const track = this.tracks.get(id);
+    if (track) track.delay = value;
   }
   // Return a simulated car to the timetable at the place where it is.
   release(a: Driver, time: number) {
@@ -249,7 +310,7 @@ export class Fleet {
       leg = a.leg!;
     const t = a.edge === edges[leg] ? a.t : 0;
     const s = at[leg] + t * ((at[leg + 1] ?? period) - at[leg]);
-    this.shift.set(id, s - phase - time);
+    this.setDelay(id, s - phase - time);
   }
   private ahead(a: Driver, edge: number, legs: number) {
     const { edges } = this.tracks.get(a.slot!)!;

@@ -16,6 +16,7 @@ import {
 } from "../core/hoya-landing.ts";
 import { lateralSpace } from "../core/formation.ts";
 import { patchGrip, type Patch } from "../core/surface.ts";
+import { crossingPace, manner } from "../core/manners.ts";
 import { Traffic, resident, walker } from "../core/traffic.ts";
 import { landingWalks } from "../core/hoya-walk.ts";
 import { companionOf, strollerAt } from "../core/strolls.ts";
@@ -154,6 +155,7 @@ test("Hoya · cada vecino cruza y vuelve por la misma rampa visto desde ambos ca
 
 test("Hoya · 64 aproximaciones en seco y mojado respetan la línea y reanudan la marcha", () => {
   for (const edge of [26555, -26556, 26556, -26557]) {
+    assert.equal(net.to(edge), net.to(-(edge + 1)));
     const r = hoyaLanding(net, net.to(edge))!,
       south = net.to(edge) === 27324;
     for (const wet of [false, true])
@@ -165,7 +167,7 @@ test("Hoya · 64 aproximaciones en seco y mojado respetan la línea y reanudan l
           ...net.point(edge, t, true),
           edge,
           t,
-          next: edge + Math.sign(edge),
+          next: edge + 1,
           slot,
           v,
           target: 0.91,
@@ -196,8 +198,86 @@ test("Hoya · 64 aproximaciones en seco y mojado respetan la línea y reanudan l
           }
         }
         assert.ok(dwell > 70);
-        assert.equal(a.edge, edge + Math.sign(edge));
+        assert.equal(a.edge, edge + 1);
       }
+  }
+});
+
+test("Hoya · el perfil modera la llegada al paso y conserva la frenada urgente", () => {
+  const grip = { plan: 2.5, brake: 5 };
+  const speeds = new Map<string, number>();
+  for (let id = 0; id < 32; id++) {
+    const driver = manner(id);
+    const pace = (wet: boolean, left: number) =>
+      crossingPace(driver, wet, left, 8.4, 1 / 30, grip);
+    const dry = pace(false, 30);
+    assert.ok(pace(true, 30) < dry);
+    speeds.set(driver.profile, dry);
+    // Urgent requests and loss of grip keep the lower emergency target.
+    assert.equal(pace(false, 0), 0);
+    assert.ok(pace(false, 9) <= Math.sqrt(2 * grip.plan * 9));
+    assert.equal(
+      crossingPace(driver, true, 20, 7, 1 / 30, { brake: 0, plan: 0 }),
+      0,
+    );
+    assert.ok(
+      crossingPace(driver, true, 20, 7, 1 / 30, { brake: 1.9, plan: 0.6 }) <=
+        Math.sqrt(24),
+    );
+    for (const hz of [30, 60, 120]) {
+      const dt = 1 / hz;
+      const next = crossingPace(driver, true, 18, 8.4, dt, grip);
+      assert.ok(Math.abs((8.4 - next) / dt - (1.07 * 8.4 ** 2) / 36) < 1e-10);
+    }
+  }
+  assert.equal(speeds.size, 4);
+  assert.deepEqual(
+    [...speeds.keys()].sort((a, b) => speeds.get(a)! - speeds.get(b)!),
+    ["previsor", "prudente", "regular", "decidido"],
+  );
+});
+
+test("Hoya · la bajada mojada permite ceder sin aplicar el freno de emergencia", () => {
+  const edge = 26556,
+    dt = 1 / 30;
+  const r = hoyaLanding(net, net.to(edge))!;
+  for (const slot of [0, 1, 7, 11, 17, 21, 29, 31]) {
+    const sim = new Traffic(net, 1, 37, true, 17 + 40 / 60);
+    const t = 1 - 26 / net.len(edge);
+    const a = {
+      ...net.point(edge, t, true),
+      edge,
+      t,
+      leg: 0,
+      next: edge + 1,
+      slot,
+      v: 8.4,
+      target: 0.96,
+      indicator: 0,
+      braking: false,
+      wait: 0,
+      done: false,
+    };
+    sim.agents.push(a);
+    const observer = { ...r.world(12, 21), yaw: 0 };
+    let wait = 0;
+    for (let k = 0; k < 600 && a.edge === edge; k++) {
+      const before = a.v;
+      const now = 16 + k * dt;
+      sim.tick(dt, now, observer);
+      if (!walker(net, edge, now)) continue;
+      assert.ok((before - a.v) / dt < 2.5);
+      assert.ok(
+        (1 - a.t) * net.len(edge) >
+          landingSetback(edge) + cars[trafficModel(slot)].length / 2 + 0.15,
+      );
+      if (!a.v) {
+        assert.ok(a.braking);
+        wait++;
+      }
+    }
+    assert.ok(wait > 30);
+    assert.equal(a.edge, edge + 1);
   }
 });
 

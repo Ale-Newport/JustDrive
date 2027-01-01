@@ -5,7 +5,7 @@ import { net } from "./load-network.mjs";
 import { Fleet } from "../core/fleet.ts";
 import { Loops } from "../core/loops.ts";
 import { landingParking } from "../core/hoya-landing.ts";
-import { Traffic, resident } from "../core/traffic.ts";
+import { Traffic, resident, walker } from "../core/traffic.ts";
 import { approach } from "../core/venues.ts";
 import { busBody } from "../core/transit.ts";
 import {
@@ -65,12 +65,20 @@ const starts = process.argv.includes("--starts"),
   trace = process.argv.includes("--trace"),
   strict = process.argv.includes("--strict");
 let failures = 0;
-const solar = process.argv.includes("--solar");
+const through = process.argv.includes("--solar-through");
+const solar = through || process.argv.includes("--solar");
+const launch = (edge) =>
+  through
+    ? {
+        edge: edge - 1,
+        t: 1 - 9 / net.len(edge - 1),
+      }
+    : { edge, t: 0.065 };
 const spaces = solar ? landingParking(net) : [];
 const sites = solar
   ? {
-      "Solar norte": { edge: 26556, t: 0.065 },
-      "Solar sur": { edge: -26556, t: 0.065 },
+      "Solar norte": launch(26556),
+      "Solar sur": launch(-26556),
     }
   : {
       Felo: approach(net, "Centro Comercial Siete Palmas"),
@@ -121,16 +129,71 @@ for (const seed of seeds)
       entered: false,
       mainFirst: false,
     };
+    const leg = Math.sign(edge) * 26556;
+    let travelled = 0,
+      stopped = 0,
+      walkGap = Infinity,
+      held = 0;
+    const full = net.len(leg) + 18;
+    // Drive the entire straight between points 9 m outside both crossings.
+    // The test driver follows the fitted lane and accelerates at 1.5 m/s².
+    // Reserve room behind the leading car and stop for each timed crossing.
+    const follow = (time) => {
+      const left = (1 - t) * net.len(edge);
+      let free = Infinity;
+      if (edge === leg || edge === leg - 1) {
+        const soon =
+          left < 34 &&
+          Array.from({ length: 7 }, (_, i) => time + i * 0.6).some((when) =>
+            walker(net, edge, when),
+          );
+        if (soon && left > 5.3) free = left - 7.55;
+      }
+      for (const car of driver.participants) {
+        const x = car.x - player.x,
+          z = car.z - player.z,
+          c = Math.cos(player.yaw),
+          s = Math.sin(player.yaw);
+        const ahead = x * c + z * s;
+        if (
+          ahead < 0 ||
+          ahead > 45 ||
+          Math.abs(c * z - s * x) > 1.65 ||
+          Math.cos(car.yaw - player.yaw) < 0.85
+        )
+          continue;
+        free = Math.min(
+          free,
+          ahead - 3.1 - (body(car, 0).length + cars[0].length) / 2,
+        );
+      }
+      const target = Math.min(
+        leg > 0 ? 4.95 : 6.25,
+        Math.sqrt(Math.max(0, 3.8 * free)),
+      );
+      player.v = Math.max(
+        0,
+        Math.min(player.v + 1.5 * dt, Math.max(target, player.v - 3.5 * dt)),
+      );
+      if (player.v < 0.05) {
+        stopped++;
+        if (edge === leg && left < 12 && walker(net, edge, time)) held++;
+      }
+    };
     // Three starts after waiting in a queue. Limit speed to 9 km/h, hold a
     // constant speed, then brake and stop fully. The player follows the
     // fitted lane and ignores contact responses to preserve the same input.
-    for (let k = 0; k < 75 * 30; k++) {
+    for (let k = 0; k < (through ? 95 : 75) * 30; k++) {
+      if (through && travelled >= full) break;
       const now = k * dt;
       const move = now % 25;
-      player.v = Math.max(
-        0,
-        Math.min(2.5, (move - 8) * 1.5, (20 - move) * 1.5),
-      );
+      if (through) follow(now);
+      else
+        player.v = Math.max(
+          0,
+          Math.min(2.5, (move - 8) * 1.5, (20 - move) * 1.5),
+        );
+      travelled += player.v * dt;
       t += (player.v * dt) / net.len(edge);
       if (t > 1) {
         let rem = (t - 1) * net.len(edge);
@@ -207,6 +270,25 @@ for (const seed of seeds)
             pos,
             d: Math.hypot(pos.x - player.x, pos.z - player.z),
           }));
+      // Measure the test car against both walkers, including the three
+      // predictions between decisions. Do not rely on the warning UI.
+      if (through)
+        for (let j = 0; j < 4; j++) {
+          const d = (player.v * j) / 120;
+          const p = {
+            ...center,
+            x: center.x + d * Math.cos(center.yaw),
+            z: center.z + d * Math.sin(center.yaw),
+          };
+          for (const i of [26555, 26556]) {
+            const foot = walker(net, i, now + j / 120);
+            if (foot)
+              walkGap = Math.min(
+                walkGap,
+                hullDistance(p, cars[0], foot, { length: 0.39, width: 0.46 }),
+              );
+          }
+        }
       const walkers = watch(now);
       obs.people(walkers);
       sub?.record(
@@ -312,6 +394,12 @@ for (const seed of seeds)
       obs.report();
     const stats = sub?.report();
     const bad =
+      (through &&
+        (travelled < full ||
+          !held ||
+          !Number.isFinite(walkGap) ||
+          walkGap <= 0 ||
+          stats?.above)) ||
       parkHits.size ||
       stats?.walking?.playerShown ||
       stats?.incidents.length ||
@@ -332,6 +420,7 @@ for (const seed of seeds)
         ...(solar
           ? {
               road: {
+                ...(through ? { travelled, stopped, held, walkGap } : {}),
                 count: passes.size,
                 peak,
                 seconds: seen * dt,
@@ -362,4 +451,8 @@ for (const seed of seeds)
     );
   }
 if (strict)
-  assert.equal(failures, 0, "Contactos, espera o luces de freno en las colas");
+  assert.equal(
+    failures,
+    0,
+    "Contactos, movimiento, paso incompleto o luces de freno en las colas",
+  );

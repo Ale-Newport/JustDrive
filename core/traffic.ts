@@ -272,6 +272,7 @@ import {
 } from "./network.ts";
 import {
   cruise,
+  crossingPace,
   followingPace,
   manner,
   mergeReserve,
@@ -785,23 +786,7 @@ export class Traffic {
     const active = this.visibleSlots;
     active.clear();
     for (const a of this.agents) if (a.slot !== undefined) active.add(a.slot);
-    for (const id of this.fleet.ids()) {
-      if (active.has(id)) continue;
-      const g = this.fleet.nearby(
-        id,
-        time,
-        p,
-        visibleRange,
-        frame !== undefined,
-      );
-      if (
-        g &&
-        Math.abs(g.x - p.x) < visibleRange &&
-        Math.abs(g.z - p.z) < visibleRange &&
-        distance(g, p) < visibleRange
-      )
-        res.push(g);
-    }
+    this.fleet.inView(p, time, visibleRange, active, res, frame !== undefined);
     return res;
   }
   populate(p: Pose, time = 0) {
@@ -2006,6 +1991,7 @@ export class Traffic {
       // The target centre stops 7.75 m before an avenue crossing. A car
       // settling under braking can pass 7.5 m while still in front of the
       // stripes. Keep its yield until the walker clears the carriageway.
+      let pedestrianStop = Infinity;
       const schoolWalk = kind === "crossing" && schoolCrossing(control?.[1]);
       const avenueWalk = kind === "crossing" && crossingAt(control?.[1]);
       if (control?.[1] === upperRoad.node || flickWalk(control?.[1]))
@@ -2026,21 +2012,22 @@ export class Traffic {
             d > (refuge || avenueWalk || schoolWalk ? 5.4 : 7.5)) ||
             crossingDemand(net, i, time, d, a.v)))
       ) {
-        gap = Math.min(
-          gap,
+        const stopAt =
           d -
-            (kind === "crossing"
-              ? refuge
-                ? 4
-                : schoolWalk
-                  ? schoolSetback(control![1], i)
-                  : avenueWalk
-                    ? 4.65
-                    : hoyaCrossing(net.to(i))
-                      ? landingSetback(i)
-                      : stopEdge(signalPlan(control?.[1]), i)
-              : 0.83),
-        );
+          (kind === "crossing"
+            ? refuge
+              ? 4
+              : schoolWalk
+                ? schoolSetback(control![1], i)
+                : avenueWalk
+                  ? 4.65
+                  : hoyaCrossing(net.to(i))
+                    ? landingSetback(i)
+                    : stopEdge(signalPlan(control?.[1]), i)
+            : 0.83);
+        if (districtDriver && kind === "crossing" && hoyaCrossing(net.to(i)))
+          pedestrianStop = stopAt;
+        else gap = Math.min(gap, stopAt);
         if (kind === "stop" && d < 5.2 && a.v < 0.4) {
           a.wait += dt;
           if (a.wait > 1.5) a.done = true;
@@ -2839,6 +2826,20 @@ export class Traffic {
           target,
           Math.sqrt(Math.max(0, 2 * limit.plan * (gap - 3.1))),
         );
+      if (districtDriver && Number.isFinite(pedestrianStop)) {
+        target = Math.min(
+          target,
+          crossingPace(
+            districtDriver,
+            this.wet,
+            pedestrianStop - 3.1,
+            a.v,
+            dt,
+            limit,
+          ),
+        );
+        gap = Math.min(gap, pedestrianStop);
+      }
       const own = ordinary ? manner(a.slot!) : districtDriver;
       // Settle instead of creeping the last centimetres for seconds.
       // Keep the brake applied until the driver reacts to a usable gap.

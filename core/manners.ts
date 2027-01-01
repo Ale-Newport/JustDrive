@@ -72,6 +72,29 @@ export function mergeReserve(driver: Manner, wet: boolean) {
     (wet ? driver.rainGap : 0)
   );
 }
+// Plan a pedestrian stop on the distance left to the stopping line. A
+// late request may need more than the driver's usual deceleration. In
+// that case start with the actual requirement instead of jumping to the
+// emergency brake. Reserve the next integration step at the new speed.
+// Traffic still applies the tighter road, queue and tyre limits.
+export function crossingPace(
+  driver: Manner,
+  wet: boolean,
+  left: number,
+  speed: number,
+  dt: number,
+  limit: { brake: number; plan: number },
+) {
+  if (left <= 0 || limit.brake <= 0) return 0;
+  const comfort = Math.min(driver.coast * (wet ? 0.9 : 1), limit.plan);
+  const required = (speed * speed) / (2 * left);
+  // Only soften a late stop when considerable grip remains. Preserve
+  // the normal emergency response on short or very slippery approaches.
+  if (required >= limit.brake * 0.6) return Math.sqrt(2 * comfort * left);
+  if (required > comfort) return Math.max(0, speed - 1.07 * required * dt);
+  const dv = comfort * dt;
+  return Math.sqrt(2 * comfort * left + dv * dv) - dv;
+}
 // Anticipate a slower leader before the common emergency/stop envelope
 // engages. Match its speed at the desired time gap and approach a standing
 // queue gradually. Never raise a crossing, turn or speed restriction.
