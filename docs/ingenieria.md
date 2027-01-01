@@ -1591,6 +1591,34 @@ done
 
 Para comparar el mismo control de velocidad conviene ejecutar las dos pasadas con el mismo código del comprobador. Conserva el orden de las pruebas, el tiempo de carga, las velocidades muestreadas y la distancia. El perfil es nuevo en cada lanzamiento pero los controladores y el sistema pueden reutilizar cachés.
 
+## Frenada ante los pasos del solar y visibilidad del arbolado
+
+En las aproximaciones a los nodos 27324 y 27325, [Tráfico](../core/traffic.ts) reserva la línea de detención al detectar la demanda de cruce. Las colas, los semáforos y el resto de restricciones siguen limitando la velocidad por separado. [El cálculo de velocidad](../core/manners.ts) toma la distancia disponible hasta el punto de parada del centro del coche. Los perfiles usan 1,25, 1,50, 1,85 y 2,08 m/s² como valores de planificación, con una reducción del 10 % en mojado. También se respeta el límite de planificación que fijan la pendiente y el apoyo de las ruedas.
+
+La velocidad prevista para el paso siguiente reserva lo que recorrerá el coche a esa velocidad. Si la desaceleración necesaria supera la habitual, el controlador pide un 7 % más que la necesaria mientras esta última quede por debajo del 60 % de la capacidad de frenado. Si la alcanza, aplica la curva de emergencia. La integración limita siempre la frenada al agarre calculado. Los márgenes son parámetros de simulación. Se verifican con una [prueba de bajada en mojado](../tests/hoya-landing.test.ts) y con las [256 aproximaciones](cesiones-v74.json).
+
+```sh
+node --import tsx tools/landing-brake.mjs
+node --import tsx tools/district-queues.mjs --solar-through --starts --substeps --strict
+node --import tsx tools/district-queues.mjs --solar --starts --substeps --strict
+node --import tsx tools/fleet-cost.mjs
+```
+
+La primera prueba observa a un coche a 8,4 m/s con un peatón en el paso. La segunda cubre ambos sentidos de la recta desde 9 m antes del primer cruce hasta 9 m después del segundo. El coche de prueba sigue el carril y frena ante peatones y vehículos. Sus topes de 4,95 y 6,25 m/s hacen coincidir la llegada con el peatón del extremo opuesto. La tercera repite tres arranques y paradas por salida. La cuarta mide únicamente las búsquedas de [la flota](../core/fleet.ts). La lista de candidatos se renueva al recorrer 160 m o cambiar el número de circuitos. La comprobación de distancia para activar cada circuito sigue siendo exacta. La [transición a simulación local](../core/transfer-bends.ts) usa la misma curva a ambos lados de los giros desde Ceros e Isaac Newton hacia la carretera de los Tarahales.
+
+En Alta, [las copas](../apps/web/canopy-batches.ts) se agrupan por la posición del tronco cuando el sector tiene al menos 1.024 instancias y se extiende 55 m o más en un eje. Un grupo de menos de 192 instancias se combina con otro. Se conserva el margen de 1,5 m para el viento. La prueba de GPU agrupa de nuevo las mismas hojas en la misma escena para comparar la vista principal manteniendo fijas las sombras, los reflejos y los espejos.
+
+Con el servidor de desarrollo en el puerto 5173, se puede añadir `--mall`, `--tunnel` o `--solar-north` a cada orden de `street-cost`. Las dos primeras cuentan los seis fotogramas. La tercera mide 96 pares con consultas de GPU y compara los píxeles. La última orden usa Electron y una compilación temporal instrumentada.
+
+```sh
+node tools/street-cost.mjs --night --rain --whole-canopy
+node tools/street-cost.mjs --night --rain
+node tools/street-cost.mjs --night --rain --canopy-gpu
+node tools/benchmark-desktop.mjs --moving --sunset --trace-work --trace-presentation --trace-programs --inspect-ms 51000
+```
+
+[El registro de trabajo](../tools/drive-work.mjs) separa los pasos de simulación, la actualización de la población, las decisiones a 30 Hz, la preparación de la escena, los vehículos lejanos, el dibujo y el resto de la llamada. El intervalo desde su final hasta la entrada en la siguiente llamada puede incluir la espera de sincronización, otros procesos y el compositor. Para observar la presentación efectiva se necesita además `--trace-presentation`. Las marcas no se incluyen en el juego distribuido.
+
 ## Geometría de aparcamiento y cesiones en Hoya
 
 En la vista cercana, la pintura, las molduras y las cuatro ruedas de cada modelo comparten únicamente vértices idénticos en todos sus atributos. El [generador](../tools/parking-detail.mjs) guarda los índices completos como diferencias de 16 bits. Durante la lectura se valida el orden de aparición y se obtiene la primera copia de cada vértice. Al preparar el primer ejemplar de un modelo, [RowModels](../apps/web/row-models.ts) copia una vez sus atributos compactos. La pintura lejana reutiliza esos datos y traduce sus índices originales. Los coches de las filas que se cargan al acercarse usan la geometría cercana sin quedar retenidos en el registro de coches fijos.

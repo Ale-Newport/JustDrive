@@ -26,6 +26,17 @@ Por longitud de ejes viales, el 21,13 % contiene una etiqueta numérica simple d
 
 ## Validación de la revisión
 
+### Frenada en los pasos de Hoya y cadencia en Alta
+
+Revisión de la web del 1 de enero de 2027 con `index-BGIm3htv` y código `5a8b47c`. Las descargas de Windows y macOS permanecen en la 0.5.0. Pasaron 1.237 pruebas de Node, cuatro de Python y la compilación.
+
+- **Rendimiento.** En el M2 Max las [16 salidas en Alta](docs/pruebas.md#alta-con-el-arbolado-dividido-y-la-flota-de-hoya) con lluvia y tráfico alto conservaron 1920 × 1080. La GC-23 pasó de 21 intervalos mayores de 16,77 ms a cero, con 119,74 FPS en el peor segundo. En el conjunto de las tres zonas empeoró la cadencia, de 160 excesos en 81.260 intervalos a 364 en 80.595. En la primera serie hubo 310 en Hoya al atardecer y 45 en Felo de noche. En la segunda hubo cuatro en total. El peor segundo fue de 81,73 FPS. En las [pruebas alternas](docs/alternas-v74.json) ambas versiones registraron dos excesos.
+- **Tirones pendientes.** En la [captura del compositor](docs/cadencia-v74.json) se observaron 50 y 41,66 ms cerca del segundo 38 en Hoya. Entre dos llamadas del juego pasaron 31,8 ms después de finalizar 6,7 ms de trabajo. En [cuatro repeticiones de Hoya](docs/arbolado-v74.json) con las copas agrupadas o divididas no se reprodujo ese pico. Queda por identificar su causa.
+- **Arbolado y flota.** En [cuatro cámaras fijas](docs/pruebas.md#coste-de-las-copas-y-la-flota) se enviaron entre un 18,84 % y un 30,16 % menos de triángulos de copas manteniendo los píxeles de la vista principal. Aumentaron las llamadas de dibujo y en movimiento subió el coste del reflejo en mojado. La mediana de la búsqueda periódica de circuitos pasó de 0,287–0,337 a 0,117–0,140 ms.
+- **Frenada y peatones.** Los cuatro perfiles adaptan la aproximación a los dos pasos del solar al agarre y a la distancia disponible. En [256 aproximaciones](docs/cesiones-v74.json) la mediana del pico de desaceleración de la IA bajó de 3,91 a 2,02 m/s². Todos se detuvieron y reanudaron la marcha. Se corrigió el tramo de salida equivocado en la prueba hacia el sur.
+- **Continuidad.** Las [48 travesías completas](docs/pruebas.md#cesiones-en-toda-la-recta-del-solar) detectaron saltos al asumir el control de vehículos que giraban desde Ceros e Isaac Newton. Al compartir la curva con la simulación lejana, el peor error de proyección bajó de 45,24 a 4,02 cm. En los 192 ensayos con lluvia, incluidas las colas de Felo, Hoya y los enlaces de la GC-23, se registraron cero contactos. En [las cuatro salidas con observador](docs/encuentros-v74.json) hubo hasta diez peatones en Hoya y siete en Felo.
+- **Siguiente comprobación.** Aislar el reflejo de la calzada con las mismas copas y repetir las mediciones de presentación de Hoya entre los segundos 13 y 41 y de Felo entre 51 y 62. Contrastar las fachadas y el ancho útil con datos de campo, medir las cesiones con peatones en grupo y validar la frenada del coche del jugador con carga y volante. Siguen pendientes los 60 FPS sin tirones en todas las rutas y los criterios generales de entrega.
+
 ### Tráfico y paseos junto al solar de Hoya del Enamorado
 
 Revisión de la web del 1 de enero de 2027 con `index-BFRrRRDP` y código `f286252`. Las descargas de Windows y macOS permanecen en la 0.5.0. Pasaron 1.229 pruebas de Node, cuatro de Python, la compilación y la regeneración de los índices.

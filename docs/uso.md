@@ -117,6 +117,8 @@ La hora de salida fija el horario de los refuerzos para toda la sesión. Adelant
 
 Los conductores prudentes dejan más espacio al llover. Los previsores suavizan antes la aproximación a una cola. Los decididos suelen salir antes al despejarse el paso. Hay diferencias incluso entre dos coches de un mismo perfil. Las señales, las prioridades y las reservas de los pasos siguen aplicándose a todos.
 
+En los dos pasos junto al solar de Hoya puedes comparar la frenada de cada perfil. Los previsores suelen levantar el pie antes. En la bajada hacia el norte, con lluvia, fíjate en el espacio que dejan hasta la línea y en cuánto tardan en salir cuando el peatón alcanza la otra acera. Los perfiles representan comportamientos simulados.
+
 Los refuerzos también funcionan en **Ruta personalizada** y **Modo instructor**. Se excluyen de la Academia, las prácticas de examen, Aprender, los circuitos y las demostraciones. El control de peatones regula a quienes pasean. Los cruces necesarios para la práctica tienen sus propias reglas.
 
 ### Cabina y retrovisores

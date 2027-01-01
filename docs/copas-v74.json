@@ -1,0 +1,649 @@
+{
+  "commit": "5a8b47c",
+  "baseline": "4802cdb",
+  "timing": "ms",
+  "lookups": {
+    "base1": [
+      {
+        "site": "Hoya",
+        "updates": {
+          "count": 120,
+          "median": 0.3366,
+          "p95": 0.6178,
+          "p99": 0.875,
+          "peak": 1.2539
+        },
+        "frames": {
+          "count": 7200,
+          "median": 0.1015,
+          "p95": 0.1283,
+          "p99": 0.233,
+          "peak": 0.6046
+        },
+        "count": 792397,
+        "x": 36388643866.08692,
+        "z": 9043981425.684187
+      },
+      {
+        "site": "Felo",
+        "updates": {
+          "count": 120,
+          "median": 0.2979,
+          "p95": 0.3313,
+          "p99": 0.6802,
+          "peak": 0.7496
+        },
+        "frames": {
+          "count": 7200,
+          "median": 0.0794,
+          "p95": 0.0912,
+          "p99": 0.1015,
+          "peak": 2.1706
+        },
+        "count": 741660,
+        "x": 33580319858.352837,
+        "z": 8884861681.918684
+      },
+      {
+        "site": "GC-23",
+        "updates": {
+          "count": 120,
+          "median": 0.3214,
+          "p95": 0.3565,
+          "p99": 0.4522,
+          "peak": 0.4935
+        },
+        "frames": {
+          "count": 7200,
+          "median": 0.0859,
+          "p95": 0.0957,
+          "p99": 0.1069,
+          "peak": 0.4599
+        },
+        "count": 739013,
+        "x": 34245846911.479687,
+        "z": 8598431411.136507
+      }
+    ],
+    "cached1": [
+      {
+        "site": "Hoya",
+        "updates": {
+          "count": 120,
+          "median": 0.1392,
+          "p95": 0.3473,
+          "p99": 0.6221,
+          "peak": 1.1236
+        },
+        "frames": {
+          "count": 7200,
+          "median": 0.0867,
+          "p95": 0.1144,
+          "p99": 0.2773,
+          "peak": 1.1412
+        },
+        "count": 792397,
+        "x": 36388643866.08692,
+        "z": 9043981425.684187
+      },
+      {
+        "site": "Felo",
+        "updates": {
+          "count": 120,
+          "median": 0.1173,
+          "p95": 0.1677,
+          "p99": 0.2928,
+          "peak": 0.7984
+        },
+        "frames": {
+          "count": 7200,
+          "median": 0.0683,
+          "p95": 0.0808,
+          "p99": 0.0934,
+          "peak": 2.6617
+        },
+        "count": 741660,
+        "x": 33580319858.352837,
+        "z": 8884861681.918684
+      },
+      {
+        "site": "GC-23",
+        "updates": {
+          "count": 120,
+          "median": 0.1356,
+          "p95": 0.2196,
+          "p99": 0.2999,
+          "peak": 0.3317
+        },
+        "frames": {
+          "count": 7200,
+          "median": 0.0757,
+          "p95": 0.0854,
+          "p99": 0.0966,
+          "peak": 0.445
+        },
+        "count": 739013,
+        "x": 34245846911.479687,
+        "z": 8598431411.136507
+      }
+    ],
+    "cached2": [
+      {
+        "site": "Hoya",
+        "updates": {
+          "count": 120,
+          "median": 0.1402,
+          "p95": 0.4218,
+          "p99": 0.6594,
+          "peak": 0.8763
+        },
+        "frames": {
+          "count": 7200,
+          "median": 0.0838,
+          "p95": 0.1108,
+          "p99": 0.2015,
+          "peak": 0.589
+        },
+        "count": 792397,
+        "x": 36388643866.08692,
+        "z": 9043981425.684187
+      },
+      {
+        "site": "Felo",
+        "updates": {
+          "count": 120,
+          "median": 0.1177,
+          "p95": 0.1383,
+          "p99": 0.1991,
+          "peak": 0.5493
+        },
+        "frames": {
+          "count": 7200,
+          "median": 0.0653,
+          "p95": 0.0701,
+          "p99": 0.079,
+          "peak": 0.2525
+        },
+        "count": 741660,
+        "x": 33580319858.352837,
+        "z": 8884861681.918684
+      },
+      {
+        "site": "GC-23",
+        "updates": {
+          "count": 120,
+          "median": 0.1346,
+          "p95": 0.2163,
+          "p99": 0.2577,
+          "peak": 0.3032
+        },
+        "frames": {
+          "count": 7200,
+          "median": 0.072,
+          "p95": 0.0777,
+          "p99": 0.0869,
+          "peak": 0.4669
+        },
+        "count": 739013,
+        "x": 34245846911.479687,
+        "z": 8598431411.136507
+      }
+    ],
+    "base2": [
+      {
+        "site": "Hoya",
+        "updates": {
+          "count": 120,
+          "median": 0.3246,
+          "p95": 0.5664,
+          "p99": 0.895,
+          "peak": 1.1736
+        },
+        "frames": {
+          "count": 7200,
+          "median": 0.0968,
+          "p95": 0.1215,
+          "p99": 0.2166,
+          "peak": 1.3889
+        },
+        "count": 792397,
+        "x": 36388643866.08692,
+        "z": 9043981425.684187
+      },
+      {
+        "site": "Felo",
+        "updates": {
+          "count": 120,
+          "median": 0.2872,
+          "p95": 0.313,
+          "p99": 0.4627,
+          "peak": 0.7038
+        },
+        "frames": {
+          "count": 7200,
+          "median": 0.0755,
+          "p95": 0.0838,
+          "p99": 0.092,
+          "peak": 0.4257
+        },
+        "count": 741660,
+        "x": 33580319858.352837,
+        "z": 8884861681.918684
+      },
+      {
+        "site": "GC-23",
+        "updates": {
+          "count": 120,
+          "median": 0.3207,
+          "p95": 0.3738,
+          "p99": 0.5189,
+          "peak": 0.5782
+        },
+        "frames": {
+          "count": 7200,
+          "median": 0.084,
+          "p95": 0.0962,
+          "p99": 0.1073,
+          "peak": 2.3538
+        },
+        "count": 739013,
+        "x": 34245846911.479687,
+        "z": 8598431411.136507
+      }
+    ]
+  },
+  "canopies": [
+    {
+      "name": "Hoya del Enamorado · Frente al IES Los Tarahales",
+      "frames": 6,
+      "whole": {
+        "triangles": 26607568,
+        "calls": 6866,
+        "crowns": {
+          "calls": 307,
+          "triangles": 3944488
+        },
+        "passes": {
+          "cube": {
+            "calls": 710,
+            "triangles": 2965108
+          },
+          "roadReflection": {
+            "calls": 846,
+            "triangles": 3192312
+          },
+          "mirror": {
+            "calls": 3138,
+            "triangles": 9749178
+          },
+          "headlight": {
+            "calls": 564,
+            "triangles": 3535824
+          },
+          "main": {
+            "calls": 1566,
+            "triangles": 7164504
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        }
+      },
+      "split": {
+        "triangles": 25503516,
+        "calls": 7216,
+        "crowns": {
+          "calls": 657,
+          "triangles": 2840436
+        },
+        "passes": {
+          "cube": {
+            "calls": 760,
+            "triangles": 2895516
+          },
+          "roadReflection": {
+            "calls": 930,
+            "triangles": 3107280
+          },
+          "mirror": {
+            "calls": 3264,
+            "triangles": 9619038
+          },
+          "headlight": {
+            "calls": 576,
+            "triangles": 3198000
+          },
+          "main": {
+            "calls": 1644,
+            "triangles": 6683040
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        }
+      },
+      "comparison": {
+        "w": 1920,
+        "h": 1080,
+        "sectors": 18,
+        "instances": 41137,
+        "changed": 0,
+        "above": 0,
+        "max": 0,
+        "gpu": {
+          "current": {
+            "count": 96,
+            "median": 3.9271,
+            "p95": 6.3433
+          },
+          "control": {
+            "count": 96,
+            "median": 3.8108,
+            "p95": 6.2569
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.0411,
+            "p95": 0.7105
+          }
+        }
+      }
+    },
+    {
+      "name": "Centro Comercial Siete Palmas",
+      "frames": 6,
+      "whole": {
+        "triangles": 25666699,
+        "calls": 8031,
+        "crowns": {
+          "calls": 270,
+          "triangles": 3561792
+        },
+        "passes": {
+          "cube": {
+            "calls": 714,
+            "triangles": 2388838
+          },
+          "roadReflection": {
+            "calls": 2172,
+            "triangles": 3509178
+          },
+          "mirror": {
+            "calls": 1677,
+            "triangles": 9407337
+          },
+          "headlight": {
+            "calls": 582,
+            "triangles": 3584520
+          },
+          "main": {
+            "calls": 2844,
+            "triangles": 6776184
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        }
+      },
+      "split": {
+        "triangles": 24995687,
+        "calls": 8380,
+        "crowns": {
+          "calls": 619,
+          "triangles": 2890780
+        },
+        "passes": {
+          "cube": {
+            "calls": 757,
+            "triangles": 2302238
+          },
+          "roadReflection": {
+            "calls": 2226,
+            "triangles": 3450138
+          },
+          "mirror": {
+            "calls": 1863,
+            "triangles": 9277965
+          },
+          "headlight": {
+            "calls": 594,
+            "triangles": 3454200
+          },
+          "main": {
+            "calls": 2898,
+            "triangles": 6510504
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        }
+      },
+      "comparison": {
+        "w": 1920,
+        "h": 1080,
+        "sectors": 15,
+        "instances": 33642,
+        "changed": 0,
+        "above": 0,
+        "max": 0,
+        "gpu": {
+          "current": {
+            "count": 96,
+            "median": 6.3605,
+            "p95": 8.4895
+          },
+          "control": {
+            "count": 96,
+            "median": 6.3718,
+            "p95": 7.3899
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.0114,
+            "p95": 1.0066
+          }
+        }
+      }
+    },
+    {
+      "name": "GC-23 · Paso inferior de Escaleritas hacia el sur",
+      "frames": 6,
+      "whole": {
+        "triangles": 16126425,
+        "calls": 3998,
+        "crowns": {
+          "calls": 309,
+          "triangles": 3231780
+        },
+        "passes": {
+          "cube": {
+            "calls": 518,
+            "triangles": 1671288
+          },
+          "roadReflection": {
+            "calls": 720,
+            "triangles": 2135268
+          },
+          "mirror": {
+            "calls": 984,
+            "triangles": 5382477
+          },
+          "headlight": {
+            "calls": 372,
+            "triangles": 1644720
+          },
+          "main": {
+            "calls": 1362,
+            "triangles": 5292030
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        }
+      },
+      "split": {
+        "triangles": 15151845,
+        "calls": 4255,
+        "crowns": {
+          "calls": 566,
+          "triangles": 2257200
+        },
+        "passes": {
+          "cube": {
+            "calls": 562,
+            "triangles": 1614888
+          },
+          "roadReflection": {
+            "calls": 786,
+            "triangles": 2024748
+          },
+          "mirror": {
+            "calls": 1041,
+            "triangles": 5197437
+          },
+          "headlight": {
+            "calls": 384,
+            "triangles": 1461120
+          },
+          "main": {
+            "calls": 1440,
+            "triangles": 4853010
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        }
+      },
+      "comparison": {
+        "w": 1920,
+        "h": 1080,
+        "sectors": 15,
+        "instances": 30975,
+        "changed": 0,
+        "above": 0,
+        "max": 0,
+        "gpu": {
+          "current": {
+            "count": 96,
+            "median": 4.6532,
+            "p95": 8.2666
+          },
+          "control": {
+            "count": 96,
+            "median": 4.7267,
+            "p95": 8.5647
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.1692,
+            "p95": 1.4823
+          }
+        }
+      }
+    },
+    {
+      "name": "Hoya del Enamorado · Recta del solar hacia el norte",
+      "frames": 6,
+      "whole": {
+        "triangles": 19647565,
+        "calls": 4644,
+        "crowns": {
+          "calls": 263,
+          "triangles": 2973660
+        },
+        "passes": {
+          "cube": {
+            "calls": 615,
+            "triangles": 1849807
+          },
+          "roadReflection": {
+            "calls": 1020,
+            "triangles": 3592698
+          },
+          "mirror": {
+            "calls": 711,
+            "triangles": 4022556
+          },
+          "headlight": {
+            "calls": 516,
+            "triangles": 2636748
+          },
+          "main": {
+            "calls": 1740,
+            "triangles": 7545114
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        }
+      },
+      "split": {
+        "triangles": 19071921,
+        "calls": 4823,
+        "crowns": {
+          "calls": 442,
+          "triangles": 2398016
+        },
+        "passes": {
+          "cube": {
+            "calls": 641,
+            "triangles": 1814571
+          },
+          "roadReflection": {
+            "calls": 1092,
+            "triangles": 3534258
+          },
+          "mirror": {
+            "calls": 720,
+            "triangles": 3864912
+          },
+          "headlight": {
+            "calls": 516,
+            "triangles": 2575404
+          },
+          "main": {
+            "calls": 1812,
+            "triangles": 7282134
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        }
+      },
+      "comparison": {
+        "w": 1920,
+        "h": 1080,
+        "sectors": 12,
+        "instances": 24420,
+        "changed": 0,
+        "above": 0,
+        "max": 0,
+        "gpu": {
+          "current": {
+            "count": 96,
+            "median": 4.3724,
+            "p95": 7.4502
+          },
+          "control": {
+            "count": 96,
+            "median": 4.6254,
+            "p95": 9.1821
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.044,
+            "p95": 0.5507
+          }
+        }
+      }
+    }
+  ]
+}
