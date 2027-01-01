@@ -1,6 +1,7 @@
 // Accelerate just after a person starts walking at a ramp. Run the same
 // 120 Hz vehicle path against both walk clocks without collision response.
 import assert from "node:assert/strict";
+import { rng } from "../core/network.ts";
 import { net } from "./load-network.mjs";
 import { Traffic, landingPair, resident } from "../core/traffic.ts";
 import { hoyaLanding } from "../core/hoya-landing.ts";
@@ -157,62 +158,85 @@ function start(edge, index, range, wet, after, turn, pair, gas) {
 // pavement. Count any remaining contacts and reject newly created ones.
 const later = process.argv.includes("--later");
 const sweep = process.argv.includes("--sweep");
-const fleet = process.argv.includes("--fleet");
+const mixed = process.argv.includes("--mixed");
+const fleet = process.argv.includes("--fleet") || mixed;
 const committed = process.argv.includes("--committed") || sweep || fleet;
 const models = fleet ? Array.from({ length: 12 }, (_, i) => i) : [0, 6, 8];
-for (const edge of [26556, -26556])
-  for (const index of models)
-    for (const gas of fleet ? [0.48, 0.99] : sweep ? [0.5, 0.93] : [0.72])
-      for (const range of fleet
-        ? [6, 12, 17]
-        : sweep
-          ? [6.5, 10, 16.5]
-          : [7, 11, 15])
-        for (const wet of [false, true])
-          for (const after of fleet
-            ? [260, 375, 470, 545]
-            : sweep
-              ? [252, 330, 390, 450, 528, 609]
-              : committed
-                ? [240, 300, 360]
-                : later
-                  ? [60, 90, 120]
-                  : [12, 26, 38])
-            for (const turn of [0, 1])
-              for (const pair of [true, false]) {
-                const row = start(
-                  edge,
-                  index,
-                  range,
-                  wet,
-                  after,
-                  turn,
-                  pair,
-                  gas,
-                );
-                console.log(JSON.stringify(row));
-                assert.ok(
-                  (row.atLine > 0 ||
-                    (fleet && row.stalled && row.atLine === undefined)) &&
-                    row.current.finish &&
-                    (committed
-                      ? (!row.current.hit || row.before.hit) &&
-                        row.paused === 0 &&
-                        row.minRate >= 0.15 &&
-                        row.peakSpeed <= 3.04 + 1e-9 &&
-                        row.peakChange <= 2.16 / 30 + 1e-9
-                      : !row.current.hit &&
-                        row.current.gap > 1.5 &&
-                        row.paused > 0) &&
-                    row.before.finish &&
-                    row.back < 1e-7 &&
-                    row.peakStep <
-                      (committed
-                        ? (row.peakSpeed * row.peakStrideFactor) / 120 + 1e-8
-                        : 0.015) &&
-                    row.stoppedChanges === 0 &&
-                    row.replay === 0 &&
-                    (row.lip === null || row.lip > (later ? -1.33 : 0.3)),
-                  JSON.stringify(row),
-                );
-              }
+
+function verify(row) {
+  console.log(JSON.stringify(row));
+  assert.ok(
+    (row.atLine > 0 || (fleet && row.stalled && row.atLine === undefined)) &&
+      row.current.finish &&
+      (committed
+        ? (!row.current.hit || row.before.hit) &&
+          row.paused === 0 &&
+          row.minRate >= 0.15 &&
+          row.peakSpeed <= 3.04 + 1e-9 &&
+          row.peakChange <= 2.16 / 30 + 1e-9
+        : !row.current.hit && row.current.gap > 1.5 && row.paused > 0) &&
+      row.before.finish &&
+      row.back < 1e-7 &&
+      row.peakStep <
+        (committed
+          ? (row.peakSpeed * row.peakStrideFactor) / 120 + 1e-8
+          : 0.015) &&
+      row.stoppedChanges === 0 &&
+      row.replay === 0 &&
+      (row.lip === null || row.lip > (later ? -1.33 : 0.3)),
+    JSON.stringify(row),
+  );
+}
+
+if (mixed) {
+  // Independent of the original fixed distances and onset times. Keep
+  // each combination of side, weather, direction and party size balanced.
+  const random = rng(734275);
+  const pick = (n) => Math.floor(n * random());
+  for (let id = 0; id < 2304; id++) {
+    const slot = Math.floor(id / 12);
+    const row = start(
+      slot & 1 ? 26556 : -26556,
+      id % 12,
+      (550 + pick(301)) / 100,
+      !!(slot & 2),
+      237 + pick(381),
+      (slot >> 2) & 1,
+      !!(slot & 8),
+      (46 + pick(55)) / 100,
+    );
+    verify({ ...row, id });
+  }
+} else
+  for (const edge of [26556, -26556])
+    for (const index of models)
+      for (const gas of fleet ? [0.48, 0.99] : sweep ? [0.5, 0.93] : [0.72])
+        for (const range of fleet
+          ? [6, 12, 17]
+          : sweep
+            ? [6.5, 10, 16.5]
+            : [7, 11, 15])
+          for (const wet of [false, true])
+            for (const after of fleet
+              ? [260, 375, 470, 545]
+              : sweep
+                ? [252, 330, 390, 450, 528, 609]
+                : committed
+                  ? [240, 300, 360]
+                  : later
+                    ? [60, 90, 120]
+                    : [12, 26, 38])
+              for (const turn of [0, 1])
+                for (const pair of [true, false]) {
+                  const row = start(
+                    edge,
+                    index,
+                    range,
+                    wet,
+                    after,
+                    turn,
+                    pair,
+                    gas,
+                  );
+                  verify(row);
+                }

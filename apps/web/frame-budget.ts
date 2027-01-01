@@ -9,6 +9,33 @@ export class FrameBudget {
   private recovery = 0;
   private sinceChange = 0;
   private last = -1;
+  private windowMs = 0;
+  private late = 0;
+  private consecutive = 0;
+  private clean = 0;
+  private stressed = false;
+  get limitReflections() {
+    return this.stressed || this.level > 0;
+  }
+  // A burst of two-to-three skipped vblanks can hide in a good mean
+  // on a 120 Hz panel. Ease the secondary cameras first. Do not resize
+  // targets or lower texture detail on the evidence of a short burst.
+  private pressure(dt: number) {
+    this.windowMs += Math.min(dt, 40);
+    if (dt > 18.5) this.late++;
+    if (this.windowMs < 240) return;
+    this.consecutive = this.late >= 2 ? this.consecutive + 1 : 0;
+    if (this.late >= 5 || this.consecutive >= 2) this.stressed = true;
+    if (this.stressed) {
+      this.clean = this.late >= 2 ? 0 : this.clean + this.windowMs;
+      if (this.clean >= 3000) {
+        this.stressed = false;
+        this.clean = 0;
+      }
+    }
+    this.late = 0;
+    this.windowMs = 0;
+  }
   interrupt() {
     this.last = -1;
   }
@@ -20,8 +47,11 @@ export class FrameBudget {
     this.last = now;
     if (dt <= 0 || dt >= 125) {
       this.samples = this.slow = this.elapsed = this.recovery = 0;
+      this.windowMs = this.late = this.consecutive = this.clean = 0;
+      if (dt <= 0) this.stressed = false;
       return this.scale;
     }
+    this.pressure(dt);
     this.sinceChange += dt;
     // A single compiler or streaming stall is not a GPU load estimate.
     this.elapsed += Math.min(dt, 40);

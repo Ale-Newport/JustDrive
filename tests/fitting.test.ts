@@ -684,3 +684,98 @@ test("Retrovisores · recuperan el desfase tras un cambio de rasante al maniobra
     }
   assert.ok(before > 40);
 });
+
+test("Alta · el límite temporal de reflejos conserva los plazos del retrovisor, la pendiente y las vistas tras volver del túnel", (t) => {
+  const run = (hz: number, limited: boolean, lead: boolean, speed: number) => {
+    const { cam, updates } = mirrorRig(),
+      wet = new WetReflection(2),
+      cube = new StreetReflections(2, true);
+    const gl = {
+      shadowMap: { autoUpdate: true },
+      getRenderTarget: () => null,
+      setRenderTarget: () => {},
+      render: () => {},
+    } as unknown as T.WebGLRenderer;
+    const scene = new T.Scene(),
+      root = new T.Group(),
+      body = new T.Group();
+    cam.position.y = 1.3;
+    cam.updateMatrixWorld();
+    let last = -1,
+      face = -1,
+      road = -1,
+      coincide = 0,
+      faces = 0,
+      roads = 0;
+    const panes = new Map<number, number>();
+    for (let i = 0; i < hz * 8; i++) {
+      const time = 1 + Math.floor((i * 120) / hz) / 120;
+      const dt = time - last;
+      root.position.x = -time * speed;
+      const inside = i >= hz * 3 && i < hz * 4;
+      const probe = cube.render(
+        gl,
+        scene,
+        root,
+        body,
+        time,
+        speed,
+        inside,
+        limited,
+      );
+      const advance = lead ? cube.roadLead(time, dt, limited) : 0;
+      const roadDraw = wet.render(
+        gl,
+        scene,
+        root,
+        cam,
+        time,
+        1,
+        0,
+        i < hz * 5 + 1 ? 0 : 0.05,
+        undefined,
+        0,
+        limited,
+        advance,
+      );
+      const list = updates.due(
+        cam.projectionMatrix,
+        time,
+        last,
+        0.06,
+        mirrors,
+        wet.mirrorLead(time, dt, probe, limited, cube.due(time + 2 * dt)),
+      );
+      for (const side of list) panes.set(side, time);
+      for (const side of mirrors) assert.ok(time - panes.get(side)! < 0.060001);
+      if (probe) face = time;
+      if (roadDraw) road = time;
+      if (i === hz * 5 + 1) assert.ok(roadDraw);
+      if (i === hz * 3 || i === hz * 4) assert.ok(probe);
+      assert.ok(time - face < 0.031001 && time - road < 0.046001);
+      if (i >= hz) {
+        if (probe && roadDraw) coincide++;
+        if (probe) faces++;
+        if (roadDraw) roads++;
+      }
+      last = time;
+    }
+    cube.dispose();
+    wet.dispose();
+    return { coincide, faces, roads };
+  };
+  for (const hz of [60, 90, 120, 144]) {
+    for (const speed of [1.4, 18]) {
+      const full = run(hz, false, true, speed),
+        control = run(hz, true, false, speed),
+        current = run(hz, true, true, speed);
+      t.diagnostic(JSON.stringify({ hz, speed, full, control, current }));
+      assert.ok(current.faces + current.roads < full.faces + full.roads);
+      if (hz === 120) assert.ok(current.coincide < control.coincide);
+      assert.ok(
+        current.roads <= control.roads + 3,
+        JSON.stringify({ hz, speed, control, current }),
+      );
+    }
+  }
+});

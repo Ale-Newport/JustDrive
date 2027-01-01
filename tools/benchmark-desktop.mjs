@@ -686,6 +686,19 @@ for (const launch of study
         const view = document.getElementById("view");
         const times = [];
         const sizes = new Set();
+        const reflectionRate = [];
+        const changes = new MutationObserver(() => {
+          reflectionRate.push({
+            at: times.length,
+            limited: view.dataset.reflectionRate === "reduced",
+          });
+        });
+        changes.observe(view, {
+          attributes: true,
+          attributeFilter: ["data-reflection-rate"],
+        });
+        if (view.dataset.reflectionRate === "reduced")
+          reflectionRate.push({ at: 0, limited: true });
         let token;
         function tick(now) {
           times.push(now);
@@ -699,7 +712,8 @@ for (const launch of study
           times.length ? (times.at(-1) - times[0]) / 1000 : 0;
         window.routeTrace = () => {
           cancelAnimationFrame(token);
-          return { times, sizes: [...sizes] };
+          changes.disconnect();
+          return { times, sizes: [...sizes], reflectionRate };
         };
       });
     if (traceDisplays || tracePlates)
@@ -882,7 +896,9 @@ for (const launch of study
         assert.equal(Number(await page.textContent("#speed")), 0);
         assert.match(await page.innerText("#cycle"), /Conductor/);
       }
-      const { times, sizes } = await page.evaluate(() => window.routeTrace());
+      const { times, sizes, reflectionRate } = await page.evaluate(() =>
+        window.routeTrace(),
+      );
       if (pressureObserver) {
         const pressure = await pressureObserver.evaluate((stop) => stop());
         pressure.host = finishHost();
@@ -893,6 +909,7 @@ for (const launch of study
         );
       }
       const continuous = measureFrames(times, sizes);
+      continuous.reflectionRate = reflectionRate;
       const inspect =
         inspectArg === -1
           ? undefined

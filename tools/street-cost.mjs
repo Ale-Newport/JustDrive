@@ -12,7 +12,9 @@ const browser = await chromium.launch({
 const errors = [];
 try {
   const page = await browser.newPage({
-    viewport: { width: 1360, height: 808 },
+    viewport: process.argv.includes("--reflection-pressure")
+      ? { width: 1920, height: 1080 }
+      : { width: 1360, height: 808 },
   });
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
@@ -64,6 +66,8 @@ try {
     pairs:
       process.argv.includes("--walk-pairs") || process.argv.includes("--hurry"),
     hurry: process.argv.includes("--hurry"),
+    lot: process.argv.includes("--north-lot"),
+    pressure: process.argv.includes("--reflection-pressure"),
     checkMall:
       process.argv.includes("--shop-steps") ||
       process.argv.includes("--gallery"),
@@ -88,6 +92,8 @@ try {
       full,
       pairs,
       hurry,
+      lot,
+      pressure,
       checkMall,
       gallery,
     }) => {
@@ -298,6 +304,15 @@ try {
         }
       }
       gl.renderBufferDirect = submit;
+      const schedule = pressure
+        ? (await import("/tools/reflection-pressure.mjs")).pressureCheck(
+            view,
+            c,
+            tr.participants,
+            night || rain,
+            measure,
+          )
+        : undefined;
       const comparison = canopyGPU
         ? await (await import("/tools/canopy-cost.mjs")).compareCanopies(view)
         : undefined;
@@ -319,6 +334,20 @@ try {
         ).showHurry(view, c, edge, rain, night);
       else if (pairs)
         view.render(c, tr.participants, edge > 0 ? 20.5 : 39.5, night || rain);
+      if (lot) {
+        if (edge !== 26556) throw Error("Usa --solar-north con --north-lot");
+        const { FreeCamera } = await import("/apps/web/free-camera.ts");
+        const { at } = await import("/core/light-frame.ts");
+        const eye = at(220, 6.58, net.point(26556, 0));
+        view.mode = 2;
+        view.free = Object.assign(new FreeCamera(eye.yaw + 0.77), {
+          x: eye.x - c.x,
+          z: eye.z - c.z,
+          height: 1.68,
+          pitch: -0.089,
+        });
+        view.render(c, tr.participants, 20.5, night || rain);
+      }
       // Load all 13 thresholds, including the two ends of the frontage.
       if (checkMall)
         await view.world.update((await import("/core/mall.ts")).mallOrigin);
@@ -347,6 +376,7 @@ try {
         nearBeam,
         paving,
         comparison,
+        schedule,
         span,
         name: venue.name,
         edge,
@@ -464,7 +494,7 @@ try {
       ) < 1e-5,
     );
   }
-  if (!opts.canopyGPU && !opts.wetGPU && !opts.blocksGPU)
+  if (!opts.canopyGPU && !opts.wetGPU && !opts.blocksGPU && !opts.pressure)
     await page.screenshot({
       path:
         ".cache/cost-" +
@@ -472,6 +502,7 @@ try {
         (opts.gallery ? "-gallery" : "") +
         (opts.pairs ? "-pairs" : "") +
         (opts.hurry ? "-hurry" : "") +
+        (opts.lot ? "-lot" : "") +
         (opts.pavers ? "-pavers" : "") +
         (opts.beam ? (opts.full ? "-full" : "-edge") : "") +
         (opts.night ? "-night" : "") +

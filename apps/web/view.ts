@@ -189,6 +189,7 @@ export class View {
   ];
   sideCamera = mirrorCamera(1);
   lastMirror = -1;
+  limitReflections = false;
   private mirrorRefresh: MirrorRefresh;
   focus?: GlanceTarget;
   private focusStrength = 1;
@@ -1549,7 +1550,7 @@ export class View {
       );
       return;
     }
-    const limited = (this.lighting?.scale ?? 1) <= 0.9;
+    const limited = this.limitReflections || (this.lighting?.scale ?? 1) <= 0.9;
     this.rows?.preview(x, z);
     // The following passes change only visibility and camera-local
     // transforms. The next frame may add sectors or move every actor.

@@ -434,3 +434,30 @@ test("Hoya · un breve corte de empuje a mitad de la salida mantiene la espera d
     assert.equal(steps[0].avoid.coastingSince === undefined, i % 5 === 0);
   }
 });
+
+test("Hoya · el arranque muy próximo da tiempo a alargar el paso sin reaccionar a coches lejanos o al ralentí", () => {
+  const r = hoyaLanding(net, 27325)!;
+  function pace(u: number, ax: number) {
+    const p = { ...r.world(u, 1.52), yaw: r.yaw, v: 0.23, ax };
+    const steps: LandingSteps = [];
+    checkLanding(net, [0, 0], 1 / 30, 16 + 2.7, p, [], [], steps);
+    return steps[1]?.avoid?.rate ?? 1;
+  }
+  assert.ok(pace(-6, 2.45) > 1);
+  assert.equal(pace(-11, 2.45), 1);
+  assert.equal(pace(-6, 0.2), 1);
+});
+
+test("Hoya · ante el segundo carril se reserva el paso mínimo para cuando ya no hay margen para apresurarse", () => {
+  const r = hoyaLanding(net, 27325)!;
+  function pace(u: number, ax: number) {
+    const p = { ...r.world(u, 1.52), yaw: r.yaw, v: 0.23, ax };
+    const steps: LandingSteps = [];
+    checkLanding(net, [0, 0], 1 / 30, 51 + 4, p, [], [], steps);
+    assert.ok(steps[1] && !steps[1].holding);
+    return steps[1].avoid!.rate;
+  }
+  assert.equal(pace(-6.5, 3.3), 0.15);
+  assert.ok(pace(-6.5, 2) > 1);
+  assert.ok(pace(-7.5, 3.3) > 1);
+});

@@ -2882,10 +2882,10 @@ export class World {
     schoolArea(group, b, props, net, inside, trees);
     if (
       net.palmas &&
-      originX < 45596 &&
+      originX < 45620 &&
       originX + size > 45448 &&
       originZ < 12162 &&
-      originZ + size > 11886
+      originZ + size > 11830
     )
       hoyaLot(props, net, inside, this.quality);
     if (

@@ -383,3 +383,42 @@ test("GC-23 · al activar una fila de reserva se recupera el origen de la primer
       .distanceTo(expected.setX(expected.x + 1.2)) < 1e-8,
   );
 });
+
+test("Alta · dos ráfagas reiteradas moderan los reflejos antes de cambiar la resolución", () => {
+  const budget = new FrameBudget();
+  let now = 0;
+  budget.frame(now);
+  const tick = (ms: number, n: number) => {
+    while (n-- > 0) budget.frame((now += ms));
+  };
+  for (let k = 0; k < 9; k++) {
+    tick(16.7, 13);
+    tick(58, 1);
+  }
+  assert.equal(budget.limitReflections, false);
+  budget.interrupt();
+  tick(8, 1);
+  for (let i = 0; i < 2; i++) {
+    tick(20, 2);
+    tick(8, 25);
+    assert.equal(budget.limitReflections, i === 1);
+  }
+  assert.equal(budget.scale, 1);
+  tick(16.66, 164);
+  assert.ok(budget.limitReflections);
+  tick(16.66, 35);
+  assert.equal(budget.limitReflections, false);
+  budget.interrupt();
+  tick(7, 1);
+  tick(20, 12);
+  assert.ok(budget.limitReflections);
+  assert.equal(budget.scale, 1);
+  tick(700, 1);
+  assert.ok(budget.limitReflections);
+  budget.interrupt();
+  tick(10, 1);
+  assert.equal(budget.limitReflections, false);
+  tick(17.95, 240);
+  assert.equal(budget.limitReflections, false);
+  assert.equal(budget.scale, 1);
+});

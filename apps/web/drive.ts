@@ -2747,8 +2747,16 @@ export async function drive(
     stillActors = actors;
     stillTime = sceneTime;
     historyFrames.frame(now);
-    if (view.lighting && s.adaptiveResolution)
+    if (view.lighting && s.adaptiveResolution) {
       view.lighting.scale = budget.frame(now);
+      const limited = s.quality === 2 && budget.limitReflections;
+      if (view.limitReflections !== limited) {
+        view.limitReflections = limited;
+        view.renderer.domElement.dataset.reflectionRate = limited
+          ? "reduced"
+          : "normal";
+      }
+    }
     view.render(c, actors, sceneTime, powered && lights, wind);
     if (cockpit !== (view.mode === 1)) {
       cockpit = view.mode === 1;

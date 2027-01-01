@@ -1,3 +1,4 @@
+import spur from "../../core/hoya-spur.json";
 import type { Batch, V } from "./world.ts";
 import { rng, type Network } from "../../core/network.ts";
 import { buried } from "../../core/bumps.ts";
@@ -22,9 +23,9 @@ const paths = [
     [86, 64],
     [130, 68],
     [165, 65],
-    [196, 37],
-    [205, 11],
+    ...[...spur.paths[0]].reverse(),
   ],
+  ...spur.paths.slice(1),
 ];
 const sections = paths.flatMap((row) =>
   row.slice(1).map(([v, t], i) => {
@@ -45,24 +46,47 @@ export function clearTrack(u: number, q: number, margin: number) {
 
 // Ground detail shares the existing local-terrain material. Use the same
 // polylines as the ground cover to keep both wheel tracks clear.
-const pathDistance = sections
-  .map(
-    ({ u, q, du, dq, inverse }) => `
+const pathDistance = (part: typeof sections) =>
+  part
+    .map(
+      ({ u, q, du, dq, inverse }) => `
     {
-      vec2 p=lot-vec2(${u.toFixed(1)},${q.toFixed(1)}), v=vec2(${du.toFixed(1)},${dq.toFixed(1)});
+      vec2 p=lot-vec2(${u.toFixed(2)},${q.toFixed(2)}), v=vec2(${du.toFixed(2)},${dq.toFixed(2)});
       vec2 d=p-v*clamp(dot(p,v)*${inverse.toFixed(9)},0.,1.);
       path2=min(path2,dot(d,d));
     }`,
-  )
-  .join("");
+    )
+    .join("");
+// Approximate diffuse occlusion under the surveyed clumps using their
+// ground footprints. Evaluate only the rows within reach of this pixel.
+const coverShade = [195, 235, 275]
+  .map((start) => {
+    const end = start + 40;
+    const plants = spur.cover.filter(([x]) => start <= x && x < end);
+    return `if(lot.x>${start - 10}. && lot.x<${end + 10}.) {
+    ${plants
+      .map(
+        ([x, y, r]) => `{vec2 d=lot-vec2(${x.toFixed(2)},${y.toFixed(2)});
+       shade2=min(shade2,dot(d,d)*${(1 / (r * r)).toFixed(6)});}`,
+      )
+      .join("\n")}
+  }`;
+  })
+  .join("\n");
 export const lotFinish = `
- if(gcPosition.x>45448.&&gcPosition.x<45595.&&gcPosition.z>11904.&&gcPosition.z<12162.) {
+ if(gcPosition.x>45448.&&gcPosition.x<45620.&&gcPosition.z>11830.&&gcPosition.z<12162.) {
    vec2 deltaLot=gcPosition.xz-vec2(45449.9,12130.9);
    vec2 lot=vec2(dot(deltaLot,vec2(.30869,-.95117)),dot(deltaLot,vec2(.95117,.30869)));
    float insideLot=smoothstep(7.,10.,lot.y)*(1.-smoothstep(68.,73.,lot.y))*smoothstep(-2.,5.,lot.x)*(1.-smoothstep(211.,225.,lot.x));
+   float bend=max(0.,lot.x-225.);
+   float outside=lot.y-.098*bend-.002*bend*bend;
+   float northLot=smoothstep(195.,209.,lot.x)*(1.-smoothstep(306.,322.,lot.x))*smoothstep(6.45,8.3,outside)*(1.-smoothstep(73.,91.,lot.y));
+   northLot*=smoothstep(11830.,11840.,gcPosition.z)*(1.-smoothstep(45609.,45620.,gcPosition.x));
+   insideLot=max(insideLot,northLot);
    if(insideLot>0.) {
     float path2=2048.;
-    ${pathDistance}
+    if(lot.x<212.){ ${pathDistance(sections.filter((s) => s.u < 210))} }
+    if(lot.x>214.){ ${pathDistance(sections.filter((s) => s.u >= 210))} }
     float grit=gcNoise(lot*vec2(.46,.79))*.44+blocks*.56;
     float debris=smoothstep(.57,.68,grit*.6+.4*layer);
     float pathLot=sqrt(path2)+.43*(cover-.5)+.28*(grit-.5);
@@ -71,6 +95,29 @@ export const lotFinish = `
     vec3 scree=mix(vec3(.055,.041,.035),vec3(.236,.187,.144),grit);
     scree=mix(scree,vec3(.32,.288,.253),debris*smoothstep(80.,101.,lot.x));
     scree=mix(scree,vec3(.067,.079,.025),smoothstep(.52,.76,cover)*.85);
+    if(northLot>0.){
+      float clod=gcNoise(lot*vec2(1.7,2.1)+blocks*.12);
+      float chips=smoothstep(.68,.82,.39*grain+.21*clod+.4*gcNoise(lot*15.));
+      float bed=gcNoise(vec2(.11*lot.x+.08*lot.y,lot.y*.33+grit));
+      float fleck=smoothstep(.31,.76,.38*bed+.42*clod+.20*grit);
+      vec3 ash=mix(vec3(.041,.033,.029),vec3(.137,.103,.081),fleck);
+      ash=mix(ash,vec3(.056,.074,.023),.72*smoothstep(.49,.74,.62*cover+.38*bed));
+      ash*=.42+.72*grain+.56*blocks;
+      if(texel<.57){
+        vec2 crust=vec2(.81*lot.x+.58*lot.y,.81*lot.y-.58*lot.x);
+        float coarse=gcNoise(crust*vec2(4.,7.4)+clod*.29);
+        float scaleLot=1.-smoothstep(.07,.57,texel);
+        float speckleLot=gcNoise(crust*vec2(10.,17.)+vec2(.1*clod,.26*coarse));
+        ash*=1.+scaleLot*(1.27*(coarse-.5)+.77*(speckleLot-.5));
+        ash+=vec3(.068,.061,.045)*chips*scaleLot;
+      }
+      float shade2=3.;
+      ${coverShade}
+      ash*=.16+.84*smoothstep(.07,1.96,shade2);
+      scree=mix(scree,ash,northLot);
+      track*=1.-.56*smoothstep(41.,61.,lot.y);
+      track*=1.-.37*northLot*(1.-smoothstep(225.,252.,lot.x));
+    }
     vec3 dust=mix(vec3(.185,.14,.099),vec3(.322,.239,.159),blocks)*(.86+.14*ruts);
     ground=mix(ground,mix(scree,dust,track)*(.64+.54*grain+.36*blocks),insideLot);
     local=max(local,.92*insideLot);
@@ -87,8 +134,9 @@ function stone(
   z: number,
   r: number,
   random: () => number,
+  palette = rubble,
 ) {
-  const color = rubble[Math.floor(random() * rubble.length)];
+  const color = palette[Math.floor(random() * palette.length)];
   const dir = random() * 6.28,
     height = r * (0.25 + random() * 0.46);
   const corners: V[] = [],
@@ -108,7 +156,9 @@ function stone(
   }
   for (let i = 0; i < 5; i++) {
     const j = (i + 1) % 5;
-    b.quad(corners[i], corners[j], top[j], top[i], color);
+    if (palette === basalt)
+      b.reveal(corners[i], corners[j], top[j], top[i], color, 0.12, 0.83);
+    else b.quad(corners[i], corners[j], top[j], top[i], color);
     if (i > 1) b.tri(top[0], top[i - 1], top[i], color);
   }
 }
@@ -120,6 +170,7 @@ export function hoyaLot(
   quality: number,
 ) {
   const axis = net.point(26556, 0);
+  northLot(props, net, inside, quality);
   for (const [x, z] of [
     [45488, 12121.2],
     [45588.6, 11887.6],
@@ -196,5 +247,127 @@ export function hoyaLot(
         }
       }
     }
+  }
+}
+
+// The road turns to the right after the crossing. Keep the dry margin
+// outside the parking strip, both pedestrian routes and all the vados.
+function offStreet(u: number, q: number, r: number) {
+  const bend = Math.max(0, u - 225);
+  return (
+    q > 8.35 + 0.13 * bend + 0.002 * bend * bend + r &&
+    clearTrack(u, q, r + 1.45)
+  );
+}
+
+// Align the bases to the actual triangles of this open lot. A height
+// sample between the five-metre grid points can leave a small rock
+// hanging in the air or bury the entire tuft on the other side.
+export function lotHeight(net: Network, x: number, z: number) {
+  const u = Math.floor(x / 5) * 5,
+    v = Math.floor(z / 5) * 5;
+  const h = (a: number, b: number) => net.height(a, b) - buried(net, a, b);
+  if (net.levels?.touches(u + 2.5, v + 2.5)) return h(x, z);
+  const s = (x - u) / 5,
+    t = (z - v) / 5;
+  return (
+    h(u, v) * (1 - Math.max(s, t)) +
+    h(u + 5, v + 5) * Math.min(s, t) +
+    (s > t ? h(u + 5, v) * (s - t) : h(u, v + 5) * (t - s))
+  );
+}
+
+// Keep the vegetation in the existing instanced, wind-animated leaf
+// batches. Only visit the sectors touched by the surveyed arm.
+export function northScrub(net: Network, key: number, quality: number) {
+  const x = Math.floor(key / 512),
+    z = key % 512;
+  if (!net.palmas || x < 284 || x > 285 || z < 73 || z > 75) return;
+  const axis = net.point(26556, 0);
+  const clumps: {
+    x: number;
+    y: number;
+    z: number;
+    scale: number;
+    hue: number;
+    seed: number;
+  }[] = [];
+  for (const [index, [u, q, r, light]] of spur.cover.entries()) {
+    const centre = at(u, q, axis);
+    if (Math.floor(centre.x / 160) !== x || Math.floor(centre.z / 160) !== z)
+      continue;
+    const random = rng(index * 4133 + 99771);
+    const dark = light < 60;
+    const pieces = quality === 0 ? 3 : dark ? 9 : 6;
+    for (let i = 0; i < pieces; i++) {
+      const angle = i * 2.39996 + 0.43 * random(),
+        d = i === 0 ? 0 : r * (0.4 + 0.41 * random());
+      const s = u + Math.cos(angle) * d,
+        t = q + Math.sin(angle) * d;
+      const scale =
+        (i === 0 ? 0.69 : 0.26 + 0.32 * random()) * r * (dark ? 1 : 0.74);
+      if (!offStreet(s, t, scale * 1.35)) continue;
+      const p = at(s, t, axis);
+      const shade = dark
+        ? [0x697b4a, 0x799455, 0x869764]
+        : [0xa9a668, 0x96874e, 0xaba568];
+      clumps.push({
+        x: p.x,
+        z: p.z,
+        y: lotHeight(net, p.x, p.z),
+        scale,
+        hue: shade[(index + i) % 3],
+        seed: index * 7141 + i + 182,
+      });
+    }
+  }
+  return clumps.length ? clumps : undefined;
+}
+
+const basalt = [0x63514a, 0x817369, 0x656568, 0x5e5955, 0x51453e];
+export function northLot(
+  b: Batch,
+  net: Network,
+  inside: (x: number, z: number) => boolean,
+  quality: number,
+) {
+  const axis = net.point(26556, 0);
+  // Low verge cover is illustrative. Sample the same ground point at
+  // every quality and sector boundary, avoiding the main tracks.
+  const count = quality === 0 ? 125 : quality === 1 ? 240 : 410;
+  for (let i = 0; i < count; i++) {
+    const random = rng(98771 + i * 17371);
+    const u = 213 + random() * 98;
+    const bend = Math.max(0, u - 225);
+    const q = 8.55 + 0.13 * bend + 0.002 * bend * bend + random() ** 1.7 * 49;
+    const r = 0.21 + random() ** 2 * 0.79;
+    if (q > 78 || !offStreet(u, q, r * 1.22)) continue;
+    const p = at(u, q, axis);
+    if (p.x > 45618 || p.z < 11832 || !inside(p.x, p.z)) continue;
+    const { x, z } = p,
+      h = lotHeight(net, x, z);
+    if (i % 5 === 0) rosette(b, x, h - 0.1, z, r, random, true);
+    else if (i % 5 < 3) stone(b, x, h + 0.045, z, r, random, basalt);
+    else
+      for (let j = 0; j < 12; j++) {
+        const a = random() * Math.PI * 2,
+          c = Math.cos(a),
+          s = Math.sin(a);
+        const length = r * (0.31 + 0.56 * random());
+        b.tri(
+          [x, h - 0.13, z],
+          [
+            x + 0.21 * r * c - 0.059 * s,
+            h + 0.14 * r,
+            z + 0.21 * r * s + 0.059 * c,
+          ],
+          [
+            x + length * c,
+            h + length * (0.62 + random() * 0.72),
+            z + length * s,
+          ],
+          [0x8b7746, 0x62592f, 0xa8935b, 0x776738][j % 4],
+        );
+      }
   }
 }

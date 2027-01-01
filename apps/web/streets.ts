@@ -1,3 +1,4 @@
+import { northScrub } from "./hoya-lot.ts";
 import { canopyBatches, type Crown } from "./canopy-batches.ts";
 import { crownDetail } from "./street-detail.ts";
 import type { StreetField } from "../../core/pavements.ts";
@@ -809,13 +810,47 @@ export function streets(
   const palms: Parameters<typeof buildPalms>[2] = [];
   const northPalms: Parameters<typeof buildPalms>[2] = [];
   const beds = pirezBeds.get(key);
-  if (!features.length && !beds) return;
+  const scrub = northScrub(net, key, quality);
+  if (!features.length && !beds && !scrub) return;
   const H = (x: number, z: number) => net.height(x, z);
   // Shrubs and hedges do not share the broadleaf crown envelope.
   const groups: Crown[] = [];
   const crowns: T.Matrix4[] = [],
     colors: T.Color[] = [];
   const m = new T.Object3D();
+  for (const { x, y, z, scale, hue, seed } of scrub ?? []) {
+    const random = rng(seed);
+    const n = quality === 0 ? 3 : quality === 1 ? 5 : 7;
+    for (let i = 0; i < n; i++) {
+      const angle = i * 2.39996 + random() * 0.49,
+        r = scale * (0.16 + 0.35 * random());
+      const dx = r * Math.cos(angle),
+        dz = r * Math.sin(angle);
+      const h = scale * (0.23 + 0.45 * random());
+      if (i < 3)
+        props.beam(
+          [x, y - 0.22, z],
+          [x + dx, y + h, z + dz],
+          scale * 0.031,
+          0x594233,
+        );
+      m.position.set(x + dx, y + h, z + dz);
+      m.scale.set(
+        scale * (1.04 + random() * 0.57),
+        scale * (0.93 + random() * 0.54),
+        1,
+      );
+      m.rotation.set(
+        i % 4 === 3 ? -1.24 : random() * 0.8 - 0.29,
+        angle,
+        random() * 0.54 - 0.27,
+        "YXZ",
+      );
+      m.updateMatrix();
+      crowns.push(m.matrix.clone());
+      colors.push(new T.Color(hue).multiplyScalar(0.66 + 0.49 * random()));
+    }
+  }
   for (const [x, z, fraction] of beds ?? []) {
     const random = rng(Math.round(x * 13 + z * 411));
     const size = 1.12 + fraction * 1.72,

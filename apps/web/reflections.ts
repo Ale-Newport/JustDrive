@@ -25,12 +25,15 @@ export class StreetReflections {
     if (
       t === this.last ||
       this.quality !== 2 ||
-      limited ||
       this.period > 0.04 ||
       dt <= 0 ||
       dt > 0.018
     )
       return 0;
+    // While easing the load the cube and wet camera repeat every
+    // four and six ticks. An odd offset separates them. At 60 Hz the
+    // shorter slot doesn't exist and would add extra draws instead.
+    if (limited) return dt <= 0.009 && this.due(t + dt) ? dt : 0;
     const lead = dt <= 0.009 && this.period > 0.02 ? 2 * dt : dt;
     return this.due(t + lead) ? lead : 0;
   }

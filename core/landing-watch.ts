@@ -189,7 +189,7 @@ function crossingPace(
         driver.ax &&
         driver.v &&
         driver.ax > 0.95 &&
-        driver.v > 0.33 &&
+        driver.v > 0.2 &&
         driver.v < 4.2
       ))
   )
@@ -216,6 +216,9 @@ function crossingPace(
       Math.abs(c) < 0.96 ||
       u * speed >= 0 ||
       Math.abs(u) > 19 ||
+      // Nearby, react to the first movement under power. Farther back
+      // wait for sustained motion to distinguish a launch from creep.
+      (Math.abs(u) > 8 && (driver.v ?? 0) <= 0.33) ||
       Math.abs(u) < size.length / 2 + 1.1
     )
       return;
@@ -257,10 +260,12 @@ function crossingPace(
     if (!forward) {
       const slow = buffer / (pass * 1.18);
       if (slow >= 0.15) rate = Math.min(0.48, slow);
-      else {
-        // If neither a short step nor a dash offers a clear gap, keep
-        // moving predictably rather than entering the lane sooner.
-        if (needed > (reach - 0.18) * rate - 0.32) return;
+      else if (needed > (reach - 0.18) * rate - 0.32) {
+        // No gap for a dash. A nearby launch may still leave more
+        // than a stride to the second lane. Take short steps there,
+        // otherwise keep moving predictably. Never stop in the lane.
+        if (Math.abs(u) >= 8 || side - across - now <= 1.31) return;
+        rate = 0.15;
       }
     }
     avoid = {
