@@ -1,7 +1,7 @@
 // Build dist first. Exercise two launches of one profile, then retire it.
 // rAF callbacks include compositor scheduling and stalls, not GPU timings.
 import executablePath from "electron";
-import { measureFrames } from "./frame-series.mjs";
+import { cadenceBins, measureFrames } from "./frame-series.mjs";
 import { varyPrograms } from "./cold-shaders.mjs";
 import { beginStartupTrace, endStartupTrace } from "./startup-trace.mjs";
 const syncUploads = process.argv.includes("--sync-uploads");
@@ -65,8 +65,7 @@ if (traceDisplays)
   );
 const tracePresentation = process.argv.includes("--trace-presentation");
 const tracePressure = process.argv.includes("--trace-pressure");
-if (tracePressure)
-  assert.ok(tracePresentation, "Usa --trace-pressure con --trace-presentation");
+// Read the system state in Electron even without the compositor trace.
 const inspectArg = process.argv.indexOf("--inspect-ms");
 if (inspectArg !== -1)
   assert.ok(
@@ -75,7 +74,7 @@ if (inspectArg !== -1)
       Number.isFinite(Number(process.argv[inspectArg + 1])),
     "Usa --inspect-ms con el instante en milisegundos, --trace-presentation y --trace-passes",
   );
-if (tracePresentation)
+if (tracePresentation || tracePressure)
   assert.ok(
     !memoryStudy && !traceStartup && !vary,
     "Usa otra ejecución para los perfiles de memoria, compilación y arranque",
@@ -85,6 +84,7 @@ const traceFrames =
   traceFlow ||
   tracePlates ||
   tracePresentation ||
+  tracePressure ||
   through ||
   vary ||
   minute ||
@@ -218,6 +218,7 @@ if (cpuStudy)
       !traceFlow &&
       !memoryStudy &&
       !tracePresentation &&
+      !tracePressure &&
       !tracePasses &&
       !traceDisplays &&
       !tracePlates &&
@@ -881,7 +882,9 @@ for (const launch of study
       if (pressureObserver) {
         const pressure = await pressureObserver.evaluate((stop) => stop());
         await pressureObserver.dispose();
-        console.log(JSON.stringify({ launch, pressure }));
+        console.log(
+          JSON.stringify({ launch, pressure, bins: cadenceBins(times) }),
+        );
       }
       const continuous = measureFrames(times, sizes);
       const inspect =

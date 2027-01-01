@@ -73,7 +73,11 @@ function memoryWindows(samples) {
   });
 }
 
-export function readLaunches(log, [start, flags], { windows = false } = {}) {
+export function readLaunches(
+  log,
+  [start, flags],
+  { windows = false, pressure = false } = {},
+) {
   const tunnel = flags.includes("--gc23");
   const sunset = flags.includes("--sunset");
   const street = tunnel ? "GC-23" : start;
@@ -85,6 +89,8 @@ export function readLaunches(log, [start, flags], { windows = false } = {}) {
     !rows.some(
       (r) =>
         r.varied ||
+        r.presentation ||
+        (!pressure && (r.pressure || r.bins)) ||
         r.passes ||
         r.displays ||
         r.memoryTrace ||
@@ -145,6 +151,42 @@ export function readLaunches(log, [start, flags], { windows = false } = {}) {
       continuous.sizes.length &&
         samples.every((s) => continuous.sizes.includes(s.scene)),
     );
+    let system;
+    if (pressure) {
+      const state = one("pressure"),
+        bins = one("bins");
+      assert.ok(
+        state.ms + 2 >= continuous.seconds * 1000,
+        "Duración del observador",
+      );
+      assert.ok(
+        bins.length &&
+          bins[0].second === 0 &&
+          bins.every(
+            (row, i) =>
+              Number.isInteger(row.second) &&
+              (!i || row.second > bins[i - 1].second) &&
+              Number.isInteger(row.frames) &&
+              row.frames > 0 &&
+              Number.isInteger(row.under10) &&
+              row.under10 >= 0 &&
+              Number.isInteger(row.overBudget) &&
+              row.overBudget >= 0 &&
+              row.overBudget + row.under10 <= row.frames &&
+              Number.isFinite(row.longest) &&
+              row.longest >= 0,
+          ),
+        "Intervalos por segundo",
+      );
+      for (const key of ["frames", "overBudget"])
+        assert.equal(
+          bins.reduce((n, r) => n + r[key], 0),
+          continuous[key],
+          key,
+        );
+      assert.equal(Math.max(...bins.map((r) => r.longest)), continuous.longest);
+      system = { pressure: state, bins };
+    }
     assert.ok(Number.isInteger(one("afterStart")) && one("afterStart") >= 0);
     return {
       start,
@@ -161,6 +203,7 @@ export function readLaunches(log, [start, flags], { windows = false } = {}) {
       ...(windows ? { memoryWindows: memoryWindows(samples) } : {}),
       ...(sunset ? { dippedAtSample: one("dippedAtSample") } : {}),
       braking: one("braking"),
+      ...system,
       continuous,
     };
   });
@@ -198,9 +241,10 @@ if (
 ) {
   const strict = process.argv.includes("--strict");
   const windows = process.argv.slice(2).includes("--windows");
+  const pressure = process.argv.slice(2).includes("--pressure");
   const files = process.argv
     .slice(2)
-    .filter((s) => s !== "--strict" && s !== "--windows");
+    .filter((s) => s !== "--strict" && s !== "--windows" && s !== "--pressure");
   assert.ok(
     !files.length || files.length === routes.length,
     "Indica los seis registros en orden o ninguno",
@@ -221,6 +265,7 @@ if (
             "tools/benchmark-desktop.mjs",
             ...route[1].split(" "),
             "--trace-programs",
+            ...(pressure ? ["--trace-pressure"] : []),
           ],
           { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] },
         );
@@ -236,7 +281,7 @@ if (
       1,
       "Se mezclaron registros de equipos distintos",
     );
-    return readLaunches(log, route, { windows });
+    return readLaunches(log, route, { windows, pressure });
   });
   const result = summary(runs);
   const source = files.length

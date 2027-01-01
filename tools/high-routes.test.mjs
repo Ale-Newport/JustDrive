@@ -143,6 +143,9 @@ test("La serie normal excluye trazas internas, fuentes modificadas y salidas con
     { memoryTrace: {} },
     { memoryFrames: {} },
     { separation: {} },
+    { presentation: {} },
+    { pressure: {} },
+    { bins: [] },
     { varied: { vertex: 69 } },
   ])
     assert.throws(() => readLaunches(log([...rows, record]), routes[0]));
@@ -178,4 +181,50 @@ test("El informe sitúa el pico entre ventanas y el peor segundo desde el primer
   );
   assert.throws(() => measureFrames([0, 5, 4, 1000], []));
   assert.throws(() => measureFrames([0, 999.99], []));
+});
+
+test("Cada demora pertenece al segundo en el que comenzó, aunque atraviese dos límites", async () => {
+  const { cadenceBins, measureFrames } = await import("./frame-series.mjs");
+  const times = [512.5, 520.5, 1511.5, 1531.5, 1541.5, 3551.5, 3559.5];
+  const a = cadenceBins(times);
+  assert.deepEqual(a, [
+    { second: 0, frames: 3, under10: 1, overBudget: 2, longest: 991 },
+    { second: 1, frames: 2, under10: 0, overBudget: 1, longest: 2010 },
+    { second: 3, frames: 1, under10: 1, overBudget: 0, longest: 8 },
+  ]);
+  const c = measureFrames(times, []);
+  assert.equal(
+    a.reduce((n, b) => n + b.overBudget, 0),
+    c.overBudget,
+  );
+  assert.equal(
+    a.reduce((n, b) => n + b.frames, 0),
+    c.frames,
+  );
+  assert.throws(() => cadenceBins([0, 5, 4]));
+});
+
+test("Comparar el estado térmico sin mezclar la traza de presentación ni perder intervalos", async () => {
+  const { cadenceBins, measureFrames } = await import("./frame-series.mjs");
+  const rows = [...pass("new"), ...pass("reuse")];
+  const opts = { pressure: true };
+  const times = Array.from({ length: 2281 }, (_, i) => (i * 1000) / 120);
+  for (const launch of ["new", "reuse"]) {
+    rows.find((r) => r.launch === launch && r.continuous).continuous =
+      measureFrames(times, ["1920x1080"]);
+    rows.push({
+      launch,
+      pressure: { ms: 19005, events: [] },
+      bins: cadenceBins(times),
+    });
+  }
+  assert.throws(() => readLaunches(log(rows), routes[0]));
+  assert.throws(() =>
+    readLaunches(log([...rows, { presentation: {} }]), routes[0], opts),
+  );
+  const [a, b] = readLaunches(log(rows), routes[0], opts);
+  assert.equal(a.pressure.ms, 19005);
+  assert.equal(b.bins.length, 19);
+  rows.at(-1).bins.pop();
+  assert.throws(() => readLaunches(log(rows), routes[0], opts));
 });
