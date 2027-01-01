@@ -47,6 +47,10 @@ const corridors: readonly [District, number, number[]][] = [
   ["park", 56557, [220, 1092, 1587]],
   ["guillermo", -76365, [52, 7731, 8719]],
   ["guillermo", 76365, [7993, 9496, 3732]],
+  // Both carriageway directions between the two crossings by the vacant lot.
+  // Keep the new slots last to preserve every existing driver's timetable.
+  ["hoya", 26556, [5481, 7919, 4832]],
+  ["hoya", -26556, [2671, 4912, 9019]],
 ];
 export type Departure = {
   slot: number;

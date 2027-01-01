@@ -28,7 +28,7 @@ const loops = new Loops(
   gunzipSync(readFileSync("public/fleet/loops.bin")),
 );
 
-test("Refuerzos · ocho sentidos de cuatro zonas, cada uno en su circuito, a su hora y con identidad propia", () => {
+test("Refuerzos · diez sentidos de cuatro zonas, cada uno en su circuito, a su hora y con identidad propia", () => {
   assert.equal(departures(loops.count, 1, undefined, 42).size, 0);
   assert.equal(departures(loops.count, 0, 18, 42).size, 0);
   assert.equal(departures(loops.count, 1, 3, 42).size, 0);
@@ -38,8 +38,8 @@ test("Refuerzos · ocho sentidos de cuatro zonas, cada uno en su circuito, a su 
   assert.equal(footfall({ x: 45811, z: 11409 }, 18), 3);
   for (const seed of [0, 1, 2, 42, 1973]) {
     const all = departures(loops.count, 1, 18, seed);
-    assert.equal(all.size, 24);
-    assert.equal(new Set([...all.values()].map((d) => d.edge)).size, 8);
+    assert.equal(all.size, 30);
+    assert.equal(new Set([...all.values()].map((d) => d.edge)).size, 10);
     const f = new Fleet(net, loops, 3, seed, 18);
     f.near({ x: 45820, z: 11408 }, new Set());
     for (const run of all.values()) {
@@ -53,7 +53,7 @@ test("Refuerzos · ocho sentidos de cuatro zonas, cada uno en su circuito, a su 
     }
     const half = departures(loops.count, 0.6, 18, seed);
     f.fill(0.6);
-    assert.equal(half.size, 16);
+    assert.equal(half.size, 20);
     for (const [id, d] of half) {
       assert.deepEqual(all.get(id), d);
       assert.ok(f.includes(id));

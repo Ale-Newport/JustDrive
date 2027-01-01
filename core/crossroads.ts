@@ -457,6 +457,44 @@ export function districtMergeGap(
   return gap;
 }
 
+// At these two left turns the nose swings across a through lane well
+// before the node. Hold on the tangent while the priority car approaches,
+// including when its last link is shorter than its own body (132447).
+// Neither junction is a simple two-to-one merge.
+export function districtTurnGap(
+  net: Network,
+  approaches: Map<number, Approach[]>,
+  car: Pose,
+  into: number,
+  out: number,
+  reserve: number,
+) {
+  const main =
+    into === 132463 && out === 132469
+      ? 132447
+      : into === -24469 && out === 188563
+        ? 24468
+        : 0;
+  if (!main) return;
+  const list = approaches.get(net.to(into));
+  if (!list || list.length < 2) return;
+  const a = list.find((p) => p.car === car && p.into === into && p.out === out);
+  if (!a) return;
+  const stop = turnBetween(net, into, out).before + 0.65;
+  const room = a.d - stop;
+  // Do not stop a driver who has already committed to the bend.
+  if (room < (a.v * a.v) / 9 - 0.55) return;
+  const enter = travel(room, a.v);
+  const clear = travel(a.d + 5, Math.min(5.5, a.v)) + reserve;
+  for (const b of list) {
+    if (b.into !== main || b.car === car || b.d < -6) continue;
+    // Leave room for a waiting driver to start. A distant stationary
+    // queue must not block the turn indefinitely.
+    const arrival = b.d / Math.max(2.4, b.v);
+    if (arrival < clear && (b.d < 9 || arrival + 1.6 >= enter)) return room;
+  }
+}
+
 // Seconds to travel some metres while speeding up.
 const travel = (metres: number, v: number, a = 1.8) =>
   (Math.sqrt(v * v + 2 * a * Math.max(0, metres)) - v) / a;

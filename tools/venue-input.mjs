@@ -70,6 +70,8 @@ export const startName = [
   ["--parada-norte", "Diego Betancor Suárez · Desde Sargento Provisional"],
   ["--diego-north", "Diego Betancor Suárez · Desde el norte"],
   ["--diego-south", "Diego Betancor Suárez · Desde el sur"],
+  ["--solar-north", "Hoya del Enamorado · Recta del solar hacia el norte"],
+  ["--solar-south", "Hoya del Enamorado · Recta del solar hacia el sur"],
   ["--fondo-saco", "Hoya del Enamorado · Vía de servicio del colegio"],
   ["--fondo-salida", "Hoya del Enamorado · Salida hacia Diego Betancor Suárez"],
   ["--valeriano-north", "Pintor Felo Monzón · Hacia la rotonda Valeriano"],
@@ -120,7 +122,11 @@ export const startStreet = startName?.startsWith("Violeta")
                                       : startName?.startsWith("Diego")
                                         ? /Diego Betancor Suárez/
                                         : startName?.startsWith("Hoya")
-                                          ? /Vía de servicio/
+                                          ? startName.includes(
+                                              "Recta del solar",
+                                            )
+                                            ? /Calle de la Hoya del Enamorado/
+                                            : /Vía de servicio/
                                           : startName?.startsWith("Lomo")
                                             ? /Lomo San Lázaro/
                                             : /Pintor Felo Monzón/;

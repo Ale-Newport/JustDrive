@@ -4,7 +4,8 @@ import { gunzipSync } from "node:zlib";
 import { net } from "./load-network.mjs";
 import { Fleet } from "../core/fleet.ts";
 import { Loops } from "../core/loops.ts";
-import { Traffic } from "../core/traffic.ts";
+import { landingParking } from "../core/hoya-landing.ts";
+import { Traffic, resident } from "../core/traffic.ts";
 import { approach } from "../core/venues.ts";
 import { busBody } from "../core/transit.ts";
 import {
@@ -64,12 +65,19 @@ const starts = process.argv.includes("--starts"),
   trace = process.argv.includes("--trace"),
   strict = process.argv.includes("--strict");
 let failures = 0;
-const sites = {
-  Felo: approach(net, "Centro Comercial Siete Palmas"),
-  Hoya: { edge: 20021, t: 0.23 },
-  // The return timetable includes two of the more assertive drivers.
-  ...(starts ? { "Hoya vuelta": { edge: -20021, t: 0.18 } } : {}),
-};
+const solar = process.argv.includes("--solar");
+const spaces = solar ? landingParking(net) : [];
+const sites = solar
+  ? {
+      "Solar norte": { edge: 26556, t: 0.065 },
+      "Solar sur": { edge: -26556, t: 0.065 },
+    }
+  : {
+      Felo: approach(net, "Centro Comercial Siete Palmas"),
+      Hoya: { edge: 20021, t: 0.23 },
+      // The return timetable includes two of the more assertive drivers.
+      ...(starts ? { "Hoya vuelta": { edge: -20021, t: 0.18 } } : {}),
+    };
 for (const seed of seeds)
   for (const [site, start] of Object.entries(sites)) {
     const driver = new Traffic(net, 3, seed, true, hour);
@@ -81,6 +89,11 @@ for (const seed of seeds)
     let { edge, t } = start;
     const player = vehicle(0, net.point(edge, t, true));
     driver.populate(player);
+    const passes = new Set(),
+      parkHits = new Set();
+    let seen = 0,
+      peak = 0,
+      approachGap = Infinity;
     const followers = new Map(),
       restarts = [];
     let stops = 0,
@@ -152,20 +165,57 @@ for (const seed of seeds)
         }
       }
       obs.step(center, cars[0], player.v);
-      // Only the two avenue crossing controllers and the park crossing.
+      // Count distinct vehicles in the same 227 m stretch in both runs.
+      // Check also the ends, where a car can overhang the next section.
+      if (solar) {
+        let nowOnRoad = 0;
+        for (const [j, a] of all.entries()) {
+          if (Math.abs(a.edge) === 26556) {
+            passes.add(a.slot ?? "bus" + a.bus);
+            nowOnRoad++;
+          }
+          if (Math.abs(a.x - 45485) > 50 || Math.abs(a.z - 12023) > 120)
+            continue;
+          for (const p of spaces) {
+            if (Math.abs(a.x - p.x) > 8 || Math.abs(a.z - p.z) > 8) continue;
+            const size = body(a, j);
+            approachGap = Math.min(
+              approachGap,
+              hullDistance(a, size, p, cars[p.index]),
+            );
+            if (hullContact(a, size, p, cars[p.index]))
+              parkHits.add(a.slot ?? "bus" + a.bus);
+          }
+        }
+        seen += nowOnRoad;
+        peak = Math.max(peak, nowOnRoad);
+      }
+      // Include the two crossings of the straight when selected. The open
+      // sidewalks are checked in the rendered world with actual obstacles.
       // Promenade pairs are included. Sidewalk meshes require the app.
-      const walkers = [
-        ...driver.avenue.walkers,
-        ...driver.commercial.walkers,
-        driver.crossing?.person,
-      ]
-        .filter(Boolean)
-        .map((pos) => ({
-          pos,
-          d: Math.hypot(pos.x - player.x, pos.z - player.z),
-        }));
+      const watch = (time) =>
+        [
+          ...driver.avenue.walkers,
+          ...driver.commercial.walkers,
+          driver.crossing?.person,
+          ...(solar
+            ? [26555, 26556].map((i) => resident(net, i, time, () => 0))
+            : []),
+        ]
+          .filter(Boolean)
+          .map((pos) => ({
+            pos,
+            d: Math.hypot(pos.x - player.x, pos.z - player.z),
+          }));
+      const walkers = watch(now);
       obs.people(walkers);
-      sub?.record(all, center, cars[0], player.v, walkers);
+      sub?.record(
+        all,
+        center,
+        cars[0],
+        player.v,
+        solar ? (delta) => watch(now + delta) : walkers,
+      );
       for (const [i, a] of all.entries()) {
         const dx = center.x - a.x,
           dz = center.z - a.z,
@@ -262,6 +312,7 @@ for (const seed of seeds)
       obs.report();
     const stats = sub?.report();
     const bad =
+      parkHits.size ||
       stats?.walking?.playerShown ||
       stats?.incidents.length ||
       stats?.playerContacts.length ||
@@ -278,6 +329,17 @@ for (const seed of seeds)
         site,
         seed,
         checks,
+        ...(solar
+          ? {
+              road: {
+                count: passes.size,
+                peak,
+                seconds: seen * dt,
+                parkHits: [...parkHits],
+                gap: approachGap,
+              },
+            }
+          : {}),
         ...(merge ? { merge } : {}),
         pairs,
         playerContacts,

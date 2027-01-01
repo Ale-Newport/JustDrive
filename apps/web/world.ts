@@ -145,7 +145,7 @@ import { buildPlot, buildUpperPlot, plotShader } from "./hoya-plot.ts";
 import { privateFrontage } from "./hoya-private.ts";
 import { serviceApron } from "./hoya-service.ts";
 import { hoyaAxis } from "./hoya-axis.ts";
-import { hoyaWalks } from "../../core/hoya-walk.ts";
+import { hoyaWalks, landingWalks } from "../../core/hoya-walk.ts";
 import { coversAxis } from "../../core/hoya-axis.ts";
 import { podium, upperFloors } from "./ballena.ts";
 import { alferezZebras, alferezClip } from "../../core/alferez.ts";
@@ -2416,6 +2416,16 @@ export class World {
       dispose(this.ponds.root);
       this.ponds = undefined;
     }
+    // The straight spans two sectors. Keep the same walkers active when
+    // either half of the pavement is visible, including on the return trip.
+    if (
+      this.net.palmas &&
+      this.districtHour !== undefined &&
+      Math.hypot(p.x - 45485, p.z - 12023) < 365
+    ) {
+      if (!this.routes.has("solar"))
+        this.routes.set("solar", landingWalks(this.net, this.districtHour));
+    } else this.routes.delete("solar");
     const parkLocal =
       !!this.net.palmas &&
       Math.hypot(p.x - 45765, p.z - 11440) < (this.park ? 570 : 510);

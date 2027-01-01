@@ -485,6 +485,10 @@ try {
         view.edge = edge;
         view.look = 0;
         view.free = undefined;
+        if (edge === 26556) {
+          view.world.districtHour = night ? 22 : 18;
+          view.world.crowdLevel = 3;
+        }
         await view.world.update(c);
         advance(
           c,
@@ -2934,7 +2938,44 @@ try {
         if (name === "aparcamientoHoya") {
           const { landingParking } = await import("/core/hoya-landing.ts");
           const { hullDistance } = await import("/core/contact.ts");
+          const { strollerAt } = await import("/core/strolls.ts");
           const posts = [...view.world.trunks.values()].flat();
+          const routes = view.world.routes.get("solar");
+          if (routes?.length !== 2) throw Error("Faltan paseos junto al solar");
+          const middle = net.point(26556, 0.5, false);
+          const walking = view.world
+            .pedestrians(27, middle, 120)
+            .filter((p) => routes.includes(p.path));
+          if (walking.length !== (night ? 3 : 9))
+            throw Error("Faltan vecinos en la recta " + walking.length);
+          for (const path of routes) {
+            for (let i = 0; i < path.x.length; i++) {
+              const p = {
+                x: path.x[i],
+                z: path.z[i],
+                yaw: net.segment(26556).yaw,
+              };
+              if (view.world.blocked(p, 1.16, 1.05))
+                throw Error("Fachada en acera " + JSON.stringify(p));
+              for (const post of posts) {
+                if (Math.hypot(p.x - post.x, p.z - post.z) < post.radius + 0.57)
+                  throw Error(
+                    "Obstáculo en acera " + JSON.stringify([p, post]),
+                  );
+              }
+            }
+            const points = Array.from({ length: 48 }, (_, j) =>
+              strollerAt(path, 0, (j * (path.length / path.pace)) / 24),
+            );
+            const slabs = view.world.surface(points);
+            for (const [j, p] of points.entries()) {
+              const dh = slabs[j] - view.world.pavementLevel(p) - p.elevation;
+              if (Math.abs(dh) > 0.035)
+                throw Error(
+                  "Altura del paseo " + JSON.stringify([dh, p.x, p.z]),
+                );
+            }
+          }
           for (const p of landingParking(net)) {
             const spec = cars[p.index];
             if (view.world.blocked(p, spec.width, spec.length))

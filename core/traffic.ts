@@ -237,6 +237,7 @@ import {
   armCount,
   crossroadsGap,
   districtMergeGap,
+  districtTurnGap,
   fastRoad,
   onTurn,
   turnBetween,
@@ -1563,13 +1564,10 @@ export class Traffic {
                 }
                 break;
               }
-              const room = districtMergeGap(
-                net,
-                crossroads,
-                a,
-                into,
-                mergeReserve(districtDriver, this.wet),
-              );
+              const margin = mergeReserve(districtDriver, this.wet);
+              const room =
+                districtTurnGap(net, crossroads, a, into, out, margin) ??
+                districtMergeGap(net, crossroads, a, into, margin);
               if (
                 room !== undefined &&
                 this.plain(a, i) &&

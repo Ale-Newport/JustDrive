@@ -1339,7 +1339,7 @@ export function streets(
           false,
           -Math.sin(plantedHoya.yaw),
           Math.cos(plantedHoya.yaw),
-          0.59,
+          plantedHoya.limit,
         );
       const localTree = !!(
         plantedHoya ||

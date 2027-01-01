@@ -76,8 +76,9 @@ export function landingParking(net: Network): Parked[] {
   ];
 }
 
-// Relocate only the trunks that would stand on the carriageway or
-// outside the new pavement. Keep the surveyed longitudinal positions.
+// Keep the surveyed longitudinal positions. Fit the tree wells to the
+// kerb strip where two people need to pass on the narrow pavement.
+export const walkingTreeLimit = 0.445;
 export function landingTree(net: Network, id: number, p: Point) {
   const south = id === 11073375193 || id === 11073375194;
   if (!south && (id < 11075690324 || id > 11075690365) && id !== 11252931624)
@@ -96,9 +97,19 @@ export function landingTree(net: Network, id: number, p: Point) {
     edge === 26556
       ? halfStreet
       : parkingOffset(edge, station, net.len(edge), halfStreet);
+  const strip = edge === 26556 && station >= 13 && station <= 215;
   const offset =
-    Math.sign(q) * Math.min(lip + 1.51, Math.max(lip + 0.78, Math.abs(q))) - q;
-  return { x: p.x - offset * s, z: p.z + offset * c, yaw };
+    Math.sign(q) *
+      (strip
+        ? lip + 0.66
+        : Math.min(lip + 1.51, Math.max(lip + 0.78, Math.abs(q)))) -
+    q;
+  return {
+    x: p.x - offset * s,
+    z: p.z + offset * c,
+    yaw,
+    limit: strip ? walkingTreeLimit : 0.59,
+  };
 }
 
 function site(net: Network, node: number) {

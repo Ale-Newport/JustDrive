@@ -17,6 +17,10 @@ import {
 import { lateralSpace } from "../core/formation.ts";
 import { patchGrip, type Patch } from "../core/surface.ts";
 import { Traffic, resident, walker } from "../core/traffic.ts";
+import { landingWalks } from "../core/hoya-walk.ts";
+import { companionOf, strollerAt } from "../core/strolls.ts";
+import { approach } from "../core/venues.ts";
+import { districtTurnGap, turnBetween } from "../core/crossroads.ts";
 import { landingBar } from "../apps/web/hoya-landing.ts";
 import type { Batch, V } from "../apps/web/world.ts";
 
@@ -194,5 +198,111 @@ test("Hoya · 64 aproximaciones en seco y mojado respetan la línea y reanudan l
         assert.ok(dwell > 70);
         assert.equal(a.edge, edge + Math.sign(edge));
       }
+  }
+});
+
+test("Hoya · las dos salidas del solar comparten recta, sin invadir las plazas ni el vado", () => {
+  for (const north of [true, false]) {
+    const site = approach(
+      net,
+      "Hoya del Enamorado · Recta del solar hacia el " +
+        (north ? "norte" : "sur"),
+    )!;
+    assert.equal(site.edge, north ? 26556 : -26556);
+    assert.ok(site.t > 0.064 && site.t < 0.066);
+    const p = net.point(site.edge, site.t, true);
+    for (const parked of landingParking(net))
+      for (const body of cars)
+        assert.ok(hullDistance(p, body, parked, cars[parked.index]) > 0.5);
+  }
+});
+
+test("Hoya · más paseo junto a las viviendas, a distintas horas, con sitio para cruzarse sin pisar los alcorques", () => {
+  const trees = Object.values(net.palmas!.layers)
+    .flat()
+    .flatMap(([kind, id, x, z]) => {
+      const t =
+        kind === "tree" && landingTree(net, id, { x: x / 10, z: z / 10 });
+      return t
+        ? [{ ...frame(t, axis), half: Math.min(0.49, t.limit - 0.095) + 0.055 }]
+        : [];
+    });
+  assert.equal(trees.length, 45);
+  const totals = [];
+  for (const hour of [3, 8, 11, 18, 22, 23]) {
+    const paths = landingWalks(net, hour);
+    const ids = new Set();
+    for (const [j, r] of paths.entries()) {
+      const period = 2 * (r.length / r.pace + r.pause);
+      for (let step = 0; step <= (hour === 18 ? 10 * period : 0); step++) {
+        const t = step / 10;
+        const people = [];
+        for (let i = 0; i < r.people; i++) {
+          const p = strollerAt(r, i, t),
+            friend = companionOf(r, i, t, p);
+          people.push(p);
+          if (friend) people.push(friend);
+        }
+        for (const [k, p] of people.entries()) {
+          ids.add(p.id);
+          const { u, q } = frame(p, axis);
+          assert.ok(u > 15 && u < 211);
+          assert.ok((j ? 1 : -1) * q > 6.5 && Math.abs(q) < 7.11);
+          assert.ok(Math.abs(p.elevation! - 0.122) < 1e-6);
+          for (let l = 0; l < k; l++) assert.ok(distance(p, people[l]) > 0.55);
+          for (const tree of trees) {
+            const along = Math.max(0, Math.abs(tree.u - u) - 0.76);
+            if (along > 0.19) continue;
+            const across = Math.max(0, Math.abs(tree.q - q) - tree.half);
+            assert.ok(Math.hypot(along, across) > 0.19);
+          }
+        }
+      }
+    }
+    totals.push(ids.size);
+  }
+  assert.deepEqual(totals, [0, 9, 7, 9, 3, 0]);
+});
+
+test("El giro espera antes de la curva y se libera cuando sale la cola de la vía preferente", () => {
+  for (const [into, out, main, exit] of [
+    [132463, 132469, 132447, 132469],
+    [-24469, 188563, 24468, 24469],
+  ]) {
+    const a = {
+      car: net.point(into, 0.2, true),
+      into,
+      out,
+      d: 18,
+      v: 5.5,
+      held: 0,
+      id: 1,
+    };
+    const b = {
+      car: net.point(main, 0.5, true),
+      into: main,
+      out: exit,
+      d: 12,
+      v: 6,
+      held: 0,
+      id: 2,
+    };
+    const all = new Map([[net.to(into), [a, b]]]);
+    assert.equal(net.to(into), net.to(main));
+    const gap = () => districtTurnGap(net, all, a.car, into, out, 0.4);
+    const stop = turnBetween(net, into, out).before + 0.65;
+    assert.equal(gap(), 18 - stop);
+    b.d = 60;
+    assert.equal(gap(), undefined);
+    a.d = stop;
+    a.v = 0;
+    b.d = -2;
+    assert.equal(gap(), 0);
+    b.d = -7;
+    assert.equal(gap(), undefined);
+    a.d = 3;
+    a.v = 3;
+    b.d = 1;
+    assert.equal(gap(), undefined);
   }
 });

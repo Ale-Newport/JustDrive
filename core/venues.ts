@@ -877,6 +877,21 @@ export const venues: (Point & {
     ...at(-61, 18, juanRoads[1].axis),
     road: at(-102, 0, juanRoads[1].axis),
   },
+  ...[false, true].map((reverse) => {
+    const road = reverse
+      ? { x: 45515.44, z: 11928.94 }
+      : { x: 45454.46, z: 12116.86 };
+    return {
+      name:
+        "Hoya del Enamorado · Recta del solar hacia el " +
+        (reverse ? "sur" : "norte"),
+      way: 40890551,
+      area: "Hoya del Enamorado",
+      ...road,
+      road,
+      reverse,
+    };
+  }),
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);
