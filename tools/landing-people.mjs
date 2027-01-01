@@ -102,7 +102,9 @@ export function checkLanding(view, edge) {
   const scheduled = edge < 0 ? 34 : 16;
   const traffic = new Traffic(net, 0, 42, true, 17 + 40 / 60);
   const car = vehicle(0, { ...r.world(0, 1.58), yaw: r.yaw });
-  const old = world.landingDelay;
+  const old = world.landingDelay,
+    oldSteps = world.landingSteps;
+  world.landingSteps = traffic.landingSteps;
   world.landingDelay = traffic.landingDelay;
   const members = (time) =>
     world.pedestrians(time, r, 18).filter((p) => p.landing === node);
@@ -119,7 +121,68 @@ export function checkLanding(view, edge) {
   }
   world.landingDelay = snapshot;
   const replay = members(scheduled + 1.5);
+  const late = new Traffic(net, 0, 42, true, 17 + 40 / 60);
+  world.landingDelay = late.landingDelay;
+  world.landingSteps = late.landingSteps;
+  let still,
+    memory,
+    restarted = false,
+    fixed = 0;
+  // This time both have already left their waiting pose when the
+  // driver starts moving. Compare rendered positions between AI ticks.
+  for (let k = -30; k <= 180; k++) {
+    const t = scheduled + k / 30;
+    const elapsed = Math.max(0, k / 30 - 0.3);
+    car.ax = elapsed > 0 ? 2.45 : 0;
+    car.v = elapsed * car.ax;
+    Object.assign(car, r.world(-11 + 0.5 * elapsed * car.v, 1.52));
+    late.tick(1 / 30, t, car, edge);
+    const now = members(t + 1 / 120);
+    if (now.length !== 2) throw Error("Falta la pareja al arrancar");
+    if (
+      k > 0 &&
+      late.landingSteps[node - 27324]?.holding &&
+      now.every(
+        (p) =>
+          p.action === "look" &&
+          p.pace === 0 &&
+          p.resting &&
+          p.distanceWalked > 0,
+      )
+    ) {
+      if (!still) {
+        still = now;
+        memory = {
+          delay: [...late.landingDelay],
+          steps: structuredClone(late.landingSteps),
+          time: t + 1 / 120,
+        };
+      }
+      if (
+        now.some(
+          (p, i) =>
+            distance(p, still[i]) > 1e-7 || Math.abs(r.local(p).q) < 5.55,
+        )
+      )
+        throw Error("El peatón se mueve mientras espera en el vado");
+      fixed++;
+    }
+    if (still && now.every((p) => p.walking && p.pace > 0.98)) restarted = true;
+  }
+  if (fixed < 30 || !restarted || !memory)
+    throw Error("Falta la espera tras el arranque");
+  world.landingDelay = memory.delay;
+  world.landingSteps = memory.steps;
+  const saved = members(memory.time);
+  if (
+    saved.length !== 2 ||
+    saved.some(
+      (p, i) => p.walking || p.pace !== 0 || distance(p, still[i]) > 1e-8,
+    )
+  )
+    throw Error("La espera tras el arranque no coincide en la repetición");
   world.landingDelay = old;
+  world.landingSteps = oldSteps;
   if (
     waiting.length !== 2 ||
     playing.length !== 2 ||
@@ -132,6 +195,12 @@ export function checkLanding(view, edge) {
   )
     throw Error("La espera en el vado no coincide en la repetición");
   return {
+    lateStart: {
+      stoppedTicks: fixed,
+      resumed: restarted,
+      saved: saved.length,
+      walked: still.map((p) => p.distanceWalked),
+    },
     yieldDelay: traffic.landingDelay[node - 27324],
     waiting: waiting.length,
     resumed: playing.length,

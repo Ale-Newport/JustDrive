@@ -2,6 +2,7 @@ import { GallerySigns } from "./gallery-signs.ts";
 import type { Barrier } from "./road-furniture.ts";
 import { streetLens } from "./street-lighting.ts";
 import { canopyPosts, onShopWalk } from "./shop-walk.ts";
+import { galleryWalks, type GalleryWalk } from "./gallery-walk.ts";
 import { roofDeck } from "./roof-deck.ts";
 import type { Trunk } from "../../core/contact.ts";
 import * as T from "three";
@@ -664,6 +665,7 @@ export function curtain(
   south: boolean,
   net?: Network,
   signs?: GallerySigns,
+  walks?: GalleryWalk[],
 ) {
   const { w, f, dx, dz } = wall;
   const n = Math.max(1, Math.round(w / (detail ? 2.16 : 4.7)));
@@ -675,6 +677,7 @@ export function curtain(
   // Along the sloping promenade, keep the same shop floor across a
   // group of adjacent lights. Upper galleries use the structural slab.
   const doors = net ? shopDoors(wall, net, low, high, south) : [];
+  walks?.push(...galleryWalks(wall, doors, south));
   const grid = shopGrid(wall);
   const levels = new Map<number, number>();
   for (const d of doors) levels.set(grid.room(d.u), d.floor);
@@ -814,6 +817,7 @@ export function shoppingCenter(
   index: number,
   detail: boolean,
   columns?: Barrier[],
+  walks?: GalleryWalk[],
 ) {
   const plot = plan.plots[index];
   const north = index === 0;
@@ -844,6 +848,7 @@ export function shoppingCenter(
           false,
           net,
           signs,
+          walks,
         );
         entrance(b, net, wall, ground + 3.99, 2.77, detail, columns);
         if (wall.w > 38 && wall.nx > 0.84) {
@@ -959,7 +964,7 @@ export function shoppingCenter(
       if (w < 1.6) continue;
       if (nx > 0.62) {
         const mid = high - 11.7;
-        curtain(b, wall, ground - 6, mid, detail, true, net, signs);
+        curtain(b, wall, ground - 6, mid, detail, true, net, signs, walks);
         if (w < 30) entrance(b, net, wall, mid - 0.74, 2.67, detail, columns);
         const n = Math.ceil(w / 2.95);
         for (let j = 0; j < n; j++) {

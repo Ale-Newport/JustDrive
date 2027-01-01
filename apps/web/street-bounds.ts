@@ -134,6 +134,12 @@ export function divideStreet(mesh: T.Mesh, span = 72) {
       node.receiveShadow = mesh.receiveShadow;
       node.layers.mask = mesh.layers.mask;
       node.renderOrder = mesh.renderOrder;
+      // Children share the same static attributes and distance shader.
+      // Keep them distinct from the original warm-up candidate.
+      if (mesh.userData.streetBatch) {
+        node.userData.streetPart = true;
+        node.userData.streetFade = mesh.userData.streetFade;
+      }
       mesh.add(node);
     }
     streetBounds(node);

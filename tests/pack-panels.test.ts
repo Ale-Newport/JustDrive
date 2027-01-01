@@ -56,7 +56,7 @@ test("Celdas de la calle · reparte índices de 32 bits sin repetir triángulos 
       z = Math.floor(i / 3) * 0.001;
     b.quad([x, 0, z], [x + 1, 0, z], [x + 1, 1, z], [x, 1, z], 0x554433);
   }
-  const m = b.mesh(),
+  const m = b.mesh(undefined, undefined, false, true),
     g = m.geometry;
   const src = g.attributes.position;
   packPanels(g);
@@ -64,6 +64,14 @@ test("Celdas de la calle · reparte índices de 32 bits sin repetir triángulos 
   assert.equal(g.attributes.position.count, 4 * count);
   divideStreet(m);
   assert.equal(m.children.length, 2);
+  assert.ok(
+    m.children.every(
+      (o) =>
+        o.userData.streetPart &&
+        o.userData.streetFade &&
+        !o.userData.streetBatch,
+    ),
+  );
   const hits = new Uint8Array(count * 2),
     pt = new T.Vector3();
   for (const mesh of [m, ...m.children] as T.Mesh[]) {

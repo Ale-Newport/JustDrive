@@ -1,0 +1,165 @@
+// Accelerate just after a person starts walking at a ramp. Run the same
+// 120 Hz vehicle path against both walk clocks without collision response.
+import assert from "node:assert/strict";
+import { net } from "./load-network.mjs";
+import { Traffic, landingPair, resident } from "../core/traffic.ts";
+import { hoyaLanding } from "../core/hoya-landing.ts";
+import { landingClock, landingStance } from "../core/landing-watch.ts";
+import { vehicle, drivingSpec, advance } from "../core/vehicle.ts";
+import { bodyCenter, hullContact, hullDistance } from "../core/contact.ts";
+
+const foot = { length: 0.39, width: 0.46 };
+function start(edge, index, range, wet, after, turn, pair) {
+  const node = net.to(edge),
+    r = hoyaLanding(net, node),
+    slot = node - 27324;
+  const origin = node === 27324 ? 34 + 41 * turn : 16 + 35 * turn;
+  const car = vehicle(index, net.point(edge, 1 - range / net.len(edge), true));
+  const model = drivingSpec(car);
+  const sim = new Traffic(net, 0, 42, wet, 18);
+  const input = {
+    gas: 0,
+    brake: 1,
+    clutch: 1,
+    steer: 0,
+    direct: true,
+    hand: false,
+  };
+  const result = { node, index, range, wet, after, turn, pair };
+  const measure = () => ({
+    gap: Infinity,
+    hit: false,
+    walked: false,
+    finish: 0,
+  });
+  const before = measure(),
+    current = measure();
+  let peakStep = 0,
+    back = 0,
+    prior,
+    paused = 0,
+    lip = Infinity,
+    atLine,
+    stoppedChanges = 0;
+  let tickClock,
+    replay = 0;
+  for (let k = -120; k < 2700; k++) {
+    const t = origin + k / 120;
+    if (k >= after) {
+      input.brake = 0;
+      input.gas = 0.72;
+    }
+    if (car.dist < range + 14)
+      advance(
+        car,
+        input,
+        net.contactPlane(car, car.dist <= range ? edge : edge + 1, model),
+        wet,
+        false,
+        false,
+        undefined,
+        wet ? 3 : 0,
+      );
+    else {
+      car.v = 0;
+      car.ax = 0;
+    }
+    const center = bodyCenter(car, model);
+    if (atLine === undefined && car.dist >= range) atLine = k / 120;
+    if (k % 4 === 0) {
+      sim.tick(1 / 30, t, car, edge);
+      tickClock = {
+        delay: [...sim.landingDelay],
+        steps: JSON.parse(JSON.stringify(sim.landingSteps)),
+      };
+    }
+    for (const a of [before, current]) {
+      const clock = a === before ? t : sim.walkTime(edge, t);
+      if (
+        a === current &&
+        Math.abs(
+          landingClock(node, t, tickClock.delay, tickClock.steps) - clock,
+        ) > 1e-8
+      )
+        replay++;
+      const people = pair
+        ? landingPair(net, edge, clock, 18, 3)
+        : [resident(net, edge, clock, () => 0)];
+      if (!people[0]?.walking) {
+        if (a.walked && !a.finish) a.finish = k / 120;
+        continue;
+      }
+      a.walked = true;
+      for (const person of people) {
+        if (hullContact(center, model, person, foot)) a.hit = true;
+        a.gap = Math.min(a.gap, hullDistance(center, model, person, foot));
+      }
+      if (a === current) {
+        const person = landingStance(people[0], sim.landingSteps);
+        const q = person.distanceWalked;
+        if (prior !== undefined) {
+          const du = q - prior;
+          peakStep = Math.max(peakStep, du);
+          back = Math.max(back, -du);
+          if (!person.walking) {
+            paused++;
+            if (Math.abs(du) > 1e-7 && sim.landingSteps[slot]?.at !== t)
+              stoppedChanges++;
+            for (const w of people)
+              lip = Math.min(lip, Math.abs(r.local(w).q) - 5.25);
+          }
+        }
+        prior = q;
+      }
+    }
+    if (current.finish && before.finish && atLine !== undefined) break;
+  }
+  return {
+    ...result,
+    atLine,
+    before,
+    current,
+    peakStep,
+    back,
+    paused,
+    stoppedChanges,
+    replay,
+    lip: Number.isFinite(lip) ? lip : null,
+    delay: sim.landingDelay[slot],
+  };
+}
+
+// Exercise a different limit once a walker can no longer stop on the
+// pavement. Count any remaining contacts and reject newly created ones.
+const later = process.argv.includes("--later");
+const committed = process.argv.includes("--committed");
+for (const edge of [26556, -26556])
+  for (const index of [0, 6, 8])
+    for (const range of [7, 11, 15])
+      for (const wet of [false, true])
+        for (const after of committed
+          ? [240, 300, 360]
+          : later
+            ? [60, 90, 120]
+            : [12, 26, 38])
+          for (const turn of [0, 1])
+            for (const pair of [true, false]) {
+              const row = start(edge, index, range, wet, after, turn, pair);
+              console.log(JSON.stringify(row));
+              assert.ok(
+                row.atLine > 0 &&
+                  row.current.finish &&
+                  (committed
+                    ? !row.current.hit || row.before.hit
+                    : !row.current.hit &&
+                      row.current.gap > 1.5 &&
+                      row.paused > 0) &&
+                  row.before.finish &&
+                  row.back < 1e-7 &&
+                  row.peakStep < 0.015 &&
+                  row.stoppedChanges === 0 &&
+                  row.replay === 0 &&
+                  (row.lip === null || row.lip > (later ? -1.33 : 0.3)),
+                JSON.stringify(row),
+              );
+            }

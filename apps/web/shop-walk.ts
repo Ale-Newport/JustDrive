@@ -57,7 +57,7 @@ export function canopyPosts(wall: { w: number; nx: number }) {
 // Match the actual supports from the two plot rings. All sampled faces
 // point toward the road. Opposite winding on the south plot reverses
 // its tangent, so select the normal facing positive world X.
-const shoes = ranges.map(([first, last], i) => {
+export const shoes = ranges.map(([first, last], i) => {
   const ring = plan.plots[i].outline;
   const posts = [];
   for (let j = first; j <= last; j++) {

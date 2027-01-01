@@ -50,9 +50,15 @@ try {
     low: process.argv.includes("--low"),
     canopyGPU: process.argv.includes("--canopy-gpu"),
     wetGPU: process.argv.includes("--wet-gpu"),
-    blocksGPU: process.argv.includes("--blocks-gpu"),
+    blocksGPU:
+      process.argv.includes("--blocks-gpu") ||
+      process.argv.includes("--coverage-gpu"),
+    coverageGPU: process.argv.includes("--coverage-gpu"),
     pairs: process.argv.includes("--walk-pairs"),
-    checkMall: process.argv.includes("--shop-steps"),
+    checkMall:
+      process.argv.includes("--shop-steps") ||
+      process.argv.includes("--gallery"),
+    gallery: process.argv.includes("--gallery"),
     pavers: process.argv.includes("--pavers"),
     beam: process.argv.includes("--beam-edge"),
     full: process.argv.includes("--full-projector"),
@@ -66,11 +72,13 @@ try {
       canopyGPU,
       wetGPU,
       blocksGPU,
+      coverageGPU,
       pavers,
       beam,
       full,
       pairs,
       checkMall,
+      gallery,
     }) => {
       const { load } = await import("/core/network.ts");
       const { vehicle, cars, advance } = await import("/core/vehicle.ts");
@@ -96,7 +104,7 @@ try {
       });
       view.mode = 1;
       view.edge = edge;
-      if (pairs) {
+      if (pairs || gallery) {
         view.world.districtHour = 17 + 40 / 60;
         view.world.crowdLevel = 3;
       }
@@ -132,7 +140,9 @@ try {
           parts = {},
           roadReflection = {},
           shared = {},
-          passes = {};
+          passes = {},
+          byView = {},
+          rearObjects = {};
         function add(o, k, n) {
           const p = (o[k] ??= { calls: 0, triangles: 0 });
           p.calls++;
@@ -174,6 +184,19 @@ try {
                     : "other";
           add(total, k, count);
           add(passes, pass, count);
+          const eye = camera === view.rear ? "rear" : pass;
+          add((byView[eye] ??= {}), k, count);
+          if (eye === "rear" && pass === "mirror") {
+            let name = object.name || mat.name;
+            for (let p = object.parent; p && !name; p = p.parent) name = p.name;
+            const key =
+              k +
+              "/" +
+              (name || Object.keys(geometry.attributes).join("+")) +
+              (geometry.index ? "/i" : "/v") +
+              (object.userData.sectorSpan ? "/span" : "");
+            add(rearObjects, key, count);
+          }
           if (pass === "roadReflection") {
             add(roadReflection, k, count);
             if (k === "other") {
@@ -190,7 +213,15 @@ try {
           if (k === "parked")
             add(parts, object.material.name || object.name || "axles", count);
         };
-        return { total, parts, passes, roadReflection, shared };
+        return {
+          total,
+          parts,
+          passes,
+          roadReflection,
+          shared,
+          byView,
+          rearObjects,
+        };
       };
       const draw = (i) =>
         view.render(c, tr.participants, 1 + i / 30, night || rain);
@@ -263,7 +294,7 @@ try {
         wetGPU || blocksGPU
           ? await (
               await import("/tools/span-cost.mjs")
-            ).compareSpans(view, blocksGPU)
+            ).compareSpans(view, blocksGPU, coverageGPU)
           : undefined;
       const paving = await study?.();
       if (study) draw(12);
@@ -289,6 +320,15 @@ try {
             }
           : {}),
         shops,
+        visitors: gallery
+          ? (await import("/tools/gallery-people.mjs")).checkGallery(
+              view,
+              c,
+              tr.participants,
+              night,
+              rain,
+            )
+          : undefined,
         nearBeam,
         paving,
         comparison,
@@ -355,6 +395,26 @@ try {
     );
     assert.ok(p.min > -0.012 && p.max < 0.012, JSON.stringify(p.peak));
   }
+  if (opts.gallery) {
+    const { counts, rows, posts } = data.visitors;
+    assert.deepEqual(counts, [0, 2, 5, 15, 0]);
+    assert.equal(rows.length, 11);
+    assert.ok(data.visitors.supports > 0);
+    assert.equal(posts, 95);
+    for (const r of rows)
+      assert.ok(
+        r.posts > 0.1 &&
+          Number.isFinite(r.posts) &&
+          r.people > 0.65 &&
+          r.walk > 0 &&
+          r.stand > 0 &&
+          r.feet > 800 &&
+          Number.isFinite(r.error) &&
+          r.error < 0.02 &&
+          !r.blocked,
+        JSON.stringify(r),
+      );
+  }
   if (opts.checkMall) {
     assert.equal(data.shops.length, 13);
     for (const shop of data.shops)
@@ -383,6 +443,7 @@ try {
       path:
         ".cache/cost-" +
         data.edge +
+        (opts.gallery ? "-gallery" : "") +
         (opts.pairs ? "-pairs" : "") +
         (opts.pavers ? "-pavers" : "") +
         (opts.beam ? (opts.full ? "-full" : "-edge") : "") +

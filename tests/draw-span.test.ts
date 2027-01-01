@@ -186,3 +186,67 @@ test("Sectores · al cambiar de cámara y origen recorta sólo lo invisible y co
     }
   }
 });
+
+test("Sectores · la distancia radial del material no recorta la sombra ni se hereda de otra vista", () => {
+  // The left and right ends lie beyond the fade radius even though
+  // every triangle is in front of the camera and within its depth range.
+  const xyz: number[] = [];
+  for (const x of [-36, 0, 36]) {
+    for (let i = 0; i < 640; i++) {
+      const y = (i % 64) * 0.015,
+        z = -10 - (i % 10) * 0.02;
+      xyz.push(
+        45400 + x,
+        125 + y,
+        11800 + z,
+        45400 + x + 0.5,
+        125 + y,
+        11800 + z,
+        45400 + x,
+        125 + y + 0.2,
+        11800 + z,
+      );
+    }
+  }
+  const geo = new T.BufferGeometry();
+  geo.setAttribute("position", new T.Float32BufferAttribute(xyz, 3));
+  geo.computeBoundingBox();
+  const mesh = new T.Mesh(geo, new T.MeshLambertMaterial());
+  mesh.userData.streetPart = mesh.userData.streetFade = true;
+  mesh.castShadow = true;
+  const cam = new T.OrthographicCamera(-50, 50, 5, -5, 0.1, 80);
+  const scene = new T.Scene(),
+    gl = {} as T.WebGLRenderer;
+  scene.fog = new T.Fog(0x777777, 2, 20);
+  const args = [gl, scene, cam, geo, mesh.material, new T.Group()] as const;
+  sectorSpan(mesh);
+  const full = { start: 0, count: xyz.length / 3 };
+  const verify = (wanted: { start: number; count: number }) => {
+    mesh.onBeforeRender(...args);
+    assert.deepEqual(geo.drawRange, wanted);
+    mesh.onAfterRender(...args);
+    assert.deepEqual(geo.drawRange, { start: 0, count: Infinity });
+  };
+  for (const shift of [0, 28, -19]) {
+    mesh.position.set(-45400 + shift, -125, -11800);
+    mesh.updateMatrixWorld();
+    cam.position.x = shift;
+    cam.updateMatrixWorld();
+    verify({ start: 3 * 640, count: 3 * 640 });
+    mesh.onBeforeShadow(gl, scene, cam, cam, geo, mesh.material, new T.Group());
+    assert.deepEqual(geo.drawRange, full);
+    mesh.onAfterShadow(gl, scene, cam, cam, geo, mesh.material, new T.Group());
+    scene.fog.far = 9;
+    verify({ start: 0, count: 0 });
+    scene.fog.far = 20;
+    mesh.material.fog = false;
+    verify(full);
+    mesh.material.fog = true;
+    scene.overrideMaterial = mesh.material;
+    verify(full);
+    scene.overrideMaterial = null;
+    cam.userData.wetRoad = true;
+    verify({ start: 0, count: Infinity });
+    cam.userData.wetRoad = false;
+  }
+});

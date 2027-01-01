@@ -1,5 +1,6 @@
 import type { SoleShade } from "./sole-shade.ts";
 import { streetGait, legLength, type Support } from "./street-gait.ts";
+import { shoppingBag } from "./shopping-bag.ts";
 import { Trousers } from "./trousers.ts";
 import { stepGait } from "../../core/palm-steps.ts";
 import * as T from "three";
@@ -149,6 +150,7 @@ export class Pedestrian {
     72,
   );
   private torso = garment();
+  private bag?: ReturnType<typeof shoppingBag>;
   private trousers?: Trousers;
   private part = new T.Object3D();
   private color = new T.Color();
@@ -220,6 +222,7 @@ export class Pedestrian {
     this.mesh.visible = prepare;
     this.torso.visible = prepare;
     if (this.trousers) this.trousers.mesh.visible = false;
+    if (this.bag) this.bag.visible = false;
     this.torso.geometry.setDrawRange(0, prepare ? 3 : Infinity);
   }
   move(
@@ -238,6 +241,7 @@ export class Pedestrian {
       this.torso.geometry.setDrawRange(0, Infinity);
     }
     this.mesh.position.set(p.x, y, p.z);
+    if (this.bag) this.bag.visible = false;
     this.mesh.rotation.y = -p.yaw - Math.PI / 2;
     this.count = 0;
     const steps = "steps" in p ? p.steps : undefined;
@@ -457,7 +461,8 @@ export class Pedestrian {
         foot?.turn,
       );
       // Opposite arm swing with fixed upper arm and forearm lengths.
-      const shoulder = s * 0.216 * Math.cos(attention);
+      const carrying = s < 0 && "shopping" in p && p.shopping;
+      const shoulder = s * (carrying ? 0.242 : 0.216) * Math.cos(attention);
       let angle = walking
         ? street
           ? 0.074 * (1 - street.swing) -
@@ -471,9 +476,15 @@ export class Pedestrian {
           chat *
           Math.max(0, Math.sin(t * 1.9 + style + s)) *
           (0.5 + 0.5 * Math.sin(t * 0.43 + style * 2.1));
-      angle = angle * (1 - raise) - 0.34 * raise - 0.16 * talk;
-      const flex =
-        (angle - 0.26 + 0.13 * angle) * (1 - raise) - 2.02 * raise - 1.1 * talk;
+      // Keep the loaded hand low. Gestures and the phone use the other arm.
+      angle = carrying
+        ? 0.084 + 0.36 * angle
+        : angle * (1 - raise) - 0.34 * raise - 0.16 * talk;
+      const flex = carrying
+        ? angle - 0.13
+        : (angle - 0.26 + 0.13 * angle) * (1 - raise) -
+          2.02 * raise -
+          1.1 * talk;
       const drop = Math.cos(angle),
         back = Math.sin(angle);
       const shoulderY = hip + 0.423,
@@ -523,7 +534,32 @@ export class Pedestrian {
           -flex - 0.35,
         );
       // Shopping in one hand.
-      if (s < 0 && style % 7 === 3 && accessory !== 3)
+      if (carrying) {
+        if (!this.bag) {
+          this.bag = shoppingBag();
+          this.mesh.add(this.bag);
+        }
+        const bag = this.bag;
+        bag.visible = true;
+        bag.position.set(
+          shoulder - 0.018,
+          wristY - 0.078 * Math.cos(flex),
+          wristZ + 0.078 * Math.sin(flex),
+        );
+        // Lag the wrist slightly through each stride and settle at the glass.
+        bag.rotation.x = walking
+          ? 0.137 * pace * Math.sin(f * 2 * Math.PI - 0.78)
+          : 0;
+        bag.rotation.z = -0.064;
+        bag.material.color.setHex(
+          [0xb9865c, 0x4c887e, 0xe3d6ba, 0xb66045][(style >> 1) % 4],
+        );
+      } else if (
+        s < 0 &&
+        !("shopping" in p) &&
+        style % 7 === 3 &&
+        accessory !== 3
+      )
         this.draw(
           [0xd9d4c6, 0x4a7f56, 0x7c4a3a][style % 3],
           shoulder - 0.012,

@@ -606,6 +606,8 @@ export async function drive(
   traffic.walkerShare(s.walkers / 100);
   view.world.landingDelay =
     review && incident ? incident.frames[0].landingDelay : traffic.landingDelay;
+  view.world.landingSteps =
+    review && incident ? incident.frames[0].landingSteps : traffic.landingSteps;
   if (rain) traffic.cycles.lesson = rain;
   if (transit) traffic.service.runs = [transit.lead, transit.opposite];
   const junction =
@@ -1022,9 +1024,14 @@ export async function drive(
     signalOffset: view.world.signalOffset || undefined,
     districtHour: view.world.districtHour,
     landingDelay:
-      traffic.landingDelay[0] || traffic.landingDelay[1]
+      traffic.landingDelay[0] ||
+      traffic.landingDelay[1] ||
+      traffic.landingSteps.some(Boolean)
         ? [...traffic.landingDelay]
         : undefined,
+    landingSteps: traffic.landingSteps.some(Boolean)
+      ? [...traffic.landingSteps]
+      : undefined,
     crowdLevel: view.world.crowdLevel,
     walker: view.world.parkWalker,
     junctionWalker: view.world.junctionWalker,
@@ -2585,6 +2592,7 @@ export async function drive(
       view.world.riders = current.riders ?? [];
       view.world.crowdLevel = current.crowdLevel ?? 0;
       view.world.landingDelay = current.landingDelay;
+      view.world.landingSteps = current.landingSteps;
       view.world.arenaWalker = current.arenaWalker;
       view.world.avenueWalkers = current.avenueWalkers ?? [];
       view.world.parkWalker = current.walker;

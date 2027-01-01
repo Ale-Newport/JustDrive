@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { net } from "./network-fixture.ts";
 import {
   landingClock,
+  landingStance,
+  type LandingSteps,
   checkLanding,
   type LandingDelay,
   threatensLanding,
@@ -132,4 +134,97 @@ test("Vado norte · se conserva la cesión ante la pareja que espera detrás del
   }
   assert.ok(traffic.landingDelay[1] > 4);
   assert.ok(held > 200 && resumed);
+});
+
+test("Hoya · un coche arranca durante el primer paso y los peatones miran desde el vado, sin retroceder entre decisiones", () => {
+  for (const edge of [26556, -26556]) {
+    const node = net.to(edge),
+      r = hoyaLanding(net, node)!;
+    const start = node === 27324 ? 34 : 16;
+    const sim = new Traffic(net, 0, 42, true, 18);
+    const car = vehicle(0, { ...r.world(-11, 1.52), yaw: r.yaw });
+    let last = 0,
+      held = 0,
+      first = 0,
+      release = 0;
+    let snapshot:
+      | { t: number; delay: LandingDelay; steps: LandingSteps; walked: number }
+      | undefined;
+    for (let k = -120; k < 15 * 120; k++) {
+      const now = start + k / 120;
+      const elapsed = Math.max(0, k / 120 - 0.3);
+      car.ax = elapsed > 0 ? 2.45 : 0;
+      car.v = elapsed * car.ax;
+      Object.assign(car, r.world(-11 + 0.5 * elapsed * car.v, 1.52));
+      if (k % 4 === 0) sim.tick(1 / 30, now, car, edge);
+      const clock = sim.walkTime(edge, now);
+      const pair = landingPair(net, edge, clock, 18, 3)!.map((p) =>
+        landingStance(p, sim.landingSteps),
+      );
+      if (k < 0) continue;
+      const person = pair[0],
+        walked = person.distanceWalked!;
+      assert.ok(walked + 1e-8 >= last && walked - last < 0.014);
+      if (person.walking && walked > 0 && !first) first = k;
+      if (person.action === "look" && person.resting && walked > 0) {
+        assert.ok(
+          pair.every((p) => p.pace === 0 && Math.abs(r.local(p).q) > 5.55),
+        );
+        if (held) assert.ok(Math.abs(last - walked) < 1e-8);
+        held++;
+        if (held === 18)
+          snapshot = {
+            t: now,
+            delay: [...sim.landingDelay],
+            steps: JSON.parse(JSON.stringify(sim.landingSteps)),
+            walked,
+          };
+      }
+      if (held && person.walking && !release) release = k;
+      last = walked;
+    }
+    assert.ok(first > 0 && first < 10 && held > 120 && release > held);
+    assert.ok(Math.abs(last - r.span) < 1e-6);
+    assert.ok(snapshot);
+    const replayTime = landingClock(
+      node,
+      snapshot.t,
+      snapshot.delay,
+      snapshot.steps,
+    );
+    const replay = landingStance(
+      landingPair(net, edge, replayTime, 18, 3)![0],
+      snapshot.steps,
+    );
+    assert.equal(replay.pace, 0);
+    assert.ok(Math.abs(replay.distanceWalked! - snapshot.walked) < 1e-8);
+  }
+});
+
+test("Hoya · el peatón no se para en el carril cuando el coche acelera tarde", () => {
+  const r = hoyaLanding(net, 27325)!;
+  const p = { ...r.world(-10, 1.6), yaw: r.yaw, v: 0, ax: 0 };
+  const delay: LandingDelay = [0, 0],
+    steps: LandingSteps = [];
+  for (let k = 0; k < 120; k++) {
+    if (k === 69) p.ax = 2.2;
+    checkLanding(net, delay, 1 / 30, 16 + k / 30, p, [], [], steps);
+  }
+  assert.equal(steps[1], undefined);
+  assert.equal(delay[1], 0);
+  assert.equal(threatensLanding(r, p, cars[0], 0, 1, 10, 0, 2.2), true);
+  assert.equal(threatensLanding(r, p, cars[0], 0, 1, 10, 0, -2.2), false);
+  assert.equal(
+    threatensLanding(
+      r,
+      { ...p, yaw: r.yaw + Math.PI },
+      cars[0],
+      0,
+      1,
+      10,
+      0,
+      -2.2,
+    ),
+    true,
+  );
 });

@@ -233,6 +233,7 @@ import {
   checkLanding,
   landingTurn,
   type LandingDelay,
+  type LandingSteps,
 } from "./landing-watch.ts";
 import { hoyaLanding, hoyaCrossing, landingSetback } from "./hoya-landing.ts";
 import { hoyaAxis } from "./parking.ts";
@@ -1085,8 +1086,14 @@ export class Traffic {
     return orbit;
   }
   readonly landingDelay: LandingDelay = [0, 0];
+  readonly landingSteps: LandingSteps = [];
   walkTime(edge: number, time: number) {
-    return landingClock(this.net.to(edge), time, this.landingDelay);
+    return landingClock(
+      this.net.to(edge),
+      time,
+      this.landingDelay,
+      this.landingSteps,
+    );
   }
   tick(dt: number, time: number, player: Pose, playerEdge = 0) {
     const net = this.net;
@@ -1099,6 +1106,7 @@ export class Traffic {
         player,
         this.agents,
         this.service.runs.length ? this.service.actors : undefined,
+        this.landingSteps,
       );
     this.cycles.tick(
       net,

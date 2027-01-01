@@ -3,7 +3,7 @@ import { pairedDraws, pairedStats } from "./paired-gpu.mjs";
 
 // A fixed scene and identical shadow maps. Compare every texel sent to
 // the puddles, then the main view using its corresponding reflection.
-export async function compareSpans(view, sectors = false) {
+export async function compareSpans(view, sectors = false, previous = false) {
   const { world, renderer, scene, cam } = view;
   const gl = renderer.getContext();
   const timer = gl.getExtension("EXT_disjoint_timer_query_webgl2");
@@ -20,6 +20,10 @@ export async function compareSpans(view, sectors = false) {
       root.traverse((o) => {
         if (o.userData.sectorSpan) meshes.push(o);
       });
+    for (const root of [world.park, world.venues])
+      root?.traverse((o) => {
+        if (o.userData.sectorSpan) meshes.push(o);
+      });
     if (!meshes.length) throw Error("Sin bloques de prueba");
   }
   const full = mall?.geometry.index
@@ -29,7 +33,27 @@ export async function compareSpans(view, sectors = false) {
     mesh,
     geometry: mesh.geometry,
     draw: mesh.onBeforeRender,
+    finish: mesh.onAfterRender,
   }));
+  // Restore the original 128-triangle clipping on unsplit sectors for the
+  // control. Keep the same object ids, transforms, materials and depth ties.
+  if (previous) {
+    const { sectorSpan } = await import("/apps/web/draw-span.ts");
+    for (const s of states) {
+      const { mesh, geometry } = s;
+      const ref = new T.Mesh(geometry, mesh.material);
+      ref.matrixWorld.copy(mesh.matrixWorld);
+      if (
+        mesh.userData.streetBatch &&
+        mesh !== world.park &&
+        mesh !== world.venues
+      ) {
+        ref.userData.streetBatch = true;
+        sectorSpan(ref);
+      }
+      s.ref = ref;
+    }
+  }
   const old = renderer.getRenderTarget(),
     shadows = renderer.shadowMap.autoUpdate,
     cabin = view.cabin.visible;
@@ -39,6 +63,11 @@ export async function compareSpans(view, sectors = false) {
     : null;
   function setup(reduced) {
     for (const s of states) {
+      if (s.ref) {
+        s.mesh.onBeforeRender = reduced ? s.draw : s.ref.onBeforeRender;
+        s.mesh.onAfterRender = reduced ? s.finish : s.ref.onAfterRender;
+        continue;
+      }
       s.mesh.onBeforeRender = reduced
         ? s.draw
         : T.Object3D.prototype.onBeforeRender;

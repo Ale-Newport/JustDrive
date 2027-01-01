@@ -10,6 +10,7 @@ export class DrawSpan {
   private clip = new T.Matrix4();
   private bounds = new T.Frustum();
   private depth = new T.Plane();
+  private eye = new T.Vector3();
 
   constructor(public strips: Strip[] = []) {}
 
@@ -21,6 +22,7 @@ export class DrawSpan {
     camera: T.Camera,
     world: T.Matrix4,
     far = Infinity,
+    radius = Infinity,
   ) {
     const rows = this.strips;
     if (!rows.length) return;
@@ -36,13 +38,13 @@ export class DrawSpan {
     }
     let first = 0,
       last = rows.length - 1;
-    while (first <= last && !this.intersects(rows[first], far)) first++;
-    while (last > first && !this.intersects(rows[last], far)) last--;
+    while (first <= last && !this.intersects(rows[first], far, radius)) first++;
+    while (last > first && !this.intersects(rows[last], far, radius)) last--;
     if (first > last) g.setDrawRange(0, 0);
     else g.setDrawRange(rows[first].start, rows[last].end - rows[first].start);
   }
 
-  private intersects(row: Strip, far: number) {
+  private intersects(row: Strip, far: number, radius: number) {
     for (const box of row.boxes) {
       if (Number.isFinite(far)) {
         const n = this.depth.normal,
@@ -57,7 +59,11 @@ export class DrawSpan {
         )
           continue;
       }
-      if (this.bounds.intersectsBox(box)) return true;
+      if (
+        this.bounds.intersectsBox(box) &&
+        (!Number.isFinite(radius) || box.distanceToPoint(this.eye) <= radius)
+      )
+        return true;
     }
     return false;
   }
@@ -72,11 +78,46 @@ export class DrawSpan {
       // reduction in submitted geometry on the dense approaches.
       if (mesh.userData.sectorSpan && camera.userData.wetRoad) return;
       const fog = scene.fog;
+      let radius = Infinity;
+      // gcCoverage discards every fragment beyond fogFar for ordinary
+      // sectors. Test radial distance on the translated local box, never
+      // on its centre. Projected landmarks and shadow casters use their
+      // own visibility rules.
+      if (
+        mesh.userData.streetFade &&
+        fog instanceof T.Fog &&
+        !scene.overrideMaterial &&
+        !Array.isArray(mesh.material) &&
+        "fog" in mesh.material &&
+        mesh.material.fog &&
+        g.boundingBox
+      ) {
+        const m = mesh.matrixWorld.elements;
+        if (
+          m[0] === 1 &&
+          m[5] === 1 &&
+          m[10] === 1 &&
+          !m[1] &&
+          !m[2] &&
+          !m[4] &&
+          !m[6] &&
+          !m[8] &&
+          !m[9]
+        ) {
+          const e = camera.matrixWorld.elements;
+          this.eye.set(e[12] - m[12], e[13] - m[13], e[14] - m[14]);
+          radius = fog.far + margin;
+          if (g.boundingBox.distanceToPoint(this.eye) > radius) {
+            g.setDrawRange(0, 0);
+            return;
+          }
+        }
+      }
       const end =
         landmark && fog instanceof T.Fog
           ? fog.far * (fog.far < 100 ? 1 : 2.15)
           : Infinity;
-      this.select(g, camera, mesh.matrixWorld, end);
+      this.select(g, camera, mesh.matrixWorld, end, radius);
     };
     mesh.onAfterRender = reset;
     if (mesh.castShadow) {
@@ -99,7 +140,7 @@ export function shopSpan(mesh: T.Mesh) {
 export function sectorSpan(mesh: T.Mesh) {
   const g = mesh.geometry;
   if (
-    !mesh.userData.streetBatch ||
+    (!mesh.userData.streetBatch && !mesh.userData.streetPart) ||
     g.groups.length ||
     g.drawRange.start ||
     Number.isFinite(g.drawRange.count) ||
@@ -111,8 +152,16 @@ export function sectorSpan(mesh: T.Mesh) {
     return;
   const n = g.index?.count ?? g.attributes.position.count;
   if (n < 3 * 1536) return;
-  triangleSpan(mesh, 128, false);
+  triangleSpan(mesh, mesh.userData.streetFade ? 64 : 128, false);
   mesh.userData.sectorSpan = true;
+}
+
+// The park and sports complex live outside the sector table. Their
+// split meshes use the same positions and material as their parent.
+export function clipComplex(root: T.Mesh) {
+  root.traverse((node) => {
+    if (node instanceof T.Mesh) sectorSpan(node);
+  });
 }
 
 function triangleSpan(mesh: T.Mesh, triangles: number, landmark: boolean) {

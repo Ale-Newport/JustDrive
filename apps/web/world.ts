@@ -298,7 +298,12 @@ import {
   yieldTriangle,
   zebraAt,
 } from "../../core/paint.ts";
-import { landingClock, type LandingDelay } from "../../core/landing-watch.ts";
+import {
+  landingClock,
+  type LandingDelay,
+  type LandingSteps,
+  landingStance,
+} from "../../core/landing-watch.ts";
 import { crossingGround } from "./street-gait.ts";
 import { SoleShade } from "./sole-shade.ts";
 import { Crowd } from "./crowd.ts";
@@ -357,6 +362,7 @@ import {
   replacedMall,
 } from "../../core/mall.ts";
 import { arcade, shopWindow, shoppingCenter, mallIndex } from "./mall.ts";
+import { shopper, visitors, type GalleryWalk } from "./gallery-walk.ts";
 import { boulevardMaterial, commercialStreet } from "./boulevard.ts";
 import { buildVenues, venueId, arenaGlass } from "./venues.ts";
 import {
@@ -416,7 +422,7 @@ import {
 import { lateralSpace, falla } from "../../core/formation.ts";
 import { hoyaBay, offset, type Bay, type Parked } from "../../core/parking.ts";
 import * as T from "three";
-import { shopSpan, sectorSpan } from "./draw-span.ts";
+import { shopSpan, sectorSpan, clipComplex } from "./draw-span.ts";
 import { packPanels } from "./pack-panels.ts";
 import { streetBounds, divideStreet } from "./street-bounds.ts";
 import { strFromU8 } from "fflate";
@@ -1372,6 +1378,7 @@ export class Batch {
     };
     streetBounds(m);
     m.userData.streetBatch = true;
+    if (extended && !landmark) m.userData.streetFade = true;
     m.receiveShadow = true;
     return m;
   }
@@ -2256,6 +2263,7 @@ export class World {
   height = (x: number, z: number) => this.net.height(x, z);
   skyline?: Skyline;
   private shops?: T.Group;
+  private gallery: GalleryWalk[] = [];
   private venues?: T.Mesh;
   private bikePath?: T.Mesh;
   private park?: T.Mesh;
@@ -2461,6 +2469,7 @@ export class World {
       this.park.castShadow = this.quality > 0;
       if (!travelling) packPanels(this.park.geometry);
       divideStreet(this.park, 90);
+      if (!travelling && this.quality > 0) clipComplex(this.park);
       this.root.add(this.park);
       // A single owner for both sides, across the sector boundary.
       if (this.districtHour !== undefined)
@@ -2484,6 +2493,7 @@ export class World {
             group = new T.Group(),
             colliders: Footprint[] = [],
             columns: Barrier[] = [],
+            walks: GalleryWalk[] = [],
             posts: Trunk[] = [];
           for (const rows of tiles)
             for (const row of rows) {
@@ -2500,6 +2510,7 @@ export class World {
                 index,
                 this.quality > 0,
                 columns,
+                walks,
               );
               colliders.push(footprint(row));
             }
@@ -2521,6 +2532,7 @@ export class World {
           this.trunks.set("comercio", posts);
           this.barriers.set("comercio", columns);
           this.shops = group;
+          this.gallery = walks;
           this.root.add(group);
         }),
       );
@@ -2528,6 +2540,7 @@ export class World {
       this.root.remove(this.shops);
       dispose(this.shops);
       this.shops = undefined;
+      this.gallery = [];
       this.footprints.delete("comercio");
       this.trunks.delete("comercio");
       this.barriers.delete("comercio");
@@ -2563,6 +2576,7 @@ export class World {
           this.venues.castShadow = true;
           if (!travelling) packPanels(this.venues.geometry);
           divideStreet(this.venues, 125);
+          if (!travelling && this.quality > 0) clipComplex(this.venues);
           this.lamps.set("venues", [...model.lamps, ...track.lamps]);
           this.root.add(this.venues);
         }),
@@ -5001,6 +5015,7 @@ export class World {
   crowdLevel = 0;
   districtHour?: number;
   landingDelay?: LandingDelay;
+  landingSteps?: LandingSteps;
   // People between two crossings in the surveyed streets.
   resting: Rest[] = [];
   private outing(end: Walker): [number, number] {
@@ -5189,7 +5204,7 @@ export class World {
       )
         continue;
       const clock =
-        landingClock(n, t, this.landingDelay) +
+        landingClock(n, t, this.landingDelay, this.landingSteps) +
         (controlled(control) ? this.signalOffset : 0);
       const pair = landingPair(
         this.net,
@@ -5200,7 +5215,8 @@ export class World {
       );
       if (pair) {
         for (const member of pair)
-          if (distance(member, p) <= reach) active.push(member);
+          if (distance(member, p) <= reach)
+            active.push(landingStance(member, this.landingSteps));
         continue;
       }
       const pos = resident(this.net, i, clock, (at, dir) =>
@@ -5219,7 +5235,27 @@ export class World {
       } else
         pos.elevation ??=
           hoyaLanding(this.net, n)?.level(pos) ?? this.net.liftAt(pos, i);
-      active.push(pos);
+      active.push(landingStance(pos, this.landingSteps));
+    }
+    if (
+      this.districtHour !== undefined &&
+      this.crowdLevel &&
+      this.gallery.length &&
+      Math.abs(p.x - 45225) < reach + 120 &&
+      Math.abs(p.z - 12025) < reach + 200
+    ) {
+      for (const row of this.gallery) {
+        if (
+          Math.abs(row.x - p.x) > reach + row.length ||
+          Math.abs(row.z - p.z) > reach + row.length
+        )
+          continue;
+        const count = visitors(row, this.districtHour, this.crowdLevel);
+        for (let j = 0; j < count; j++) {
+          const person = shopper(row, t, count === 2, j === 1);
+          if (distance(person, p) < reach) active.push(person);
+        }
+      }
     }
     if (this.crowdLevel)
       for (const list of this.routes.values())
