@@ -1,5 +1,58 @@
 # Validación de JustDrive
 
+## Alta con los coches aparcados y los paseos del solar
+
+El 1 de enero de 2027 se ejecutaron [ocho salidas](alta-v73.json) y [su repetición](alta-v73b.json) de `index-BFRrRRDP` en el M2 Max. Se mantuvo el [protocolo anterior](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, 1920 × 1080 de salida, tráfico alto y lluvia inicial de 3 mm. Las cifras por pareja corresponden a las dos series en ese orden. Un exceso es un intervalo mayor de 16,77 ms. La última columna usa el mismo itinerario en la [primera serie previa](alta-v72.json) y la [repetición anterior](alta-v72b.json).
+
+| Salida | Media FPS | Peor segundo FPS | p99 en ms | Máximo en ms | Excesos | Excesos previos |
+|---|---:|---:|---:|---:|---:|---:|
+| Escaleritas · primer inicio | 120 / 120,01 | 119,76 / 119,77 | 10,3 / 10,3 | 10,4 / 10,4 | 0 / 0 | 0 / 0 |
+| Escaleritas · repetición | 116,93 / 119,99 | 81,8 / 119,76 | 16,7 / 10,2 | 24,5 / 10,4 | 21 / 0 | 0 / 0 |
+| Doctor Juan Díaz Rodríguez · primer inicio | 119,96 / 120 | 119 / 119,75 | 10,3 / 10,4 | 16,6 / 10,4 | 0 / 0 | 0 / 0 |
+| Doctor Juan Díaz Rodríguez · repetición | 119,99 / 120,02 | 119,76 / 119,8 | 10,3 / 10,1 | 10,4 / 10,4 | 0 / 0 | 0 / 0 |
+| Hoya del Enamorado · noche | 114,34 / 119,93 | 93,41 / 114,8 | 16,8 / 10,3 | 18,8 / 33,3 | 96 / 1 | 1 / 0 |
+| Pintor Felo Monzón · noche | 119,98 / 120,02 | 117,8 / 119,3 | 10,3 / 10,3 | 16,8 / 10,7 | 1 / 0 | 56 / 1 |
+| Hoya del Enamorado · atardecer | 118,44 / 119,92 | 109 / 114,78 | 16,1 / 10,3 | 18,9 / 18,1 | 35 / 6 | 516 / 0 |
+| Pintor Felo Monzón · atardecer | 120,01 / 119,99 | 119,75 / 118,3 | 10,3 / 10,3 | 10,4 / 16,6 | 0 / 0 | 2 / 0 |
+
+En las dos series hubo 160 intervalos por encima de 16,77 ms entre 81.260 (0,20 %). La revisión previa dio 576 entre 79.987 (0,72 %). El peor segundo pasó de 74,27 a 81,80 FPS, pero aumentó el máximo de 29,5 a 33,3 ms. Los 21 excesos de la GC-23 se concentraron en la segunda salida de Escaleritas de la primera serie, alrededor del segundo 20. Hoya de noche pasó de uno a 97. La resolución se mantuvo en 1920 × 1080 y no se enlazaron programas en marcha. El objetivo de 60 FPS sin tirones sigue abierto.
+
+En las [series alternas](alternas-v73.json) se probó primero la revisión previa y luego la actual, invirtiendo el orden en la vuelta. Sin el observador de tráfico hubo dos excesos entre 45.518 intervalos en la anterior y dos entre 45.534 en la actual. Los dos actuales ocurrieron en Felo de noche. Las cuatro travesías de 649 m en la GC-23 quedaron dentro del presupuesto, al igual que las cuatro adicionales con el observador de tráfico. Esta comparación deja sin confirmar una ganancia de cadencia en el juego completo.
+
+Las [trazas de presentación](presentacion-v73.json) distinguen el reloj de animación del trabajo del compositor de Chromium. En cinco recorridos por versión, con la segunda salida para Escaleritas, el reloj de animación registró 5 excesos entre 36.244 intervalos antes y 3 entre 36.152 ahora. El compositor pasó de 7 entre 35.764 a 5 entre 35.584. La presentación en el monitor físico queda por medir.
+
+- En Hoya al atardecer se observaron 25 ms hacia los 58,32 s de una pasada y 33,33 y 25 ms consecutivos hacia los 51,01 s de la otra. Dos intervalos de dibujo de 23,8 y 22,5 ms incluyeron 3,9 y 7,2 ms dentro de la llamada de renderizado. Falta aislar la espera restante.
+- De noche en Hoya hubo dos intervalos de 25 ms al empezar y a los 9,47 s. En Felo y en la repetición de Escaleritas el máximo del compositor fue de 16,67 ms. El pico de la serie ordinaria de Escaleritas no reapareció en la ventana examinada de 19,9 s.
+
+### Coches próximos en WebGL
+
+En la [prueba de aparcamiento](aparcados-v73.json), con dos filas de seis coches a 1920 × 1080, coincidieron los 4.147.200 píxeles de las dos comparaciones, con 108 llamadas y 275.436 triángulos por imagen. Las 72 superficies opacas pasaron de 810.612 vértices almacenados a 199.619. Los atributos e índices de esas piezas suman 8.932.418 bytes frente a 29.641.968. Se excluyen el resto de la escena, los modelos de origen conservados en memoria y la sobrecarga del controlador.
+
+| Vista de las dos filas | Mediana anterior en ms | Mediana actual en ms | Diferencia mediana de 96 pares en ms |
+|---|---:|---:|---:|
+| Desde un extremo | 0,9936 | 0,5354 | −0,4574 |
+| Desde el contrario | 1,2847 | 0,8402 | −0,4429 |
+
+Los seis fotogramas de cada cámara de calle conservaron el total de llamadas de Hoya, Felo y Escaleritas. Se registraron 24 triángulos más en el grupo de calzada de Felo. Los tiempos de la tabla corresponden a GPU en la escena aislada.
+
+En dos pasadas instrumentadas adicionales por versión, la mediana de la consulta de GPU de la vista principal pasó de 7,65 a 7,30 ms en Hoya y de 6,97 a 6,77 ms en Felo. En Hoya subió la de la vista trasera de 3,12 a 4,02 ms. Estos temporizadores muestrean una parte de los dibujos y pueden incluir esperas. Felo registró una consulta de 102,22 ms en la versión anterior sin exceso en el reloj de animación. El compositor pasó de cero a tres excesos en estas dos pasadas, dos consecutivos hacia los 45,09 s de Hoya y uno a los 0,78 s de Felo. Hace falta repetir la comparación para atribuir esos cambios.
+
+### Dos sentidos de la recta del solar
+
+Se repitieron [48 salidas de 75 s](solar-v73.json) con las mismas 24 semillas, agua, tráfico alto y salida a las 17:40. Se usó el nuevo guion de prueba también con el código de la revisión anterior. El recuento de coches distintos se suma por salida. La media indica cuántos circulan simultáneamente en los 227 m. Son cifras de la simulación.
+
+| Configuración | Coches distintos, suma | Media simultánea | Máximo | Arranques tras cola | Pares con contacto |
+|---|---:|---:|---:|---:|---:|
+| Revisión anterior | 110 | 0,75 | 4 | 30 | 1 |
+| Refuerzos antes de corregir las cesiones | 398 | 3,28 | 7 | 91 | 3 |
+| Refuerzos con las dos cesiones | 398 | 3,28 | 7 | 91 | 0 |
+
+El problema previo apareció en la carretera de los Tarahales con la semilla 1777. Al añadir refuerzos aparecieron dos contactos en Lomo La Plana con las semillas 809 y 41. En los tres casos un conductor giraba a la izquierda hacia la trayectoria preferente. Tras adelantar la espera, las 108.000 decisiones y las 324.000 muestras intermedias quedaron sin contactos registrados. En las decisiones, el tráfico pasó a un mínimo de 70,7 cm de los coches aparcados. Los dos vecinos que cruzan se incluyen en el ensayo. La prueba de las aceras y las luces se hizo por separado en Chrome de día y de noche con lluvia, con 96 muestras de altura por escena y tolerancia de 3,5 cm.
+
+En Electron con observador de tráfico, la salida norte al atardecer recorrió 113 m y la sur de noche 72 m. La primera mostró hasta 11 peatones y la segunda hasta cinco en el radio del observador. Ninguna registró contactos, duplicados ni intervalos mayores de 16,77 ms en 15.664 muestras. Son dos recorridos parciales.
+
+Los [96 ensayos habituales en mojado](movimiento-v73.json) también quedaron sin contactos. Los 24 recorridos de Escaleritas mantuvieron los errores de proyección anteriores y las 72 colas urbanas pasaron de 2.109.801 a 2.412.345 comparaciones con un máximo de 9,85 cm. Se observaron 130 reanudaciones entre los cuatro perfiles y ninguna luz de freno intermitente en los pulsos breves que detecta la prueba. En [cuatro trayectos en Electron](encuentros-v73.json) se registraron 29.674 fotogramas, 7.417 decisiones y 135 cambios entre simulación próxima y lejana sin contactos, duplicados ni posiciones antiguas. Los dos trayectos de la GC-23 midieron 628 y 649 m.
+
 ## Alta con los acabados del tráfico y la recta de Hoya
 
 El 1 de enero de 2027 se ejecutaron [ocho salidas](alta-v72.json) y [su repetición](alta-v72b.json) de `index-kV6WKxte` en el M2 Max. Se mantuvo el [protocolo anterior](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, 1920 × 1080 de salida, tráfico alto y lluvia inicial de 3 mm. Las cifras por pareja corresponden a las dos series en ese orden. Un exceso es un intervalo mayor de 16,77 ms. La última columna usa el mismo itinerario en la [primera serie previa](alta-v71.json) y la [repetición anterior](alta-v71b.json).

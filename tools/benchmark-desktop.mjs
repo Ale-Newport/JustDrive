@@ -151,12 +151,12 @@ if (crawl)
       !junction &&
       !oval &&
       !arena &&
-      !avenue &&
+      (!avenue || startName?.includes("Recta del solar")) &&
       !feria &&
       moving &&
       !process.argv.includes("--study") &&
       !(sunset && process.argv.includes("--night")),
-    "Usa --crawl o --sunset con --moving o --mall sin otras prácticas.",
+    "Usa --crawl o --sunset con --moving, --mall, --solar-north o --solar-south.",
   );
 if (minute)
   assert.ok(

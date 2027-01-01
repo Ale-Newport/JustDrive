@@ -26,6 +26,17 @@ Por longitud de ejes viales, el 21,13 % contiene una etiqueta numérica simple d
 
 ## Validación de la revisión
 
+### Tráfico y paseos junto al solar de Hoya del Enamorado
+
+Revisión de la web del 1 de enero de 2027 con `index-BFRrRRDP` y código `f286252`. Las descargas de Windows y macOS permanecen en la 0.5.0. Pasaron 1.229 pruebas de Node, cuatro de Python, la compilación y la regeneración de los índices.
+
+- **Rendimiento.** En el M2 Max las [16 salidas en Alta](docs/pruebas.md#alta-con-los-coches-aparcados-y-los-paseos-del-solar) con lluvia y tráfico alto conservaron 1920 × 1080. Los intervalos mayores de 16,77 ms pasaron de 576 entre 79.987 a 160 entre 81.260. El peor segundo fue de 81,80 FPS. En las [pruebas alternas](docs/alternas-v73.json) hubo dos excesos por versión. Sigue pendiente sostener los 60 FPS sin tirones.
+- **Regresiones.** En la serie ordinaria hubo 21 excesos en Escaleritas frente a cero y 97 en Hoya de noche frente a uno, con un máximo de 33,3 ms. El compositor mostró pausas de hasta 33,33 ms en Hoya al atardecer. Los recorridos de 628 y 649 m en la GC-23 con observador de tráfico quedaron dentro del presupuesto.
+- **Aparcamiento.** Los [doce modelos de cerca](docs/pruebas.md#coches-próximos-en-webgl) mantienen la imagen en dos comparaciones píxel a píxel. Las seis superficies por coche pasan en conjunto de 29,64 a 8,93 MB de geometría para dibujar. La descarga opcional aumenta en 121.701 bytes.
+- **Calle y peatones.** Hay [dos salidas nuevas](docs/uso.md#tráfico-por-barrios-y-hora-de-salida), dos paseos de 194 y 183 m y hasta nueve paseantes adicionales. Se comprobaron alcorques, luces, fachadas y altura del calzado [de día y de noche](docs/palmas.md#dos-pasos-y-227-metros-de-calzada-junto-al-solar). Los horarios son estimaciones.
+- **Tráfico y física.** En los [48 recorridos en mojado](docs/pruebas.md#dos-sentidos-de-la-recta-del-solar) la media simultánea en la recta subió de 0,75 a 3,28 coches. El primer intento elevó los pares en contacto de uno a tres. Se corrigió la espera en dos giros a la izquierda y se repitió la serie con cero contactos. En los [otros 96 ensayos](docs/movimiento-v73.json) tampoco hubo contactos ni errores de proyección mayores de 10 cm.
+- **Pendiente.** Aislar el tiempo fuera de la llamada de dibujo en Hoya hacia los 45 y 51 s y repetir la segunda salida de Escaleritas alrededor de los 20 s bajo distinta carga. Ampliar la prueba a la recta completa y a las colas que salen de los dos giros, contrastar las fachadas y el ancho útil con datos de campo y validar el frenado con carga y mandos físicos. Los criterios de entrega abiertos siguen en la tabla inicial.
+
 ### Tráfico en Alta y recta de Hoya del Enamorado
 
 Revisión de la web del 1 de enero de 2027 con `index-kV6WKxte` y código `11def6b`. Las descargas de Windows y macOS permanecen en la 0.5.0. Pasaron 1.225 pruebas de Node, cuatro de Python y la compilación.

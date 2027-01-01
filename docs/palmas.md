@@ -143,7 +143,9 @@ La pintura mide 4 × 0,52 m por banda sobre la bisectriz de la curva. Conservar 
 
 ![Fila de turismos y arbolado a la altura de los bloques](media/hoya-vados-estacionamiento.jpg)
 
-Los 25 vehículos recrean grupos de ocupación y dejan las entradas de ambos pasos libres. Se han colocado alcorques y contactos para 45 árboles de OSM. Se respeta la posición longitudinal y se ajusta la distancia lateral cuando el tronco queda demasiado cerca del bordillo o del límite exterior de la acera. La [misma cámara de noche con lluvia](media/hoya-estacionamiento-lluvia.jpg) permite revisar la iluminación y los reflejos.
+Los 25 vehículos recrean grupos de ocupación y dejan las entradas de ambos pasos libres. Se han colocado alcorques y contactos para 45 árboles de OSM. Se respeta la posición longitudinal. En la parte de paseo continuo el centro de los troncos queda a 66 cm del bordillo y las rejillas ocupan 81 cm de ancho. Es un ajuste de la sección para que dos personas se puedan cruzar. En las esquinas se limita el desplazamiento al necesario para que quepan los alcorques. La [misma cámara de noche con lluvia](media/hoya-estacionamiento-lluvia.jpg) permite revisar la iluminación y los reflejos.
+
+Los [paseos de 194 y 183 m](../core/hoya-walk.ts) recorren las dos aceras sin atravesar la calzada. Se detienen antes de alcanzar los recorridos cortos de los dos vecinos que cruzan. El ritmo, las pausas, el número de acompañantes y la concentración junto a los bloques son decisiones de simulación. La ortofoto permite situar las hileras de árboles y coches, pero no aporta aforos por hora.
 
 ![Sendas, vegetación baja y cascotes en el solar oriental](media/hoya-vados-solar.jpg)
 

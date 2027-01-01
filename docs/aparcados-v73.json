@@ -1,0 +1,644 @@
+{
+  "base": "157523f",
+  "program": "tools/parking-cost.mjs",
+  "revision": "f286252",
+  "hardware": "Apple M2 Max",
+  "browser": "Chrome",
+  "comparison": {
+    "w": 1920,
+    "h": 1080,
+    "surfaces": 72,
+    "before": {
+      "vertices": 810612,
+      "bytes": 29641968
+    },
+    "after": {
+      "vertices": 199619,
+      "bytes": 8932418
+    },
+    "views": [
+      {
+        "z": 6,
+        "covered": 420941,
+        "changed": 0,
+        "calls": [
+          108,
+          108
+        ],
+        "triangles": [
+          275436,
+          275436
+        ],
+        "gpu": {
+          "current": {
+            "count": 96,
+            "median": 0.5354,
+            "p95": 0.5806
+          },
+          "control": {
+            "count": 96,
+            "median": 0.9936,
+            "p95": 1.04
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.4574,
+            "p95": -0.1648
+          }
+        }
+      },
+      {
+        "z": -35,
+        "covered": 513639,
+        "changed": 0,
+        "calls": [
+          108,
+          108
+        ],
+        "triangles": [
+          275436,
+          275436
+        ],
+        "gpu": {
+          "current": {
+            "count": 96,
+            "median": 0.8402,
+            "p95": 0.8662
+          },
+          "control": {
+            "count": 96,
+            "median": 1.2847,
+            "p95": 1.3176
+          },
+          "pairedMs": {
+            "count": 96,
+            "median": -0.4429,
+            "p95": -0.1696
+          }
+        }
+      }
+    ]
+  },
+  "cameras": [
+    {
+      "name": "Hoya del Enamorado · Frente al IES Los Tarahales",
+      "frames": 6,
+      "before": {
+        "calls": 6866,
+        "triangles": 26607568
+      },
+      "after": {
+        "calls": 6866,
+        "triangles": 26607568
+      }
+    },
+    {
+      "name": "Centro Comercial Siete Palmas",
+      "frames": 6,
+      "before": {
+        "calls": 8031,
+        "triangles": 25666675
+      },
+      "after": {
+        "calls": 8031,
+        "triangles": 25666699
+      }
+    },
+    {
+      "name": "GC-23 · Paso inferior de Escaleritas hacia el sur",
+      "frames": 6,
+      "before": {
+        "calls": 3998,
+        "triangles": 16126425
+      },
+      "after": {
+        "calls": 3998,
+        "triangles": 16126425
+      }
+    }
+  ],
+  "electron": {
+    "version": "45.8.2",
+    "rainMm": 3,
+    "traffic": "alto",
+    "quality": "Alta",
+    "runs": [
+      {
+        "revision": "f286252",
+        "route": "Felo",
+        "continuous": {
+          "worst": {
+            "startMs": 52315.3,
+            "endMs": 53321.4,
+            "frames": 120
+          },
+          "peaks": [
+            {
+              "startMs": 52333.5,
+              "ms": 10.8
+            },
+            {
+              "startMs": 56969.3,
+              "ms": 10.5
+            },
+            {
+              "startMs": 11040.2,
+              "ms": 10.4
+            },
+            {
+              "startMs": 11265.2,
+              "ms": 10.4
+            },
+            {
+              "startMs": 13665.2,
+              "ms": 10.4
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 7645,
+          "seconds": 63.707,
+          "rate": 120,
+          "minRate": 119.27,
+          "p95": 10.1,
+          "p99": 10.4,
+          "longest": 10.8,
+          "overBudget": 0,
+          "over33": 0,
+          "over50": 0
+        },
+        "presentation": {
+          "worst": {
+            "startMs": 14199.99,
+            "endMs": 15199.99,
+            "frames": 115
+          },
+          "peaks": [
+            {
+              "startMs": 783.33,
+              "ms": 25
+            },
+            {
+              "startMs": 14408.32,
+              "ms": 16.67
+            },
+            {
+              "startMs": 42949.95,
+              "ms": 16.67
+            },
+            {
+              "startMs": 18016.65,
+              "ms": 16.67
+            },
+            {
+              "startMs": 62283.25,
+              "ms": 16.67
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 7604,
+          "seconds": 63.7,
+          "rate": 119.37,
+          "minRate": 115,
+          "p95": 8.34,
+          "p99": 16.66,
+          "longest": 25,
+          "overBudget": 1,
+          "over33": 0,
+          "over50": 0
+        },
+        "gpu": {
+          "invalid": 0,
+          "skipped": 1,
+          "passes": {
+            "main": {
+              "samples": 1912,
+              "median": 6.768,
+              "p95": 10.964,
+              "p99": 14.547,
+              "peak": 33.444
+            },
+            "side": {
+              "samples": 480,
+              "median": 3.132,
+              "p95": 5.712,
+              "p99": 6.819,
+              "peak": 7.466
+            },
+            "wet": {
+              "samples": 478,
+              "median": 3.483,
+              "p95": 5.191,
+              "p99": 6.363,
+              "peak": 9.901
+            },
+            "rear": {
+              "samples": 240,
+              "median": 2.999,
+              "p95": 5.671,
+              "p99": 7.077,
+              "peak": 9.886
+            },
+            "probe": {
+              "samples": 463,
+              "median": 2.734,
+              "p95": 4.919,
+              "p99": 6.227,
+              "peak": 6.981
+            }
+          }
+        }
+      },
+      {
+        "revision": "157523f",
+        "route": "Felo",
+        "continuous": {
+          "worst": {
+            "startMs": 4695.2,
+            "endMs": 5697.9,
+            "frames": 120
+          },
+          "peaks": [
+            {
+              "startMs": 10454.5,
+              "ms": 10.4
+            },
+            {
+              "startMs": 10554.5,
+              "ms": 10.4
+            },
+            {
+              "startMs": 10729.5,
+              "ms": 10.4
+            },
+            {
+              "startMs": 11104.5,
+              "ms": 10.4
+            },
+            {
+              "startMs": 13029.5,
+              "ms": 10.4
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 7643,
+          "seconds": 63.684,
+          "rate": 120.02,
+          "minRate": 119.68,
+          "p95": 10,
+          "p99": 10.3,
+          "longest": 10.4,
+          "overBudget": 0,
+          "over33": 0,
+          "over50": 0
+        },
+        "presentation": {
+          "worst": {
+            "startMs": 59749.87,
+            "endMs": 60758.21,
+            "frames": 116
+          },
+          "peaks": [
+            {
+              "startMs": 42312.43,
+              "ms": 16.67
+            },
+            {
+              "startMs": 6245.85,
+              "ms": 16.67
+            },
+            {
+              "startMs": 1200,
+              "ms": 16.67
+            },
+            {
+              "startMs": 9979.16,
+              "ms": 16.67
+            },
+            {
+              "startMs": 27079.13,
+              "ms": 16.67
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 7582,
+          "seconds": 63.675,
+          "rate": 119.07,
+          "minRate": 115.04,
+          "p95": 8.34,
+          "p99": 16.67,
+          "longest": 16.67,
+          "overBudget": 0,
+          "over33": 0,
+          "over50": 0
+        },
+        "gpu": {
+          "invalid": 0,
+          "skipped": 0,
+          "passes": {
+            "main": {
+              "samples": 1911,
+              "median": 6.972,
+              "p95": 12.326,
+              "p99": 17.416,
+              "peak": 102.221
+            },
+            "wet": {
+              "samples": 478,
+              "median": 3.542,
+              "p95": 5.081,
+              "p99": 6.598,
+              "peak": 7.663
+            },
+            "side": {
+              "samples": 480,
+              "median": 2.635,
+              "p95": 5.16,
+              "p99": 6.509,
+              "peak": 7.978
+            },
+            "rear": {
+              "samples": 240,
+              "median": 3.04,
+              "p95": 5.022,
+              "p99": 6.59,
+              "peak": 7.828
+            },
+            "probe": {
+              "samples": 463,
+              "median": 3.009,
+              "p95": 5.913,
+              "p99": 6.934,
+              "peak": 7.667
+            }
+          }
+        }
+      },
+      {
+        "revision": "f286252",
+        "route": "Hoya",
+        "continuous": {
+          "worst": {
+            "startMs": 44444.2,
+            "endMs": 45450.2,
+            "frames": 118
+          },
+          "peaks": [
+            {
+              "startMs": 45120.3,
+              "ms": 17.2
+            },
+            {
+              "startMs": 45104.2,
+              "ms": 16.1
+            },
+            {
+              "startMs": 45145.9,
+              "ms": 10.7
+            },
+            {
+              "startMs": 57881.6,
+              "ms": 10.4
+            },
+            {
+              "startMs": 59106.6,
+              "ms": 10.4
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 8685,
+          "seconds": 72.392,
+          "rate": 119.97,
+          "minRate": 117.3,
+          "p95": 10,
+          "p99": 10.3,
+          "longest": 17.2,
+          "overBudget": 1,
+          "over33": 0,
+          "over50": 0
+        },
+        "presentation": {
+          "worst": {
+            "startMs": 44212.47,
+            "endMs": 45216.54,
+            "frames": 115
+          },
+          "peaks": [
+            {
+              "startMs": 45087.48,
+              "ms": 25
+            },
+            {
+              "startMs": 45112.48,
+              "ms": 25
+            },
+            {
+              "startMs": 45137.48,
+              "ms": 16.66
+            },
+            {
+              "startMs": 45154.14,
+              "ms": 10.43
+            },
+            {
+              "startMs": 45164.57,
+              "ms": 9.38
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 8684,
+          "seconds": 72.383,
+          "rate": 119.97,
+          "minRate": 114.53,
+          "p95": 8.34,
+          "p99": 8.34,
+          "longest": 25,
+          "overBudget": 2,
+          "over33": 0,
+          "over50": 0
+        },
+        "gpu": {
+          "invalid": 0,
+          "skipped": 0,
+          "passes": {
+            "main": {
+              "samples": 2172,
+              "median": 7.296,
+              "p95": 12.988,
+              "p99": 15.816,
+              "peak": 27.18
+            },
+            "side": {
+              "samples": 546,
+              "median": 3.291,
+              "p95": 6.102,
+              "p99": 7.138,
+              "peak": 27.474
+            },
+            "wet": {
+              "samples": 543,
+              "median": 4.249,
+              "p95": 6.825,
+              "p99": 8.728,
+              "peak": 10.093
+            },
+            "rear": {
+              "samples": 273,
+              "median": 4.02,
+              "p95": 6.162,
+              "p99": 8.213,
+              "peak": 8.831
+            },
+            "probe": {
+              "samples": 523,
+              "median": 3.262,
+              "p95": 5.834,
+              "p99": 8.564,
+              "peak": 12.144
+            }
+          }
+        }
+      },
+      {
+        "revision": "157523f",
+        "route": "Hoya",
+        "continuous": {
+          "worst": {
+            "startMs": 8706.3,
+            "endMs": 9708.4,
+            "frames": 120
+          },
+          "peaks": [
+            {
+              "startMs": 28564.6,
+              "ms": 10.5
+            },
+            {
+              "startMs": 65977.1,
+              "ms": 10.5
+            },
+            {
+              "startMs": 55627.1,
+              "ms": 10.4
+            },
+            {
+              "startMs": 56177.1,
+              "ms": 10.4
+            },
+            {
+              "startMs": 58277.1,
+              "ms": 10.4
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 8689,
+          "seconds": 72.386,
+          "rate": 120.04,
+          "minRate": 119.75,
+          "p95": 10.1,
+          "p99": 10.4,
+          "longest": 10.5,
+          "overBudget": 0,
+          "over33": 0,
+          "over50": 0
+        },
+        "presentation": {
+          "worst": {
+            "startMs": 59620.82,
+            "endMs": 60629.15,
+            "frames": 108
+          },
+          "peaks": [
+            {
+              "startMs": 28141.67,
+              "ms": 16.67
+            },
+            {
+              "startMs": 17575,
+              "ms": 16.67
+            },
+            {
+              "startMs": 19191.66,
+              "ms": 16.67
+            },
+            {
+              "startMs": 43108.29,
+              "ms": 16.67
+            },
+            {
+              "startMs": 3508.33,
+              "ms": 16.67
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 8456,
+          "seconds": 72.371,
+          "rate": 116.84,
+          "minRate": 107.11,
+          "p95": 16.67,
+          "p99": 16.67,
+          "longest": 16.67,
+          "overBudget": 0,
+          "over33": 0,
+          "over50": 0
+        },
+        "gpu": {
+          "invalid": 0,
+          "skipped": 0,
+          "passes": {
+            "main": {
+              "samples": 2173,
+              "median": 7.65,
+              "p95": 14.19,
+              "p99": 17.915,
+              "peak": 24.569
+            },
+            "side": {
+              "samples": 547,
+              "median": 2.968,
+              "p95": 5.541,
+              "p99": 7.235,
+              "peak": 10.513
+            },
+            "wet": {
+              "samples": 543,
+              "median": 3.958,
+              "p95": 6.306,
+              "p99": 7.967,
+              "peak": 11.567
+            },
+            "rear": {
+              "samples": 273,
+              "median": 3.12,
+              "p95": 5.534,
+              "p99": 6.932,
+              "peak": 7.232
+            },
+            "probe": {
+              "samples": 519,
+              "median": 3.04,
+              "p95": 5.797,
+              "p99": 6.748,
+              "peak": 11.367
+            }
+          }
+        }
+      }
+    ]
+  }
+}

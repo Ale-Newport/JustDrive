@@ -111,6 +111,8 @@ En **Tráfico** hay cuatro ajustes rápidos y dos controles separados, uno para 
 
 Para ver más movimiento, elige **Conducción libre**, **Centro Comercial Siete Palmas**, las 18:00 y **Tráfico alto**. También puedes salir desde Hoya del Enamorado o el paseo de Pintor Felo Monzón. Repite a las 23:00 para ver la misma zona sin los refuerzos. Puedes cambiar la cantidad de coches y de peatones por separado en la pausa.
 
+Para recorrer los dos lados de la calle, busca **Recta del solar** en Hoya del Enamorado y elige **hacia el norte** o **hacia el sur**. Deja los peatones al máximo. A las 18:00 hay dos parejas y cinco personas que pasean solas, además de los dos vecinos que utilizan los pasos. A las 22:00 quedan tres paseantes. Al acercarte al final de la recta, vigila a quien pueda salir de detrás de la última fila de coches y deja libre el paso si hay cola.
+
 La hora de salida fija el horario de los refuerzos para toda la sesión. Adelantar el reloj del sol deja en su sitio a los coches que ya circulan. Hay más salidas de mañana y tarde en Hoya y Guillermo Santana Rivero. En el paseo también se concentra gente a media mañana. Los horarios son estimaciones para practicar.
 
 Los conductores prudentes dejan más espacio al llover. Los previsores suavizan antes la aproximación a una cola. Los decididos suelen salir antes al despejarse el paso. Hay diferencias incluso entre dos coches de un mismo perfil. Las señales, las prioridades y las reservas de los pasos siguen aplicándose a todos.

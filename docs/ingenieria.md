@@ -819,7 +819,7 @@ node --import tsx tools/parking-detail.mjs --check
 node --import tsx tools/parking-hold.mjs
 ```
 
-El binario comprimido de 113.664 bytes guarda la versión, el número de modelos y seis selecciones de índices por coche. Cada selección conserva el número original de vértices para descartar una malla incompatible. El coche completo ya está disponible durante la descarga y se conserva si falla. La pintura mantiene el material de cada ejemplar. Los acabados fijos se unen a las ruedas después de aplicar el recorrido de cada suspensión. Cristales, placas y sombra de contacto permanecen en ambas distancias. El cambio afecta solo a vehículos aparcados. Se activa al superar 38 m tanto del conductor como de la cámara y se desactiva a 32 m de cualquiera de ellos.
+El binario comprimido de 222.018 bytes guarda la versión 2, el número de modelos, seis selecciones de índices por coche y los [índices para la vista cercana](#geometría-de-aparcamiento-y-cesiones-en-hoya). Cada selección conserva el número original de vértices para descartar una malla incompatible. El coche completo ya está disponible durante la descarga y se conserva si falla. La pintura mantiene el material de cada ejemplar. Los acabados fijos se unen a las ruedas después de aplicar el recorrido de cada suspensión. Cristales, placas y sombra de contacto permanecen en ambas distancias. El cambio al coche simplificado se activa al superar 38 m tanto del conductor como de la cámara y se desactiva a 32 m de cualquiera de ellos.
 
 [World](../apps/web/world.ts) agrupa los edificios por el centro de sus vértices en cuatro cuadrantes de cada sector de 160 m en calidad media y alta. Cada cámara puede descartar grupos completos sin partir ningún edificio. Las huellas de colisión, los cortes de los túneles y la publicación de sectores siguen compartiendo el mismo límite. [View](../apps/web/view.ts) revisa en cada fotograma si la luz solar tiene intensidad o si aún falta reservar el mapa de sombras. Así deja de actualizarlo desde la segunda imagen sin luz, incluso si el reloj está parado.
 
@@ -1590,6 +1590,22 @@ done
 ```
 
 Para comparar el mismo control de velocidad conviene ejecutar las dos pasadas con el mismo código del comprobador. Conserva el orden de las pruebas, el tiempo de carga, las velocidades muestreadas y la distancia. El perfil es nuevo en cada lanzamiento pero los controladores y el sistema pueden reutilizar cachés.
+
+## Geometría de aparcamiento y cesiones en Hoya
+
+En la vista cercana, la pintura, las molduras y las cuatro ruedas de cada modelo comparten únicamente vértices idénticos en todos sus atributos. El [generador](../tools/parking-detail.mjs) guarda los índices completos como diferencias de 16 bits. Durante la lectura se valida el orden de aparición y se obtiene la primera copia de cada vértice. Al preparar el primer ejemplar de un modelo, [RowModels](../apps/web/row-models.ts) copia una vez sus atributos compactos. La pintura lejana reutiliza esos datos y traduce sus índices originales. Los coches de las filas que se cargan al acercarse usan la geometría cercana sin quedar retenidos en el registro de coches fijos.
+
+La descarga opcional crece en 121.701 bytes respecto a `157523f`. El coche de origen sigue en memoria. El [ensayo WebGL](../tools/parking-cost.mjs) cuenta el tamaño de los atributos e índices enviados para esas seis piezas por coche, sin estimar la memoria total de la aplicación. Con Vite activo en el puerto 5173, `node tools/parking-cost.mjs` compara dos cámaras con los mismos coches en la misma escena. Para cada vista alterna 96 pares tras 24 fotogramas de calentamiento. La lectura de píxeles se hace fuera de las consultas de GPU.
+
+Los dos paseos del solar comparten un registro independiente del sector en el que esté el conductor. Los horarios de [actividad de barrio](../core/district-demand.ts) añaden de cero a tres coches por sentido en los circuitos que recorren el segmento 26556. Los seis identificadores se añadieron al final del horario para conservar el perfil y la hora de los demás. Las cesiones de [Lomo La Plana y Tarahales](../core/crossroads.ts) consultan la trayectoria de quien tiene preferencia también en los segmentos anteriores al cruce. La espera se hace 65 cm antes de entrar en la curva, con margen variable por conductor y por adherencia. Si el coche ya no tiene recorrido para frenar, termina el giro.
+
+```sh
+node --import tsx tools/district-queues.mjs --solar --starts --substeps --strict
+node tools/benchmark-desktop.mjs --solar-north --sunset --trace-flow --trace-programs
+node tools/benchmark-desktop.mjs --solar-south --night --crawl --trace-flow --trace-programs
+```
+
+La primera orden mantiene idénticos el arranque y las tres frenadas del coche de prueba por semilla. Usa los dos cruces en sus instantes reales y espera de pie en los descansos. El resto de los paseos necesita la escena. Las otras dos órdenes prueban los dos destinos del menú en Electron con registro del movimiento de los actores. Para comprobar las aceras con Vite, ejecuta `node tools/park-front.mjs aparcamientoHoya --jpeg` y repite con `--night --rain`.
 
 ## Acabados del tráfico y sección de los dos pasos de Hoya
 
